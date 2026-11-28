@@ -3,7 +3,27 @@
   <channel>
     <title>Phoronix</title>
     <description>基于个人兴趣筛选的 phoronix 内容</description>
-    <lastBuildDate>Sat, 28 Nov 2026 16:49:26 GMT</lastBuildDate>
+    <lastBuildDate>Sat, 28 Nov 2026 22:44:58 GMT</lastBuildDate>
+    <item>
+      <title>⭐ SquashFS 因 AI 生成的报告涌入大量补丁，维护者与 Andrew Morton 公开冲突</title>
+      <link>https://www.phoronix.com/news/SquashFS-AI-Patches</link>
+      <description>
+        <![CDATA[<p><small style="opacity: 0.7;">[recommended] 讲开源文件系统维护者应对 AI 生成的灌水补丁潮，属于开源项目与 AI 在开发流程中的影响，与开源项目和编程相关兴趣相符</small></p><p>Linux 内核几乎没有哪个子系统能躲开由 AI／大语言模型（LLM）驱动的缺陷报告和补丁。最新一个补丁密集涌入的地方是只读文件系统 SquashFS（SquashFS）的代码。</p>
+
+<p>SquashFS 原作者 Phillip Lougher 正在推进一个大型补丁系列，用于处理大量由 AI 生成的问题——从真正的 bug 到编码风格缺陷。他在补丁说明中解释道：这组补丁受到近期「AI 生成代码报告潮」的启发，其中 4 个补丁直接修复 AI 报告的隐患，其余补丁则是他通读代码并测试后人工发现的。除少数与主题无关的补丁外，大部分都在处理变量溢出、算术溢出、变量符号性（signedness）以及从磁盘读取数据时缺乏合理性检查（sanity check）一类疏漏；这些问题可能导致代码失败，并可能被用作攻击面的利用点。</p>
+
+<p>其中第 18、19、20 号补丁修复的是潜在的内存过度占用问题：相关代码写于 SquashFS 文件系统规模还很小的年代，如今面对超大文件系统时，可能尝试分配超过 4 MiB、最高达 64 MiB 的内存。这组补丁之前，Lougher 还先提交了一轮过渡性补丁，专门用于降低 AI 工具 Sashiko 产生的噪声。</p>
+
+<p>持续的 AI 噪声已在开发者之间造成摩擦。长期内核开发者、内存管理（MM）子系统维护者 Andrew Morton 把这些 SquashFS 补丁交给 Claude，让 AI 给出「AI 视角」的评审意见，引来 Lougher 措辞激烈的回应：他表示 AI 放大了问题，因为它缺乏上下文与洞察力；AI 的结论会随分析深度而自相矛盾，若照单全收就会陷入无休止的循环。他直言「Andrew，你把我彻底惹火了」，宣布今后不再让 Morton 插手 SquashFS，并称自己因长期受到的「霸凌」几乎想要辞去 SquashFS 维护者职务，但最终表示不会辞职，以免让对方「赢了」。</p>
+
+<p>文章结论是：AI／LLM 固然能提供不少帮助，但也正给本就超负荷运转的开源开发者带来沉重负担。（原文下有 1 条评论。）</p>
+
+<h2>你知道吗？</h2>
+<p>SquashFS 是 Linux 上广泛使用的压缩只读文件系统，常见于 Live CD、嵌入式设备与 Snap／AppImage 等打包格式。由于长期由单人维护且代码历史悠久，它成了自动化工具批量扫描时很容易「翻出旧账」的目标。文中提到的 Sashiko 则是面向 Linux 内核的 AI 评审工具，会在邮件列表中自动生成审查意见；这类自动化输出虽然能发现真实问题，但大量误报与重复评论会显著消耗维护者的时间。</p>]]>
+      </description>
+      <guid isPermaLink="false">https://www.phoronix.com/news/SquashFS-AI-Patches</guid>
+      <pubDate>Sat, 28 Nov 2026 21:35:02 GMT</pubDate>
+    </item>
     <item>
       <title>Armbian 推出搭载 Hyprland 的「代理式桌面」版本</title>
       <link>https://www.phoronix.com/news/Armbian-Agentic-Desktop</link>
@@ -886,24 +906,6 @@
       </description>
       <guid isPermaLink="false">https://www.phoronix.com/news/Rust-Coreutils-0.13</guid>
       <pubDate>Fri, 20 Nov 2026 11:16:03 GMT</pubDate>
-    </item>
-    <item>
-      <title>⭐⭐ Kwi 发布首个版本：基于 Ghostty 库的 KDE 新终端模拟器</title>
-      <link>https://www.phoronix.com/news/Kwi-Terminal-First-Release</link>
-      <description>
-        <![CDATA[<p><small style="opacity: 0.7;">[critical] KDE 全新终端模拟器首次发布，同时契合来源高兴趣「KDE」「新软件项目」与「Linux桌面技术」，重点必看</small></p><p>经过数周的开发，KDE 的全新终端模拟器 <strong>Kwi</strong> 迎来了首个正式版本 v0.1。该项目基于 Ghostty 库构建，据称在性能上显著优于现有的 Konsole 终端模拟器。</p>
-<p><img src="//www.phoronix.net/image.php?id=2026&image=kwi_01" alt="Kwi 0.1" /></p>
-<p>Kwi 项目负责人 Eike Hein 于 2026 年 11 月 20 日宣布了 Kwi v0.1 的发布。该版本提供源码形式，同时已在 Flathub 上以 Flatpak 形式分发。</p>
-<p>v0.1 版本包含大量易用性改进与修复，新增了对全局菜单（global menu）的支持，并对标签页功能与主题化（theming）进行了完善；对于近期没有试用过 Kwi Git 版本的用户而言，变化尤为明显。此外，Kwi 也已通过审核流程，成为 KDE 的官方应用。</p>
-<p>关于 Kwi v0.1 的更多细节可参阅 <a href="https://blogs.kde.org">blogs.kde.org</a> 上的发布公告。原文评论数为 2 条，未包含实质性讨论内容。</p>
-<h2>你知道吗？</h2>
-<ul>
-<li>Ghostty 是由 Mitchell Hashimoto 主导开发的开源终端模拟器，其核心以库（libghostty）的形式提供，便于其他终端项目复用其渲染与终端处理能力，Kwi 正是这类复用者之一。</li>
-<li>KDE 现有的 Konsole 已有二十余年历史，Kwi 的定位是以现代化架构提供更高的性能表现，而非立即取代 Konsole。</li>
-</ul>]]>
-      </description>
-      <guid isPermaLink="false">https://www.phoronix.com/news/Kwi-Terminal-First-Release</guid>
-      <pubDate>Fri, 20 Nov 2026 10:41:17 GMT</pubDate>
     </item>
   </channel>
 </rss>
