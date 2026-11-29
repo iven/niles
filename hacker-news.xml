@@ -3,7 +3,37 @@
   <channel>
     <title>Hacker News: Best</title>
     <description>基于个人兴趣筛选的 hacker-news 内容</description>
-    <lastBuildDate>Sat, 28 Nov 2026 22:45:28 GMT</lastBuildDate>
+    <lastBuildDate>Sun, 29 Nov 2026 03:42:43 GMT</lastBuildDate>
+    <item>
+      <title>⭐ Gmail 2027 年起停止第三方地址「Send as」：Cloudflare 邮件路由用户的四种替代方案</title>
+      <link>https://news.ycombinator.com/item?id=50681509</link>
+      <description>
+        <![CDATA[<p><small style="opacity: 0.7;">[recommended] 讲 Gmail 取消第三方地址 Send as 的变更及 Cloudflare 邮件路由用户的替代方案，属于软件功能变更与实用技术解决经验，符合技术进展类兴趣</small></p><h2>核心变化</h2>
+<p>Google 将从 2027 年 1 月起，停止为 Gmail 不托管的地址提供「以其他地址发送」（Send as）功能。受影响的不只是网页版和移动端 Gmail 的第三方地址发信，还包括 Gmailify，以及通过邮局协议（POP）从其他账户收取邮件。转发到 Gmail、通过互联网邮件访问协议（IMAP）或 POP 读取 Gmail，以及 Gmail 或 Google Workspace 地址的 Send as 仍然可用。Google 的官方说明见<a href="https://support.google.com/mail/answer/17101213">此处</a>。</p>
+<p>对 Cloudflare 邮件路由（Cloudflare Email Routing）用户来说，关键在于该服务只转发邮件、不托管邮箱，因此转发到 Gmail 的 <code>you@yourdomain.com</code> 在 Gmail 看来仍是第三方地址。即使 Send as 通过 <code>smtp.gmail.com</code> 和应用专用密码发送，也会被移除。结果是收信不受影响，但回复会从 <code>@gmail.com</code> 地址发出。Gmail 移动端虽然还能添加非 Google 账户，但 Cloudflare Email Routing 没有可供登录的 IMAP 服务器，因此这条路也走不通。</p>
+
+<h2>四种替代方案</h2>
+<ul>
+<li><strong>方案 A：Gmail 收信，桌面客户端通过 Cloudflare SMTP 发信。</strong> Cloudflare Email Sending 提供 <code>smtp.mx.cloudflare.net</code>、465 端口和隐式传输层安全（TLS），用户名填 <code>api_token</code>，密码填 Cloudflare API 令牌。需要 Workers Paid 计划，$5/月或 $60/年，包含每月 3,000 封外发邮件。局限是只能在桌面客户端回复，Apple Mail 一个账户只能配一个发信服务器，向 <code>@gmail.com</code> 发信会被拒绝；Thunderbird 可为每个身份配置独立服务器，更适合多域名和全收（catch-all）地址。</li>
+<li><strong>方案 B：把域名邮箱迁到邮箱托管商。</strong> 需要把邮件交换（MX）记录迁走，Cloudflare Email Routing 将不再为该域名收信。文中举例：Migadu Micro 每年 $19，iCloud+ 每年 $11.88 起，Fastmail 每年 $60。适合需要手机应用和 IMAP 的少数域名用户。</li>
+<li><strong>方案 C：改用 Google Workspace Business Starter。</strong> MX 记录迁到 Google，Send as 可继续在 Gmail 内使用，年付 $84/用户。适合已经依赖 Google Docs、Drive 和 Meet 的团队。</li>
+<li><strong>方案 D：在自己的 Cloudflare 账户中运行收件箱。</strong> 使用 Workers Paid 加第三方应用，$60/年起，适合大量域名、全收地址和希望把邮件移出 Gmail 的用户；增加域名不额外收费。</li>
+</ul>
+<p>作者的建议是：只有一个域名、喜欢 Gmail 且能接受桌面客户端回复，选 A；有几个域名并需要手机应用和 IMAP，选 B；团队已深度使用 Google 办公套件，选 C；域名很多且用 Mac，选 D。</p>
+
+<h2>迁移前的三个陷阱</h2>
+<ol>
+<li><strong>DMARC 默认策略可能让旧 Send as 回复被拒。</strong> 为 Email Sending 接入域名时，如果域名没有基于域的消息认证、报告和一致性（DMARC）记录，Cloudflare 会添加一条默认 <code>p=reject</code> 的记录。此时仍通过 Gmail Send as 发出的邮件没有以你的域名签名，可能被收件方拒绝。过渡期应先改为 <code>p=none</code>，等 Gmail 不再以该域名发信后，再逐步收紧到 <code>p=quarantine</code> 和 <code>p=reject</code>。</li>
+<li><strong>邮件预览会保留已发送内容。</strong> Email Sending 的邮件预览默认开启，已发送邮件约保留七天，账户中有权限的人可在 Cloudflare 后台查看。发送个人或敏感邮件时应关闭该功能。</li>
+<li><strong>Email Sending 仍是测试版，且定位为事务性邮件。</strong> 它限制每封 50 个收件人、单封 25 MiB，并有未公开的每日配额；Cloudflare 官方将其描述为仅支持事务性邮件。用于个人回复虽可行，但与批量营销邮件不是同一用途。</li>
+</ol>
+
+<h2>社区反应</h2>
+<p>Hacker News 讨论中，最上面的评论直接给出 Google 官方公告链接，并批评文章开头像大语言模型生成的「简短回答」，认为话题值得讨论但文章本身的可读性存疑。也有评论补充，被移除的不只是 Send as，POP 收信同样会停止，这意味着 Gmail 更难充当通用邮件客户端。多名长期用户表示自己或亲友的域名邮箱依赖这一功能，正在考虑迁移到 Fastmail、Pure Mail 或自建方案；也有人指出 Google Workspace 按用户和域名收费，成本高于域名本身，而且从免费 Gmail 升级到 Workspace 并非无缝迁移。还有评论提到 Workspace 可通过域名别名支持多域名，但整体上社区对 Google 取消该功能的不满较强。</p>]]>
+      </description>
+      <guid isPermaLink="false">https://news.ycombinator.com/item?id=50681509</guid>
+      <pubDate>Sat, 28 Nov 2026 20:07:37 GMT</pubDate>
+    </item>
     <item>
       <title>⭐ 高德纳宣布暂停接收勘误报告：LLM 让读者找错的速度超过了他处理的速度</title>
       <link>https://news.ycombinator.com/item?id=50680168</link>
@@ -1479,74 +1509,6 @@
       </description>
       <guid isPermaLink="false">https://news.ycombinator.com/item?id=50607261</guid>
       <pubDate>Mon, 23 Nov 2026 03:49:24 GMT</pubDate>
-    </item>
-    <item>
-      <title>⭐ 本地 AI 入门：用 Unsloth 在 Windows 上运行 Qwen 或 Inkling，并开放给全家使用</title>
-      <link>https://news.ycombinator.com/item?id=50603845</link>
-      <description>
-        <![CDATA[<p><small style="opacity: 0.7;">[recommended] 主题是本地部署开源大模型的实践教程（Unsloth + Qwen），属 AI 软件技术进展与开源项目，符合兴趣；但非新模型发布或编程工具发布，故为推荐</small></p><p><strong>一句话总结：</strong>这是一篇面向新手的本地大模型部署指南：在 Windows 电脑上安装 Unsloth Desktop，按显存选择并量化 Qwen 或 Inkling 模型，设置上下文窗口，再通过局域网让家里其他人用浏览器访问，从而获得一个私有、免订阅的“家庭版 ChatGPT”。</p>
-
-<p>作者认为，云模型服务存在成本上涨、使用限制、隐私顾虑以及“最新版质量不一定更好”等问题，因此决定把耗 token 的研究、资料收集和编程任务迁到本地。他的目标是尽量简单：只用 Windows 图形界面，硬件到位后约 10–15 分钟即可完成部署（不含模型下载）。原文见 <a href="https://www.gpupartner.com/blog/beginners-guide-local-ai-inkling-qwen-unsloth">GPUPartner</a>。</p>
-
-<p><img src="https://cdn.gpupartner.com/prod/nvidia-geforce-rtx-5090-green-blueprint-hero-1440x600.jpg" alt="NVIDIA GeForce RTX 5090 Founders Edition, close on its two fans, against a green background of white blueprint line drawings." /></p>
-
-<h3>需要什么，能跑多大模型</h3>
-<p>基本配置只有三样：一台带 GPU 的 Windows 电脑、Unsloth Desktop，以及一个大小适合显存的模型。无需终端命令、Python 环境或订阅。文章以 32GB 显存的 RTX 5090 为例，但强调显存越大，能运行的模型越大、上下文也能更长。</p>
-
-<p>核心技术是量化（quantization）：通过降低权重精度来压缩模型，用少量精度换取可运行性和速度。作者提醒，这种取舍是否可接受取决于任务，有些工作几乎不受影响，另一些则可能明显退化。</p>
-
-<p><img src="https://cdn.gpupartner.com/prod/quantization-same-photo-8-bit-4-bit-2-bit-1600x417.png" alt="The same close-up of an RTX 5090 fan shown three times: at 8 bits per pixel with 256 shades of grey, at 4 bits with 16 shades and faint banding, and at 2 bits with 4 shades, where it turns blotchy." width="2400" height="626" /></p>
-
-<p>作者给出的粗略分档如下：</p>
-<table>
-<thead><tr><th>显存</th><th>可尝试模型</th><th>量化与上下文</th></tr></thead>
-<tbody>
-<tr><td>8–12GB</td><td>Qwen3.5-9B、Gemma 4 12B</td><td>UD-Q4_K_S 或 Q4_K_M；8K–16K</td></tr>
-<tr><td>16GB</td><td>Qwen3-14B、gpt-oss-20b（MoE）、Gemma 4 26B（MoE）、Qwen3-Coder-30B（MoE）、Qwen3.6-35B（MoE）、Inkling 2 Mini（MoE）</td><td>Q4_K_M 或 Q5_K_M；16K–32K</td></tr>
-<tr><td>24GB</td><td>Gemma 4 31B、Qwen3.8-27B、Inkling 2 Mini</td><td>UD-Q4_K_M 或 UD-Q4_K_S；16K–32K</td></tr>
-<tr><td>32GB+</td><td>Qwen3.8-27B、Inkling 2 Mini</td><td>UD-Q4_K_XL 或 Q6_K；64K–128K+</td></tr>
-</tbody>
-</table>
-
-<p>混合专家（MoE）模型每个 token 只激活少部分参数，其余权重可放在系统内存中，因此 35B 级 MoE 也能在 16GB 显卡上运行，只是速度会受影响。文章称，在 RTX 5060 Ti 16GB 上，Qwen3.6-35B 可达到约 47 tokens/s。</p>
-
-<p><img src="https://cdn.gpupartner.com/prod/qwen3-8-27b-memory-by-precision-128k-context-chart-1600x698.png" alt="Bar chart of Qwen3.8-27B memory with a 128K context: 16-bit 61.0 GB, 8-bit 36.7, 6-bit 30.4, 5-bit 27.6, 4-bit 24.9, 3-bit 21.9, 2-bit 18.9. A line marks a 32 GB card; 6-bit and below fit under it." width="2400" height="1047" /></p>
-
-<p>作者自己的选择是 Qwen3.8-27B 的 4-bit 量化版本，而非勉强塞入更大的模型，以便保留 128K 上下文。完整版约 56GB，不适合普通消费级显卡；Unsloth 的 UD-Q4_K_XL 文件约 18GB。文章还提到 Inkling 2 Mini：26.4B 参数、Apache 2.0 许可、支持视觉和 1M token 上下文，推荐 4-bit 文件约 17.6GB；2-bit 约 10–11GB，可放进 12GB 显卡。名字里的“Small”并不小——Inkling 2 Small 是 594B 参数，最小文件约 171.7GB，需要 256GB Mac Studio 或 DGX Station 这类统一内存设备。</p>
-
-<h3>三步完成部署</h3>
-<p>第一步，安装 Unsloth Desktop。作者在 LM Studio 与 Unsloth Desktop 之间选择了后者，原因是界面简单、没有订阅推销。安装后打开即可看到聊天主界面。</p>
-
-<p><img src="https://cdn.gpupartner.com/prod/unsloth-desktop-first-launch-home-screen-1600x870.png" alt="Unsloth Desktop home screen on first launch: sidebar with New chat, Model hub and Library, a Select model drop-down, and an empty chat box." /></p>
-
-<p>第二步，从模型下拉菜单中选择并下载量化模型。作者使用 Qwen3.8-27B 的 UD-Q4_K_XL 版本，认为它在行为上更接近完整模型，同时不会占满显存。</p>
-
-<p><img src="https://cdn.gpupartner.com/prod/unsloth-desktop-model-picker-recommended-list-1600x1058.png" alt="Unsloth Desktop model picker open on the Recommended tab, with Qwen3.8-27B-GGUF loaded at the top of the list." /></p>
-
-<p>第三步，点击模型旁的齿轮图标设置上下文大小。作者设为 128K，也可以先用 Auto。完成这些后，就可以直接在 Unsloth 内聊天。若想运行 Inkling 2 Mini，只需先更新 Unsloth Desktop，再在同一个模型选择器中搜索。</p>
-
-<p><img src="https://cdn.gpupartner.com/prod/unsloth-desktop-quantization-list-ud-q4-k-xl-1600x1081.png" alt="Qwen3.8-27B quantization list in Unsloth Desktop, UD-Q4_K_XL marked downloaded at 18 GB with a gear icon beside it." /></p>
-
-<h3>让全家通过局域网使用</h3>
-<p>Unsloth Desktop 内置局域网共享。进入设置中的“Remote &amp; LAN”，先设置 Remote 密码，再启动 LAN access，把生成的地址分享给同一家庭网络中的用户即可。家人用用户名“unsloth”和该密码登录浏览器界面。需要注意的是，主机必须保持开机且 Unsloth 持续运行。</p>
-
-<p><img src="https://cdn.gpupartner.com/prod/unsloth-desktop-remote-lan-access-settings-1600x1217.png" alt="Unsloth Desktop Remote & LAN settings, showing the Remote access and LAN access cards, each with a Start button." /></p>
-
-<p>这套方案目前只覆盖家庭局域网，不能直接通过互联网访问。作者表示后续会讨论性能优化、隧道穿透，以及只允许使用指定网页工具的本地代理，以便自动化编程和研究任务。</p>
-
-<h3>Hacker News 讨论：门槛、带宽与安全</h3>
-<ul>
-<li><strong>显存门槛存在争议。</strong>有评论者质疑“Qwen3.6-35B 4-bit 需要 32GB+”的说法，指出 MoE 模型在 3060 上也能跑；也有人认为 32GB 显存中还要留出约 10GB 给上下文和 KV 缓存，文章的数字并不离谱。多位评论者强调，本地推理更关键的往往是内存带宽，而不是 CPU 算力或功耗。</li>
-<li><strong>成本与安全是两大顾虑。</strong>有人调侃这套方案需要“1 万美元显卡”；也有人担心大量家庭电脑开放未加固的局域网访问后，可能被恶意代理利用，形成“住宅 AI 僵尸网络”，带来数据外泄、攻击他人网站和法律责任。文章只设置了密码，未涉及更细的权限隔离与沙箱。</li>
-<li><strong>本地模型仍难完全替代 Claude/ChatGPT。</strong>评论建议用 OpenWebUI、OpenTerminal、OpenClaw 等工具改善体验，但认为多数任务仍需更多调教。有用户分享在 AMD NPU 的 ThinkPad 上运行 Qwen3.5-9B，速度约 12 tokens/s，但结果基本不能完全信任；也有用户用 Qwen3.6-35B-A3B 和多种 TTS 搭建全角色有声书流水线，称 Unsloth 的 GGUF 文件非常关键，不过其演示效果遭到其他评论者批评。</li>
-<li><strong>对本地 AI 的前景看法分化。</strong>一方认为现在只是本地 AI 的“等离子电视阶段”，可能还需约 5 年才足够实用；另一方引用“苦涩的教训”认为本地能力会持续追上，而且已经有人在较老的 MacBook 上运行接近前沿水平的模型。也有人认为开源模型不必追平最强云端模型，只要对日常任务“够用”即可。</li>
-<li><strong>工具反馈。</strong>有用户建议 VRAM 计算器允许设置固定的显存基线，而不是统一按 1GB 开销计算；Unsloth 维护者 Daniel Han 在评论中回应了 NPU 支持与计算器改进建议。</li>
-</ul>
-
-<p>来源：<a href="https://www.gpupartner.com/blog/beginners-guide-local-ai-inkling-qwen-unsloth">GPUPartner 原文</a>；讨论：<a href="https://news.ycombinator.com/item?id=50603845">Hacker News</a>。</p>]]>
-      </description>
-      <guid isPermaLink="false">https://news.ycombinator.com/item?id=50603845</guid>
-      <pubDate>Sun, 22 Nov 2026 21:01:16 GMT</pubDate>
     </item>
   </channel>
 </rss>
