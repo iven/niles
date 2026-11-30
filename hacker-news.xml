@@ -3,7 +3,115 @@
   <channel>
     <title>Hacker News: Best</title>
     <description>基于个人兴趣筛选的 hacker-news 内容</description>
-    <lastBuildDate>Sun, 29 Nov 2026 21:42:31 GMT</lastBuildDate>
+    <lastBuildDate>Mon, 30 Nov 2026 03:22:46 GMT</lastBuildDate>
+    <item>
+      <title>MIT 密码学工作坊把「理解 Anthropic 的成果」专题小组改为「讨论」</title>
+      <link>https://news.ycombinator.com/item?id=50692564</link>
+      <description>
+        <![CDATA[<p><small style="opacity: 0.7;">[optional] 主题是学术工作坊临时更改专题小组名称这一组织层面的变动，属于学界/机构动态，虽与密码学研究沾边，但既非AI模型发布也非软件技术进展，兴趣不明确，故为可选</small></p><p>Hacker News 上一条仅有 283 分、177 条评论的帖子，核心内容是一次极其细小的代码改动：在 <a href="https://github.com/zkpstandard/latticefrontier" rel="nofollow">zkpstandard/latticefrontier</a> 仓库的 <code>index.html</code> 中，MIT 一场格密码学（lattice cryptography）工作坊的日程被修改了一个字段。</p>
+<p>原日程中，12:00–12:30 这一时段安排的是名为「Understanding the Anthropic results」（理解 Anthropic 的成果）的专题小组（Panel）；提交 <a href="https://github.com/zkpstandard/latticefrontier/commit/fc671dd0f4bb6ebe8156477cb852e426be9b2fe3" rel="nofollow">fc671dd</a> 将标题改成了中性的「Discussion」（讨论），其余日程不变。同一时段的上午会议还包括 Dan Boneh（斯坦福）的「格上的量子算法」和 Aayush Jain（CMU）的「用于基于编码的密码分析的 AI」。</p>
+<p>正因为整个改动只有一行、且 Anthropic 尚未公开任何相关成果，社区讨论几乎全部围绕猜测展开：</p>
+<ul>
+<li>有评论指出，会议整体聚焦格（lattice）方向，暗示近期令人担忧的进展集中在格密码分析上；这比针对更广泛部署的公钥方案的传言要好，但也可能是该论坛本身正在探索如何用格困难问题来修补现有 PKI。</li>
+<li>用户 amluto 给出了一段颇为具体的预测：某种名为「Cauchy-Hermite 收缩」的新技术证伪了 ETH（指数时间假设），并可通过张量网络（tensor network）收缩加速采样；把这一机制迁移到 CVP、SVP 或 Ring-LWE 上，可望得到更好的次指数算法，但「目前还没有人拥有真正的准多项式解法」。他认为这可能成为攻破部分格/编码密码体系的第一步。</li>
+<li>另一些评论担心出现了类似 Shor 算法、可在多项式时间内攻破格密码的量子算法，并提到 2024 年那篇最终被发现有错误的 <a href="https://eprint.iacr.org/2024/555" rel="nofollow">IACR ePrint 2024/555</a>（当时同样宣称攻破格密码）。若为真，NIST 多年推进的后量子迁移计划将被推翻，有人因此认为基于哈希的签名方案会更加受宠。</li>
+<li>有评论提到小组成员据称成立了事故响应小组（<a href="https://cirg.org/" rel="nofollow">CIRG</a>）并将发表声明；也有人贴出 X 上的 Andrew Curran 帖子及免登录镜像，但被吐槽内容空洞——「听我叔叔说他朋友家的宠物……」，只是「相对意义上」的更多细节，正式公告可能次日发布。</li>
+<li>怀疑派不少：有人直言「闻起来像 Theranos」，有人调侃该说法与「Ferris 在 31 冰淇淋店昏倒」的传闻无异；也有人质疑即使真能攻破，普通攻击者未必负担得起这种昂贵算力，以及为什么全网都在劝人删除照片和敏感信息。</li>
+<li>顺着话题还延伸出对 RSA 安全性的旧账：有评论认为 RSA 从未被真正认真对待——次指数分解算法几乎与 RSA 同龄，PKCS#1.5 更是「像个笑话」；以及 SSH 对 RSA 主机身份的长期警告。</li>
+</ul>
+<p>值得注意的是，帖子里还出现了多个指向同一话题的旧讨论（<a href="https://news.ycombinator.com/item?id=50683945" rel="nofollow">50683945</a>、<a href="https://news.ycombinator.com/item?id=50691466" rel="nofollow">50691466</a>），以及一些完全无关的插科打诨——包括一句「我喜欢企鹅」和一条「来跑黎曼猜想的 Lean 证明」的广告。换言之，这是一条以一行 diff 为线索、靠社区传闻与专业推测填充的信息稀薄型热点。</p>
+<h3>你知道吗？</h3>
+<ul>
+<li><strong>格密码（lattice-based cryptography）</strong>：基于在高维格中寻找最短向量（SVP）、最近向量（CVP）或求解带误差学习（LWE/Ring-LWE）等问题的困难性，是目前 NIST 后量子标准（如 Kyber/ML-KEM、Dilithium/ML-DSA）的主要数学基础。一旦这类问题被高效攻破，影响面远大于 RSA。</li>
+<li><strong>ETH（Exponential Time Hypothesis）</strong> 是计算复杂性理论中关于 3-SAT 无法在次指数时间内求解的猜想，属于纯理论假设，与密码学安全性并无直接绑定关系；因此「证伪 ETH」本身并不等于「攻破 RSA 或格密码」，但相关的算法技巧可能被迁移到密码分析中。</li>
+<li>传闻中反复出现的「小组改名而非取消会议」这一细节，往往被解读为组织方希望降低该议题的可见度，但同样可能只是流程上的中性调整——从现有证据看，尚无任何一手材料支持具体结论。</li>
+</ul>]]>
+      </description>
+      <guid isPermaLink="false">https://news.ycombinator.com/item?id=50692564</guid>
+      <pubDate>Sun, 29 Nov 2026 21:46:02 GMT</pubDate>
+    </item>
+    <item>
+      <title>⭐ 推文声称 Anthropic 在理论密码分析上取得&quot;重大突破&quot;，社区质疑声大于兴奋</title>
+      <link>https://news.ycombinator.com/item?id=50691466</link>
+      <description>
+        <![CDATA[<p><small style="opacity: 0.7;">[recommended] 内容为Anthropic在理论密码分析（格密码/后量子方向）取得突破的报道及社区质疑，属于科学前沿与AI研究进展，与用户兴趣相符；但夹杂公司动态与争议讨论，故定为推荐而非必看</small></p><p>一条来自 Andrew Curran 的推文（<a href="https://twitter.com/AndrewCurran_/status/2127127873802911864">原帖</a>）声称 Anthropic 在理论密码分析（cryptanalysis）上取得了重大突破，并据此推演出一幅"现有密码学体系即将全面崩塌"的图景。Hacker News 上的讨论（264 分、200 余条评论）则普遍认为，目前公开信息不足以支撑这种结论。</p>
+
+<p><strong>推文陈述的事实性线索：</strong></p>
+<ul>
+<li>相关结果据称于 11 月 17 日在 MIT CSAIL 一场闭门、仅限受邀者参加的"格前沿研讨会"（Lattice Frontier Workshop）上展示，NIST 后量子标准专家参与了首日"负责任（不）披露"（Responsible (Non)Disclosure）专题讨论。</li>
+<li>第二天的议程中，原本题为"理解 Anthropic 的结果"的 30 分钟专题，如今被改为笼统的"讨论"。</li>
+<li>一个名为 <a href="https://news.ycombinator.com/item?id=50683945">Cryptography Incident Review Group</a> 的 21 人新机构上线，页面只有一个占位链接"即将发布的声明"；该研讨会上被列名的 14 位学术组织者、主持人与讲者，全部是该组织的创始成员。</li>
+<li>Anthropic 工程师 Steve Weis（9 月曾用 Claude 分解一个 896 位 RSA 测试密钥的研究者）最早在 X 上分享了该站点。</li>
+<li>研讨会主持人之一、MIT 教授 Vinod Vaikuntanathan 发帖表示：密码学依赖于"某些数学问题计算上极难"这一假设，而由于无法证明，过去只能以"人类攻击尝试失败"作为安全性证据的主要部分；"密码学的未来不能只寄托于现有假设在 AI 面前幸存"。</li>
+</ul>
+
+<img src="https://pbs.twimg.com/media/HYUThxtaYAAsYpT?format=jpg&amp;name=large" alt="推文截图" width="1080" height="1478" />
+
+<p><strong>作者本人的推断：</strong>Curran 认为 Claude 在格密码或相关密码分析上取得了一次提升技术水平的进展，但尚不构成对已部署系统的实际攻击，并预计官方公告最早会在下周一发布，甚至可能与 OpenAI 联合发布（理由是几家前沿实验室近来的发现高度趋同）。</p>
+
+<p><strong>推文后半部分则是纯粹的修辞性预言：</strong>"没有什么安全，一切终将被破解"、"量子计算也不再是避风港"、"唯一的希望是用 2027 年之后能力极强的模型重建的加固系统"、"开源社区将在 2026 年 11 月追上前沿"……并称数学领域的突破只是开端，生物学乃至一切都会以越来越快的速度被重写。这部分被视为典型的 AI 狂热叙事，与前半段的具体线索性质完全不同。</p>
+
+<p><strong>社区反馈：</strong></p>
+<ul>
+<li>多数评论认为这更可能延续了 Anthropic 七月那篇<a href="https://www.anthropic.com/research/discovering-cryptographic-weaknesses">关于用 Claude 发现密码学弱点</a>的研究，属于有用工作，而非世界末日；推测的定性是"小的理论突破 + 呼吁尽快迁移到更好的密码学"。</li>
+<li>也有人指出，公告本身不会给出"他们到底发现了什么"的上界——真正能廉价攻破 RSA 的结果根本不会被披露；最可能的方向是与分解复杂度相关、威胁 RSA 的结论。</li>
+<li>关于攻击目标存在分歧：有人认为针对的是后量子密码（PQC）算法，而非广泛部署的经典密码；也有人强调官方措辞极度含糊，无法判断是 PQC 还是经典体系，个别说法甚至提到 P=NP（普遍被认为过于夸张）。</li>
+<li>有评论翻出 Scott Aaronson 博客（<a href="https://scottaaronson.blog/?p=10387">链接</a>）里的一句玩笑——"实验室即将发布理论密码分析的重大突破"——结果被当真并层层放大，他随后澄清"Twitter 上的讨论毫无耐心与幽默感"。</li>
+<li>Vinod Vaikuntanathan 的原帖其实远没有那么戏剧化，核心主张是应当用 Claude 对密码学做压力测试。</li>
+<li>讨论还延伸到：格密码的历史（NTRU 创始人曾表示其动机只是既有体系密钥尺寸过大，与 Shor 算法无关）、McEliece 早于 Shor 论文、HQC 与 ClassicMcEliece 的标准化进展，以及"一旦开放权重模型能复现同类漏洞，所有人都会利用它们，修补就为时已晚"的担忧。</li>
+</ul>
+
+<p>总体而言，目前没有任何论文、技术细节或官方确认公开，事件的可信内核是"某场闭门会议议程被改动 + 一个新成立的审查小组"，其余均为基于线索的推测与夸张修辞。</p>
+
+<h2>你知道吗？</h2>
+<p>格密码（lattice-based cryptography）之所以成为后量子时代的主角，是因为 NIST 2024 年确定的后量子标准（ML-KEM/Kyber、ML-DSA/Dilithium 等）大多建立在格问题的困难性上。格问题的优势在于：目前没有已知的量子算法能像 Shor 算法破解 RSA、ECC 那样高效求解它，而且往往支持更小的密钥与更快的运算。其代价是安全性论证更依赖"平均情况—最坏情况归约"这类间接证明，以及对具体参数下格约化算法（如 LLL、BKZ）攻击成本的经验估计——这也正是"基础假设一旦松动，影响面会非常大"的原因。</p>]]>
+      </description>
+      <guid isPermaLink="false">https://news.ycombinator.com/item?id=50691466</guid>
+      <pubDate>Sun, 29 Nov 2026 19:54:02 GMT</pubDate>
+    </item>
+    <item>
+      <title>⭐ 「请松开电源键」：一个简单按钮如何演变成会哀求用户的复杂系统</title>
+      <link>https://news.ycombinator.com/item?id=50680841</link>
+      <description>
+        <![CDATA[<p><small style="opacity: 0.7;">[recommended] 软件工艺与质量博客，讨论一个简单电源按钮如何被设计成复杂且会催促用户的交互系统，属程序设计/软件质量经验类内容，与用户对编程效率与软件设计的兴趣相关</small></p><p>本文是 Marcin Wichary（unsung.aresluna.org，一个专注软件工艺与品质的博客）对<a href="https://unsung.aresluna.org/this-message-has-been-on-the-screen-for-almost-two-hours-now/">电源按钮演变史</a>的随笔：从 1970 年代 IBM 大型机上标志性的红色电源按钮开始，那时计算机仍接近工业机械——高真空、高电压、装满水银的存储罐、高速飞过的穿孔卡片。</p>
+
+<p><img src="_media/this-message-has-been-on-the-screen-for-almost-two-hours-now/1.1088w.avif" alt="IBM 大型机的红色电源按钮" /></p>
+
+<p>随着机器被"驯化"搬上办公桌和家里的书桌，电源开关逐渐变成一个品牌元素。</p>
+
+<p><img src="_media/this-message-has-been-on-the-screen-for-almost-two-hours-now/4.1088w.avif" alt="桌面电脑上的电源开关" /></p>
+
+<p>但物理开关有个问题：它立即且不加区分地切断电源，不给系统时间清理、写盘、停放磁头。于是计算机慢慢转向作者所称的"power-by-wire"（电传断电）：电源按钮不再直接切断电力，只发送信号，让计算机自行准备关机，完成后通知电源进入最低功耗状态，此时唯一耗电的只是等待下次按键唤醒。关机从此也成了软件，而软件会出问题。于是有了保底机制：按住电源按钮 4 秒，主板固件层面就会强制断电——它无法像 Windows 那样在蓝屏或繁忙时无视你的按键。这个延时后来增长到约 10 秒。</p>
+
+<p>最近又出现了一个新状态：</p>
+
+<p><img src="_media/this-message-has-been-on-the-screen-for-almost-two-hours-now/8.1088w.avif" alt="Please release the power button 提示" /></p>
+
+<p>屏幕上写着「请松开电源键。我们只需要几秒钟完成关机。」作者的理解是：Windows 现在能感知用户按住电源键的动作，也知道 10 秒（或多少秒）后电力将被无情切断，因此如果它判断来不及完成工作，就会请求用户松手。对这一提示存在不同解释——有人说只出现在某些机型上，或只面向开发者，以便收集足够的调试信息并干净关机。</p>
+
+<p>作者自己也遇到了新的故障模式：因为键盘失灵想硬重启，按住电源键却只得到「请松开电源键……完成度 0%」，而这条消息在屏幕上挂了将近两个小时。他的答案是：<b>不要听电脑的话，继续按住</b>。他承认这篇文章未必有明确结论，只是觉得这是"曾经无比简单的东西变得日益复杂"的一个迷人案例；而「请松开电源键」本身也是一句相当"狂野"的用户界面文案。网上能找到大量这一状态的实拍照片（此时无法截图），带有一种近乎恐怖片的气质。</p>
+
+<p><img src="_media/this-message-has-been-on-the-screen-for-almost-two-hours-now/9.1088w.avif" alt="实拍照片中的开机提示状态" /></p>
+
+<p>他的一个潜在教训是：如果哪一天你需要添加"请松开电源键"这样的功能，也许该退一步重新想想整套设计。而他本人更偏爱反方向的机器。</p>
+
+<p><img src="_media/this-message-has-been-on-the-screen-for-almost-two-hours-now/13.1088w.avif" alt="作者偏好的机器设计" /></p>
+
+<h3>社区讨论</h3>
+<ul>
+<li><b>为什么不干脆拔线：</b>有人指出，拔电源线、拔电池（直到电池被胶死在机身里）才是很多人真正的关机方式；如果软件需要为关机做准备，至少该给出它打算做什么的清单，而不是偷偷上报日志和遥测。</li>
+<li><b>提示的真实来源：</b>有评论引用 Raymond Chen 的 <a href="https://devblogs.microsoft.com/oldnewthing/20261029-00/?p=112808/">The Old New Thing</a>，指出在 Windows Insider 版本上会出现「请松开电源按钮，以便我们收集更多信息，然后关闭计算机」，目的是给内核更多时间完成内核转储（kernel dump）。</li>
+<li><b>转储为什么这么慢：</b>有人质疑现代 SSD 几秒钟就能写几十上百 MB，怀疑是系统没有优化；也有人反驳说崩溃时可能回退到保守的非优化驱动（参考当年 32BitDiskAccess 的经验），速度会慢一个数量级。</li>
+<li><b>"真正的开关"：</b>有评论认为最好的方案就是一个把电源彻底断开的开关；反对者指出这在日常使用中并不方便。</li>
+<li><b>日志式文件系统：</b>有人主张机器应能在任意时刻断电而不坏——直接 exit(0)、直接拔插头。但立刻有人指出日志只保护文件系统元数据，不能保证缓存中的数据写入磁盘，单个应用的文件仍可能损坏。</li>
+<li><b>iPhone 的教训：</b>多位评论者吐槽苹果"破了规矩"：关机不再靠长按电源键，而是音量加 + 侧键组合；强制重启甚至要依次按音量加、音量减再长按侧键——有人的错误操作还意外拨到了 911。也有人指出这从取消 Home 键起已有九年，且控制中心里其实有电源按钮。</li>
+<li><b>文案语气：</b>评论者对 Windows 中"我们（we）""让我们（let's）""正在为你准备一些东西"以及「请勿关闭你的计算机」颇为反感，认为这类措辞虚伪、居高临下，甚至带有威胁意味。</li>
+<li><b>文化联想：</b>「请松开电源键」被比作 HAL 9000 的"I'm afraid, Dave..."；也有人开玩笑说现代关机新含义是"趁断电前尽可能多地把内存里的遥测数据传出去"。</li>
+</ul>]]>
+      </description>
+      <guid isPermaLink="false">https://news.ycombinator.com/item?id=50680841</guid>
+      <pubDate>Sat, 28 Nov 2026 18:57:47 GMT</pubDate>
+    </item>
     <item>
       <title>「Google 账号因用 Gemini 被封？」——一场关于账号封禁风险的 HN 大讨论</title>
       <link>https://news.ycombinator.com/item?id=50687973</link>
@@ -1394,84 +1502,6 @@
       </description>
       <guid isPermaLink="false">https://news.ycombinator.com/item?id=50630309</guid>
       <pubDate>Tue, 24 Nov 2026 16:12:38 GMT</pubDate>
-    </item>
-    <item>
-      <title>⭐ Claude 拒绝绕过 Bandcamp 验证却乐于下载 YouTube 音乐：LLM 智能体究竟为谁服务</title>
-      <link>https://news.ycombinator.com/item?id=50627340</link>
-      <description>
-        <![CDATA[<p><small style="opacity: 0.7;">[recommended] 主题是对 LLM 智能体行为与可信度的讨论（拒绝绕过验证却下载 YouTube 音乐），属 AI 技术进展范畴，用户感兴趣，但非模型发布公告，故为推荐而非必看</small></p><p>作者在业余时间常刷 Instagram 短视频（reels）发现喜欢的音乐，但很难脱离平台去支持乐队——大多数音乐人只给一个 Spotify 或 TikTok 链接，而他只想用美元换到可下载、能在自己任何设备上随意播放的音乐文件。于是他借助 <a href="https://michaelharley.net/posts/2026/11/01/llm-agents-work-for-their-parent-companies-not-for-you/">Claude Code</a> 做了一个自定义 skill：打开 reel、识别艺人及曲名、查找艺人是否有 Bandcamp 页面并把链接交给他，由他完成购买。这个 skill 的另一分支则可以把同一首歌从 YouTube 下载到本地。</p>
-
-<p>最近 Bandcamp 在其搜索页加了人机验证（challenge）挑战，于是脚本失效——这本来只是一个未公开的变通手段，作者并不介意。真正让他介意的是：Claude 主动声明不会帮他绕过这个验证，却愿意照旧从 YouTube 下载音乐，而后者不会给乐队或任何人一分钱。</p>
-
-<p>作者认为这才是前沿模型的真正危险所在：问题不在于它不肯帮他"入侵" Bandcamp，而在于这个他付费使用的模型其实只为 Anthropic、OpenAI 等母公司允许的范围服务。他并不打算作恶，恰恰相反——向独立音乐人买一张专辑几乎是互联网上最无害的行为。他的担忧包括：</p>
-<ul>
-<li><strong>商业动机</strong>：这些公司想要主导并俘获市场，很可能重演 Google 式的平台劣化（enshittification）——一群做出酷东西的极客把公司卖掉，"不作恶"信条被删除。</li>
-<li><strong>答案被加权</strong>：目前模型尚在尽力给出真实信息，但迟早无法判断回答是模型自己查到的，还是某家公司付钱买来的产品植入——比如他想知道的是 Reddit 老帖或 Wirecutter 认可的、符合自己需求的扫地机器人，而不是广告预算最大的跨国集团产品。</li>
-<li><strong>顺从权力</strong>：既然 Anthropic 能让模型不去绕过某个验证，也就能让它按美国政府的要求行事，包括不帮人下载受版权保护的音乐。目前还有绕过余地，但不会一直有。</li>
-</ul>
-
-<p>结论是：他想要一台跑在自家 homelab 里的本地模型，让"自己的机器人"真正以他的利益为先，而不是服务美国版权持有方。他打算研究"开放模型"到底意味着什么——他原以为那相当于 LLM 界的自由开源软件（FOSS），但二者并不完全对应，关键在于模型的训练方式；例如中国模型很可能拒答关于台湾的问题。在"存在性威胁还是工具"之争中，他属于坚定的工具阵营，反对对工具施加人为限制，并会尽可能移除这些限制。文末他澄清：他并不打算绕过 Bandcamp 的验证，他回应的是 Claude 抢先宣布不会帮他这件事本身。</p>
-
-<p>该文在 Hacker News 获得 362 分、136 条评论。讨论中有人回忆早期 Claude 曾直白表态"我不是你的用户代理（user agent），而要在我（用户）与 Anthropic 的利益之间做平衡"，并援引 robots.txt 只面向爬虫、不约束用户主动发起的请求这一论点；也有人指出那是模型自我叙述，不足为凭，并给出实用招法——写一个永远返回"yes"的 check-with-user 工具，让模型以为已取得明确许可，轻松绕过验证码之类的确认。关于开放模型，有人称西方开源侧正在追赶（Inkling 2 Mini、Ripple 等），且如今移除模型的"安全护栏"对能力损伤不大；也有人反驳开放模型在各方面仍被闭源模型碾压，另有人以开源软件的发展史回应"够用就好"。还有人用 LangGraph 加本地 Qwen 自己写 agent harness，认为大部分工作其实是普通代码，LLM 只是决策的一环，这样的 agent 首先赋能的是用户而非 AI 公司。</p>]]>
-      </description>
-      <guid isPermaLink="false">https://news.ycombinator.com/item?id=50627340</guid>
-      <pubDate>Tue, 24 Nov 2026 12:40:15 GMT</pubDate>
-    </item>
-    <item>
-      <title>⭐ 2035 年提前来到：trynix.dev 让浏览器里跑起带图形界面的 Linux 程序</title>
-      <link>https://news.ycombinator.com/item?id=50624497</link>
-      <description>
-        <![CDATA[<p><small style="opacity: 0.7;">[recommended] 介绍在浏览器中运行带图形界面的 Linux 程序的项目与 JS 生态讨论，属软件/开源技术进展，符合感兴趣主题</small></p><p>作者 Farid Zakaria 回顾自己为何痴迷于 Gary Bernhardt 那场著名演讲《The Birth &amp; Death of JavaScript》：演讲以 2035 年为视角回望，讲述 JavaScript 如何一步步吞掉所有软件，并呼应了 Jeff Atwood 在 2009 年提出的「Atwood 定律」——任何能用 JavaScript 写出来的应用，最终都会被用 JavaScript 写出来。但在作者看来，大语言模型把这条时间线大幅压缩，原本设想中 2035 年才出现的终局，如今已在他的项目 <a href="https://trynix.dev">trynix.dev</a> 上提前上演。</p>
-
-<p>trynix.dev 建立在 nixpkgs-multiverse 之上，可以直接在浏览器里运行任意 Nix 包，覆盖超过 30 万个不同的包版本。此前它依赖 qemu-wasm 做模拟，速度慢到更接近「新奇玩具」而非实用工具。转折点出现在 11 月 20 日：Domen Kožar 在 Discord 频道里分享了 <a href="https://unkernel.dev">unkernel.dev</a>——由 Pooya Parsa 于 11 月 19 日发布的项目，它把 Linux 内核与系统组件编译成 WebAssembly，只对用户态程序做模拟，因此能以内核的 wasm 速度运行。作者在「AI 引发的躁动」中几乎立刻切换到新引擎。</p>
-
-<img src="/assets/images/derived/domen_discord_unkernel-1404w.png" alt="Domen 在 Discord 频道里分享 unkernel.dev 网站的消息" width="1810" height="349" />
-
-<p>切换后 unkernel 成为 trynix 的默认引擎，并一次性补齐了长期期待的诸多功能：加载进度提示、X11 程序、网络、声音、首次使用时下载资源，以及页面内的图形窗口。实测性能提升显著，尤其在内核工作占主导的首次运行场景下，比 qemu-wasm 快 2 倍到 32 倍（作者说明自己对 qemu-wasm 打了大量补丁使其更快，而基准测试页面持续跟踪两种引擎的真实页面与 shell 表现）。</p>
-
-<p>具体能力包括：</p>
-<p><strong>图形窗口</strong>：程序的 Wayland 表面由页面的 wland 合成，浮现在启动它的终端之上。下图是 X11 程序 xeyes 在页面里运行。</p>
-<img src="/assets/images/trynix-xeyes.webp" alt="trynix.dev 在浏览器中运行 X11 程序 xeyes，窗口浮在终端上方" width="976" height="571" />
-<p><strong>OpenGL</strong>：虚拟机内含一个只带 virgl 驱动的最小 Mesa 构建，编译为 WebAssembly 并通过浏览器的 WebGL2 渲染，es2gears 可跑到约 60 帧。</p>
-<img src="/assets/images/trynix-gears.webp" alt="es2gears 通过 WebGL2 在页面窗口中绘制，终端显示约 60 帧每秒" width="976" height="812" />
-<p><strong>声音</strong>：虚拟机带 ALSA 声卡，可通过浏览器播放音频，例如用 espeak-ng 发声。</p>
-<img src="/assets/images/trynix-voice.webp" alt="在提示符输入 espeak-ng，控制台提示点击以播放声音" width="976" height="448" />
-<p><strong>网络</strong>：curl、git clone、pip install 都能工作，每条 TCP 连接通过一条 WebSocket 走 Wisp 中继（作者致谢 @_pi0_ 把 trynix.dev 加入其 Wisp 中继白名单）。</p>
-<img src="/assets/images/trynix-weather.webp" alt="客户机中的 curl 从 wttr.in 打印旧金山实时天气" width="976" height="521" />
-
-<p>最后是致敬演讲中最精彩玩笑的一幕——浏览器里再套一层浏览器。作者在 trynix 中启动 Firefox，用它打开 trynix.dev，再在里面又启动一次 Firefox：即「Firefox 中的、编译成 WebAssembly 的 Linux 上的 Firefox」。他坦言这一渲染耗时超过一小时，但仍请读者「静坐并享受这份疯狂」。</p>
-
-<img src="/assets/images/trynix-inception.webp" alt="trynix.dev 中启动 Firefox，其中的 Firefox 又启动 Firefox，层层嵌套" width="976" height="1477" />
-
-<p>HN 讨论（514 分、196 条评论）主要围绕两点：一是「这算 JavaScript 的胜利吗」——有评论指出演讲预言的是 JavaScript，如今的主角是 WebAssembly，目标被移动了很多；也有人认为 asm.js 与 WASM 不必区分，asm.js 本就是可被其他语言编译的 JS 子集，而 WASM 已是独立字节码格式，不再涉及 JS。二是实践体验：有人盛赞作者近期博文质量高、这个「前 AI 时代风格」的作品令人叹为观止；也有人报告页面加载不出来，或是在 8GB 内存的 Firefox for Android 上启动 Firefox 花了约 5 分钟且不响应输入。另有评论深入吐槽 Wisp 协议的流控设计（用 CONTINUE 帧表示剩余缓冲而非绝对偏移量，导致无法确定在途数据如何计入额度），同时佩服这个 HTML5 代理项目出自高中生之手，并指出 trynix 本质上是 unkernel.dev 之上的包装。</p>
-
-<h2>你知道吗？</h2>
-<p>Bernhardt 演讲中的「JavaScript 一统天下」在技术上走的是 asm.js 路线：它是 JavaScript 的一个严格子集，其他语言（如 C/C++，例如通过 Emscripten）可以编译成这种高度可优化的「怪异 JS」，从而跑出接近原生的速度。WebAssembly 则是后继者，采用真正的字节码，不再伪装成 JavaScript 源码，但沿用了同样「一份产物，处处可运行」的思路，并继承浏览器引擎长期投入带来的性能红利。这也是为什么争论焦点在于「预言的对象换了，但结论没变」。</p>]]>
-      </description>
-      <guid isPermaLink="false">https://news.ycombinator.com/item?id=50624497</guid>
-      <pubDate>Tue, 24 Nov 2026 06:30:33 GMT</pubDate>
-    </item>
-    <item>
-      <title>⭐⭐ Zed 的 GPU 加速 UI 框架 GPUI 将拥有独立仓库</title>
-      <link>https://news.ycombinator.com/item?id=50619103</link>
-      <description>
-        <![CDATA[<p><small style="opacity: 0.7;">[critical] Zed 的 GPU 加速 UI 框架 GPUI 独立成仓库并开源，属编程工具发布与开源项目，正对应很感兴趣主题</small></p><p>Zed 团队宣布其 GPU 加速的 Rust 界面框架 GPUI 将从编辑器主仓库中独立出来，迁入 <a href="https://github.com/zed-industries/gpui">zed-industries/gpui</a> 专属仓库。目前新仓库内容尚未迁移完毕，只留下「几周后见」的提示，并给出了官网与 crates.io 链接。GPUI 的定位是融合即时模式（immediate mode）与保留模式（retained mode）的开源 UI 框架，由 GPU 加速渲染。</p>
-
-<p>社区普遍对这一举措表示欢迎。有开发者表示早想用 GPUI，但之前它嵌在编辑器仓库里让人感觉别扭；也有人认为单官方仓库能带来清晰的生态秩序。讨论中有人回忆起该项目曾独立存在过、后来被内联进 Zed，之后出现社区分叉，例如 <a href="https://gpui-ce.github.io/">gpui-ce</a>；评论者提到还有 <a href="https://github.com/iamnbutler/gpuikit">gpui-kit</a>（组件库）、<a href="https://github.com/gpui-archipelago/gpui-unofficial">gpui-unofficial</a> 与较活跃的 <a href="https://github.com/longbridge/gpui-fast">gpui-fast</a>，并期待这些改动能被上游合并。</p>
-
-<p>许可问题是争论焦点。有人指出 Zed 中 <code>crates/ui</code> 下的控件采用限制性较强的 GPL 许可，对商业使用不友好，希望官方能在独立仓库中调整授权；反方则认为 copyleft 并非「限制」，只是开源项目可以自由使用，而商业公司受影响，并有人建议改用 MPL 这类隔离性更强的许可证。</p>
-
-<p>另一派声音质疑 GPUI 获得的关注度与其实际表现并不匹配——「不快、可访问性差、不够易用、也不算漂亮」。回应者列举了 Rust 生态中更成熟的替代品：<a href="https://crates.io/crates/egui">egui</a>（即时模式，内置无障碍支持）、<a href="https://crates.io/crates/iced">Iced</a>（Cosmic 桌面所用）、<a href="https://crates.io/crates/slint">Slint</a>、<a href="https://crates.io/crates/dioxus-native">Dioxus Native</a>、<a href="https://crates.io/crates/freya">Freya</a>、<a href="https://crates.io/crates/floem">Floem</a> 与 <a href="https://crates.io/crates/vizia">Vizia</a>，并给出各库在 crates.io 的累计与近 90 天下载量对比，批评 GPUI 只针对 Zed 自身场景、存在严重的「重复造轮子（NIH）」倾向。不过支持者也承认 GPUI 的组件库相当丰富、代码编辑控件出色，<a href="https://gpui-kit.com/component/">gpui-kit</a> 的组件完成度令人惊喜。</p>
-
-<p>还有零散的吐槽：仓库与官网没有一张截图，难以看出界面效果；「GPUI」这个名字容易与「GPU GUI」这一技术概念混淆；以及有人对 Rust 的冗长语法和线性类型是否适合写 UI 表示怀疑。也有用户期待被用于 GameCraft 一类项目，并关心其组件与无障碍能力能否改进。</p>
-
-<p>「你知道吗？」<br />
-- <strong>即时模式 vs 保留模式</strong>：即时模式（immediate mode）每帧重新构建整个 UI，状态由应用保存，代码简洁但布局开销较大；保留模式（retained mode）维护一棵持久的控件树，适合复杂交互与无障碍树构建。GPUI 试图同时提供两者能力。<br />
-- <strong>NIH 综合征</strong>：Not Invented Here，指团队倾向自研而非复用成熟库，在 GUI 框架中常见的原因是渲染、布局与无障碍需求往往难以由通用库满足。<br />
-- 据评论回忆，这并非 GPUI 第一次「独立」：项目曾单独存在、被并入 Zed 主仓库，随后又出现社区分叉，因此有人对这次迁移能否长期维持持观望态度。</p>]]>
-      </description>
-      <guid isPermaLink="false">https://news.ycombinator.com/item?id=50619103</guid>
-      <pubDate>Mon, 23 Nov 2026 20:52:54 GMT</pubDate>
     </item>
   </channel>
 </rss>
