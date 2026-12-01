@@ -3,7 +3,102 @@
   <channel>
     <title>GitHub 软件版本更新</title>
     <description>基于个人兴趣筛选的 github-releases 内容</description>
-    <lastBuildDate>Mon, 30 Nov 2026 15:15:35 GMT</lastBuildDate>
+    <lastBuildDate>Tue, 01 Dec 2026 06:45:46 GMT</lastBuildDate>
+    <item>
+      <title>Claude Code v2.1.333：/code-review 支持 REVIEW.md、内置功能插件化，扩展（mod）API 大幅扩充</title>
+      <link>https://github.com/anthropics/claude-code/releases/tag/v2.1.333</link>
+      <description>
+        <![CDATA[<p><small style="opacity: 0.7;">[unknown] 未分级</small></p><h2>重要改动</h2>
+<h3>代码审查与工作流</h3>
+<ul>
+<li><code>/code-review</code> 支持 <code>REVIEW.md</code>：本地审查现在遵循仓库默认分支根目录下的 <code>REVIEW.md</code>。</li>
+<li>Claude 现在可以停止工作流中某一个正在运行的 agent，其余 agent 继续执行。</li>
+</ul>
+
+<h3>内置插件化与 <code>/plugin</code></h3>
+<ul>
+<li>终端进度条、<code>/radio</code>、<code>/stickers</code>、spinner 提示语与动词、示例提示、标签页标题忙碌标记、回合结束语等均改为内置插件，可在 <code>/plugin</code> 中关闭（<code>spinnerTipsOverride</code> 与 <code>spinnerVerbs</code> 仍照常显示）。</li>
+<li><code>/plugin</code> 新增 Built-in 标签页，按组以通俗名称列出内置插件，并标出组织设置强制开启或关闭的项；另有 “Example prompts” 开关可关闭 “Try …” 示例。</li>
+<li><code>/plugin</code> 新增 “Used by” 行，列出调用某个 mod 提供的 noun 的 mod。</li>
+<li><code>claude plugin validate</code> 新增 <code>Runs</code> 列表（插件或市场自身文件声明的命令与服务器），<code>--json</code> 输出中列出 mod 注册的名称，并标记可能注册其他名称的调用；还能列出 <code>ui.key</code> 钩子可能抢占提示框 Enter 键的 mod。</li>
+</ul>
+
+<h3>扩展（mod）API 大规模扩充</h3>
+<ul>
+<li><b>会话读写</b>：新增 <code>$.session.messages({ id })</code> 可读取正在运行会话自上次压缩以来的行（各带句柄），也可读取项目内另一已保存会话；<code>$.session.append</code> 支持 <code>name</code> 与 <code>data</code>，并以 <code>$.session.messages({ name })</code> 回读。</li>
+<li><b>会话控制</b>：新增 <code>$.session.load</code>（在回合间恢复、清空、分叉或回滚对话），以及可被 mod 否决的 <code>session.load</code> 事件（覆盖 <code>/resume</code>、<code>/clear</code>、<code>/branch</code>、<code>/rewind</code>）。</li>
+<li><b>状态与事件</b>：新增 <code>session.state</code> 事件（busy／waiting／idle），<code>$.session.info()</code> 也带 <code>state</code>；新增 <code>session.end</code>（含 <code>unload</code> 原因）；<code>$.state.set</code> 支持 <code>lasts: "transcript"</code>，值在恢复、分叉、回滚和压缩后仍保留；<code>plugin: "engine"</code> 下新增只读状态（权限模式与规则、MCP 服务器、终端焦点、已加载插件）。</li>
+<li><b>UI 渲染</b>：新增 <code>ui.render</code> 事件与 <code>$.ui.render</code>（可被其他 mod 包装、改写样式或替换的组件）、<code>Placeholder</code> 渲染位（设置空提示框的暗色示例行）、<code>Ask</code> 渲染位（在工具权限提示上方绘图解释，<code>AskUserQuestion</code> 渲染属性带 <code>tool_use_id</code>）、<code>CommandRow</code>（绘制斜杠菜单标签）。</li>
+<li><b>输入与通知</b>：新增 <code>ui.key</code> 事件，钩子可放行或接管提示框、面板或提示上方按下的按键，或替换为编辑／移动操作；mod 按钮热键支持 “/”、“?” 等标点；<code>$.ui.toast</code> 新增 <code>place</code>、<code>key</code>、<code>priority</code>；<code>$.ui.open</code> 新增 <code>wait</code>，在面板关闭时以 <code>$.ui.close</code> 传入的值 resolve。</li>
+<li><b>文件与存储</b>：新增 <code>$.fs.remove</code>、<code>$.fs.rename</code>、<code>$.fs.copy</code> 与字节写入；<code>$.fs.stat</code> 返回 <code>version</code>，<code>$.fs.write</code>／<code>$.fs.remove</code> 支持 <code>ifVersion</code> 比较并写入；<code>$.store</code> 同样支持 compare-and-set。</li>
+<li><b>网络与模型</b>：新增 <code>$.http.stream</code>（边到边读响应体）、<code>$.http.fetch</code> 支持 <code>{ base64 }</code> 请求体、<code>timeoutMs</code>（最长 10 分钟）与 <code>redirect: "manual"</code>；新增 <code>$.model.stream</code>，<code>$.model.complete</code> 支持 <code>schema</code> 与 <code>thinking</code>，结果会标明作答模型。</li>
+<li><b>工具与进程</b>：<code>$.tool.register</code> 支持只读、并发安全、破坏性、执行代码、搜索提示、何时使用、显示标题等特性；<code>tool.run</code> 返回值新增 <code>content</code> 与 <code>isEnd</code>；<code>$.command.register</code>／<code>$.tool.register</code>／<code>$.agent.register</code> 的返回值新增 <code>dispose()</code>；<code>$.process</code> 新增 <code>terminal</code> 与 <code>sandbox</code> 选项；<code>$.session.waitUntil</code> 让 <code>claude -p</code> 与 SDK 在退出时最多等待 30 秒。</li>
+<li><b>可观测性</b>：任何 mod 都可把自己的记录以 <code>claude_code.plugin_event</code> 发送到 OpenTelemetry 收集器；<code>$.session.usage()</code> 与 <code>session.measure</code> 新增 <code>promptCache</code>（缓存是否热、何时过期、上次未命中的原因）。</li>
+<li>mod 的 noun 支持流式方法（写成 <code>async function*</code>）；noun 事件的 <code>next.origin</code> 新增 <code>agentId</code> 与 <code>tool_use_id</code>；<code>next.origin</code> 还新增 <code>pluginId</code>（适用时含 <code>isOfficial</code>）。</li>
+</ul>
+
+<h3>其他行为变更（可能影响兼容性）</h3>
+<ul>
+<li><code>--allowedTools</code> 与 <code>--tools</code> 对某些以多个值给出的列表会直接阻止启动；需放在单个值中，如 <code>--allowedTools "Read,Edit,Write"</code>。</li>
+<li><code>next.origin</code> 新增字段会使精确比较该对象的 mod 测试失败。</li>
+<li><code>/compact</code> 的打印输出改为通过 door <code>compaction</code> 进入 <code>session.append</code>，原本按 door <code>command</code> 匹配 <code>/compact</code> 输出的 mod 会失效。</li>
+<li>压缩后不再自动重新附加已上传文件、下载内容与保存的工具结果，Claude 需要时可再次读取。</li>
+<li>SDK 会话在宿主消失且无子 agent 运行时结束后台命令、监控与唤醒；可用 <code>CLAUDE_CODE_PRINT_BG_WAIT_CEILING_MS=0</code> 退出该行为，stream-json 增加 <code>keep_alive</code> 行。</li>
+<li>Code Mode 现在可在开启 OpenTelemetry 追踪的会话中使用，其代码发起的每次工具调用各带独立 span。</li>
+<li><code>prompt.attachment</code> 钩子的结果在恢复会话时复用，除非有新 mod 挂钩或调用 <code>$.ui.invalidate('prompt.attachment')</code>。</li>
+</ul>
+
+<h2>其他改动</h2>
+<h3>稳定性与性能修复</h3>
+<ul>
+<li>修复 <code>claude -p</code> 在 macOS／Linux 上读取端滞后时丢失成功运行末尾的管道输出；现在最多等待 30 秒并在仍有未读内容时警告。</li>
+<li>修复 <code>git status</code> 极慢或停顿时首个提示、子 agent 与 <code>-p</code> 等待长达 10 分钟的问题，Claude 现在 30 秒后继续。</li>
+<li>修复读取大文件、大型 MCP 结果、<code>@</code> 提及与 <code>/context</code> 在令牌计数请求无响应时挂起 10 分钟以上。</li>
+<li>修复 Linux 上构建等命令反复创建删除大量文件时内存增长数 GB、CPU 持续 100% 的问题；同时修复文件监视在无法查看文件、启动后新建文件夹或繁忙文件夹缺失路径时的高 CPU 占用与 Linux 终端卡死。</li>
+<li>修复开启 OpenTelemetry 内容日志（尤其收集器慢或宕机）、hook／MCP／语言服务器持续输出大量内容、工作流脚本紧循环写日志时的内存无限增长。</li>
+<li>修复语言服务器在空闲或长命令期间重复发布诊断导致的内存增长与下一回合冻结；以及编辑产生数千条 IDE 诊断后 Ctrl+O 打开记录时冻结和高内存占用。</li>
+<li>修复同时读取多张超大图片时的高内存占用，以及长会话、加载 mod、<code>/usage</code> 的内存占用。</li>
+<li>修复 <code>/model</code> 与 SDK 在 API 首次返回 “overloaded” 时切换失败（模型检查现最多重试 2.5 秒）。</li>
+<li>修复多个插件市场同时下载导致添加／更新失败或市场不完整；修复 <code>/reload-plugins</code> 等在新机器首个会话只安装一个可选依赖。</li>
+<li>修复插件语言服务器启动即退出或长时间静默导致回合计挂（退出立即失败，静默默认 60 秒放弃）；修复 <code>asyncRewake</code> 钩子连续快速以退出码 2 退出造成的无限唤醒循环（现连续 8 次后停止，可用 <code>CLAUDE_CODE_STOP_HOOK_BLOCK_CAP</code> 调整）。</li>
+<li>修复全屏模式无提示退出、终端滚动历史丢行、全屏下大量长工具结果同时折叠导致崩溃、长会话提示历史丢失大量输入等问题。</li>
+<li>修复语音听写问题（未启动、误发送、丢词、屏幕阅读器模式下持续重绘），以及 <code>!</code> 模式下点按／自动提交听写把文字当即作为 shell 命令执行。</li>
+<li>修复 Ctrl+R 历史搜索遗漏分解重音、假名或韩文字符，Ctrl+X 切换到隐藏面板，以及 <code>$BROWSER</code> 程序被强行关闭等问题。</li>
+<li>修复 macOS 与 Linux 上退出后启动文件中的 shell 残留占用整个 CPU 核心；修复空闲后台会话被已完成任务唤醒后永不回收、进程驻留数天。</li>
+<li>修复 <code>claude remote-control</code> 的崩溃、状态块每秒重复写入日志、消息进出时不显示内容等问题。</li>
+<li>改进了大 git 仓库中 Bash 编辑 diff 的等待策略（8 次无快速成功后本会话停止尝试）、超大 diff 的显示性能、文件 diff 计算速度，以及工具调用期间的输入响应速度。</li>
+</ul>
+
+<h3>功能细节与体验改进</h3>
+<ul>
+<li>新增 <code>CLAUDE_CODE_DISABLE_POWERSHELL_PARSER_OVERLAP=1</code>，在旧解析器重试前将其停止，避免两者并行。</li>
+<li>持有自其他会话的消息超时未应答时新增提示；自托管 runner 上被新进程恢复的子 agent 会收到一次性提示，说明此前未推送的文件改动可能已丢失。</li>
+<li>网关：用户达到消费上限的 429 响应新增 <code>error.details.error_code: spend_limit_reached</code>。</li>
+<li>为 mod 新增 <code>consent</code>、<code>next.origin.isByPerson</code> 与 <code>$.prompt.submit</code> 的 <code>wait: false</code>；<code>$.session.authorize()</code> 的句柄在 claude.ai 登录刷新后仍有效；<code>ui.offer</code> 可拒绝 “Your issue has been closed” 通知。</li>
+<li>Artifact 工具资源上传上限从 20 MiB 提升到 32 MiB。</li>
+<li>改进 macOS 沙箱启动被拒（<code>sandbox_apply: Operation not permitted</code>）时的错误说明，指出可能的另一个沙箱；Amazon Bedrock “model identifier is invalid” 错误会说明无法确认区域前缀及修复方式。</li>
+<li>改进后台会话启动失败的提示：<code>daemon.log</code> 显示错误开头，macOS 文件夹被拒时指向“隐私与安全性”。</li>
+<li>修复队列消息在按 Esc 中断工具时丢失工具结果、<code>/rewind</code> 误删已恢复的文件、远程会话重启后已停止的回复再次运行、<code>CLAUDE_CODE_RESUME_INTERRUPTED_TURN</code> 发出无人要求的请求等问题。</li>
+<li>修复处理 API 因尺寸拒绝图片时只移除被点名的图片，且后续回合保持移除；修复大量 “Always allow” 规则无法写入设置文件时未通知桌面应用等 SDK 宿主。</li>
+<li>修复钩子与 shell 命令收到主对话 effort 级别、同名 MCP 服务器工具描述串号、<code>FileChanged</code> 钩子仅对一个文件触发、删除大量关联任务后任务复活等问题。</li>
+<li><code>/autofix-pr</code> 提示改为“归档”而非“停止”会话；<code>/team-onboarding</code> 仅在 claude.ai 登录会话中提供团队共享。</li>
+<li>修复 code block 之后仍有内容时 mod 的 <code>CodeBlock</code> 绘制丢失，以及 mod 在 100ms 内（提示文本 16ms）绘制应答时的闪烁；修复 mod 的 <code>$.agent.spawn</code> 忽略 <code>cwd</code>。</li>
+<li>改进加载 mod 时的启动速度、类型检查速度，未匹配的钩子不再拖慢无关的调用、行和请求；改进加载 mod 及大量会话下 <code>/usage</code> 的内存占用。</li>
+</ul>
+
+<h3>VS Code 扩展</h3>
+<ul>
+<li>新增 <code>claudeCode.newLook</code> 设置以尝试新面板外观（重新加载后生效）；回退模型作答时在对话中提示；Claude 覆盖编辑器无法显示的文件时在 diff 标签与权限提示中提示。</li>
+<li>其他会话的待处理消息新增 Deny、Deliver、Always deliver 按钮；MCP 服务器请求面板无法显示的输入时给出提示（此前静默拒绝）；网关拒绝会话时错误中新增登录链接。</li>
+<li>大幅改进屏幕阅读器支持（权限卡片、会话列表、附件、插件、agent 地图、对话框与菜单均具备名称、标题与播报）；修复 Orca 屏幕阅读器对超过 1000 字符的回复与错误保持静默。</li>
+<li>修复大量交互问题：点击对话框旁丢失已输入文本、Select All／Copy 复制不到内容、Option+Enter 直接发送而不换行、重复点击误操作（卸载第二个插件、禁用 MCP 服务器等）、大编辑时面板冻结约 5 秒、面板与菜单被裁切、模型按钮残留旧模型、书签在回滚或分叉时丢失等。</li>
+<li>性能：斜杠命令过滤、打开与搜索 Manage plugins、长对话中插件重绘、含数学公式的长对话复制均更快；会话在 git 仓库中重新打开响应更快，多对话下输入与选择保持流畅。</li>
+<li>修复 <code>/focus</code> 报不可用、<code>/plugin</code> 误执行 <code>/plugin-authoring</code> 技能、云会话在 VS Code 中把早先的 API 错误当作自身回复重复等问题；云端会话列表中 Remote Control 会话增加标签，打开失败会说明原因并链接 claude.ai。</li>
+</ul>]]>
+      </description>
+      <guid isPermaLink="false">https://github.com/anthropics/claude-code/releases/tag/v2.1.333</guid>
+      <pubDate>Mon, 30 Nov 2026 22:30:49 GMT</pubDate>
+    </item>
     <item>
       <title>fx 39.1.0 发布：新增 TOML 支持、过滤快捷语法与交互模式删除操作</title>
       <link>https://github.com/antonmedv/fx/releases/tag/39.1.0</link>
@@ -1684,20 +1779,6 @@
       </description>
       <guid isPermaLink="false">https://github.com/anthropics/claude-code/releases/tag/v2.1.325</guid>
       <pubDate>Fri, 13 Nov 2026 20:40:01 GMT</pubDate>
-    </item>
-    <item>
-      <title>fd v10.4.2 发布：修复 --ignore-contain 引起的性能退化</title>
-      <link>https://github.com/sharkdp/fd/releases/tag/v10.4.2</link>
-      <description>
-        <![CDATA[<p><small style="opacity: 0.7;">[unknown] 未分级</small></p><p><code>fd</code> 发布 v10.4.2 版本，这是一个仅包含问题修复的小版本更新。</p>
-<h3>问题修复</h3>
-<ul>
-<li>修复了由 <code>--ignore-contain</code> 选项引入的性能退化问题，详情见 <a href="https://github.com/sharkdp/fd/issues/1913">#1913</a> 与 <a href="https://github.com/sharkdp/fd/pull/1914">#1914</a>。</li>
-</ul>
-<p>本次更新没有新增功能或其他改动，建议使用 <code>--ignore-contain</code> 的用户升级以获得正常的搜索性能。</p>]]>
-      </description>
-      <guid isPermaLink="false">https://github.com/sharkdp/fd/releases/tag/v10.4.2</guid>
-      <pubDate>Tue, 10 Mar 2026 07:33:26 GMT</pubDate>
     </item>
   </channel>
 </rss>
