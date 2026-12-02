@@ -3,7 +3,139 @@
   <channel>
     <title>GitHub 软件版本更新</title>
     <description>基于个人兴趣筛选的 github-releases 内容</description>
-    <lastBuildDate>Tue, 01 Dec 2026 06:45:46 GMT</lastBuildDate>
+    <lastBuildDate>Wed, 02 Dec 2026 04:21:07 GMT</lastBuildDate>
+    <item>
+      <title>OpenAI Codex 0.173.0：自定义状态栏支持对齐布局，终端 Markdown 渲染能力增强</title>
+      <link>https://github.com/openai/codex/releases/tag/rust-v0.173.0</link>
+      <description>
+        <![CDATA[<p><small style="opacity: 0.7;">[unknown] 未分级</small></p><p>OpenAI Codex 发布 0.173.0 版本，主要围绕终端界面（TUI）的显示能力、MCP 连接复用与钩子（Hook）控制做了改进。</p>
+
+<h3>重要改动</h3>
+<ul>
+<li><strong>自定义状态栏支持对齐</strong>：状态栏的每一行条目现在可以选择左对齐、居中、右对齐，或均匀分散到整个终端宽度，并可为每行附加说明文字。</li>
+<li><strong>终端 Markdown 渲染增强</strong>：Mermaid 流程图的箭头标签支持多行文本；展示公式中的带标签下花括号（underbrace）和单字符上的 <code>\widetilde</code> 也能正确渲染。</li>
+<li><strong>MCP 连接默认共享</strong>：Codex 默认复用 MCP 连接，同时兼容要求首个请求必须是 <code>initialize</code> 的旧版本地服务器。</li>
+<li><strong>钩子可阻断工具执行</strong>：同步命令钩子和 MCP 工具钩子可设置 <code>onFailure = "block"</code>，当 <code>PreToolUse</code> 检查失败时，对应工具将不会被执行。</li>
+<li><strong>管理员可关闭守护进程更新</strong>：在受管 <code>requirements.toml</code> 或本地 MDM 策略中设置 <code>features.daemon_updates = false</code>，即可同时阻止计划更新与手动更新。</li>
+<li><strong>OAuth 端点自动发现</strong>：未显式配置 <code>config_server.oauth</code> 时，Codex 会自动发现配置服务器公布的 OAuth 端点。</li>
+</ul>
+
+<h3>其他改动</h3>
+<ul>
+<li><strong>界面与交互修复</strong>：打开的侧边栏文件预览会在磁盘文件变化时刷新（即使编辑器以替换文件的方式保存）；粘贴图片路径会生成私有副本，原文件移动或删除也不影响附件发送；Agents 概览会在其他客户端修改后刷新 Cloud 线程的名称、状态与未读标记；任务提及选择器改为按显示的标题做模糊匹配，并保留最近线程；重连时重置 TUI 的线程切换状态；只有一条警告时隐藏警告导航提示。</li>
+<li><strong>策略与配置生效</strong>：运行中的线程在重新加载配置、登录或登出后会采用更新后的审批要求与 Guardian 策略；Guardian 保留限制持久化到线程设置，并对助手消息生效。</li>
+<li><strong>错误反馈与稳定性</strong>：WebSocket 请求被服务器拒绝时可报告原因（含请求过大），即使上传卡住或失败也能读回响应；exec-server 连接与执行器发现（Discovery V2）失败会带退避重试，远程启动阶段预热能力发现并强制失效后重扫；修复 app-server 在队列满时关闭挂起、并发 exec 更新时进程状态丢失等问题。</li>
+<li><strong>性能与工程</strong>：npm 发布包改用 libdeflate 压缩，安装/更新下载体积更小；TUI Markdown 样式构建复用单一语法高亮器，减少工具 schema 与目录准备时的内存分配；列出线程时降低 rollout 扫描开销；为子代理生命周期、工具调用结果等补充 OpenTelemetry 跟踪；Bazel 升级至 9.3.3。</li>
+<li><strong>文档</strong>：TUI 风格指南新增快捷键与动作配对展示方式，例如 <code>esc close</code> 这类提示的写法。</li>
+</ul>
+
+<p>完整更新日志见 <a href="https://github.com/openai/codex/compare/rust-v0.172.0...rust-v0.173.0">版本对比</a>。</p>]]>
+      </description>
+      <guid isPermaLink="false">https://github.com/openai/codex/releases/tag/rust-v0.173.0</guid>
+      <pubDate>Wed, 02 Dec 2026 02:16:28 GMT</pubDate>
+    </item>
+    <item>
+      <title>Claude Code v2.1.334：/model 搜索框、自动压缩窗口设置、VSCode 新外观大批改进</title>
+      <link>https://github.com/anthropics/claude-code/releases/tag/v2.1.334</link>
+      <description>
+        <![CDATA[<p><small style="opacity: 0.7;">[unknown] 未分级</small></p>&lt;p&gt;Claude Code 发布 v2.1.334，改动条目数量庞大，覆盖 CLI、VS Code 扩展、Web 端（Claude Code on the web）、Remote Control 与 Slack 集成等。以下按模块归纳重要改动，随后列出其余修复与优化（已略去 Windows 平台专属改动）。&lt;/p&gt;
+
+&lt;h3&gt;核心功能与新特性&lt;/h3&gt;
+&lt;ul&gt;
+<li&gt;当模型列表超过 25 个时，&lt;code&gt;/model&lt;/code&gt; 新增搜索框，支持按模型名称和模型 ID 匹配；按 &lt;code&gt;↓&lt;/code&gt; 后可用 &lt;code&gt;s&lt;/code&gt; 与数字键快速选择。&lt;/li&gt;
+&lt;li&gt;&lt;code&gt;/config&lt;/code&gt; 新增 Auto-compact window 行，可直接查看和修改 &lt;code&gt;/autocompact&lt;/code&gt; 所设的窗口大小；自动压缩的「按模型自动」取值调整为接近 400K（适用于多数 1M 上下文模型），&lt;code&gt;-p&lt;/code&gt; 与 SDK 运行同样生效（灰度推送中，在第三方提供商或关闭遥测时已开启）。&lt;/li&gt;
+&lt;li&gt;&lt;code&gt;/code-review&lt;/code&gt; 支持文件夹级 &lt;code&gt;REVIEW.md&lt;/code&gt;：本地评审也会遵循提交变更所在上层文件夹中的 REVIEW.md。&lt;/li&gt;
+&lt;li&gt;插件面板扩展能力：新增 &lt;code&gt;placement: "full"&lt;/code&gt; 与 &lt;code&gt;Client&lt;/code&gt; 的 &lt;code&gt;autoFocus&lt;/code&gt;，插件面板可在全屏模式下占满终端（按 Esc 退出），并从一开始就接收按键。&lt;/li&gt;
+&lt;li&gt;模型计价新增 &lt;code&gt;cacheWrite5m&lt;/code&gt;、&lt;code&gt;cacheWrite1h&lt;/code&gt;（以及 Haiku 5.5 的 &lt;code&gt;longPrompt&lt;/code&gt;），gateway 的 &lt;code&gt;pricing.overrides&lt;/code&gt; 同步支持对应的下划线命名键，旧键仍然有效。&lt;/li&gt;
+&lt;li&gt;gateway：新增 &lt;code&gt;claude gateway --config &amp;lt;file&amp;gt; --check config&lt;/code&gt;，可在不启动服务的情况下校验配置文件；启动时若托管策略配置有误，会在连接 Postgres 之前报错，并会在托管 MCP 服务器含 &lt;code&gt;${...}&lt;/code&gt; 占位符时给出启动警告。&lt;/li&gt;
+&lt;li&gt;自托管 runner：orchestrator 新增 &lt;code&gt;--health-host 127.0.0.1&lt;/code&gt;，用于其健康检查与指标页面。&lt;/li&gt;
+&lt;li&gt;托管 &lt;code&gt;PostToolUse&lt;/code&gt; 钩子：当工具无法接受改写时，Claude 会收到明确的错误提示；返回工具自身的输出结构即可保留改写。&lt;/li&gt;
+&lt;li&gt;Grep 在部分会话中应用更少的忽略文件，因此能显示此前被隐藏的文件。&lt;/li&gt;
+&lt;/ul&gt;
+
+&lt;h3&gt;重要修复&lt;/h3&gt;
+&lt;ul&gt;
+&lt;li&gt;在不接受关闭 thinking 的模型上，关闭 thinking 的请求此前会失败；现在会去掉该设置重新发送，模型在这些请求上可能进行思考。&lt;/li&gt;
+&lt;li&gt;修复 mTLS 客户端证书会话在一次临时 HTTP 400 证书错误后，转而使用磁盘上已过期或不可用的证书文件。&lt;/li&gt;
+&lt;li&gt;修复 Claude 切换到另一个仓库后 worktree 从错误分支或本地 HEAD 启动的问题，以及某些默认分支不是 &lt;code&gt;main&lt;/code&gt; 的裸仓库中 &lt;code&gt;--worktree&lt;/code&gt; 的问题；恢复未变更的 worktree 时不再丢弃只存在于该分支的未推送提交。&lt;/li&gt;
+&lt;li&gt;修复插件 SessionStart 钩子在插件加载晚于会话开始时被跳过的问题，以及新机器上第二次启动时通过 &lt;code&gt;--settings&lt;/code&gt; 或用户设置启用的插件不加载的问题。&lt;/li&gt;
+&lt;li&gt;修复在被重写 API 错误的网关后面卡住的会话：未知的 400/422 会先静默重发，再在不带 thinking 的情况下重发；可用 &lt;code&gt;CLAUDE_CODE_DISABLE_REPLAYED_THINKING_PROBE=1&lt;/code&gt; 关闭该行为。&lt;/li&gt;
+&lt;li&gt;修复响应在输出任何文本前就触及输出 token 上限后触发的不必要自动压缩，或误报「Prompt is too long」。&lt;/li&gt;
+&lt;li&gt;修复会话中出现无法显示的消息时 Claude Code 直接退出的问题，现在改为显示占位符。&lt;/li&gt;
+&lt;li&gt;修复 Code Mode 的多项问题：工具调用被画成空行并隐藏脚本错误、脚本工具调用被计入上下文导致过早压缩、检查脚本 &lt;code&gt;rm&lt;/code&gt; 大量文件时终端冻结、2.1.333 中运行超过 10 分钟的子代理报「Agent stalled」等。&lt;/li&gt;
+&lt;li&gt;修复 MCP 服务器要求零重试延迟并持续关闭事件流时的高 CPU 占用，以及每次断连重连后内存增长。&lt;/li&gt;
+&lt;li&gt;修复同一回复中的多次 Skill 调用每次都重发代理列表与 MCP 服务器指令的问题。&lt;/li&gt;
+&lt;li&gt;修复 Vim 模式的一系列行为偏差（如 &lt;code&gt;b&lt;/code&gt; 跳过空行、&lt;code&gt;db&lt;/code&gt; 合并行、&lt;code&gt;dF&lt;/code&gt; 多删一个字符等），以及 &lt;code&gt;p&lt;/code&gt;、&lt;code&gt;x&lt;/code&gt;、&lt;code&gt;s&lt;/code&gt;、&lt;code&gt;r&lt;/code&gt;、可视模式编辑破坏图片或粘贴文本占位符、导致其内容从提示词中丢失的问题。&lt;/li&gt;
+&lt;li&gt;修复渲染细节：单元格含制表符、表意空格或不换行空格时 Markdown 表格边框错位；MCP 工具结果键含宽字符时错位；以全角空格开头的折行提示光标偏移一个字符；命令输出中的颜色丢失等。&lt;/li&gt;
+&lt;li&gt;修复文件开头的 UTF-8 BOM 导致误读，涉及 &lt;code&gt;/team-onboarding&lt;/code&gt; 的 &lt;code&gt;.mcp.json&lt;/code&gt;、自定义主题、插件的 &lt;code&gt;.lsp.json&lt;/code&gt; 和 gateway 托管设置。&lt;/li&gt;
+&lt;li&gt;其他 CLI 修复：&lt;code&gt;/context&lt;/code&gt; 在关闭自动压缩时把压缩缓冲区画成已用空间；&lt;code&gt;/stats&lt;/code&gt; 在夏令时跳过午夜的当天缺失数据；&lt;code&gt;/memory&lt;/code&gt; 在设置 &lt;code&gt;CLAUDE_CONFIG_DIR&lt;/code&gt; 时仍显示 &lt;code&gt;~/.claude/CLAUDE.md&lt;/code&gt;；&lt;code&gt;/add-dir&lt;/code&gt; 路径建议显示旧文本结果；&lt;code&gt;/export&lt;/code&gt; 在子代理运行后无法结束；&lt;code&gt;/resume&lt;/code&gt; 在折叠并重新展开分组后重命名或预览错误会话；Linux 主机未安装 &lt;code&gt;ps&lt;/code&gt; 时 &lt;code&gt;/ide&lt;/code&gt; 和自动连接找不到编辑器。&lt;/li&gt;
+&lt;li&gt;修复 Bash 在 &lt;code&gt;LC_ALL=C grep&lt;/code&gt; 等带变量前缀的 grep/rg/diff/git diff 无匹配时误报失败，以及用户自定义 shell 别名 &lt;code&gt;hash&lt;/code&gt;、&lt;code&gt;typeset&lt;/code&gt; 在每个 Bash 命令中执行的问题。&lt;/li&gt;
+&lt;li&gt;计算机使用权限面板：现在每授予一项权限就立即更新，显示终端名称，并且只为「辅助功能」打开一个窗口。&lt;/li&gt;
+&lt;/ul&gt;
+
+&lt;h3&gt;VS Code 扩展&lt;/h3&gt;
+&lt;ul&gt;
+&lt;li&gt;新外观新增：排队消息支持 Remove、Edit 与 Send now；服务端错误、过载或断连导致的失败回复下方有 Try again 按钮；回复中选中的文本可 Quote 或作为 Side question 提问（按钮、右键菜单与命令面板均可）；向上滚动后有跳回对话底部的按钮。&lt;/li&gt;
+&lt;li&gt;新外观新增：聊天气泡头部显示变更行数，并提供「Review Session Changes」命令，把一次会话中被 Claude 编辑的文件汇总到一个 diff 标签页。&lt;/li&gt;
+&lt;li&gt;新外观新增：回复中支持 Mermaid 图表，可查看源码或在新编辑器标签页打开；每个定时任务轮次开头有显示时间与提示词的方框；命令菜单新增「Turn off new look…」。&lt;/li&gt;
+&lt;li&gt;新增 &lt;code&gt;Ctrl+Shift+Enter&lt;/code&gt;（macOS 为 &lt;code&gt;Cmd+Shift+Enter&lt;/code&gt;）触发权限提示中的「allow more」，并让被忽略按键的提示更快被 VoiceOver 读出。&lt;/li&gt;
+&lt;li&gt;会话历史按钮上新增圆点与「Needs input」标签，提示你切走后正在等待输入的会话。&lt;/li>
+&lt;li&gt;改进新外观的可读性与工具行显示：&lt;code&gt;/&lt;/code&gt; 菜单显示命令用途、链接显示目标地址、工具行中的 JSON 记录显示为表格、计划显示标题、&lt;code&gt;git diff&lt;/code&gt; 换行显示变更行；失败信息改为明确说明原因，未执行的步骤也会标注。&lt;/li&gt;
+&lt;li&gt;改进工作进度行（显示耗时与「正在思考」「正在启动」「Stop 钩子较慢」「服务器过载或无响应」等状态）与代理视图（显示代理名称、最新步骤、完成后的报告）。&lt;/li&gt;
+&lt;li&gt;性能改进：加快打开含超长轮次的会话、渲染含大量代码块/表格/公式的回复、在深色主题下复制长对话；并改善 SSH、WSL、容器等远程窗口中长对话的加载速度。&lt;/li&gt;
+&lt;li&gt;分组会话上限从每项目 1,000 提升到 10,000，并在超出时给出提示；当 Claude 独占一个宽度 ≥ 800px 的本地窗口时，diff 改为在对话旁打开，不再遮挡请求。&lt;/li&gt;
+&lt;li&gt;术语统一：菜单、对话框和通知中用「session」取代「conversation」「chat」，「New Conversation」命令更名为「New Session」。&lt;/li&gt;
+&lt;li&gt;修复新外观下的多项显示问题：短面板和宽标签页中插件栏与图片被截断、聊天在插件行下方跳动、长对话打开时显示空白、diff 首次打开为空白或二次点击即关闭、部分主题下删除行过淡、通过 &lt;code&gt;head&lt;/code&gt;、&lt;code&gt;tail&lt;/code&gt; 管道处理的失败测试/构建被显示为通过等。&lt;/li&gt;
+&lt;li&gt;修复回复与计划中的 Windows 路径丢失 &lt;code&gt;.claude&lt;/code&gt;、&lt;code&gt;__tests__&lt;/code&gt; 等目录前的反斜杠；修复使用 &lt;code&gt;chat.editor.fontSize&lt;/code&gt; 为 12 或 14 时被忽略。&lt;/li&gt;
+&lt;li&gt;其他修复：从会话列表打开的聊天中，编辑与写入权限卡新增「Open diff」链接；被暂停回复的「Edit prompt and retry」不再覆盖输入框文本；分叉或回退会话后提示词中不再出现原始 &lt;code&gt;&amp;lt;pasted_content&amp;gt;&lt;/code&gt; 标签；窗口重载后会话列表不再关闭。&lt;/li&gt;
+&lt;/ul&gt;
+
+&lt;h3&gt;Claude Code on the web&lt;/h3&gt;
+&lt;ul&gt;
+&lt;li&gt;新增 Git providers 设置（默认关闭），允许 Team 与 Enterprise Owner 限制可关联到组织的 GitHub 组织与个人账户。&lt;/li&gt;
+&lt;li&gt;新建定时任务对话框的频率菜单新增 One-time 与 Custom，云端任务可只运行一次或按 cron 计划运行；定时任务状态列表可显示上次运行失败、未运行或需要输入，History 可说明失败原因。&lt;/li&gt;
+&lt;li&gt;云端会话中的 Rewind 现在会先确认（云会话没有撤销），并提供「不再显示」选项；重新生成或删除定时任务的 API token 前也会确认。&lt;/li&gt;
+&lt;li&gt;自托管环境的 &lt;code&gt;/status&lt;/code&gt; 中显示环境与机器名称、ID，并带复制按钮；管理详情中当部分 runner 版本过低不支持某模型时会给出警告，并注明最低版本要求。&lt;/li&gt;
+&lt;li&gt;改进多仓库会话：Changes 面板会标明仓库并可切换，diff 评论通常能指明所属仓库。&lt;/li&gt;
+&lt;li&gt;修复环境变量值含未加引号的 &lt;code&gt;#&lt;/code&gt;（如 &lt;code&gt;COLOR=#fff&lt;/code&gt;）时保存后被静默截断：现在会中止保存并提示需修改的行。&lt;/li&gt;
+&lt;li&gt;修复新建云会话有时未使用在第一句话输入之后保存的环境变量或初始化脚本；修复定时任务在已保存的 GitHub token 正好过期时跳过某次运行（现在会先续期并复查）。&lt;/li&gt;
+&lt;li&gt;修复使用网络密钥的 API 调用在响应超过 30 秒时返回 502，现在最多等待 5 分钟。&lt;/li&gt;
+&lt;li&gt;修复 Files 面板在云会话搜索超时时显示「No matching files」，现在会说明搜索失败并提供 Try again。&lt;/li&gt;
+&lt;li&gt;修复归档标签页有时只显示刚归档的会话、浏览器返回按钮在删除定时任务后指向 404 页面、以及定时任务对话框未保存内容被返回按钮丢弃。&lt;/li&gt;
+&lt;li&gt;改进打开未运行云会话中的文件（点击聊天文件链接或 Changes 面板「Open file」可先启动会话再打开文件）、Allowed domains 输入框自动增高，以及管理员设置中按 Anthropic 托管 / 自托管分组的默认环境列表。&lt;/li&gt;
+&lt;/ul&gt;
+
+&lt;h3&gt;Remote Control、Claude Tag 与 Code Review&lt;/h3&gt;
+&lt;ul&gt;
+&lt;li&gt;Remote Control：修复在 &lt;code&gt;claude remote-control&lt;/code&gt; 会话中对等待消息按 Send now 会终止后台子代理（v2.1.321 起，现在会继续运行）；修复没有任务运行时 Stop 按钮仍出现、Changes 面板中部分文件打不开或打开错误文件、默认分支不是 main 的会话被与 main 比较而虚报变更等问题；从菜单归档正在运行且已连接的会话现在会先询问。&lt;/li&gt;
+&lt;li&gt;Claude Tag（Slack）：管理设置新增 Connected apps 区域展示 Slack 连接；支持把访问包设置复制到其他工作区/频道；修复花费限额输入框丢弃逗号（62,50 变 6250，现在会报错且无法保存）、在 Slack 线程中按下 Stop 误停频道内其他工作等问题。&lt;/li&gt;
+&lt;li&gt;Code Review：修复「Add a repository」对话框在仓库 GitHub 名称含大写字母时允许重复添加（现在会检查并置灰）；仓库表格会显示通过 GitHub 组织评审的仓库的评审级别，并默认打开到你添加的仓库。&lt;/li&gt;
+&lt;/ul&gt;
+
+&lt;h3&gt;其他修复与优化&lt;/h3&gt;
+&lt;ul&gt;
+&lt;li&gt;自托管 runner：默认每次调用 60 秒后结束，修复 runner 或 orchestrator 因永不返回的调用而永久挂起，以及已停止的 runner 仍存活的问题。&lt;/li&gt;
+&lt;li&gt;gateway 日志改进：Postgres 或上游不可用时减少告警，客户端在回复开始前断连时不再记录日志；部分被拒请求的审计行补上模型信息。&lt;/li&gt;
+&lt;li&gt;修复配置变更在 Claude Code 刚开始监听时恰好被替换而未被察觉；修复设置文件被替换后到的 &lt;code&gt;CwdChanged&lt;/code&gt;、&lt;code&gt;FileChanged&lt;/code&gt; 钩子行为异常（HTTP 钩子的 &lt;code&gt;watchPaths&lt;/code&gt; 被忽略、较早 &lt;code&gt;cd&lt;/code&gt; 的钩子覆盖后续路径）。&lt;/li&gt;
+&lt;li&gt;修复嵌套花括号的规则或技能 &lt;code&gt;paths&lt;/code&gt;（如 &lt;code&gt;src/{a,b/{c,d}}/*.ts&lt;/code&gt;）展开错误导致部分文件永远无法匹配；修复以 &lt;code&gt;./&lt;/code&gt; 开头的模式在 Glob 与 Grep 中找不到结果。&lt;/li&gt;
+&lt;li&gt;修复 &lt;code&gt;/plugin list&lt;/code&gt; 在另一市场的同名插件失败时把正常插件标为「无法加载」，以及已禁用的收藏项在 Installed 标签页重复出现。&lt;/li&gt;
+&lt;li&gt;修复插件安装记录问题：安装期间读取列表失败不再丢失其他插件记录；在 shell 中 &lt;code&gt;cd&lt;/code&gt; 后，项目或本地安装会记录到启动文件夹。&lt;/li&gt;
+&lt;li&gt;修复部分插件安装占用远超实际所需磁盘空间的问题（超过上限会直接拒绝并报错）。&lt;/li&gt;
+&lt;li&gt;修复团队代理消息在 cmux 下把窗格 ID 显示为「[invalid id]」；修复 &lt;code&gt;/insights&lt;/code&gt; 在保存的会话含无名称工具调用时失败。&lt;/li&gt;
+&lt;li&gt;修复按住说话式语音听写在「Transcribing…」显示期间再次按空格会丢失最后几个词；修复语音听写语言为挪威语博克马尔或尼诺斯克时回退成英语。&lt;/li&gt;
+&lt;li&gt;修复短按聊天键时粘贴文本被吞掉（如 Ctrl+X 等待第二个键时）；修复带预览的问题中全角数字无法选择选项。&lt;/li&gt;
+&lt;li&gt;修复 WebFetch 在内容类型为大写时不做转换，以及无法连接到拥有多个地址的主机时报「Command failed with no output」。&lt;/li&gt;
+&lt;li&gt;修复 Bedrock 设置的 profile 选择器把 &lt;code&gt;~/.aws/config&lt;/code&gt; 中的 &lt;code&gt;[services …]&lt;/code&gt; 等非 profile 段落列出。&lt;/li&gt;
+&lt;li&gt;修复 Read 在 offset 为 0 时从 0 开始编号、文件在磁盘上变化后片段中首个变更之后的行号错误，以及 NotebookEdit 把 markdown 单元报告为代码单元。&lt;/li&gt;
+&lt;li&gt;修复 LSP 工具显示 git 忽略的非 ASCII 文件名结果、Windows 上把驱动器冒号编码为 &lt;code&gt;%3A&lt;/code&gt; 的路径错误，以及返回注解或注释所在行而非符号名称的行。&lt;/li&gt;
+&lt;li&gt;修复工具输出为深层嵌套 JSON 时打开转录记录会卡死；修复任务列表项以标题、引用、列表或代码块开头时缺少复选框。&lt;/li&gt;
+&lt;li&gt;修复 &lt;code&gt;--tmux&lt;/code&gt; 和 &lt;code&gt;--worktree&lt;/code&gt; 位于 &lt;code&gt;--&lt;/code&gt; 之后或作为其他标志值时被当作标志解析。&lt;/li&gt;
+&lt;li&gt;技能：修复技能文件夹位于 &lt;code&gt;.git&lt;/code&gt; 目录下时不重新加载；修复拥有超过 4,096 个技能的会话每次恢复都重发技能列表并丢失提示缓存。&lt;/li&gt;
+&lt;/ul&gt;]]>
+      </description>
+      <guid isPermaLink="false">https://github.com/anthropics/claude-code/releases/tag/v2.1.334</guid>
+      <pubDate>Tue, 01 Dec 2026 22:12:28 GMT</pubDate>
+    </item>
     <item>
       <title>Claude Code v2.1.333：/code-review 支持 REVIEW.md、内置功能插件化，扩展（mod）API 大幅扩充</title>
       <link>https://github.com/anthropics/claude-code/releases/tag/v2.1.333</link>
@@ -1692,93 +1824,6 @@
       </description>
       <guid isPermaLink="false">https://github.com/sharkdp/fd/releases/tag/v10.4.1</guid>
       <pubDate>Sun, 08 Mar 2026 08:41:02 GMT</pubDate>
-    </item>
-    <item>
-      <title>HAPI v0.35.1 发布：OpenCode 会话分叉/回退、Web 端 Markdown 图片全屏预览与 Alt+S 快捷发送</title>
-      <link>https://github.com/tiann/hapi/releases/tag/v0.35.1</link>
-      <description>
-        <![CDATA[<p><small style="opacity: 0.7;">[unknown] 未分级</small></p><p>HAPI 发布 v0.35.1，主要补齐多代理（OpenCode、Cursor、agy、ACP 等）的会话能力，并对 Web 界面交互做了一批改进。</p>
-
-<h3>重要改动（新功能与核心特性）</h3>
-<ul>
-<li><strong>OpenCode 会话分叉与回退</strong>：新增对 OpenCode v2 会话的 fork（分叉）与 rewind（回退）支持（<a href="https://github.com/tiann/hapi/pull/2424">#2424</a>）。</li>
-<li><strong>Web 端 Markdown 图片全屏预览</strong>：可直接点开 Markdown 中的图片放大查看（<a href="https://github.com/tiann/hapi/pull/2395">#2395</a>）。</li>
-<li><strong>Alt+S 发送消息快捷键</strong>（<a href="https://github.com/tiann/hapi/pull/1658">#1658</a>）。</li>
-<li><strong>会话搜索支持 include/exclude 模式</strong>：搜索时可限定仅包含或排除某些条件，便于在大量会话中精确定位（<a href="https://github.com/tiann/hapi/pull/1801">#1801</a>）。</li>
-<li><strong>大附件分块流式上传</strong>：大体积会话附件改以 chunked uploads 流式传输，避免一次性上传失败（<a href="https://github.com/tiann/hapi/pull/2429">#2429</a>，新贡献者 @Overbaker）。</li>
-<li><strong>Cursor 内联模型错误处理</strong>：可检测模型返回的内联错误并展示、通知及桥接（<a href="https://github.com/tiann/hapi/pull/987">#987</a>）。</li>
-<li><strong>Agent 配额查询基础设施</strong>：新增安全的 agent quota 查询能力（<a href="https://github.com/tiann/hapi/pull/1787">#1787</a>）。</li>
-<li><strong>agy 轮次与后台命令展示</strong>：显示对话轮次计数与正在运行的后台命令（<a href="https://github.com/tiann/hapi/pull/2405">#2405</a>）。</li>
-</ul>
-
-<h3>其他改动（修复与优化）</h3>
-<ul>
-<li><strong>Hub</strong>：避免返回 502/504，使 Cloudflare Tunnel 能保留 JSON 错误响应体（<a href="https://github.com/tiann/hapi/pull/2423">#2423</a>）。</li>
-<li><strong>Web</strong>：输出未读时，仍在运行的会话不再显示为已完成（<a href="https://github.com/tiann/hapi/pull/2420">#2420</a>）；区分并可直接跳转待处理的请求（<a href="https://github.com/tiann/hapi/pull/2402">#2402</a>）并统一待处理会话指示器对齐（<a href="https://github.com/tiann/hapi/pull/2425">#2425</a>）；转录内容到达前创建的问题卡片也会正确累计等待时间（<a href="https://github.com/tiann/hapi/pull/2397">#2397</a>）；点击通知复用已有 PWA 窗口（<a href="https://github.com/tiann/hapi/pull/1616">#1616</a>）；单机固定行不再显示冗余机器名（<a href="https://github.com/tiann/hapi/pull/1414">#1414</a>）；读取状态操作 ID 不再依赖 <code>crypto.randomUUID</code>（<a href="https://github.com/tiann/hapi/pull/2333">#2333</a>）。</li>
-<li><strong>CLI</strong>：命令模块改为按需加载以提升启动性能（<a href="https://github.com/tiann/hapi/pull/2404">#2404</a>）；处理 ACP stdin 流错误（<a href="https://github.com/tiann/hapi/pull/2403">#2403</a>）；清除已失效请求遗留的权限提示（<a href="https://github.com/tiann/hapi/pull/2415">#2415</a>）；媒体指引移入工具并推断任务倒计时（<a href="https://github.com/tiann/hapi/pull/2416">#2416</a>）。</li>
-<li><strong>Claude 集成</strong>：进行 steering（干预/改向）时拒绝待处理的权限请求（<a href="https://github.com/tiann/hapi/pull/2432">#2432</a>）。</li>
-<li><strong>agy</strong>：ACP 文本块按增量拼接（<a href="https://github.com/tiann/hapi/pull/2332">#2332</a>）；保留空的 edit/write 字符串及问题卡片的自由文本长度限制（<a href="https://github.com/tiann/hapi/pull/2331">#2331</a>）；修复过期错误与缺失会话标题（<a href="https://github.com/tiann/hapi/pull/2401">#2401</a>）。</li>
-<li><strong>dsh</strong>：重启已死亡的 ACP 子进程、恢复已关闭会话，并修复沙箱模式、内联图片与 reasoning effort（<a href="https://github.com/tiann/hapi/pull/2386">#2386</a>）。</li>
-<li><strong>pi</strong>：在缺少 <code>registerMcpServer</code> 时直接注册 peer 工具（<a href="https://github.com/tiann/hapi/pull/2418">#2418</a>）。</li>
-<li><strong>Runner</strong>：verified exit 须确认停止，即使存在无关的受保护包装器（<a href="https://github.com/tiann/hapi/pull/2346">#2346</a>）。</li>
-<li><strong>其他</strong>：gap-recovery 行刷新失败后重试，并在合并的工具调用 tick 上推进 idle 进度（<a href="https://github.com/tiann/hapi/pull/2372">#2372</a>）；修复测试与文档若干项（<a href="https://github.com/tiann/hapi/pull/2426">#2426</a>、<a href="https://github.com/tiann/hapi/pull/2396">#2396</a>、<a href="https://github.com/tiann/hapi/pull/2375">#2375</a>、<a href="https://github.com/tiann/hapi/pull/2410">#2410</a>）。</li>
-</ul>
-
-<p>本次另迎来首位贡献者 @Overbaker，<a href="https://github.com/tiann/hapi/compare/v0.35.0...v0.35.1">完整变更记录</a>可查阅。</p>]]>
-      </description>
-      <guid isPermaLink="false">https://github.com/tiann/hapi/releases/tag/v0.35.1</guid>
-      <pubDate>Sat, 14 Nov 2026 00:16:42 GMT</pubDate>
-    </item>
-    <item>
-      <title>Claude Code v2.1.325：沙箱 Bash 命令默认需授权，VS Code 新增提示建议与无 API key 登录</title>
-      <link>https://github.com/anthropics/claude-code/releases/tag/v2.1.325</link>
-      <description>
-        <![CDATA[<p><small style="opacity: 0.7;">[unknown] 未分级</small></p><p>Claude Code 发布 v2.1.325，本次更新以权限与沙箱行为调整、VS Code 扩展增强、子代理与 MCP 任务体验改进为主，另有大量 bug 修复。</p>
-
-<h3>重要改动</h3>
-<ul>
-<li><strong>沙箱 Bash 默认走权限流程</strong>：沙箱内的 Bash 命令不再自动放行，而是按正常权限流程确认；想保持免提示需设置 <code>sandbox.autoAllowBashIfSandboxed: true</code>。通过托管设置开启沙箱的场景，需要在最高优先级的托管源中设置该项。</li>
-<li><strong>只读 git 命令更谨慎</strong>：在非项目仓库或未受信任仓库中，只读 git 命令会先询问；要用 <code>--add-dir</code>（而非 <code>additionalDirectories</code> 设置）添加该仓库才能免提示。</li>
-<li><strong>定时任务与 /loop 的技能授权</strong>：运行声明了 <code>allowed-tools</code> 或 hooks 的技能前会先询问，需在 <code>permissions.allow</code> 中加入 <code>Skill(name)</code> 才能无人值守运行。</li>
-<li><strong>子代理输出被截断时重答</strong>：触及输出 token 上限的子代理，现在会被要求更简短地重给出完整答案，而不是只返回结尾部分。</li>
-<li><strong>VS Code 扩展</strong>：终端中提供提示建议（Tab 接受，设置 <code>promptSuggestionEnabled: false</code> 可关闭）；新增不创建 API key 的 Console 登录；在 SSH、WSL、容器窗口中登录 MCP 服务器时可粘贴重定向 URL；修复模型选择器勾选、effort 上限、登录选项、MCP 工具权限提示文案等问题。</li>
-<li><strong>策略拦截说明</strong>：组织策略阻止请求时，错误下方会提示如何继续——运行 <code>/rewind</code> 修改消息，或运行 <code>/clear</code>。</li>
-<li><strong>Notebook 提示</strong>：Claude 读过或编辑过 Jupyter notebook 后，VS Code 等集成终端会在 spinner 提示中建议重新运行 notebook 单元格（仅显示一次）。</li>
-<li><strong>/login 隐私确认</strong>：登录时会请求更改隐私设置的许可。</li>
-<li><strong>费用统计范围扩大</strong>：<code>/cost</code>、<code>$.session.usage()</code>、<code>--max-budget-usd</code> 及成本与 token 指标现在会统计 mod 的 <code>$.model.complete</code> 与 <code>$.model.classify</code> 调用。</li>
-<li><strong>MCP 任务交互</strong>：任务等待用户回答时 Claude 会被告知并可指向 <code>/tasks</code>；在 <code>/tasks</code> 中按 Enter 可重现问题；对后台任务的问题按 Esc 表示"稍后回答"，问题保留在 <code>/tasks</code>；问题不再打断正在输入的草稿。</li>
-<li><strong>远程控制</strong>：<code>/resume</code> 与 <code>/teleport</code> 在已连接会话存在分享链接（或无法确认）时先断开，需运行 <code>/remote-control</code> 重新连接；<code>claude remote-control</code> 自行停止时返回状态码 4、无法注册时返回 69，便于服务管理器重启。</li>
-<li><strong>插件与市场</strong>：插件 MCP 包（<code>.mcpb</code>、<code>.dxt</code>）改为解压到 plugins 目录，支持只读插件文件夹；托管设置声明、启用并列入 <code>prependPlugins</code>／<code>appendPlugins</code> 的远程市场插件视为组织插件，<code>pluginDigests</code> 弃用；市场 <code>ref</code> 可接受分支或标签上任意提交的完整 ID（旧版本客户端无法克隆此类固定版本）；安装确认与警告中明确说明插件可在本机运行代码、访问文件与 shell。</li>
-<li><strong>工作树隔离与沙箱收紧</strong>：隔离的工作树会话／代理被拒绝执行 <code>git bisect run</code>、<code>git maintenance register|start</code> 及 <code>scalar</code> 的初始化命令并被告知可用操作；EnterWorktree 拒绝经由项目内符号链接的 <code>WorktreeCreate</code> 路径；沙箱拒绝向新增目录中的 <code>.claude</code> 设置、技能、代理、命令与 hooks 写入；沙箱化的 <code>git checkout</code>／<code>git stash</code>／autostash pull 无法更新受保护文件时会向 Claude 说明原因。</li>
-<li><strong>其他行为调整</strong>：tmux、iTerm2 teammates 及 agents 视图中用 ← 打开的新会话改为在会话目录启动；<code>CLAUDE_CODE_MAX_CONTEXT_TOKENS</code> 也作用于以 <code>claude-</code> 开头的未识别模型 ID（如网关的 <code>claude-sonnet-latest</code>）；连续 8 轮后台或定时任务启动后，提示建议刷新频率降低以节省用量；Claude 被要求把需要保留的文件放在临时草稿目录之外。</li>
-</ul>
-
-<h3>其他改动（修复与优化）</h3>
-<ul>
-<li>修复 <code>/security-review</code> 与技能内联 git 命令在 bare 仓库工作树、<code>--separate-git-dir</code> 检出和 Android <code>repo</code> 检出中报错。</li>
-<li>修复子代理模型问题：<code>opusplan</code>／<code>haiku</code> 设置下自有模型的子代理被切到 plan 模式模型；不同模型子代理按主会话模型计算文件读取与 MCP 结果。</li>
-<li>修复多第三方网关与 Foundry 上会话每轮都报上下文长度错误而不压缩；修复 <code>sonnet[1m]</code> 设置在新安装时被改写为 API 拒绝的模型 ID。</li>
-<li>修复非正常退出后恢复会话丢失近期轮次；修复工作目录被删除后命令改在启动目录运行（现在直接报错并可重发）。</li>
-<li>修复 <code>plansDirectory</code> 无法写入时已批准的计划编辑丢失（现在回退到默认计划文件夹并提示原因）。</li>
-<li>修复焦点视图隐藏定时任务在你提问后的回复；修复关闭全屏时后台子代理视图偶尔缺少提示；修复长选项换行被部分覆盖、首次运行界面在窄终端丢行、欢迎标题含控制字符或换行时的显示问题。</li>
-<li>修复启动时的权限规则警告与"MCP 服务器需要认证"提示在滚出视野时被记为已读。</li>
-<li>修复 <code>/stats</code> 活跃天数多算一天；<code>/insights</code> 无合格会话却称报告就绪，且 HTML 报告中两个值未转义；<code>/voice</code>、<code>/fast</code>、<code>/model</code> 在受管设置或无法核查时给出误导性提示（现在说明是哪个设置限制）。</li>
-<li>修复 <code>claude purge</code> 无终端可读键时静默挂起、<code>claude plugin eval --output-dir ''</code> 误写当前目录；修复 <code>.oauth_refresh.lock.owner.tmp.*</code> 残留文件堆积；修复 <code>claude auth status</code> 等短命令残留锁导致下一会话卡约一分钟。</li>
-<li>修复后台会话误用启动 shell 的 API key／token 并计费；后台切换登录的更多场景现在直接拒绝并说明可行方式；修复退出对话框二次回车导致后台工作中断。</li>
-<li>修复 MCP 相关多处问题：token 短暂被拒后服务器长期显示"需要认证"、headless 模式下 elicitation 被静默取消、重连后返回"未连接"、任务卡住或停止更新、<code>/mcp</code> 列出已卸载插件、以及 Claude Desktop／SDK 会话在文件夹移动或预热启动后 MCP 服务器归类与 WebSocket 连接错误。</li>
-<li>修复权限规则缺口：<code>cd</code> 后相对路径 deny／ask 规则失效（现在也适用于新增目录）、<code>mcp__plugin_*_</code> 名称大小写不匹配、重启后到达的审批未应用 deny 规则、部分复合 Bash 命令未询问、Bash allow 规则可能执行到其他程序。</li>
-<li>修复 Artifact 相关：读取自有 artifact 仍需授权、云会话中 deny／ask 规则与 hooks 未生效、allow 规则下未经确认修改或上传外部可见内容、"不再询问"后跳过确认、自动模式仅评估首次变更。</li>
-<li>修复 Code Mode 忽略 <code>EnterWorktree</code> 进入的工作树、写入 <code>~</code> 路径、权限对话框中带"Yes"的输入未传给 Claude、恢复会话时自行开始工作等问题。</li>
-<li>修复 <code>/feedback</code> 与 <code>/bug</code> 上传非当前账号／组织记录的会话；修复会话在已完成 PR 只需本人审查时仍显示等待输入。</li>
-<li>修复 <code>CLAUDE_CODE_PLUGIN_SEED_DIR</code> 中新 home 目录首次运行跳过 <code>WorktreeCreate</code> hook；修复 <code>worktree.sparsePaths</code> 与稀疏插件克隆在旧版 git（如 2.34）遗漏根目录文件；修复自托管 runner 会话无法使用中途添加的仓库。</li>
-<li>修复 Linux 沙箱在工作目录位于 <code>denyRead</code> 内 <code>allowRead</code> 文件夹之下时出现 <code>bwrap: Can't create file</code>；修复 Claude Desktop 第三方部署卡在"Stopping"直到 token 续期完成。</li>
-<li>改进提示文案：私有插件市场的 <code>HTTPS authentication failed</code> 现在说明 git 终端提示与 askpass 被禁用并兼容新版 git；<code>claude --desktop</code> 登录错误会指明阻塞登录的 API key、provider 或设置；macOS／Windows 上 <code>/voice</code> 的"未检测到音频"会说明去哪选择麦克风。</li>
-<li>移除云会话与远程控制下花费上限和共享预算错误中的"联系管理员提高额度"。</li>
-<li>Claude Code on the web：云会话通过工具搜索加载的 MCP 工具描述上限从 4,096 字符提升至 16,384 字符。</li>
-</ul>]]>
-      </description>
-      <guid isPermaLink="false">https://github.com/anthropics/claude-code/releases/tag/v2.1.325</guid>
-      <pubDate>Fri, 13 Nov 2026 20:40:01 GMT</pubDate>
     </item>
   </channel>
 </rss>
