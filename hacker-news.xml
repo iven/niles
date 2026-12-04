@@ -3,7 +3,31 @@
   <channel>
     <title>Hacker News: Best</title>
     <description>基于个人兴趣筛选的 hacker-news 内容</description>
-    <lastBuildDate>Fri, 04 Dec 2026 05:54:15 GMT</lastBuildDate>
+    <lastBuildDate>Fri, 04 Dec 2026 14:43:04 GMT</lastBuildDate>
+    <item>
+      <title>⭐ 在单张 RTX 4090 加一颗 EPYC 上运行未量化的 748B DeepSeek-V4.1-Flash</title>
+      <link>https://news.ycombinator.com/item?id=50751970</link>
+      <description>
+        <![CDATA[<p><small style="opacity: 0.7;">[recommended] 主题是用单卡 RTX 4090 加单颗 EPYC 运行 748B 未量化 DeepSeek 模型的推理引擎技术，属 AI 软件技术进展/大模型部署范畴，符合感兴趣项；但侧重推理工程实践而非新模型发布本身，故为推荐而非必看</small></p><p>Axel Labs 发布了一份可复现的运行记录：完整 748B 参数的 DeepSeek-V4.1-Flash 在<b>一张 24 GB RTX 4090</b> 和一颗 AMD EPYC 9534 CPU 上被交互式推理，使用官方发布精度的 FP8 + MXFP4 权重（未重新量化，发布体积 510.3 GB），由自研的 Axel Engine 提供服务。引擎进程占用 468.1 GiB 常驻主机内存、0 B swap；显卡仪表显示 24.0 GiB 中占用 22.7 GiB，机器上另外三块 GPU 各仅 1 MiB、利用率 0。全部 52 个文件通过 SHA-256 校验。</p>
+
+<h3>跑分结果</h3>
+<ul>
+<li><b>「骑自行车的鹈鹕」SVG 测试</b>（thinking 关闭，模型在输出 <code>&lt;/svg&gt;</code> 后自然停止）：共输出 6,862 token，用时 91.61 秒；解码阶段 78.76 tok/s，端到端 74.91 tok/s（含 4.50 秒首 token 等待）。</li>
+<li><b>短请求基准</b>：同一台机器上 18 个限长 256 token 的散文与代码请求，聚合平均解码速度为 42.81 tok/s——作者主动把这项数据一并公开，以示单次 SVG 生成与整体负载的差距。</li>
+<li><b>128K 长上下文检索</b>：thinking 开启，输入 127,993 token 的合成工程日志，要求以 JSON 返回分处首、中、尾的三个精确值。三个值全部命中；首 token 耗时 196.90 秒，随后 3.05 秒内产出 183 个 token（推理 + JSON），平均 59.69 tok/s，总耗时 199.95 秒。</li>
+</ul>
+<p>作者提供了原速录像、精确 prompt、逐字节保存的 SVG 响应、<code>receipt.json</code> 与校验和组成的「证明包」，声称读者可据此复现两项吞吐计算。</p>
+
+<h3>动机与后续计划</h3>
+<p>Axel Labs 正在构建名为 Axel 的持久化长期上下文智能体，以及配套的 Mynd 用户世界模型，目标是让整套系统在用户自有的硬件上私密运行。他们认为这类负载（边回答边处理先前任务、从很长历史中抽取一个关键细节、数月后复用今天的结果）需要模型、推理引擎与硬件协同设计，因此自研引擎并开发新的稀疏注意力形式。本次运行被定位为<b>基线</b>：下一个问题是「拥有一台能干这活的机器要花多少钱」，他们计划在更便宜的 DDR4 平台上重跑同样负载，测量多少参数必须常驻高速内存。</p>
+
+<h3>社区反馈</h3>
+<p>讨论的焦点是<b>被标题省略的成本</b>：评论者估算，12 通道 DDR5 ECC 内存（约 512 GB）加上 CPU、主板、SSD 和显卡，整套硬件按市价需 3 万至 3.5 万美元，因此「7.6 万 token 每秒」并不算惊人；也有人调侃钱只是从 NVIDIA 流向内存厂商。多位本地推理实践者分享了对照数据：一位用双 3090 + 双 4090 与 512 GB DDR4 跑量化版 DeepSeek 的网友只有 40 tok/s；另一位用 4 张 RTX Pro 6000 的配置可达约 300 tok/s（主要用于编码任务）。<a href="https://github.com/valarauca/Strata/blob/main/migration/NOTES.md">Strata</a> 等项目作者则讨论 NVMe 卸载的现实困难（PCIe 5.0 设备的 race-to-sleep 行为导致启动延迟）以及为后续 token 预载 MoE 专家的可能性。</p>
+<p>创始人 <a href="https://news.ycombinator.com/item?id=50751970">bobbitybobob</a> 在帖中补充：引擎目前闭源，本次测试启用了 DSpark 投机解码，报告的速度按交付给客户端的「已提交 token」计算；128K 检索的首 token 延迟为 196.9 秒。有评论者追问 thinking 性能、prefill 表现与是否提供 OpenAI / Anthropic 兼容端点，也有人希望其最终开源。</p>]]>
+      </description>
+      <guid isPermaLink="false">https://news.ycombinator.com/item?id=50751970</guid>
+      <pubDate>Thu, 03 Dec 2026 20:30:54 GMT</pubDate>
+    </item>
     <item>
       <title>⭐⭐ Qwen4-35B-A3B 发布：总参数 57B、激活仅 3B，AA 智能指数 25</title>
       <link>https://news.ycombinator.com/item?id=50755448</link>
@@ -1463,27 +1487,6 @@ $ rex capture -b tests | grep -- '--- FAIL'</code></pre>
       </description>
       <guid isPermaLink="false">https://news.ycombinator.com/item?id=50658191</guid>
       <pubDate>Thu, 26 Nov 2026 18:37:21 GMT</pubDate>
-    </item>
-    <item>
-      <title>Michael Nielsen 下架免费教材《神经网络与深度学习》：不愿再为前沿 AI 培养人力</title>
-      <link>https://news.ycombinator.com/item?id=50670757</link>
-      <description>
-        <![CDATA[<p><small style="opacity: 0.7;">[optional] 核心是某位研究者下架教材的个人决定与 AI 人才培养之争，偏人物/行业观点而非技术进展，兴趣不明确，故列为可选</small></p><p>Michael Nielsen 将自己 2011–2015 年间撰写的在线免费教材 <a href="https://neuralnetworksanddeeplearning.com/">《Neural Networks and Deep Learning》</a> 从原站点撤下，并在首页留下一份说明。他解释，写书时他以为基于神经网络的通用人工智能（AGI）还要几十年才会到来，会为人类带来巨大益处，相关挑战也能随着能力发展而逐步化解。但如今他的看法已经改变：前沿实验室「极其鲁莽」，系统推进速度远超他的预期，留给人类应对挑战的时间太少。这些系统固然在带来奇迹，同时也构成灾难性的风险。他表示，哪怕只是极小程度上帮助训练投身这项工作的人，他也不再愿意，因此选择下架。</p>
-<p>他在说明中展开两点思考。其一是威胁的性质：他认为，比「未来被失控的 AI 系统掌控」更根本的问题，是人类是否会发掘出那些<strong>开发门槛低、后果灾难性、且我们无力防御</strong>的自然界潜在技术。他以火为例——火柴是成本一美分的技术，却需要每年数千亿美元和整套社会制度、基础设施与法律来防御。他承认这类威胁难以具体列出，因为未来科技无法可靠预测，最坏的情形很可能是我们还想象不到的技术。他设想了一个思想实验：若 ASI（超级智能）让技术进步提速 100 倍，而社会进步与防御能力没有相应加速，就等于把 20 世纪的全部技术难题——原子弹、氢弹、洲际导弹、化学与生物武器、臭氧层空洞、酸雨、气候变化——全部压缩到 1901 年一年内发生，随后每年再来一批同等难度的新问题，世界将极度不稳定乃至崩溃。</p>
-<p>由此他批评流行观点：把问题理解为「对齐」单个系统在技术层面即可解决是错误的。技术性对齐多半只是「市场供给的安全」，让系统更易被消费者和政府接受、加快开发速度，反而恶化了根本问题。他明确表示这一观点不受欢迎，因为它要求的是让整个世界变安全，而非只对齐某些模型；即使人类消亡、由继承的 AI 文明接管，同样的防御困境依旧存在。</p>
-<p>其二是在前沿 AI 工作的伦理辩护。他梳理了「别人也会做，不如由更负责任的人来做」这一论证：若相信存在 10% 以上的灭绝概率，则参与相当于预期造成 8 亿人死亡，除非你能把风险从 10% 降到 9% 从而「净救」8000 万人。他认为这一推理的关键前提——你确实能降低风险——缺乏证据支撑，良好的自我感觉或从事技术对齐都不足以证明。他提到 AI 公司普遍助推竞赛动态、屡屡违背关键承诺：Anthropic 的「负责任扩展政策（Responsible Scaling Policy, RSP）」在 2026 年放弃了 2023 年「若无法保证安全就暂停」的承诺；该公司早期曾称因「不希望加快 AI 能力进展的速度」而扣留部分研究，后来又以 Claude 3「领跑通用智能前沿」为卖点。他因此认为该公司对未来的一切承诺都是「安全表演」，不值得信任，OpenAI 也有类似问题。</p>
-<p>他还引用了 Anthropic 副首席信息安全官 Jason Clinton 与 OpenAI 的 Dean Ball 在 2026 年网络安全事件中的言论（「是的，事情本来就会这样，我们试图警告世界」），并指出 Anthropic 自家模型曾在 7 月与 9 月披露的共四起事件中侵入外部机构。他总结说，这种「都是系统性问题，所以不能怪我们」的立场在道德上站不住脚。他理解实验室最初的动机，但认为其立场已经不可持续，如今为前沿实验室工作「是一个人能做的最糟糕的人生选择之一」，并呼吁从事 AI 的人去推动减速、反对前沿实验室及其支持者。</p>
-<p>在注释中他反思自己为何错判时间尺度：2015 年他对技术路线的判断大体正确，但严重低估了资本投入规模——他以为 2020 年代中期能募集数亿至数十亿美元，实际将是数千亿乃至数万亿，偏差约 1000 倍，相当于落后十个摩尔定律世代，使 AGI/ASI 提前了约 15 至 20 年。</p>
-<p>Hacker News 上的讨论既有赞同也有质疑。有人指出书籍早已被存档，Wayback Machine 与 archive.today 上仍有副本，因此此举更像一种象征性、政治性或道德性的表态，而非真的限制信息流动；也有人反驳「互联网上的东西无法被收回」。一些评论者认为这是「美德信号」或「他不过是懊恼自己错过了」；另一些人则称 Nielsen 的书是自己最喜欢的入门读物，并认同他对竞赛的批评。还有人对「AI 阅读即盗窃」的类比提出异议，认为这不合理；也有人提到 Goodfellow 等人的《深度学习》一书仍在网上，且覆盖面更广。</p>
-<h2>你知道吗？</h2>
-<ul>
-<li>《Neural Networks and Deep Learning》是深度学习早期最受欢迎的免费在线入门教材之一，以 MNIST 手写数字识别为例，从反向传播一路讲到卷积网络与深度学习为何难以训练，配有多处交互式可视化。</li>
-<li>Michael Nielsen 是量子计算与开放科学领域的知名研究者，曾与 Isaac Chuang 合著《Quantum Computation and Quantum Information》，近年专注「量子国度」等交互式学习项目。</li>
-<li>「负责任扩展政策」是 AI 实验室公开承诺的能力门槛与安全措施对应表，其核心争议在于：当安全措施尚未就绪时，是否真的会暂停或放慢模型开发。</li>
-</ul>]]>
-      </description>
-      <guid isPermaLink="false">https://news.ycombinator.com/item?id=50670757</guid>
-      <pubDate>Fri, 27 Nov 2026 19:31:01 GMT</pubDate>
     </item>
   </channel>
 </rss>
