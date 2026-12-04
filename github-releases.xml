@@ -3,7 +3,95 @@
   <channel>
     <title>GitHub 软件版本更新</title>
     <description>基于个人兴趣筛选的 github-releases 内容</description>
-    <lastBuildDate>Thu, 03 Dec 2026 04:53:15 GMT</lastBuildDate>
+    <lastBuildDate>Fri, 04 Dec 2026 05:53:26 GMT</lastBuildDate>
+    <item>
+      <title>Codex CLI 0.174.0：新增 --cloud 云会话、Agent Command Center 任务面板与侧栏 /diff</title>
+      <link>https://github.com/openai/codex/releases/tag/rust-v0.174.0</link>
+      <description>
+        <![CDATA[<p><small style="opacity: 0.7;">[unknown] 未分级</small></p><p>OpenAI Codex 命令行工具发布 0.174.0 版本，主要围绕终端界面（TUI）的云任务协作、多面板布局和配置能力做了较大扩展，并修复了一批会话恢复与沙箱权限相关的问题。</p>
+
+<h3>重要改动</h3>
+<ul>
+<li><strong>直接启动云会话</strong>：可用 <code>codex --cloud</code> 在 Cloud 中开启新对话，或用 <code>codex resume --cloud</code> 重新打开已有对话；<code>--env &lt;ENV_ID&gt;</code> 可为新会话指定环境，终端还会按项目记住所选环境。</li>
+<li><strong>Agent Command Center</strong>：本地任务与已连接的 Cloud 任务可在同一面板中浏览。开启 <code>features.tui_workspace</code> 后，宽终端上可将任务列表停靠在全屏对话旁边并调整宽高。</li>
+<li><strong>侧栏 /diff 与引用高亮</strong>：<code>/diff</code> 可在聊天旁边的侧栏标签页中打开，点击文件引用时会高亮整段被引用的行范围；支持的终端还能在回复中直接预览本地 Markdown 图片。</li>
+<li><strong>推理摘要可选</strong>：在 <code>/config</code> 的 <strong>Sessions</strong> 里可为新会话选择 Auto、Concise、Detailed 或 None 四种推理摘要模式，OpenAI 模型在终端中默认使用 Auto。</li>
+<li><strong>登录向导</strong>：终端登录现在默认提供 Google Cloud Vertex AI 与自定义网关的引导式配置；兼容的 HTTPS 网关可通过其 <code>/models</code> 接口填充模型选择列表。</li>
+<li><strong>新版 /status</strong>：以分标签页的形式显示实时用量、速率限制以及当前会话已确认的权限，支持复制单个字段或整份报告。</li>
+</ul>
+
+<h3>其他改动</h3>
+<ul>
+<li><strong>会话可靠性</strong>：Cloud 断连后，即使对话很长也能补回遗漏回复，同时保留输入草稿，并让排队消息等到历史追平后再发送；自动重连失败时可按 <code>Ctrl+R</code> 重试。</li>
+<li><strong>权限与沙箱</strong>：只读会话在反复恢复后仍保持限制；Linux 与 Windows 沙箱在通过符号链接或 junction 访问同一目录时也会强制文件系统限制。此外 <code>codex exec</code> 现在会遵循新会话的审批配置，并在恢复或分叉时继承已保存的策略与审核者，需要人工审批时会给出提示并拒绝需要交互审批的请求。</li>
+<li><strong>交互修复</strong>：启动阶段中断会保留已接受的提示并停止仍在启动的可恢复 shell 命令；在不支持 bracketed paste 的终端里，多行粘贴会保留换行与缩进，避免粘贴的换行提前提交。</li>
+<li><strong>多语言显示</strong>：阿拉伯语、希伯来语与代码、URL、数字混排时在会话记录和恢复预览中按正确阅读顺序渲染，复制时保留原文。</li>
+<li><strong>终端界面细节</strong>：可在会话记录中选择并复制 Markdown 块、在终端侧栏打开工作区文件、用鼠标隐藏与恢复侧栏；自定义状态行新增内联徽章、命名图标、弹性间隔与纵向布局等能力；修复了 tmux 下 Kitty/Sixel 图像动画闪烁、Unicode 模糊匹配、Markdown 行内代码换行等问题。</li>
+<li><strong>性能与内部调整</strong>：恢复长会话时对历史分页和终端写入做批处理，减少滚动区重复重绘；远程插件安装与更新在解压前校验签名档案的摘要与签名；CLI 内置的 ripgrep 升级到 16.0.0。完整变更列表包含数百条提交，其中大量为内部模块拆分、测试整理与遥测埋点。</li>
+</ul>]]>
+      </description>
+      <guid isPermaLink="false">https://github.com/openai/codex/releases/tag/rust-v0.174.0</guid>
+      <pubDate>Fri, 04 Dec 2026 02:05:06 GMT</pubDate>
+    </item>
+    <item>
+      <title>Claude Code v2.1.336：企业控制台托管 Hooks 与状态栏、/help 命令搜索、桌面终端可点击文件名</title>
+      <link>https://github.com/anthropics/claude-code/releases/tag/v2.1.336</link>
+      <description>
+        <![CDATA[<p><small style="opacity: 0.7;">[unknown] 未分级</small></p><h2>企业管理（Enterprise Admin Console）</h2>
+<ul>
+<li>在 Anthropic 企业管理员控制台中托管的组织，现在可由控制台下发 <strong>hooks 和状态栏（status line）</strong>设置，控制台中已保存的 hooks 也会一并应用。</li>
+<li>托管组织可为基础 URL 配置 Amazon Bedrock、Mantle、Google Cloud Agent Platform 与 Microsoft Foundry 连接。</li>
+<li>Bedrock 代理支持通过身份提供商（IdP）登录：管理员注册 <code>/gateway-sign-in/callback</code> 地址后，运行 <code>/login</code> 即可完成。</li>
+<li><code>/status</code> 新增两行信息：组织所选的 AWS 配置文件，以及其登录方式与本地 <code>ANTHROPIC_BASE_URL</code> 的关系。</li>
+<li>新增托管设置 <code>allowedAdminConsoleOrgUUIDs</code>：登录后应用该企业组织设置，但与 <code>forceLoginOrgUUID</code> 不同，仍允许使用 API 密钥和 token。</li>
+<li>修正若干托管设置相关问题：<code>/status</code> 把本机托管设置误标为跳过、首次设置重复要求登录、<code>/setup-bedrock</code> 在校验空 <code>AWS_BEARER_TOKEN_BEDROCK</code> 时失败、OpenTelemetry 度量时间性被忽略、沙箱化 Bash 工具运行 <code>claude -p</code> 被拒绝或延迟等。</li>
+</ul>
+<h2>新功能</h2>
+<ul>
+<li>可在 Remote Control 中直接回答进程内 agent 队友的权限请求。</li>
+<li><code>/help</code> 的命令列表支持搜索，搜索输入框由方框改为单行。</li>
+<li>Claude Code Desktop 终端（macOS 与 Linux）支持可点击的文件名和带标签的链接。</li>
+<li>面向 mod 作者：新增 <code>$.process.open</code>（持有长驻子进程）与 <code>view.isScrolledBack</code>（判断全屏记录是否已滚离底部）。</li>
+<li><code>claude plugin validate</code> 对 <code>bin/</code> 目录内含文件的插件给出警告（claude.ai 会拒绝这类插件），<code>--strict</code> 下直接判定失败。</li>
+<li>自动压缩（auto-compact）放弃时会显示一行提示；Artifact 工具列表中新增每个产物最近打开的时间，便于 Claude 找到最近打开的内容。</li>
+<li>新增环境变量：<code>CLAUDE_CODE_RETRY_WATCHDOG_MAX_SUBAGENT_MODEL_LIMIT_WAIT_MS</code>（无人值守重试模式下提前结束子代理等待）、<code>BASH_DEFAULT_BACKGROUND_TIMEOUT_MS</code>（仅延长 Agent SDK 与云会话中后台 shell 命令的默认时限）、<code>CLAUDE_CODE_WEBFETCH_SILENCE_MS</code>（WebFetch 无数据超时，0 表示关闭）。</li>
+</ul>
+<h2>性能与稳定性</h2>
+<ul>
+<li>修复编辑或覆盖数千行时的卡死；超长 diff 现在只显示行数，<kbd>Ctrl+O</kbd> 可查看完整 diff。</li>
+<li>修复 git 缓慢或卡住时，退出 worktree 会话会停在空白提示符长达 10 分钟；修复在 <code>git status</code> 极慢的目录中，子代理与 <code>/clear</code> 首次请求前各等 30 秒。</li>
+<li>修复 HTTP MCP 服务器的变更通知流始终未确认时，工具出现前最多延迟 25 秒。</li>
+<li>修复同时向文件保存数百个 artifact 数据库文档时卡顿数秒；修复删除大型 worktree 或超大文件夹时的冻结。</li>
+<li>降低恢复终端会话、启用大量 MCP 服务器或 Remote Control、长时间 <code>claude -p</code> 与 Agent SDK 会话、已压缩对话以及 <code>/usage</code> 的内存占用。</li>
+<li>提升大仓库中 Glob 的速度：<code>src/**/*.ts</code> 这类指定目录的模式现在只搜索该目录。</li>
+<li>WebFetch 在站点 30 秒无响应后放弃（原先可能等一分钟以上）。</li>
+</ul>
+<h2>其他修复与调整</h2>
+<ul>
+<li><strong>会话与云任务</strong>：修复后台会话重启后重复执行已用 Esc 停止或撤回的回合；修复云与 SDK 会话中刚发出即被停止的消息丢失；修复历史极长的云会话在恢复过程中被反复重启；修复 <code>/schedule</code> 新建任务在夏令时切换时偏移一小时；修复崩溃后恢复的会话有时缺少最后几条消息、macOS 上恢复会话的 scratchpad 文件丢失。</li>
+<li><strong>Remote Control</strong>：修复慢连接下含图片的大消息始终收不到、且其后消息同样受影响；修复空闲会话在 Claude Code 退出时被误排到会话列表顶部；修复新会话的 <code>SessionStart</code> hook 标题在 claude.ai 与移动端不显示；修复已连接应用的 <code>/btw</code> 侧问需等回合结束才得到回答。</li>
+<li><strong>插件</strong>：<code>claude plugin update</code> 在未配置 SSH 的 GitHub 插件上回退到 HTTPS；marketplace 无法刷新时不再误报插件已是最新；修复 <code>/reload-plugins</code> 后 hooks 丢失、<code>claude plugin eval</code> 未加载托管设置要求的插件、以及只部分加载失败时被整体报告为无法加载。</li>
+<li><strong>终端交互</strong>：vim 模式下 <code>ciw</code>/<code>ciW</code> 在空提示符上无效果、导致后续输入被当作 vim 命令；状态栏的 <code>used_percentage</code>/<code>remaining_percentage</code> 改为与 <code>/context</code> 一致、按自动压缩窗口计算；修复 Stop 在 Claude 仍在加载内置 skill 时无法结束回合、截断的命令输出残留颜色码、<code>claude -p</code> 退出时因插件 npm registry 无响应等待 30 秒等问题。</li>
+<li><strong>行为调整</strong>：<code>/model</code> 不再列出已退役模型（当前使用中的除外）；auto 模式审查更多 Bash 与 PowerShell 命令；启动时 <code>--add-dir</code> 信任提示回答 No 改为「不含该目录继续启动」（Esc 仍退出）；托管 hooks、托管 MCP 服务器与凭据助手不再继承企业控制台组织设置的 <code>ANTHROPIC_BASE_URL</code>；AWS GovCloud 中无 base URL 的 Bedrock 连接改用 FIPS 端点；数据可视化 skill 会在图上标注模拟数据；macOS 电脑操作采用更新的安全规则，更多点击被拒绝、部分应用变为只读；Claude 起草的反馈在零成本错误上出现得更少。</li>
+</ul>
+<h2>VS Code 扩展</h2>
+<ul>
+<li>新增「Try again」重试按钮、MCP 工具行的「Request」查看请求内容、图片预览的「Open in editor」、登录过期后的「Sign in again」链接等入口。</li>
+<li>大量「新外观（new look）」打磨：权限卡片改为白话表述、问题卡片统计回答数、工具行更清晰（Chrome/GitHub 调用说明作用对象、审查结果列表化、编辑显示更多计数）、流式长列表可逐项显示、窄面板与对话框布局修正、屏幕阅读器支持改善。</li>
+<li>修复若干卡死与状态错乱：代理重启或关闭标签页后命令继续运行甚至重复执行、面板在等待权限或回答的会话上崩溃、diff 标签抢占键盘、输入法字符误触发模式切换、macOS/Linux 上登录续期期间被登出、云会话错误浮层残留等。</li>
+<li>性能：改进长回合聊天的打开与权限提示速度、繁忙机器与网络目录上的启动速度、长会话中的 CPU 占用，并减少启动第二个 Claude 进程的频率。</li>
+<li>调整：会话列表中的已归档本地会话在发送消息后回到列表；「允许所有编辑」提示注明也会允许删除；Claude 按钮与状态栏项改为返回上次的会话标签页。</li>
+</ul>
+<h2>Claude Code on the web</h2>
+<ul>
+<li>修复云会话分支名含 <code>#</code> 时 Changes 面板只显示 Claude 的编辑或报错的问题。</li>
+<li>修复在 Claude 工作时发送、随后被回退（rewind）的消息在重载后重新出现。</li>
+<li>Outputs 新增「Show earlier files」按钮以查找更早文件，发布的产物显示在文件上方；「Some messages may be missing」现在通常会自行重试加载。</li>
+</ul>]]>
+      </description>
+      <guid isPermaLink="false">https://github.com/anthropics/claude-code/releases/tag/v2.1.336</guid>
+      <pubDate>Thu, 03 Dec 2026 20:16:11 GMT</pubDate>
+    </item>
     <item>
       <title>Claude Code v2.1.335：终端内点击路径并排看文件、远程 MCP 连接器、harness 审计与大量 VS Code 改进</title>
       <link>https://github.com/anthropics/claude-code/releases/tag/v2.1.335</link>
@@ -1799,73 +1887,6 @@
       </description>
       <guid isPermaLink="false">https://github.com/sharkdp/bat/releases/tag/v0.25.0</guid>
       <pubDate>Tue, 07 Jan 2025 19:08:22 GMT</pubDate>
-    </item>
-    <item>
-      <title>bat v0.26.1 发布：为 --help 输出加入分页，并修复多项行为问题</title>
-      <link>https://github.com/sharkdp/bat/releases/tag/v0.26.1</link>
-      <description>
-        <![CDATA[<p><small style="opacity: 0.7;">[unknown] 未分级</small></p><h2>bat v0.26.1</h2>
-<p>命令行语法高亮工具 <code>bat</code> 发布 0.26.1 版本，本次为维护性更新，包含一项新特性、若干行为修复以及语法高亮补全。</p>
-
-<h3>重要改动</h3>
-<ul>
-  <li><strong>新增功能</strong>：<code>-h</code> 与 <code>--help</code> 的帮助输出现在支持分页（此前帮助文本是一次性全部打印）。</li>
-  <li><strong>管道输出行为修复</strong>：此前在管道场景下可能会意外附加装饰内容；现在在自动装饰（auto decorations）模式下，仅对命令行中显式要求的行号等元素进行显示，以保持与 <code>cat</code> 的兼容性。</li>
-  <li><strong><code>--help</code> 读取配置</strong>：帮助信息现在会正确读取配置文件，从而显示实际生效的主题等信息。</li>
-</ul>
-
-<h3>其他改动</h3>
-<ul>
-  <li><strong>Bug 修复</strong>
-    <ul>
-      <li>修复配合显式指定分页器使用 <code>--list-themes</code> 时出现的卡死问题。</li>
-      <li>修复在未使用 <code>=</code> 作为取值分隔符时，<code>&lt;N:M&gt;</code> 行号范围中负数无法被正确解析的问题。</li>
-      <li>修复 Docker 语法定义中的错误，该错误导致无法使用自定义资源。</li>
-      <li>修复使用内置分页器时，诊断逻辑仍尝试查找名为 <code>builtin</code> 的可执行文件版本的问题。</li>
-    </ul>
-  </li>
-  <li><strong>文档与补全</strong>
-    <ul>
-      <li>完善 README 中关于传递给 <code>less</code> 的分页器选项的说明。</li>
-      <li>PowerShell 补全脚本兼容 PowerShell v5.1。</li>
-      <li>Bash 补全脚本采用更健壮的转义方式。</li>
-    </ul>
-  </li>
-  <li><strong>语法支持（Syntaxes）</strong>
-    <ul>
-      <li>quadlet 语法映射扩展至 <code>*.build</code>、<code>*.pod</code> 文件。</li>
-      <li>新增 Podman <code>artifact</code> quadlet 文件的语法映射。</li>
-      <li>修正 Ada 语法中的若干不一致之处。</li>
-      <li>shebang 为 <code>ksh</code> 的 Korn Shell 脚本现使用 Bash 语法进行高亮。</li>
-    </ul>
-  </li>
-</ul>]]>
-      </description>
-      <guid isPermaLink="false">https://github.com/sharkdp/bat/releases/tag/v0.26.1</guid>
-      <pubDate>Tue, 02 Dec 2025 20:48:10 GMT</pubDate>
-    </item>
-    <item>
-      <title>hapi v0.36.0 发布：支持导入导出浏览器设置、通过统一注册表导入本地会话</title>
-      <link>https://github.com/tiann/hapi/releases/tag/v0.36.0</link>
-      <description>
-        <![CDATA[<p><small style="opacity: 0.7;">[unknown] 未分级</small></p><p>hapi 发布 v0.36.0，本次更新主要围绕 Web 端交互体验与本地会话接入展开。</p>
-<h3>重要改动</h3>
-<ul>
-<li><strong>浏览器设置导入与导出</strong>：Web 端新增设置导出与导入能力，便于在浏览器间或环境间迁移配置（<a href="https://github.com/tiann/hapi/pull/2442">#2442</a>）。</li>
-<li><strong>统一注册表导入本地会话</strong>：通过统一的注册表机制导入本地会话，覆盖 Pi、OpenCode、Codex、Claude 四类来源（<a href="https://github.com/tiann/hapi/pull/2435">#2435</a>）。</li>
-<li><strong>会话列表悬停取消固定</strong>：在列表中悬停即可取消固定某个会话（<a href="https://github.com/tiann/hapi/pull/2440">#2440</a>），并修复用键盘取消固定后、该行以未读预览形式重新出现时焦点丢失的问题（<a href="https://github.com/tiann/hapi/pull/2443">#2443</a>）。</li>
-<li><strong>OpenCode v2 模型 effort 选项</strong>：为每个 OpenCode v2 模型显示其真实的 effort 选项，并保留一个 Default 选项（<a href="https://github.com/tiann/hapi/pull/2439">#2439</a>）。</li>
-<li><strong>纯后台工作以静态蓝点呈现</strong>：仅有后台任务在进行的条目改为显示静态蓝点（<a href="https://github.com/tiann/hapi/pull/2412">#2412</a>）。</li>
-</ul>
-<h3>其他改动</h3>
-<ul>
-<li>修复折叠的项目分组被切换时，未读行未能保持挂载的问题（<a href="https://github.com/tiann/hapi/pull/2434">#2434</a>）。</li>
-<li>Codex 提问中的备注字段在需要时才展开，默认保持折叠（<a href="https://github.com/tiann/hapi/pull/2446">#2446</a>）。</li>
-<li>测试相关：在 Node 25+ 环境下改用 jsdom 的 Web Storage（<a href="https://github.com/tiann/hapi/pull/2438">#2438</a>）；测试改为按折叠分组的新渲染方式定位未读行（<a href="https://github.com/tiann/hapi/pull/2445">#2445</a>）。</li>
-</ul>]]>
-      </description>
-      <guid isPermaLink="false">https://github.com/tiann/hapi/releases/tag/v0.36.0</guid>
-      <pubDate>Mon, 16 Nov 2026 10:00:05 GMT</pubDate>
     </item>
   </channel>
 </rss>
