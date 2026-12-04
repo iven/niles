@@ -3,7 +3,100 @@
   <channel>
     <title>GitHub 软件版本更新</title>
     <description>基于个人兴趣筛选的 github-releases 内容</description>
-    <lastBuildDate>Fri, 04 Dec 2026 14:42:03 GMT</lastBuildDate>
+    <lastBuildDate>Fri, 04 Dec 2026 22:28:23 GMT</lastBuildDate>
+    <item>
+      <title>Claude Code v2.1.337：支持从 Git 地址直接安装插件，桌面端后台运行 skill</title>
+      <link>https://github.com/anthropics/claude-code/releases/tag/v2.1.337</link>
+      <description>
+        <![CDATA[<p><small style="opacity: 0.7;">[unknown] 未分级</small></p><p>Claude Code v2.1.337 发布，改动数量庞大，主要集中在插件安装、终端与桌面端的交互/渲染体验、后台与云会话稳定性，以及 VS Code 扩展的新外观打磨。</p>
+
+<h3>重要改动</h3>
+<ul>
+  <li><strong>插件可直接从 Git 地址安装</strong>：终端中新增 <code>/plugin install &lt;git address&gt;</code>，输入或粘贴 <code>git@</code>、<code>https://</code> 或 <code>owner/repo</code> 形式的地址即可安装并立即使用。在另一个终端通过 <code>claude plugin install</code> 安装的插件，或由 SessionStart hook 安装的插件，已经打开的会话也能直接加载，不再需要 <code>/reload-plugins</code>。</li>
+  <li><strong>skill 支持后台运行</strong>：在桌面应用、云会话与 Remote Control 会话中，运行中的 skill 可以「Run in background」（第三方提供商除外）；在其 frontmatter 中设置 <code>background: false</code> 则让它继续留在对话内运行。</li>
+  <li><strong>终端 mod 扩展能力增强</strong>：<code>Button</code> 控件现在可以容纳 <code>Box</code> 与 <code>Image</code>，组合成图片卡片；mod 面板支持 <code>overflowY="scroll"</code>，<code>ui.key</code> 支持未绑定的按键组合，运行中的 <code>Progress</code> 会显示加载指示（spinner），mod 内 Markdown 中的文件路径可点击。</li>
+  <li><strong>mod 面板与对话框体验优化</strong>：面板标签页会保持各自的滚动位置，放不下的标签以「+5 more」计数，文本框获得焦点时 PgUp/PgDn 仍可滚动；各类对话框统一了按键提示的顺序与措辞，首次按 Ctrl+C 会说明再按一次的效果；对话框更紧凑（文本框去掉边框，输出样式与主题菜单更精简）；权限提示更短，命令单独展示。</li>
+  <li><strong>点击文件路径的体验改进</strong>：打开的文件会滚动到末尾，<code>ctrl+x tab</code> 可用键盘滚动并关闭；回复中的路径只在其确实能打开时才显示下划线；修复了 Claude 切换目录后点击路径显示「File could not be read」的问题。</li>
+  <li><strong>全屏与代理视图交互</strong>：全屏模式下用于把终端窗口带到前台的点击，也会同时作用于指针下的标签页、代理行或建议项；刚出现的标签、链接、建议或代理行不再吞掉点击；清空输入框或浏览完历史后首次按 <code>←</code> 即打开代理视图，无需按第二次。</li>
+  <li><strong>消息可读性</strong>：会话中的大多数警告、错误与通知改为以 ∷ 开头，便于与 Claude 的回复区分。</li>
+  <li><strong>内存占用下降</strong>：终端、桌面应用、VS Code 会话以及 <code>claude -p</code> 的内存使用均有改善，长时间全屏会话中 Code Mode 脚本发起大量 MCP 调用时也受益。</li>
+  <li><strong>自动模式的保护与说明更清晰</strong>：当安全检查无法运行或被拒绝时，VS Code、桌面应用 Code 标签页与后台代理中的操作会改为请求你批准；在网关、云厂商与自托管 runner 上会说明原因及可修复者；<code>claude -p</code> 与 SDK 运行会以 <code>is_error: true</code>、退出码 1 结束（设置 <code>CLAUDE_CODE_DISABLE_UNCHECKED_ACTIONS_ERROR=1</code> 可关闭该行为）。</li>
+  <li><strong>MCP hooks 新增字段</strong>：hooks 收到的 MCP 服务器详情中新增 <code>built_in</code>，Claude Desktop 会为其自带服务器设置该字段，其中一些服务器会执行命令或控制电脑。</li>
+</ul>
+
+<h3>其他改动</h3>
+<p><strong>插件与 MCP</strong></p>
+<ul>
+  <li><code>/plugin</code> 用法页现在会列出插件包含的 skills，并按 skill 列表的口径计入上下文开销。</li>
+  <li>修复 <code>/plugin help</code> 关闭后不把命令列表留在屏幕上、<code>/plugin tag</code> 遇到异常后卡在「Preparing the tag…」，以及 <code>/mcp</code>、<code>/plugin</code> 中 Enable/Disable/Clear 在服务器状态已变化时操作出错。</li>
+  <li>修复删除 marketplace 被拒时反而关闭其插件、卸载了确认列表之外的插件，以及关闭 computer use 失败时没有提示。</li>
+  <li>修复 MCP 服务器提供的 skills（beta）在启动时第二次请求被限流后消失。</li>
+  <li>修复从 VS Code、Claude Desktop 或 Remote Control 登录 MCP 服务器时，删除了另一会话中仍然有效的登录。</li>
+  <li>自动模式在更多会话（含 Remote Control 及 Team/Enterprise 云会话）中能把「yes」这类简短回复与 Claude 的提问关联起来。</li>
+</ul>
+<p><strong>输入与快捷键</strong></p>
+<ul>
+  <li>修复从 Claude 回复中复制的多行命令粘到 shell 模式后因左侧留白而无法正确执行。</li>
+  <li>修复再次粘贴以展开一条较长的 <code>!</code> 命令时它被执行两次。</li>
+  <li>修复数字快捷键把粘贴或从历史调出的数字当作选择指令（现在保留为正文文本）。</li>
+  <li>语音听写：打开外部编辑器（Ctrl+G）或挂起 Claude Code（Ctrl+Z）后麦克风不再保持开启；语言设置带地区（如「Português (Brasil)」）时不再回退到英语。</li>
+  <li>修复会话名称在零宽连接符/非连接符处拆开波斯语、乌尔都语、印地语单词及组合 emoji。</li>
+  <li>修复全屏模式外、Claude 工作中按 Ctrl+R 会在斜杠命令界面之后启动历史搜索。</li>
+</ul>
+<p><strong>渲染与显示</strong></p>
+<ul>
+  <li>修复关闭语法高亮时展示含 tab 或上千个小 hunk 的长 diff 导致卡死。</li>
+  <li>修复 git 的 <code>color.ui</code>/<code>color.diff</code> 设为 always 时 <code>/diff</code> 显示「No diff content」。</li>
+  <li>修复从代理视图返回、使用 <code>/tui</code> 或恢复会话后，全屏模式下 compaction 之前的消息消失。</li>
+  <li>修复 transcript 搜索（<code>ctrl+o</code>）在长消息深处放弃搜索时崩溃，以及全屏搜索报告匹配却不滚动到匹配处。</li>
+  <li>修复部分菜单、对话框和问卷忽略刚打开后按下的按键。</li>
+  <li>修复 <code>/feedback</code>、<code>/bug</code>、<code>/share</code> 在报告无法生成时卡在「Submitting report…」并丢失已输入内容，以及 <code>/feedback</code> 忽略点击、提示发送过大 transcript 而不说明哪些选项被略过。</li>
+</ul>
+<p><strong>会话与后台任务</strong></p>
+<ul>
+  <li>修复 worktree 会话与子代理拒绝包含路径或分支名的命令（如 <code>tests/eval</code>、<code>x/source</code>）。</li>
+  <li>修复 fork 一个仍然打开的会话后，<code>/loop</code> 等会话级定时任务执行两次。</li>
+  <li>修复后台会话仅仅启动较慢就被以「Session not responding」重启。</li>
+  <li>修复在 <code>git status</code> 较慢的目录中执行 compaction 后丢失 git 分支与状态。</li>
+  <li>修复停止等待 Monitor watch 的后台子代理在 watch 结束后不在终端唤醒。</li>
+  <li>修复关闭 transcript 保存时 <code>/desktop</code> 退出并丢失对话（并会列出 Claude Desktop 不会使用的启动参数）。</li>
+  <li>修复在另一个 Claude Code 会话打开的终端里运行 <code>claude</code>，退出时对话丢失。</li>
+  <li>修复首个提示前被终止的空 Remote Control 会话仍留在会话列表中。</li>
+  <li>修复云会话重启后重复执行早期消息、导致 compaction 之后的消息丢失。</li>
+  <li>修复 IDE 扩展与桌面应用的只读辅助进程出现在 <code>/list-agents</code> 和 <code>claude agents</code> 中并接受无人读取的消息。</li>
+  <li>修复桌面应用 Code 标签页的只读侧聊告诉 Claude 的 CLAUDE.md 和规则文件已不存在。</li>
+  <li>修复 <code>/code-review</code> 跳过部分 REVIEW.md 规则：超过 150,000 字节、路径含括号的文件夹，以及大型仓库中某些文件夹。</li>
+</ul>
+<p><strong>内容与工具调用</strong></p>
+<ul>
+  <li>修复 Claude 与 artifact 发布提示把他人可打开的 artifact 称为私有。</li>
+  <li>修复新构建的、记录时间条目的 artifact 页面把页面加载时间当作条目时间保存。</li>
+  <li>修复通过 MCP 工具发送含自己邮箱地址和 SEC 网站链接的邮件、消息与日历邀请时被拒绝。</li>
+  <li>修复云会话中文件名含非英文字母（如 報告.txt）的附件无法按名称识别。</li>
+  <li>修复 API 拒绝 advisor 模型时每条消息都失败（现在会在不带 advisor 的情况下重试），以及 <code>/model default</code> 在 Bedrock（Mantle）无头运行中失败。</li>
+  <li>改进对传输途中受损的流式回复的检测，减少在不完整输入上执行工具调用；改进第三方提供商或关闭遥测/特性开关时 compaction 之后的 MCP 工具调用。</li>
+  <li>修复以 Mac 上韩语、俄语等键盘输入时 computer use 变成全选而非粘贴、复制或保存；修复 macOS 上输入以换行结尾的多行文本失败。</li>
+  <li>修复云会话达到用量上限后，每条新通知都发出一次被拒请求。</li>
+  <li>修复 <code>--allowedTools</code> 或 <code>--tools</code> 含旧工具名或裸 <code>*</code> 时启动中止（2.1.333 的回归问题）。</li>
+  <li>变更：<code>allowedMcpServers</code> 不再阻止 Claude Code 自带的 Artifacts 服务器。</li>
+</ul>
+<p><strong>VS Code 扩展</strong></p>
+<ul>
+  <li>同一面板中排队等待的会话，其通知新增「View」按钮。</li>
+  <li>提议的 diff：保存即接受该编辑（无需先点一下），Accept/Reject 图标立即显示在 Claude 标签旁。</li>
+  <li>修复权限卡片、消息框、diff 图标及 MCP 服务器/管理插件等对话框忽略按键或点击的多种情况。</li>
+  <li>修复编辑器标签中的聊天在编辑移动选中行后仍发送旧行号、回复权限提示或使用查找后光标跳到未发送消息开头。</li>
+  <li>修复远程窗口切换标签后、关闭菜单后输入无法到达消息框。</li>
+  <li>修复繁忙机器上移动或重载聊天面板后「Loading…」停留数秒、部分面板内容缺失（工具行、链接提示、被停止命令的输出、后台代理步骤）以及打开云会话时显示空白聊天。</li>
+  <li>修复普通文本被显示成代码或被标记为异常，以及新外观中标签、弯引号、带代码/地址/括号标签的图表的显示问题。</li>
+  <li>改进新外观：会话视图与 VS Code 自带列表保持一致，标题栏提供 New session 与 New group；工具文本仅在「Open in editor」时打开到编辑器；读取与搜索的权限卡片不再提示读取项目外内容。</li>
+  <li><code>vscode://anthropic.claude-code/open</code> 链接重新支持超过 5,000 字符的提示；插件安装只询问无默认值的必选项，保存后不再显示重启横幅。</li>
+  <li>修复「ripgrep 缺失或超时后在 @ 菜单输入导致文件搜索堆积占用 CPU」、会话列表点击后跳到顶部、语音听写快速重启后麦克风未关闭，以及部分屏幕阅读器与 VoiceOver 问题。</li>
+</ul>]]>
+      </description>
+      <guid isPermaLink="false">https://github.com/anthropics/claude-code/releases/tag/v2.1.337</guid>
+      <pubDate>Fri, 04 Dec 2026 19:25:32 GMT</pubDate>
+    </item>
     <item>
       <title>Codex CLI 0.174.0：新增 --cloud 云会话、Agent Command Center 任务面板与侧栏 /diff</title>
       <link>https://github.com/openai/codex/releases/tag/rust-v0.174.0</link>
@@ -1861,32 +1954,6 @@
       </description>
       <guid isPermaLink="false">https://github.com/sharkdp/bat/releases/tag/v0.26.0</guid>
       <pubDate>Sun, 19 Oct 2025 18:22:55 GMT</pubDate>
-    </item>
-    <item>
-      <title>bat v0.25.0 发布：新增空行压缩、ANSI 转义序列处理与自动主题选择</title>
-      <link>https://github.com/sharkdp/bat/releases/tag/v0.25.0</link>
-      <description>
-        <![CDATA[<p><small style="opacity: 0.7;">[unknown] 未分级</small></p><p><strong>bat v0.25.0</strong> 已发布。本次更新带来多项命令行功能、语法高亮与主题改进，并修复了一批输入处理和分页相关问题。</p>
-<h3>重要改动</h3>
-<ul>
-<li>新增 <code>--squeeze-blank</code>/<code>-s</code>，用于压缩连续空行；配套的 <code>--squeeze-limit</code> 可限制最多保留的空行数。作为库使用时，可通过 <code>PrettyPrinter::squeeze_empty_lines</code> 启用相同能力。</li>
-<li>新增 <code>--strip-ansi={never,always,auto}</code>，可从输入中移除 ANSI 转义序列（ANSI escape sequences）；同时修复了对 OSC 转义序列及颜色与属性组合序列的处理。</li>
-<li>可根据终端配色方案自动选择主题，并提供库接口 <code>theme::theme</code>。</li>
-<li>新增 <code>--binary=as-text</code>，允许将二进制内容按文本打印。</li>
-<li>新增 <code>--completion &lt;shell&gt;</code>，可直接生成 shell 补全脚本。</li>
-<li>支持单独添加或移除样式组件，而无需替换整套样式；分页未关闭时，终端标题会显示当前文件名。</li>
-<li>语法高亮方面，新增对以 <code>#!/usr/bin/env bun</code> 开头的 JavaScript 文件、Markdown 中 Puppet 代码块的支持，并扩充了大量文件类型映射，包括 <code>.jsonc</code>、<code>.jsonld</code>、<code>.geojson</code>、<code>.textproto</code>、Kubernetes 配置、<code>uv.lock</code>、CFML（ColdFusion Markup Language）等；CSV 还支持竖线分隔符。</li>
-</ul>
-<h3>其他改动</h3>
-<ul>
-<li>修复长文件名在头部换行显示的问题，以及 <code>NO_COLOR</code> 支持、第 10000 行换行时的面板宽度、<code>--plain</code> 与 <code>--paging</code> 的覆盖行为、<code>$LESSOPEN</code> 支持等问题。</li>
-<li>性能与工程改进包括：加快禁用颜色输出时的处理速度、将 glob 匹配器构建移至工作线程以加快启动、将编译时间缩短约 20%，并升级至 Rust 2021 edition、将 MSRV（最低支持的 Rust 版本）提升至 <a href="https://blog.rust-lang.org/2023/11/16/Rust-1.74.0.html">1.74</a>。</li>
-<li>发布包新增 Apple Silicon 的 <code>aarch64-apple-darwin</code> 二进制压缩包，同时更新了多项依赖和 shell 补全。</li>
-<li>作为库使用时存在破坏性变更：<code>SyntaxMapping::{empty,builtin}</code> 被移除，<code>SyntaxMapping::mappings</code> 由新的映射接口替代，<code>HighlightingAssets::default_theme</code> 也被移除，改用 <code>theme::default_theme</code>。</li>
-</ul>]]>
-      </description>
-      <guid isPermaLink="false">https://github.com/sharkdp/bat/releases/tag/v0.25.0</guid>
-      <pubDate>Tue, 07 Jan 2025 19:08:22 GMT</pubDate>
     </item>
   </channel>
 </rss>
