@@ -3,7 +3,125 @@
   <channel>
     <title>GitHub Trending</title>
     <description>基于个人兴趣筛选的 github-trending 内容</description>
-    <lastBuildDate>Sat, 05 Dec 2026 04:15:11 GMT</lastBuildDate>
+    <lastBuildDate>Sat, 05 Dec 2026 13:19:49 GMT</lastBuildDate>
+    <item>
+      <title>⭐ Strata：让消费级硬件一键跑起大模型的本地推理引擎</title>
+      <link>https://github.com/Niko1221/Strata</link>
+      <description>
+        <![CDATA[<p><small style="opacity: 0.7;">[recommended] 主题为在消费级硬件上本地运行大模型的开源推理引擎，属于AI软件技术进展与开源项目，符合兴趣；但并非新模型发布或编程工具类，故为推荐而非必看</small></p><p><strong>Strata</strong> 是一个用 C++ 编写的开源推理引擎与桌面应用，目标是让普通人的电脑也能本地运行大模型。它采用 MIT 许可、完全免费，无需注册账号，数据留在本地，提供 Windows、Linux、macOS 的一键安装包，也支持命令行方式启动。</p>
+
+<h3>核心特点</h3>
+<ul>
+<li><strong>开箱即用</strong>：桌面版安装后选好模型即可开始对话；首次启动时应用会自动下载适配当前显卡的推理引擎。终端用户可用 <code>strata launch</code> 交互式下载并启动模型。</li>
+<li><strong>广泛的硬件覆盖</strong>：官方明确支持 NVIDIA GeForce RTX 20/30/40/50 系列、AMD Radeon RX 7700/7800/7900 与 RX 9060/9070、AI PRO R9700，RX 6800/6900 为实验性支持；Intel Arc（仅 Linux）、Apple Silicon M1 及更新机型、AMD Ryzen AI Max（Strix Halo）以及 NVIDIA DGX Spark（Linux）也在支持列表内。</li>
+<li><strong>低门槛起步</strong>：官方称多数量化包在 6 GiB 显存的显卡或 16 GiB 内存的 Mac 上即可启动，显存越多速度越快。</li>
+<li><strong>三种使用形态</strong>：桌面 App（聊天、文件操作与实时代码预览同窗）、终端 App（监控模型活动、速度、内存占用与近期请求），以及从源码编译或 Docker 部署。</li>
+</ul>
+
+<p align="center"><img src="https://raw.githubusercontent.com/Niko1221/Strata/main/docs/media/app-chat.png" width="900" alt="Strata 桌面应用：左侧聊天，右侧实时代码预览" /></p>
+
+<h3>支持的模型</h3>
+<p>项目为多个模型提供自家量化包（"Strata packs"），并给出按显存/内存选型的建议，同时推荐优先使用 ISTA-DASLab 的量化版本，其次为 Unsloth 等来源：</p>
+<ul>
+<li><strong>Qwen4-35B-A3B</strong>：分 Compact（11.49 GB，12 GiB 显存）、Balanced（22.64 GB，24 GiB）、Ultra（28.08 GB，32 GiB）三档。</li>
+<li><strong>Qwen3.8-Flash-Next</strong>：ISTA-DASLab（Q2_0、IQ2_XS、IQ3_XXS、IQ3_S，编程场景提供 Coder: IQ1_M）、Unsloth（UD-IQ4_XS 至 Q8_0）、Gyro（内存占用更低但更慢）等多种选择，另有 Swift 1.5、NVFP4、OrcaRouter 等路径。</li>
+<li><strong>腾讯 Hy4-Flash</strong>：按系统内存划分 SQ-64 / SQ-96 / SQ-128 三档，可在 8–16 GiB 显存上运行。</li>
+<li><strong>Qwen3.6-35B-A3B / Ornith-1.5-35B-A3B</strong>：两者架构与引擎路径相同，提供 Unsloth 与 Ornith AI 的多种量化版本。</li>
+<li><strong>Inkling 2 Mini</strong>（Thinking Machines）：SQ-20 / SQ-15 / SQ-10 分别面向 24 / 16 / 12 GiB 显存，4 GiB 显卡即可启动。</li>
+</ul>
+<p>量化包托管在 <a href="https://huggingface.co/strata-engine">Hugging Face 的 strata-engine 组织</a>下，详细的内存选型指引见项目 <a href="https://github.com/Niko1221/Strata/blob/main/docs/MODELS.md">MODELS.md</a>。</p>
+
+<h3>与开发工具的集成</h3>
+<p>通过 OpenAI 与 Anthropic 兼容的 API，Strata 可作为本地后端接入 <strong>Claude Code、Codex CLI、OpenCode、oh-my-pi、pi.dev、Hermes Agent、OpenClaw</strong> 等编码代理工具；运行 <code>strata connect</code> 可查看针对各工具的配置说明。</p>
+
+<p align="center"><img src="https://raw.githubusercontent.com/Niko1221/Strata/main/docs/media/terminal-monitor.png" width="900" alt="Strata 终端应用：显示模型活动、速度、内存与近期请求" /></p>
+
+<h3>生态与可持续性</h3>
+<p>项目通过 GitHub Sponsors 和 Buy Me a Coffee 接受捐赠，用于在更多硬件上做开发与测试；文档区列出 Linger、Olares 等赞助商以及公开支持者名单。工作方式、故障排查与社区基准测试另见 <code>docs/</code> 目录下的多份指南。</p>
+
+<h3>你知道吗？</h3>
+<ul>
+<li>模型名中的 "A3B" 是混合专家（MoE, Mixture-of-Experts）模型的常见命名方式，表示总参数量远大于激活参数量——例如 35B-A3B 意为约 350 亿总参数、每次推理仅激活约 30 亿参数，因此在有限显存下也能跑出较高速度。</li>
+<li>Q4_K_XL、IQ3_XXS、Q2_0 这类名称属于 GGUF 格式的量化等级：Q 系列为传统的 k-quant，IQ 系列采用重要性矩阵（imatrix）做更激进的低比特量化，体积更小、质量损失视等级而定。Strata 的 "SQ" 打包则进一步按目标显存/内存容量重新组织权重分布。</li>
+</ul>]]>
+      </description>
+      <guid isPermaLink="false">https://github.com/Niko1221/Strata</guid>
+      <pubDate>Sat, 05 Dec 2026 13:18:57 GMT</pubDate>
+    </item>
+    <item>
+      <title>⭐⭐ Figma MCP Server 指南：把 Figma 设计上下文接入 AI 编码流程</title>
+      <link>https://github.com/figma/mcp-server-guide</link>
+      <description>
+        <![CDATA[<p><small style="opacity: 0.7;">[critical] 主题为把Figma设计上下文接入AI编码流程的MCP工具指南，直接命中「编程工具发布/分享」这一很感兴趣主题，兼有AI软件技术进展，属必看内容</small></p><h3>概述</h3>
+<p>Figma MCP Server 旨在把 Figma 中的设计信息和上下文提供给生成代码的 AI 代理，让代理能够基于选中的设计稿、组件、变量和布局数据开展开发工作。该仓库本身是使用指南、插件配置和工作流技能集合，而不是 MCP 服务器实现。服务可通过远程 HTTP 接入 VS Code、Cursor、Claude Code、Gemini CLI 等支持 Streamable HTTP 的客户端。</p>
+
+<h3>核心功能</h3>
+<ul>
+  <li><strong>从选中画框生成代码</strong>：选中 Figma 画框后，可让 AI 代理将其转换为代码，适用于产品团队搭建新流程或迭代应用功能。</li>
+  <li><strong>提取设计上下文</strong>：把变量、组件和布局数据直接带入 IDE，适合设计系统和组件化开发流程。</li>
+  <li><strong>通过 <a href="https://help.figma.com/hc/en-us/articles/23920389749655-Code-Connect">Code Connect</a> 复用真实组件</strong>：将 Figma 组件与代码库中的组件关联，减少模型猜测，使生成代码更符合现有实现。</li>
+  <li><strong>写回画布（仅远程服务器）</strong>：AI 代理可直接创建和修改 Figma 原生内容，包括画框、组件、变量和自动布局，并以设计系统作为事实来源。该能力目前处于 Beta，未来将转为按使用量计费，Beta 期间免费。</li>
+  <li><strong>生成占位图片</strong>：缺少合适图片时，代理可调用 Figma 的 <code>generate_image</code>，并告知用户消耗了 Figma AI credits；若 Figma AI 不可用或额度耗尽，代理应先征询用户意见，再使用其他图片提供方并通过 <code>upload_assets</code> 上传。</li>
+  <li><strong>从网页生成 Figma 设计</strong>：支持从 AI 编码代理中捕获、导入或转换网页为 Figma 设计，该功能正在逐步推出。</li>
+</ul>
+
+<h3>使用方式与工具</h3>
+<p>典型流程是在 Figma 中复制画框或图层链接，再提示 AI 客户端实现该设计。客户端无法直接打开该链接，但会从中提取 <code>node-id</code>，供 MCP 服务器定位要返回信息的对象。</p>
+<p>常用工具包括：<code>get_design_context</code> 提供所选内容的 React + Tailwind 结构化表示，作为后续转换的起点；<code>get_variable_defs</code> 提取颜色、间距、排版等变量和样式；<code>get_screenshot</code> 提供视觉参考；<code>get_metadata</code> 在响应过大或被截断时返回高层级节点图。完整工具列表见 <a href="https://developers.figma.com/docs/figma-mcp-server/tools-and-prompts/">Figma 开发者文档</a>。</p>
+
+<h3>最佳实践</h3>
+<ul>
+  <li><strong>为代码生成组织好 Figma 文件</strong>：复用元素使用组件；通过 Code Connect 关联代码库；用变量管理间距、颜色、圆角和排版；使用有语义的图层名称；用自动布局表达响应式意图；用注解和开发资源说明难以从视觉中直接看出的行为与对齐要求。</li>
+  <li><strong>生成代码前先验证布局</strong>：在 Figma 中调整画框尺寸，确认布局行为符合预期。</li>
+  <li><strong>编写明确的提示词</strong>：指定框架或样式系统、文件结构与命名约定、目标路径、优先修改现有文件、采用的布局系统等。例如要求生成 SwiftUI 代码、使用 Chakra UI，或放入指定的 <code>src/components</code> 路径。</li>
+  <li><strong>必要时显式指定工具</strong>：如果输出的是原始代码而非设计令牌，可要求代理获取该画框使用的变量名和值。</li>
+  <li><strong>添加项目级自定义规则</strong>：像给新开发者写项目说明一样，约定布局原语、文件组织、命名模式以及禁止硬编码的内容，以保持输出一致。</li>
+</ul>
+
+<h3>限制与可用性</h3>
+<p>Figma MCP Server 中读取 Figma 数据的工具受速率限制，部分写入 Figma 文件的工具不受限制。Starter 计划用户，或付费计划中拥有 View、Collab 席位的用户，每月最多进行 6 次工具调用；Professional、Organization 或 Enterprise 计划中拥有 Dev 或 Full 席位的用户适用按分钟计算的限制，规则与 Tier 1 Figma REST API 相同。相关的 Agent Skills 目前仍为 Beta 功能。</p>
+
+<h3>额外工作流技能</h3>
+<p>仓库还包含未随 Figma 插件捆绑的独立工作流技能：<a href="https://github.com/figma/mcp-server-guide/tree/main/workflow-skills/video-interaction-mapper">video-interaction-mapper</a> 可将 UI 录屏转换为带注解的 Figma 故事板；<a href="https://github.com/figma/mcp-server-guide/tree/main/workflow-skills/generate-project-plan">generate-project-plan</a> 可将 PRD（可选结合代码库信息）转换为 FigJam 项目计划板。</p>
+
+<h3>你知道吗？</h3>
+<p>MCP（Model Context Protocol，模型上下文协议）是一套让 AI 客户端以统一方式连接外部工具和数据源的协议。Figma MCP Server 以远程 HTTP 服务形式提供，AI 客户端通过它读取 Figma 节点、变量和截图等信息，而不是直接理解整个设计文件。</p>]]>
+      </description>
+      <guid isPermaLink="false">https://github.com/figma/mcp-server-guide</guid>
+      <pubDate>Sat, 05 Dec 2026 13:18:57 GMT</pubDate>
+    </item>
+    <item>
+      <title>wacrm：可自托管、MIT 许可的开源 WhatsApp CRM 模板</title>
+      <link>https://github.com/ArnasDon/wacrm</link>
+      <description>
+        <![CDATA[<p><small style="opacity: 0.7;">[optional] 主题为自托管的开源WhatsApp CRM模板，属业务应用类开源项目，与编程工具、AI技术等关注点关系不明确，兴趣模糊，故列为可选</small></p><p><strong>wacrm</strong> 是一个面向 WhatsApp 的开源自托管 CRM（客户关系管理）模板，采用 MIT 许可，基于官方的 WhatsApp Business API（Meta Cloud API）构建。它的定位是「模板」而非成品 SaaS：使用者 fork 仓库、替换品牌、部署到自己的域名与 Supabase 项目，即可获得一套完整可用的 CRM。</p>
+
+<h3>内置功能</h3>
+<ul>
+  <li><strong>共享收件箱</strong>：多个客服共用同一个 WhatsApp 号码，支持按会话分配、设置状态和备注。</li>
+  <li><strong>联系人与标签、自定义字段</strong>：支持 CSV 导入与去重。</li>
+  <li><strong>销售管道</strong>：看板（Kanban）视图，商机可与会话关联。</li>
+  <li><strong>群发广播</strong>：使用 Meta 审核通过的模板，跟踪送达与已读，支持按收件人替换变量。</li>
+  <li><strong>无代码自动化</strong>：可视化构建器，可按收到消息、新联系人、关键词或定时触发，支持条件分支、等待、打标签、Webhook。</li>
+  <li><strong>AI 回复助手</strong>：自带 OpenAI 或 Anthropic 密钥（加密存储），收件箱一键生成草稿，也可开启有单会话上限、可平滑转人工的自动回复机器人；加入知识库（FAQ、政策、产品文档）后基于自有内容作答，检索方式为混合检索（Postgres 全文检索，配置嵌入密钥后使用 pgvector 语义检索）。</li>
+  <li><strong>实时仪表盘</strong>：响应时间、每日消息量、管道金额、跨模块动态流。</li>
+  <li><strong>团队账号</strong>：邀请链接加入，角色分权（所有者／管理员／坐席／只读），支持所有权转移；单人使用则无需任何设置。</li>
+  <li><strong>公开 REST API</strong>（<code>/api/v1</code>）配可撤销、带作用域的 API 密钥；另有 <strong>MCP 服务器</strong>，可用 Claude、Cursor 等 AI 助手通过模型上下文协议（Model Context Protocol）操作 CRM，默认只读、写入需显式开启。</li>
+</ul>
+
+<h3>与托管式 SaaS 的差异</h3>
+<p>README 用对比表强调：相比 Kommo、Trengo、respond.io、WATI 等托管 WhatsApp CRM，wacrm 免费且为 MIT 许可、数据存放在自己的 Supabase 项目、无按坐席收费、提供公开 API；同时官方也提供与各竞品的逐项对比文章，说明对手在哪些场景更合适。项目方还特别提示不要与其同名的 WACRM Chrome 扩展、WACRM Shopify 应用及 wacrm.net 混淆。</p>
+
+<h3>技术栈与部署</h3>
+<p>应用层为 Next.js 16（App Router）、React 19、TypeScript、Tailwind v4；数据层为 Supabase（Postgres + Auth + Storage + 行级安全策略 RLS）；WhatsApp 接入走 Meta Cloud API。安全方面包含令牌加密（AES-256-GCM）、全表 RLS、HMAC 校验 Webhook、CSP、限流，CI 在每次 PR 上做类型检查与构建。界面提供英、韩、巴西葡萄牙、西四种语言。</p>
+<p>作者推荐部署于 Hostinger 的托管 Node.js 环境（一键 Git 部署、免费 SSL、全球 CDN、面板内配置环境变量与查看日志），但强调它也能跑在任何 Node.js 环境（Vercel、Railway、自有 VPS），另提供 Dockerfile 与 Compose 方案。完整自托管文档（Supabase 建库、WhatsApp 配置、环境变量、架构、故障排查）位于 wacrm.tech/docs。</p>
+
+<h3>使用定位</h3>
+<p>项目明确表示这不是框架或 SDK，也不鼓励向主仓库提交功能 PR——预期流程是 fork → 定制 → 部署，因此仓库的 fork 数（约 7.3k）明显高于 star 数（约 3.1k）。适合希望以极低成本在半天内搭起自有 WhatsApp 客服与销售系统的团队。</p>]]>
+      </description>
+      <guid isPermaLink="false">https://github.com/ArnasDon/wacrm</guid>
+      <pubDate>Sat, 05 Dec 2026 13:18:57 GMT</pubDate>
+    </item>
     <item>
       <title>⭐ Decepticon：执行真实攻击链的自主红队智能体框架</title>
       <link>https://github.com/BitterSecurity/Decepticon</link>
@@ -1258,53 +1376,6 @@ llama serve -hf ggml-org/Qwen3.5-0.8B-GGUF # 启动 OpenAI 兼容 API 服务</co
         <![CDATA[<p><small style="opacity: 0.7;">[critical] 主要讲高性能多人协作代码编辑器，属于编程工具发布/分享，用户很感兴趣</small></p><p>Zed 是一款由 Atom 和 Tree-sitter 的创造者打造的高性能、支持多人实时协作的代码编辑器，完全使用 Rust 编写。项目在 GitHub 上已获得超过 9.3 万星标，是目前最热门的开源编辑器项目之一。</p><p>Zed 的核心定位是「以思维的速度编写代码」（Code at the speed of thought），主打低延迟、响应迅速的原生编辑体验，并将多人协作（multiplayer）能力深度集成到编辑器核心中，允许多名开发者实时共享编辑会话。编辑器目前支持 macOS、Linux 和 Windows 三大平台，可通过官网直接下载或使用各平台的包管理器安装；Web 版本尚在规划中。</p><p>项目采用 GPL-3.0-or-later 开源许可证（部分组件为 Apache-2.0），由商业公司 Zed Industries, Inc. 开发维护，并接受 GitHub Sponsors 赞助支持。</p><h3>你知道吗？</h3><ul><li>Tree-sitter 是 Zed 团队此前开发的高性能增量解析系统，如今已被 Neovim、Helix 等众多编辑器广泛采用，为语法高亮和代码结构分析提供基础。</li><li>Zed 的「多人协作」并非简单的远程共享，而是将协作能力深度集成到编辑器核心中，包括共享光标、共享终端等实时同步功能。</li></ul>]]>
       </description>
       <guid isPermaLink="false">https://github.com/zed-industries/zed</guid>
-      <pubDate>Fri, 06 Nov 2026 15:53:06 GMT</pubDate>
-    </item>
-    <item>
-      <title>⭐ rails/rails：Ruby on Rails 全栈 Web 应用框架</title>
-      <link>https://github.com/rails/rails</link>
-      <description>
-        <![CDATA[<p><small style="opacity: 0.7;">[recommended] 主要讲 Ruby on Rails 全栈 Web 应用框架，属于开源项目/软件，用户感兴趣</small></p><p><a href="https://github.com/rails/rails" rel="noopener">Ruby on Rails</a> 是一个 Web 应用框架，包含创建基于数据库的 Web 应用所需的全部组件，遵循<a href="https://en.wikipedia.org/wiki/Model-view-controller">模型-视图-控制器（MVC）</a>设计模式。理解 MVC 模式是掌握 Rails 的关键，它将应用划分为模型、视图、控制器三个层次，各自承担明确的职责。</p>
-<p><strong>架构分层</strong>：模型层（Model）代表领域模型（如 Account、Product、Person 等）并封装业务逻辑，数据库模型继承自 <code>ActiveRecord::Base</code>；视图层（View）由模板组成，负责呈现应用资源的合适表示，多数视图模板为嵌入 Ruby 代码的 HTML（ERB 文件）；控制器层（Controller）负责处理 HTTP 请求并提供合适的响应（HTML、JSON、PDF 等），请求由 Action Dispatch 路由到相应控制器。</p>
-<p><strong>组成框架与库</strong>：Active Record、Active Model、Action Pack、Action View 等可独立于 Rails 单独使用。此外 Rails 还内置了 Action Mailer（发送邮件）、Action Mailbox（接收邮件）、Active Job（任务队列框架）、Action Cable（WebSocket 集成）、Active Storage（云/本地文件附件）、Action Text（富文本处理）以及 Active Support（工具类与标准库扩展）。</p>
-<p>该仓库拥有约 5.9 万 star，采用 Ruby 语言开发，以 MIT 许可证发布。项目提供了完善的文档（入门指南、API 文档）与贡献指南，并制定了安全漏洞报告政策与社区行为准则。</p>]]>
-      </description>
-      <guid isPermaLink="false">https://github.com/rails/rails</guid>
-      <pubDate>Fri, 06 Nov 2026 15:53:06 GMT</pubDate>
-    </item>
-    <item>
-      <title>⭐ mpv：开源命令行媒体播放器</title>
-      <link>https://github.com/mpv-player/mpv</link>
-      <description>
-        <![CDATA[<p><small style="opacity: 0.7;">[recommended] 主要讲开源命令行媒体播放器，属于开源项目，用户感兴趣</small></p><p><strong>mpv</strong> 是一款免费（自由）的开源命令行媒体播放器，支持广泛的媒体文件格式、音视频编解码器以及字幕类型。该项目源自 MPlayer 项目，在 mpv 独立成项目之前，其代码库曾短暂在 mplayer2 项目下开发。</p>
-<p>项目的主要特点包括：</p>
-<ul>
-<li>支持 Linux、Windows 10 1607 及以上、macOS 10.15 及以上的系统环境；</li>
-<li>硬件解码需通过 <code>--hwdec</code> 选项显式启用，适用于 CPU 无法实时解码视频的场景；</li>
-<li>主视频输出使用着色器（shader）进行视频渲染和缩放，而非依赖 GPU 固定功能硬件，因此对 GPU 有一定要求；在低功耗 GPU 上建议使用 <code>--profile=fast</code> 以获得流畅播放；</li>
-<li>采用 GPLv2+ 许可证（可通过 <code>-Dgpl=false</code> 编译选项切换为 LGPLv2.1+）。</li>
-</ul>
-<p>项目每年发布一到两次版本（0.X.0），发布主要面向 Linux 发行版打包需求，除最新版本外，其他版本不受维护。社区活动主要集中于 IRC 频道（<code>#mpv</code>、<code>#mpv-devel</code>）和 GitHub issue tracker，用户可通过 Wiki 获取 FAQ、手册和用户脚本等资源。</p>
-<h3>你知道吗？</h3>
-<p>mpv 不仅是一款独立播放器，其客户端 API（libmpv）也常被其他应用作为播放内核嵌入使用，例如部分播放器、浏览器扩展和视频工具。凭借极简的界面设计、高质量的渲染管线（基于 libplacebo）以及活跃的 Lua 脚本生态，mpv 在追求画质与可定制性的用户中广受欢迎。</p>]]>
-      </description>
-      <guid isPermaLink="false">https://github.com/mpv-player/mpv</guid>
-      <pubDate>Fri, 06 Nov 2026 15:53:06 GMT</pubDate>
-    </item>
-    <item>
-      <title>⭐ React：用于构建 Web 与原生用户界面的 JavaScript 库</title>
-      <link>https://github.com/react/react</link>
-      <description>
-        <![CDATA[<p><small style="opacity: 0.7;">[recommended] 主要讲构建 Web 与原生界面的 JavaScript 库，属于开源项目/软件新功能，用户感兴趣</small></p><p><a href="https://react.dev/">React</a> 是一个用于构建用户界面的 JavaScript 库，也是 GitHub 上最受欢迎的仓库之一（已获逾 25 万 star）。其核心特点包括：</p>
-<ul>
-<li><strong>声明式（Declarative）：</strong>为应用的每种状态设计简洁视图，当数据变化时 React 会高效更新并仅渲染正确的组件，使代码更可预测、易于理解和调试。</li>
-<li><strong>组件化（Component-Based）：</strong>构建封装自身状态的可复用组件并组合成复杂 UI。组件逻辑用 JavaScript 而非模板编写，便于在应用中传递丰富数据，并将状态保持在 DOM 之外。</li>
-<li><strong>一次学习、随处编写（Learn Once, Write Anywhere）：</strong>不限制技术栈，可在现有代码上渐进采用；同时可通过 <a href="https://nodejs.org/en">Node</a> 在服务端渲染，并通过 <a href="https://reactnative.dev/">React Native</a> 驱动移动应用。</li>
-</ul>
-<p>React 从设计之初就支持渐进式采用，用户可根据需要选择使用少量或全部功能：通过<a href="https://react.dev/learn">快速开始</a>体验，为<a href="https://react.dev/learn/add-react-to-an-existing-project">现有项目添加 React</a>，或<a href="https://react.dev/learn/start-a-new-react-project">创建新应用</a>。其官方文档涵盖快速开始、教程、思维模式、安装、UI 描述、交互、状态管理、高级指南及 API 参考等篇章。</p>
-<p>一个基本示例使用 JSX 语法（近似 HTML 的可读写法，并非强制要求）渲染问候组件。本仓库的主要目标是持续演进 React 核心，使其更快、更易用，开发在 GitHub 上公开进行，欢迎社区提交 bug 修复与改进，并以 MIT 许可证发布。</p>]]>
-      </description>
-      <guid isPermaLink="false">https://github.com/react/react</guid>
       <pubDate>Fri, 06 Nov 2026 15:53:06 GMT</pubDate>
     </item>
   </channel>
