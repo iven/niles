@@ -3,7 +3,48 @@
   <channel>
     <title>GitHub Trending</title>
     <description>基于个人兴趣筛选的 github-trending 内容</description>
-    <lastBuildDate>Fri, 04 Dec 2026 22:27:44 GMT</lastBuildDate>
+    <lastBuildDate>Sat, 05 Dec 2026 04:15:11 GMT</lastBuildDate>
+    <item>
+      <title>⭐ Decepticon：执行真实攻击链的自主红队智能体框架</title>
+      <link>https://github.com/BitterSecurity/Decepticon</link>
+      <description>
+        <![CDATA[<p><small style="opacity: 0.7;">[recommended] 自主红队智能体框架，属于AI智能体在安全领域的开源项目，契合对开源项目与AI技术进展的兴趣；非编程效率工具发布，也未触及避开类主题，故为推荐而非必看</small></p><p>Decepticon 是一个用 Python 编写的自主红队（Red Team）智能体框架，采用 Apache-2.0 许可。项目明确将自己与「跑一遍 nmap 然后打印报告」的演示型 AI 黑客工具区分开：它以真实攻击者的方式执行完整攻击链——侦察、漏洞利用、权限提升、横向移动与命令控制（C2），并在过程中根据实际情况转向、切换技术路线。</p>
+
+<p><img src="assets/benchmark/decepticon_donut.png" alt="Decepticon — XBOW pass rate 102/104 (98.08%)" width="560" /></p>
+
+<h3>核心特点</h3>
+<ul>
+<li><strong>真实杀伤链而非清单式扫描</strong>：智能体读取作战计划（OPPLAN），围绕目标持续寻找可行路径，而不是按固定检查表逐项执行。</li>
+<li><strong>真正可用的交互式 Shell</strong>：msfconsole、sliver-client、evil-winrm 等工具本身是交互式的；Decepticon 把每条命令放在持久化 tmux 会话中执行并自动检测提示符，使工具进入交互状态后仍能继续下发后续命令。</li>
+<li><strong>沙箱与网络隔离</strong>：所有命令在 Kali Linux 沙箱内执行，沙箱位于独立的作战网络 <code>sandbox-net</code>，与管理平面 <code>decepticon-net</code> 分离；由 LangGraph 通过 Docker socket 驱动沙箱。</li>
+</ul>
+
+<p><img src="assets/decepticon_infra.svg" alt="Decepticon Infrastructure" width="680" /></p>
+
+<p>架构为双网络设计：常驻的管理平面（LiteLLM、PostgreSQL、Skillogy、LangGraph）与常驻沙箱平面贯穿整个行动周期；其余为动态拉起的工作负载（BloodHound CE、Sliver C2、REA/Ghidra 等），仅在编排器调用 <code>ops_start(...)</code> 时启动。Neo4j 同时接入两个网络，以便把沙箱内产生的发现持久化到知识图谱中。</p>
+
+<h3>智能体编排与模型路由</h3>
+<p>系统包含 16 个按杀伤链阶段划分的专职智能体，涵盖编排、侦察、利用、后渗透、漏洞研究以及领域专家（活动目录、云、智能合约、逆向、分析）。每个目标使用全新的上下文窗口，避免历史噪声累积。模型接入采用分层（tier）与凭据感知的降级链：用户按优先级声明自己持有的凭据，Decepticon 据此为每一层构建主用→备用链条，支持 eco（默认，按智能体分配高/中/低档模型）、max、test 三种配置；可对接 Anthropic、OpenAI、Gemini、DeepSeek、xAI、Mistral、OpenRouter、Ollama 等多家供应商，也支持 Claude Max、ChatGPT Pro 等订阅制 OAuth 登录。</p>
+
+<h3>使用形态</h3>
+<ul>
+<li><strong>终端 CLI</strong>：开源的操作员界面，提供 <code>/plan</code>（可选规划模式，生成规划文档）、<code>/mode red|blue</code>、会话保存与恢复等斜杠命令。每次红队行动都从操作员授权的目标与交战规则（RoE）开始。</li>
+<li><strong>接入编码代理</strong>：以 MCP 服务器形式注册到 Claude Code 或 Codex 中调用。</li>
+<li><strong>作为库使用</strong>：<code>pip install decepticon</code> 提供客户端 SDK（智能体工厂、中间件、工具、技能），LLM 调用与沙箱执行仍通过 HTTP 路由到运行时服务。</li>
+<li><strong>云端托管版</strong>：Decepticon Cloud 提供浏览器端运行方式，免去自行部署 Docker。</li>
+</ul>
+
+<h3>基准测试</h3>
+<p>作者在 XBOW validation-benchmarks 上给出的成绩为：简单级 45/45（100%）、中等级 50/51（98.0%）、困难级 7/8（87.5%），总计 <strong>102/104（98.08%）</strong>，并发布了逐题索引、攻击类型矩阵与 LangSmith 追踪记录，另附与其他 AI 渗透测试智能体（Strix、PentestGPT、Cyber-AutoAgent、商业版 XBOW 等）的对比文档。项目同时规划了「进攻性疫苗（Offensive Vaccine）」闭环，希望把攻击发现转化为防御改进。</p>
+
+<h3>你知道吗？</h3>
+<p>XBOW validation-benchmarks 是面向自主渗透测试智能体的公开评测集，题目来自真实 Web 漏洞场景并按难度分级；这类基准常用「通过率」而非扫描覆盖度来衡量智能体，因此能在困难级保持高通过率通常意味着系统具备多步推理与自适应能力，而非单纯堆叠工具。此外，MCP（Model Context Protocol）让 Decepticon 能以工具服务的形式被外部编码智能体调用，是当前把安全工具链接入通用智能体的一种常见做法。</p>
+
+<p>项目提醒：不得在未获得系统所有者书面授权的系统或网络上使用，未经授权的访问属违法行为。</p>]]>
+      </description>
+      <guid isPermaLink="false">https://github.com/BitterSecurity/Decepticon</guid>
+      <pubDate>Sat, 05 Dec 2026 04:14:53 GMT</pubDate>
+    </item>
     <item>
       <title>⭐ OpenUI：用紧凑流式语言驱动生成式 UI 的开源跨框架方案</title>
       <link>https://github.com/thesysdev/openui</link>
@@ -1264,18 +1305,6 @@ llama serve -hf ggml-org/Qwen3.5-0.8B-GGUF # 启动 OpenAI 兼容 API 服务</co
 <p>一个基本示例使用 JSX 语法（近似 HTML 的可读写法，并非强制要求）渲染问候组件。本仓库的主要目标是持续演进 React 核心，使其更快、更易用，开发在 GitHub 上公开进行，欢迎社区提交 bug 修复与改进，并以 MIT 许可证发布。</p>]]>
       </description>
       <guid isPermaLink="false">https://github.com/react/react</guid>
-      <pubDate>Fri, 06 Nov 2026 15:53:06 GMT</pubDate>
-    </item>
-    <item>
-      <title>⭐ Symfony：用于 Web 与控制台应用的 PHP 框架及可复用组件集</title>
-      <link>https://github.com/symfony/symfony</link>
-      <description>
-        <![CDATA[<p><small style="opacity: 0.7;">[recommended] 主要讲 PHP 框架及可复用组件集，属于开源项目，用户感兴趣</small></p><p><a href="https://symfony.com">Symfony</a> 是用于 Web 与控制台应用程序的 <strong>PHP 框架</strong>，同时提供一套可复用的 <strong>PHP 组件</strong>。它被数千个 Web 应用以及多数 <a href="https://symfony.com/projects">热门 PHP 项目</a>所采用。</p>
-<p>Symfony 通过 <a href="https://getcomposer.org">Composer</a> 安装，并严格遵循<a href="https://semver.org">语义化版本控制</a>，定期发布"长期支持（LTS）"版本，其发布流程可预测且对业务友好。目前 Symfony 8.2 正在<a href="https://symfony.com/backers">征集赞助者</a>以支持其开发。</p>
-<p>项目提供的学习资源包括：面向新手的<a href="https://symfony.com/doc/current/page_creation.html">入门指南</a>、用于实践教学的 <a href="https://github.com/symfony/symfony-demo">Symfony Demo 应用</a>、系统全面介绍生态的 <a href="https://symfony.com/book">Symfony The Fast Track</a>，以及官方<a href="https://symfony.com/doc/current/index.html">指南与教程</a>、<a href="https://symfony.com/doc/current/components/index.html">组件文档</a>和<a href="https://symfony.com/doc/current/best_practices/index.html">最佳实践</a>参考。</p>
-<p>Symfony 是一个开源、社区驱动的项目，拥有数千名<a href="https://symfony.com/contributors">贡献者</a>，开发由 <a href="https://symfony.com/doc/current/contributing/code/core_team.html">Symfony 核心团队</a>领导。社区支持可通过 GitHub Discussions、Slack 等渠道获取，项目还制定了<a href="https://symfony.com/coc">行为准则</a>以维护健康的社区氛围。</p>]]>
-      </description>
-      <guid isPermaLink="false">https://github.com/symfony/symfony</guid>
       <pubDate>Fri, 06 Nov 2026 15:53:06 GMT</pubDate>
     </item>
   </channel>
