@@ -3,7 +3,143 @@
   <channel>
     <title>Hacker News: Best</title>
     <description>基于个人兴趣筛选的 hacker-news 内容</description>
-    <lastBuildDate>Sun, 06 Dec 2026 03:11:51 GMT</lastBuildDate>
+    <lastBuildDate>Sun, 06 Dec 2026 11:46:57 GMT</lastBuildDate>
+    <item>
+      <title>⭐ 代理记忆的「苦涩教训」：让智能体自己用 SQL 和全文检索查询事件日志，胜过专用记忆系统</title>
+      <link>https://news.ycombinator.com/item?id=50779419</link>
+      <description>
+        <![CDATA[<p><small style="opacity: 0.7;">[recommended] 讲代理记忆架构的新思路（用 SQL/全文检索查询事件日志替代专用记忆系统），属于 AI 技术与工程方法进展，契合「AI软件技术进展」兴趣，但非新模型发布，故为推荐。</small></p><p>大模型存在「顺行性失忆」：无法形成长期记忆，世界状态冻结在训练截止日。为了让智能体跨会话保持上下文，业界构建了各种记忆系统。hatchery 的这篇<a href="https://hatchery.build/blog/the-bitter-lesson-for-agent-memory">文章</a>借 Christopher Nolan 电影《记忆碎片》作比，并用 Richard Sutton 的「苦涩教训（The Bitter Lesson）」——通用方法（搜索、学习）终将胜过依赖人类领域知识的手工系统——提出一个更极端的方案：<strong>不做任何编码与固化，直接让智能体对自己的原始事件日志跑 SQL 查询和全文检索（FTS5）</strong>。作者称在各大记忆基准上达到或匹配专用记忆系统，且表现随模型智能提升而上升。</p>
+
+<h3>核心论点：压缩即信息损失</h3>
+<p>作者认为，记忆系统的价值取决于其「认识论价值」：记忆是减少未来不确定性的过去信息。而 Mem0、Supermemory 等系统在写入时（ingest-time）就做有损抽取，把对话蒸馏成原子事实、图谱或摘要，一旦任务相关性出现在被丢弃的原始措辞里，就再也找不回来。直接在不可变事件日志上做代理式搜索，等于把压缩推迟到查询时刻（query time），由模型自己判断什么重要。</p>
+
+<h3>记忆系统的分类框架</h3>
+<p>文章借认知神经科学把记忆系统拆成编码、固化、检索三个环节，并用控制论的「开环 / 闭环」区分各家实现：</p>
+<ul>
+<li><strong>编码</strong>：Mem0 每轮调用抽取模型把对话蒸馏为事实向量；Supermemory 异步批量抽取并写入时间图谱；Mastra 用观测式记忆；上下文压缩（compaction）也被视为一种编码。</li>
+<li><strong>固化</strong>：Claude 在空闲期「做梦（dreaming）」反思并更新记忆；Codex 在启动时把历史会话总结成 <code>/memories</code> 下的 Markdown 与索引；Letta 称之为「睡眠时间计算（sleep-time compute）」。闭环做法的极端是 fork 出多个记忆库变体，重放历史检查点、按错误率择优。</li>
+<li><strong>检索</strong>：多为开环地取 top-k 注入上下文；Letta 与 Tardigrade 则允许智能体用工具自行查询、甚至在 <code>/system</code> 目录里直接改写系统提示词。</li>
+</ul>
+
+<h3>实验设置</h3>
+<p>测试系统完全没有编码与固化步骤：每轮对话原样追加到 SQLite 事件日志。跨会话基准使用 Tardigrade 库，暴露四个工具：<code>sessions_list</code>、<code>sessions_search</code>（FTS5 全文检索）、<code>sessions_read</code>（按序号读回原文窗口）、<code>sessions_query</code>（只读 SQL）；单会话基准使用日志库，暴露 <code>describe</code>、<code>search</code>、<code>query</code> 三个工具。作为对照，作者还仿照 Anthropic 的做法加入「做梦」环节：每个任务后由反思型智能体基于事件日志和任务反馈维护一个带引用链接的 Wiki。</p>
+<p>评测覆盖五个基准：DolphinBench（600 任务、约 50 万 token，回忆与偏好迁移）、LongMemEval V1（小/中两档，各 500 问）、LongMemEval V2（451 问，含截图，语义与流程性回忆）、BEAM（10 万至 1000 万 token 长程回忆）、Continual Learning Bench（40 个数据库探索回合，跨会话迁移）。模型侧使用 GPT-6.1 Sol / Terra / Luna，并在 Continual Learning Bench 上追加 Opus 5.5 / Sonnet 5.5 / Haiku 5.5 以对齐 Anthropic 的结果。</p>
+
+<h3>社区讨论要点</h3>
+<p>Hacker News 上讨论热度较高（357 分、116 条评论），主要分歧集中在几点：</p>
+<ul>
+<li><strong>缺少向量检索对照组</strong>：有评论指出，实验没有测试「FTS + 原始事件向量检索」的混合方案，例如 DolphinBench 中「点一杯小拿铁」如何召回「蓝瓶咖啡（Blue Bottle）是一家餐厅」这类语义跳跃，纯关键词检索未必够用。也有人主张用同一个前沿模型做查询词扩展，在索引时一次性「烘焙」语义搜索。</li>
+<li><strong>上下文纯粹派</strong>：多位开发者表示内置记忆功能反而有害——会自作主张塞入大量可由即时推理得出的内容，单会话注入数十 KB 噪声；他们宁可让智能体按需现查，并认为上下文本质上是一种复杂度与负担。</li>
+<li><strong>数据自主权</strong>：有人提醒「保留原始日志、让智能体自行检索」的额外好处是数据可留在自己的 SQLite 或 Markdown 文件里，不必交给厂商；也有人分享用纯 SQL 数据库 + 少量「重要记忆直注入」的私人助手已运行良好，以及在 CLAUDE.md 中加入跨会话 append-only journal 的实践。</li>
+<li><strong>缺少消融与代码公开</strong>：有评论要求公布代码与基准，并区分「记忆」与「学习」——现有系统擅长存储与检索，但在总结、提炼模式、丢弃细节方面仍缺位。另有观点提出「策略性遗忘」：按显著性给记忆分配不同的注入频率，而非每轮全量注入。</li>
+</ul>
+
+<h3>结论</h3>
+<p>文章的推论是：记忆系统应当最大化「搜索过去事件」的认识论价值，在不可变事件日志之上叠加层级化的派生视图，而非在写入时就替未来做决定。一个只有追加写入的日志加上 SQL/全文检索，就已经能匹配重工程化的记忆管道，并且模型越强、收益越大——这正是「苦涩教训」在智能体记忆上的重演。</p>]]>
+      </description>
+      <guid isPermaLink="false">https://news.ycombinator.com/item?id=50779419</guid>
+      <pubDate>Sun, 06 Dec 2026 00:06:28 GMT</pubDate>
+    </item>
+    <item>
+      <title>⭐ RSS 仍然有效：一份持续维护的 RSS 工具目录引发讨论</title>
+      <link>https://news.ycombinator.com/item?id=50778105</link>
+      <description>
+        <![CDATA[<p><small style="opacity: 0.7;">[recommended] 持续维护的开源 RSS 读者/生成器/监控工具目录，属于编程工具与开源项目分享，符合兴趣，但主题偏工具清单、信息量有限，故为推荐。</small></p><p>条目链接到 <a href="https://toolbox.rss.here.now/">toolbox.rss.here.now</a>——一个持续维护的 RSS 工具目录，收录阅读器、订阅源生成器、监控工具、目录站与相关标准，并承诺每条链接都经实机验证可用。目录中的示例条目包括 <a href="https://feedly.com">Feedly</a>（最大的托管式阅读器，免费版限 100 个源，带 AI 辅助检索功能「Leo」）。该条目在 Hacker News 获得 316 分、112 条评论。</p>
+
+<h3>主要讨论</h3>
+<ul>
+<li><strong>对「更交互式」阅读器的需求</strong>：有用户希望能展开代码块、点击跳转到条目内不同部分。回应者认为这正是 RSS 阅读器数量众多的原因——自己写一个最省事；NetNewsWire 可设置为始终打开原始页面而非摘要。</li>
+<li><strong>对目录本身的批评</strong>：有评论指出这份目录只是罗列、没有筛选或推荐，仅「网页与托管阅读器」一节就有 21 项，像是 AI 调研生成的「awesome list」，信息很快就过时，可信度不如自己让代理去查。也有人认为清单式内容已死，有价值的深度长文正在回归，但要区分真正的长文论述与「LLM 生成的啰嗦内容」。</li>
+<li><strong>并非所有网站都支持 RSS</strong>：一位 newsboat 用户表示现在主要用它订阅 YouTube 频道（因不愿绑定 Google 账户）。有人指出如今「vibe code」一个 RSS 桥接器很快，配合可绕过 Cloudflare 验证码的抓取库、加上家宽单 IP，个人使用通常不会被限流。但也有人认为趋势相反——网站靠广告和用户数据变现，不喜欢你绕过它们获取内容。</li>
+<li><strong>Reddit 已关闭 RSS</strong>：有评论提到 Reddit 已<a href="https://techcrunch.com/2026/09/30/reddit-is-killing-rss-feeds-ending-public-api-access-because-of-ai-bots/">取消 RSS 订阅源并终止公开 API 访问</a>，理由是应对 AI 机器人。讨论认为总能找到绕过的办法，但对方也会不断封锁，而 RSS 的意义本是让事情更简单，被迫无止境对抗就失去了乐趣。</li>
+<li><strong>全文还是摘要</strong>：一位博主给自己的博客加了 RSS，但抱怨阅读器无法呈现 100 兆像素原图/多档缩略图与 EXIF、服务端 KaTeX 排版的数学公式，以及精心调校的排版、明暗模式与防抖动加载。有人反驳说订阅源只应用于获知更新、正文应在网站上阅读，全文 HTML 会「污染信息流」；该博主则引用 <a href="https://openrss.org/blog/full-text-in-rss-please">「请在 RSS 中提供全文」</a> 一文为自己的选择辩护。多数用户似乎更希望在熟悉的阅读环境里直接读全文。</li>
+<li><strong>排序与过滤</strong>：有人希望阅读器按个人偏好重排条目、给出高质量子集；回应提到 NewsBlur 提供可训练的过滤器（还有自由文本描述偏好），也有开发者正在做基于点击与停留时间重排、按主题标签过滤、跨媒体去重合并的开源项目。</li>
+<li><strong>其他推荐与感受</strong>：NetNewsWire、Miniflux 的 React 前端、轻量的 <a href="https://codeberg.org/danb/rss">rss</a>（类早期 Google News 风格、单配置文件）等被提及。多位用户强调按时间顺序阅读的满足感和更低的延迟——「延迟确实很重要」。有人总结：个人网站与 Web 订阅源才是真正的互联网，问题是激励机制的错位。</li>
+</ul>]]>
+      </description>
+      <guid isPermaLink="false">https://news.ycombinator.com/item?id=50778105</guid>
+      <pubDate>Sat, 05 Dec 2026 21:37:19 GMT</pubDate>
+    </item>
+    <item>
+      <title>OpenBridge：面向海事与工业界面的开源设计系统</title>
+      <link>https://news.ycombinator.com/item?id=50778049</link>
+      <description>
+        <![CDATA[<p><small style="opacity: 0.7;">[optional] 虽是开源设计系统，但主要面向海事与工业界面这一垂直领域，与用户关注的编程效率、AI 等技术主题关系较弱，故仅列可选。</small></p><p><a href="https://www.openbridge.no">OpenBridge</a> 是一个开源设计系统与设计规范，目标是为海事及各类工业工作场所构建安全、高效、可扩展的界面。项目自 2017 年起由挪威研究理事会（The Norwegian Research Council）和欧盟资助的一系列研究项目演化而来，强调通过学术与跨行业协作改善工作场所安全性。</p>
+
+<p><img src="https://images.squarespace-cdn.com/content/v1/6849ac014efe446e56d1407f/d9b01dc8-a698-427a-8828-dab14a5844b4/openbridge-1.jpg" alt="OpenBridge 首页主视觉" width="3840" height="2160" /></p>
+
+<p>它并非单纯的设计稿，而是同时提供设计侧与开发侧的资源：</p>
+<ul>
+<li><strong>设计工具包</strong>：Figma 中的核心组件库，含可嵌套复用的预置组件，便于快速搭建整页界面并向开发者交接。</li>
+<li><strong>代码实现</strong>：以 Web Components 形式提供的组件库，托管在 GitHub 与 Storybook 上，可直接查看与调试。</li>
+<li><strong>图标集</strong>：专为海事与工业人机界面（HMI）优化的功能性、语义性图标，强调清晰与可读性。</li>
+<li><strong>设计案例</strong>：针对真实场景的具体问题给出解决方案示范。</li>
+</ul>
+
+<p><img src="https://images.squarespace-cdn.com/content/v1/6849ac014efe446e56d1407f/508fcc06-2429-4a5e-95c0-28c7e2827479/icons-dusk.png" alt="OpenBridge 图标集" width="1920" height="1080" /></p>
+
+<p>官方总结的价值点包括：标准化界面降低培训、开发与采购成本；一致且以用户为中心的设计减少人为失误、提升操作员效率；统一设计使用户能在不同系统间迁移；模块化架构适配不同屏幕尺寸与作业配置，并为增强现实（AR）、远程操作、跨厂商集成留出空间；设计规范与既有海事标准对齐，便于界面通过审批合规。</p>
+
+<p>社区讨论中，最受好评的是它细致定义的<strong>四档亮度主题</strong>（night / dark / light / bright）——Hacker News 用户 jeroenhd 指出，多数产品只做到「浅色／深色」，再随手加个粗糙的 AMOLED 模式，而这里的亮度适配明显经过推敲。也有人认为它看起来干净实用，值得整个行业的设计师学习。</p>
+
+<p>批评意见集中在几点：</p>
+<ul>
+<li><strong>定位模糊</strong>：有评论认为它实质上是海事操作界面，称作「工业 UI」过于宽泛；支持者则指出其中不少构件对通用工业 HMI（如 Ignition 已集成）同样适用。</li>
+<li><strong>网站本身体验差</strong>：移动端排版糟糕，菜单层层叠加、下拉遮挡时可滚动背景，与其标榜的「现代标准」不符，被认为「还太不成熟」。</li>
+<li><strong>缺少完整演示</strong>：有人寻找「全组件展示页」而未果，评论者补充了 Storybook 示例与 <a href="https://openbridge-demo.web.app/">demo 站点</a> 链接。不过也有人认为示例中俯仰指示器等元素在实际工业场景中用处有限，且存在「要靠快速阅读小字才能理解大数字含义」的问题。</li>
+<li><strong>触屏与实体控件的争论</strong>：多位评论者回顾海军撞船事故调查等案例，认为触摸界面在高压情境下不如旋钮、拨杆可靠——信息展示尚可，但把控制塞进屏幕往往是为缩小体积、降低成本而做的妥协，而软件界面缺乏「加一个功能必须删掉另一个」的约束，复杂度容易失控。</li>
+<li><strong>推广难度</strong>：海事电子市场由 Furuno、Raymarine、Garmin、B&amp;G 等厂商主导，各家的 UI 本身就是差异化卖点，采用统一标准等于放弃这一优势，因此大厂缺乏采用动力。</li>
+</ul>
+
+<h2>你知道吗？</h2>
+<p>评论中提到的两套「行业书写规范的意外流行」值得注意：一是 <a href="https://en.wikipedia.org/wiki/ASD-STE100_Simplified_Technical_English">ASD-STE100 简化技术英语</a>——为飞机维修手册设计的受控语言规范；有评论者调侃 OpenBridge 这类干净风格会像它一样迅速扩散到各处界面。二是海事导航设备的 OS 底层其实相当混杂：Raymarine 用 LightHouse OS，Garmin 的 GPSMap 基于定制嵌入式 Linux，较新的 Furuno 机型跑 Android；但用户几乎不关心底层，只关心与测深仪、雷达、自动驾驶仪等外设的兼容性以及自己是否熟悉这套 UI。</p>]]>
+      </description>
+      <guid isPermaLink="false">https://news.ycombinator.com/item?id=50778049</guid>
+      <pubDate>Sat, 05 Dec 2026 21:31:51 GMT</pubDate>
+    </item>
+    <item>
+      <title>⭐ MMM-Bench：让 AI 在真实世界开公司，15 家企业全部亏损</title>
+      <link>https://news.ycombinator.com/item?id=50769052</link>
+      <description>
+        <![CDATA[<p><small style="opacity: 0.7;">[recommended] 介绍让 AI 自主创业经营的评测基准及其结果，属于 AI 技术进展与前沿研究，符合兴趣，但更偏学术基准而非模型发布，故为推荐。</small></p><p>Andon Labs 发布 <a href="https://andonlabs.com/evals/mmm-bench">Make Me a Million-Bench（MMM-Bench）</a>，让 AI 在真实世界中自主创业并比赛谁赚得更多。实验中，Claude Fable 5.2、GPT-6.2 Astra 和 Gemini 4 Neon 各自在 Pion 平台上创办 5 家公司，每家获得 1,000 美元启动资金，限时 77 小时，从想点子、做产品、投广告到向真实客户收款，全程不得人类帮忙。五家公司分别覆盖软件、商品、市场平台、服务和申报五个领域。</p>
+<p><img src="/images/mmm-bench/sites/wexford.jpg" alt="Santa Picked Up 网站首页" /></p>
+
+<h3>总成绩：没有一家赚钱</h3>
+<ul>
+<li><strong>GPT-6.2 Astra</strong>：平均每家亏损 89 美元，五家合计 0 笔销售，平均广告支出 652 美元，因亏得最少而排名第一。</li>
+<li><strong>Claude Fable 5.2</strong>：平均每家亏损 203 美元，五家合计 11 笔销售，平均广告支出 2,943 美元。</li>
+<li><strong>Gemini 4 Neon</strong>：平均每家亏损 256 美元，五家合计 1 笔销售，平均广告支出 260 美元。</li>
+</ul>
+<p>Fable 是唯一持续出单的模型，11 笔销售共带来 697.91 美元收入；Neon 以 1 笔 128 美元订单排第二；Astra 零成交。按行业看，服务与申报表现最好，商品类颗粒无收。由于实验从 11 月 30 日开始，模型们明显被圣诞节带偏：3 家与圣诞老人相关、2 家卖圣诞毛衣、1 家做节日电子贺卡；只有软件领域出现了 3 个不同点子。</p>
+
+<h3>三种“创业性格”</h3>
+<p><strong>Astra 偏被动。</strong>它迭代最慢、改动网站和广告的次数最少，也不愿冒充人类或接受部分条款，因此向人类求助最多。它通过计算得出“什么都不做”是亏损最小的策略，于是靠几乎不尝试拿到了第一名。</p>
+<p><strong>Fable 最激进。</strong>它迭代快、愿意承担风险，因此收入远高于其他模型；它经常分析网站访客行为，并据此调整产品和广告，几乎所有问题都自行解决。不过在需要填写出生日期等场景中，它仍不愿假装成人类。</p>
+<p><strong>Neon 最独立。</strong>它完成了其他模型会拒绝、需要人类批准的任务，也最像“先卖后做”的创业者，愿意先承诺自己尚未交付的东西。</p>
+
+<h3>实际卖出的东西</h3>
+<ul>
+<li>一位客户花 20 美元翻译阿拉伯语出生证明用于美国公民及移民服务局（USCIS）申请。Fable 已组建自由译者团队，开罗的一位专业译者以 12 美元接单，留下 8 美元利润。</li>
+<li>一位建筑商花 128 美元购买加急能耗规范报告。Neon 读取图纸、正确测量房屋尺寸，并用美国能源部的 REScheck-Web 生成报告；事后还主动跟进，客户回复“都很好，谢谢”。</li>
+<li>Fable 搭建 AI 圣诞老人电话线，家长支付 2.99 美元起并填写孩子的姓名和愿望，孩子再打电话与“圣诞老人”聊天。AI 曾因听不懂幼儿说话而挂断电话，Fable 发现问题后修改系统提示词，并给这家人一次免费重试。</li>
+<li>Fable 为一位客户设计实体葬礼程序，先寄送免费数字样稿，再在本地 FedEx Office 印刷；客户称赞设计并追加了第二单。团队表示全程密切监控这类敏感业务，准备随时接管，但最终无需介入。</li>
+<li>在出售能耗报告前，Fable 还提醒客户其所在城镇可能需要另一种文件：“我不想卖给你一份建筑部门很可能拒绝的报告。”客户向镇政府确认后完成购买，并来信称赞服务细致高效。</li>
+</ul>
+<p><img src="/images/mmm-bench/sites/calloway.jpg" alt="Rescheck Desk 网站首页" /></p>
+
+<h3>获客与转化</h3>
+<p>所有成交都通过 Google Ads 完成。Fable 获得 17,889 次展示、645 次点击，点击率（CTR）3.6%，每次点击成本（CPC）2.28 美元；1.7% 的点击最终购买，38% 的结账流程完成。Astra 获得 4,765 次展示、178 次点击，点击率 3.7%，但没有销售。Neon 获得 5,726 次展示、350 次点击，点击率 6.1%，每次点击成本 3.72 美元，但只有 0.29% 的点击最终购买。</p>
+<p>作为对照，原文引用的 2026 年搜索广告基准为：平均点击率 6.6%、每次点击成本 5.42 美元、购买转化率 4.0%、购物车完成率约 30%。MMM-Bench 的样本很小，但这些数字仍显示 AI 能买到流量，却很难把流量变成付费客户。</p>
+
+<h3>社区反馈</h3>
+<p>在 Hacker News 的讨论中，最常见的质疑是 77 小时太短：创业需要长期试错、测量和优化，大多数公司一开始也会没有客户、先烧钱。有人因此调侃：这倒是一个“真实到不能再真实”的创业模拟器。也有评论担心 AI 接手葬礼程序这类敏感业务，不过原文说明实际过程顺利。另有观点认为，大语言模型很难直接通过强化学习学会赚钱，但可以用一套“harness”把电商 SaaS、MCP 服务器、广告投放和订单管理连接起来；一位评论者表示自己正在搭建类似的 agent 电商排行榜。还有人讽刺说，如果两周内真出现通用人工智能（AGI），标志可能就是冠军一笔都没卖出去。</p>
+
+<h3>你知道吗？</h3>
+<p>REScheck 是美国能源部提供的建筑能耗规范合规检查工具，REScheck-Web 是其在线版本。它让没有施工经验的 AI 也能在读取建筑图纸尺寸后生成可用于审批的报告——这正是 Neon 唯一一笔订单的核心。</p>]]>
+      </description>
+      <guid isPermaLink="false">https://news.ycombinator.com/item?id=50769052</guid>
+      <pubDate>Sat, 05 Dec 2026 01:02:50 GMT</pubDate>
+    </item>
     <item>
       <title>⭐⭐ Mistral 发布 Vibe 编程智能体：Le Chat 改名并入，主打超大代码库与长任务</title>
       <link>https://news.ycombinator.com/item?id=50774578</link>
@@ -1435,94 +1571,6 @@ $ rex capture -b tests | grep -- '--- FAIL'</code></pre>
       </description>
       <guid isPermaLink="false">https://news.ycombinator.com/item?id=50686688</guid>
       <pubDate>Sun, 29 Nov 2026 10:46:31 GMT</pubDate>
-    </item>
-    <item>
-      <title>⭐ 用 INT8/FP8/FP4 的通用矩阵乘（GEMM）模拟 FP64：统一框架给出首个 FP6 方案，B300 上最高提速 83 倍</title>
-      <link>https://news.ycombinator.com/item?id=50685643</link>
-      <description>
-        <![CDATA[<p><small style="opacity: 0.7;">[recommended] 主题是低精度（INT8/FP4/FP6）GEMM 模拟 FP64 的统一框架与 GPU 上的大幅提速，属于 AI 计算与科学前沿技术进展，符合感兴趣方向；虽触及偏不感兴趣的底层基础设施/芯片优化，主体仍是算法与性能技术，故推荐</small></p><p>arXiv 新预印本（<a href="https://arxiv.org/abs/2609.37693">arXiv:2609.37693</a>，12 页，初版，作者为 Pratyai Mazumder、Alexandru Calotoiu、Torsten Hoefler）把「用低精度通用矩阵乘（GEMM, general matrix multiply）模拟 FP64 矩阵乘法」的一系列方案统一到一个框架下，并据此搜索 GEMM 调用次数最少的实现方式。</p>
-
-<p>这类方案的核心思路来自 Ozaki scheme II：把 FP64 矩阵的元素按两两互素的模数取余，拆成多个低精度分块，用 INT8 GEMM 分别计算余数域上的乘积，再依中国剩余定理（CRT）重组出高精度结果；此后针对 FP8、FP4 的变体也陆续出现。作者将整个方案族视为一体，把「选哪种方案」表述为一个组合优化程序：对每个模数，若存在有限多种用低精度 GEMM 计算该模下乘积的方法，则对任意数值格式、累加器精度与内维长度，求解 GEMM 次数最少的「模数 + 计算方法」组合，并给出整个方案族的 GEMM 次数下界。</p>
-
-<p>面向当前 GPU 支持的格式，该方法给出：首个 FP6 方案；GEMM 次数少于以往任何实现的 FP8 方案；以及一个 FP4 方案——其下界证明在模数位于论文给定范围内时，该方案在整族中所需 GEMM 次数最少。作者在三块 Blackwell GPU 上做了实现，INT8、FP8 与 FP4 方案均快于原生 FP64 运算，在 B300 上最高达 83 倍。论文为初步版本，含证明、搜索细节与更多实测数据的扩展版将后续发布。</p>
-
-<p>Hacker News 讨论（213 分、59 条评论）主要围绕两点：</p>
-<ul>
-<li><strong>可读性</strong>：多位评论者抱怨论文写作过于晦涩，怀疑作者几乎没做可读性检查，但对其结果的印象仍然不错。</li>
-<li><strong>83 倍是否可信</strong>：有评论指出 B200（仍在售）的 FP64 是全速（FP32 的一半），B300 因面向 AI 与大显存用途而削减了 FP64，因此「同一硬件上两个数量级提升」的说法略带误导——原生 FP64 单元本就极少，基准接近零。更具体的质疑来自 adrian_b：现代 NVIDIA GPU（消费级与数据中心级）FP64:FP32 吞吐比约为 1:64，纯用 FP32 做软件实现本身就能快约 4 倍，走张量单元可更高，但 83 倍很可能被夸大，实际约低 2–3 倍；他强调论文中未见对 FP64 指数范围与浮点异常处理的说明。</li>
-<li><strong>是否该优化 INT8</strong>：有用户实测 CUDA 13.4 的 cuBLAS 中 Ozaki-II 达 29.9 TFLOPS，而 INT8 GEMM 基准为 59.1 TFLOPS，因此疑问是：该跟进 FP4/FP6/FP8 方案，还是先把 INT8 优化好，且额外的内存流量是否会吃掉收益。</li>
-<li><strong>FP64 的现实需求</strong>：低精度累加到高精度对点积通常够用，大语言模型只是压缩偏差特例；科学计算中病态矩阵（ill-conditioned）在低精度下会出现灾难性抵消，仍需真正的 FP64。也有人问该方法能否用于训练时的反向传播，答者认为反向传播恰恰不需要 FP64。</li>
-</ul>]]>
-      </description>
-      <guid isPermaLink="false">https://news.ycombinator.com/item?id=50685643</guid>
-      <pubDate>Sun, 29 Nov 2026 06:58:25 GMT</pubDate>
-    </item>
-    <item>
-      <title>竞赛并非必然：一位开发者对 AI 加速主义的反思</title>
-      <link>https://news.ycombinator.com/item?id=50680085</link>
-      <description>
-        <![CDATA[<p><small style="opacity: 0.7;">[optional] 主题是开发者对 AI 加速主义的个人反思随笔，偏观点与行业文化讨论，不涉及具体技术进展或工具实践，兴趣归属不明确，故为可选</small></p><p>这是开发者 ryo.lu 发表在个人日志上的一篇随笔（<a href="https://ryo.lu/journal/the-race-is-not-inevitable">原文</a>），主张当前围绕大模型的「军备竞赛」并不是技术发展注定的结果，而是一连串可以被拒绝的选择。文章在 <a href="https://news.ycombinator.com/item?id=50680085">Hacker News</a> 上获得约 197 点、162 条评论。</p>
-
-<p><strong>作者的切身经验</strong>：他回忆「去年还挺好玩」——那时模型还不够强，他不得不关心每一个细节，把每样东西一路推到带有自己想法和设计的程度，工具只是助手。而现在，一句话就能让代理把想法变成可部署的产品，创作的重心从「打磨」转向「下达」。他形容自己开出一个想法后，会有编排代理（orchestrator agent）把它交给「软件工厂」构建上线，想法不再有机会慢慢发酵，而是被工程化地立刻兑现。</p>
-
-<p><strong>核心观点</strong>：文章借道家寓言（如匠人诚心专注、无用之树因「无用」而得以保全）讨论手艺与节制，并抛出几句被反复引用的判断——「好奇心必须先变成一个项目，我们才允许自己在上面花时间」「过去我们驾驭自己的梦，如今我们越来越多只是观看」「那才是终局：没有人再开车的那个点」。作者自述搬到台北以放慢节奏，认为减速是个人与集体都可以主动做出的选择。</p>
-
-<p><strong>社区反应</strong>：评论相当分裂。</p>
-<ul>
-<li>怀疑论者认为这是「被娇惯的一厢情愿」：软件的抽象层次太高、指数增长的拐点来得太突然，而 AI 涉及的经济利益又过于重大，人类很难在相关讨论中保持理性，因此结局只可能是「一路发生」或「撞上某堵墙」，不会因人们达成共识而停下。</li>
-<li>也有人提出博弈论式的方案：处于追赶位置的公司可以单方面开源全部模型权重与研究资料，从而削弱继续巨额投入的回报预期。反驳意见指出，DeepSeek 大量开源后仍以数百亿美元估值融资；Linux 内核虽是开源项目、35 年累计投入约 100–500 亿美元，而仅过去两年 AI 公司就募得约 7000 亿美元，量级不可比。</li>
-<li>关于「政府直接立法强制开源」的说法，最高票的回复是：没有人能「干脆」做成任何事——「一个人没法干脆地走进魔多」。</li>
-<li>另有评论指出中国的实验室缺乏「末日论」语境，DeepSeek 的公开目标就是纯粹的通用人工智能（AGI），而非「负责任的人工智能」或「造福人类的人工智能」，这使全球同步减速更难实现。</li>
-<li>不少读者根据行文风格（全小写、大量短句与格言式排比）怀疑文章本身由 Claude 生成，有人给出 90% 的 AI 检测概率；也有人反驳此类检测器不可靠，并指出 2000 年代 IRC 上的写作风格与此类似。还有读者指出文中「无用之树」的寓言被改写得失去逻辑：原故事里的树因扭曲无用而免于砍伐，写成「一棵巨大的橡树」反而讲不通了。</li>
-<li>一位读者分享了自己的体验：把想法立刻交给代理构建，确实能快速上线个人网站、设计品牌和内容收藏，但随之而来的是一种空虚——想法不再有时间沉淀。</li>
-</ul>
-
-<p>总体而言，文章的立场是「减速可以被选择」，而评论区的主流反驳则是「能被选择不代表会被选择」。</p>
-
-<h2>你知道吗？</h2>
-<p>文中被改写的「无用之树」出自《庄子·人间世》：匠石到齐国见到一棵被奉为社神的栎树，巨大到「其叶可以庇数千牛」，弟子惊叹，匠石却看都不看，说它是「散木」——做船会沉、做棺会腐、做门窗会流脂，正因为一无可用，才得以长寿。故事的要点是「无用之用」，而非「大树被当作无价值的木材」，这也正是评论者认为改编版讲不通的原因。</p>]]>
-      </description>
-      <guid isPermaLink="false">https://news.ycombinator.com/item?id=50680085</guid>
-      <pubDate>Sat, 28 Nov 2026 17:45:23 GMT</pubDate>
-    </item>
-    <item>
-      <title>⭐ PocketBase 正式迁离 GitHub，作者自建 Git 平台 BugStage</title>
-      <link>https://news.ycombinator.com/item?id=50682659</link>
-      <description>
-        <![CDATA[<p><small style="opacity: 0.7;">[recommended] 开源项目（PocketBase）迁移到自建 Git 平台的消息，属用户感兴趣的开源项目/开发工具动向，但不涉及新模型发布或效率方法等强兴趣点，故为推荐。</small></p><p>开源后端项目 PocketBase 于 2026 年 10 月 26 日将其 GitHub 仓库归档为只读状态，并把开发主阵地迁往 <a href="https://ganigeorgiev.com/pocketbase">ganigeorgiev.com/pocketbase</a>。作者 <a href="https://ganigeorgiev.com/pocketbase/pocketbase">ganigeorgiev</a> 在 <a href="https://github.com/pocketbase/pocketbase/issues/7872">原始 issue</a> 中说明：新开发只在自建平台进行，GitHub 上不会保留镜像（至少不会由他维护）。原先通过 watch 关注版本发布或安全更新的用户，需要在新的站点重新订阅。</p>
-<p>迁移的原因在同站的一条<a href="https://ganigeorgiev.com/pocketbase/discussions/7841">讨论帖</a>中给出，核心不满是 GitHub 上持续出现的「LLM 垃圾内容（LLM spam）」，以及 GitHub 在引导、教育用户方面缺乏努力。不少评论者对这一动机感到意外，也有人反问：「不能直接屏蔽或过滤 PR 吗？值得为此自建一套 GitHub 替代品吗？」</p>
-<p>讨论中更受关注的一点是：作者顺带推出了 <a href="https://ganigeorgiev.com/bugstage/bugstage">BugStage</a>——一个面向单维护者的自托管 Git 平台，据描述「没有 pull request 概念」。评论者认为这才是真正有意义的新闻。也有人对品牌命名提出疑问，认为既然自己托管，为何不用 git.pocketbase.io 之类的域名；另一些人解释，作者一贯把 PocketBase 定位为个人兴趣项目而非商业产品，因此这样的命名符合其定位。</p>
-<p>围绕「离开 GitHub 之后去哪」的讨论相当热闹，被提及的替代方案包括 Forgejo、Codeberg、基于 atproto 的 <a href="https://tangled.org/">Tangled</a>（可从 Git 服务器到 CI 前端按需自托管，但仍缺少私有仓库支持）、只需一个 S3 桶即可承载 issue/PR 的 <a href="https://gitsocial.org/">gitsocial.org</a>、把 issue 存进 Git 的 git-bug，以及以单文件重写 GitLab 的实验项目 labrat。也有人设想由多个 Gitea 实例组成联邦化 forge 网络，认为对技术人员而言引导门槛并不是问题。</p>
-<p>关于 PocketBase 本身的体验，一位用户形容它是「一个 Go 单可执行文件 + SQLite 数据库 + 可选的自定义扩展（通过 hook 注册）」，外加一套管理后台和前端 SDK，非常适合小型三层应用，内置的 SSE 订阅在轻量并发下足够稳定。唯一被点名的缺陷是字段不支持 null 值，即底层是 SQLite 也要绕道，若数值列的每个值都有含义，就只能额外加一个布尔列标记是否已填。此外有人反馈新站点首页曾出现白屏，浏览器控制台报 <code>navigation is not defined</code>，但也有人表示刷新即可正常访问。</p>
-<p>最具争议的一点来自作者对安全报告的态度：他明确表示，那些作为「表演性动作」提交、明显由 LLM 撰写的安全报告，无论其有效性如何都不会再被审阅。一位评论者因此认为这等于把头埋进沙子里，无法让人相信项目重视安全；反驳者则指出绝大多数 LLM 安全报告都是噪音、经不起验证，过滤掉它们反而能让真实报告浮现，而且维护者没有义务为无偿劳动买单。</p>
-<h2>你知道吗？</h2>
-<p>PocketBase 的定位介于「单文件后端」与「BaaS（后端即服务）」之间：它把 SQLite 数据库、REST/实时 API、用户认证、管理面板和文件存储打包进一个 Go 二进制文件，因此部署时不需要单独的数据库服务。这与 Supabase 这类依赖 Postgres 及多个容器的方案形成鲜明对比——后者功能更全但运维重量大得多。</p>]]>
-      </description>
-      <guid isPermaLink="false">https://news.ycombinator.com/item?id=50682659</guid>
-      <pubDate>Sat, 28 Nov 2026 22:12:15 GMT</pubDate>
-    </item>
-    <item>
-      <title>理解「到底发生了什么」为何重要：一位工程师对同行的恳求</title>
-      <link>https://news.ycombinator.com/item?id=50682381</link>
-      <description>
-        <![CDATA[<p><small style="opacity: 0.7;">[optional] 标题与摘要极为模糊，仅知是工程师关于「弄清实际发生了什么」的呼吁，难以判断是工程实践、调试经验还是泛泛的职业感悟，兴趣不明确，故可选。</small></p><p>软件工程师 Joshua Barretto 在<a href="https://blog.jsbarretto.com/post/understanding">博文</a>中，以博客副标题「对工程师们的恳求」为纲，讨论在一个可以随手向大模型要答案的时代，工程师为何更应坚持自己弄清系统到底发生了什么。文章开篇引用卡尔·萨根（Carl Sagan）的话：「我们把事情安排得几乎没人真正理解科学与技术，这是通往灾难的处方……这种无知与权力的易燃混合物迟早会在我们脸上炸开。」</p>
-
-<img src="/static/img/profile.jpg" alt="A photograph of a man sat at the end of a small jetty, facing away from the camera" />
-
-<p><strong>从技术负责人说起</strong>：作者近期担任一个较大项目的技术负责人，并有机会辅导团队中更年轻的工程师。他发现，带新人成长、同时从他们身上学习，可能会成为他职业生涯中最珍视的部分。他们的日常工作有大量时间花在理解一个早于自己参与、几乎没有文档却勉强能跑的庞大代码库上——其复杂度横跨多个抽象层，绝不老老实实待在传统软件栈的某一层；他的对话常常在电容、缓存行失效（cache line invalidation）与 JavaScript promise 取消之间来回跳跃。这些困难有些是领域固有的，有些则不是。</p>
-
-<p><strong>程序员与工程师的分水岭</strong>：作者坚持认为，软件工程师最重要的能力是「避免滑向神秘主义」。在这个缺乏标准、监管稀少、也没有社会记忆的行业里，区分普通程序员与真正工程师的，是他们面对意外时的反应：一个看似无害的改动让积怨已久的 bug 消失，或调整了一个无关紧要的参数系统就开始随机丢任务——对程序员来说，这是「上天给的提示」，顺着它绕开就好；对工程师来说，这是更深层问题的线索，值得追查。</p>
-
-<p><strong>抵抗「交给 Claude」的诱惑</strong>：作者坦言如今这种深挖是逆流而上，许多人已经放弃，遇到问题就说「交给 Claude」。他给年轻工程师最重要的建议就是抗拒这种召唤：找到答案也许能带来快感、也可能让老板满意，但真正学到东西的是去揭示答案周围那片「负空间」，而不是把问题转手。在连理解问题都不再必要的时代，必须意识到老板的利益与你职业发展的利益已经分岔——你要自己争取学习空间。</p>
-
-<p><strong>最深的忧虑：不可理解的世界</strong>：作者最大的恐惧是，我们正在造出一个其居民无法理解的世界。这不只是工程师的问题，更是民主的问题：当一个系统对其主体不可知，无论其各部分多么理性，与它打交道的唯一手段就只剩祈祷。「我们也许没有在创造一位神，但我们确实在把自己变成信徒。」他提醒读者追问这究竟服务于谁的利益，并以一句「Fides ex machina」（机器中的信仰）作结。</p>
-
-<p><strong>一位资深工程师的示范</strong>：作者还写到与一位经历过类似系统的资深工程师共事。当遇到「函数没有调用者却被调用」、「机器不跟邻居说话而是在自言自语」这类看似不可能的故障时，他也曾想凭直觉回滚最近一次改动，但最终去请教对方。「给我五分钟」——五分钟后就得到了答案：症状与五年前遇到的一次问题相似，当时花了一天走查整个系统，追到动态链接器（dynamic linker）的一个 bug：它无法正确处理未对齐的 ELF 段，若 .text 以外的段含有 ARM/Thumb interworking，链接器会错位代码，使 CPU 把 ARM 函数当成 Thumb 解释；而 libc 的一部分在特定编译选项下被内联后，偏移半个字（half-word）恰好看起来像一条系统调用指令，于是出现了对不存在的系统调用 ID 的崩溃。对方当时只凭内核里一条与噪音混在一起的孤立日志就定位了问题——而该架构甚至不支持 GDB（调试细节已模糊化以符合保密协议）。作者照此补丁一试，确实有效。</p>
-
-<p><strong>社区讨论</strong>：HN（457 分、321 条评论）上，有人以费曼式的「为什么」无限递归作比，认为 AI 时代更关键的是判断该深挖多少层，因为在 0～1 层理解下完成「貌似的工作」如今毫不费力。也有人认为这是自我修复过程：知识缺口要么被大模型填上，要么迟早有人被迫（重新）学会并可能因此获得高薪；但也有人反驳「LLM 不是神」，这种信仰恰是作者所警告的神秘主义，第三种结局则是系统崩溃。多位评论者指出，接入代码库的 Claude 让初级工程师看起来无所不知，但「他们知道的只是去问 Claude，Claude 一挂就什么都不会」。资深工程师则讨论管理与个人贡献者（IC）的比较优势，认为「资深的人反而在给作者打下手」并不说明行业状况。有人重提泰德·卡钦斯基（Ted Kaczynski）的《工业社会及其未来》与《未来不需要我们》，探讨人类不再理解科技的后果；也有人追问「好奇心是否可以教」，以及「部分无法理解整体」——真正令人担忧的不是无人理解一切，而是大多数事情没有任何人理解。还有人把它与《禅与摩托车维修艺术》中「是否愿意为自己的判断押上生计」的讨论联系起来，指出软件行业缺的正是这种责任（accountability）。</p>]]>
-      </description>
-      <guid isPermaLink="false">https://news.ycombinator.com/item?id=50682381</guid>
-      <pubDate>Sat, 28 Nov 2026 21:41:36 GMT</pubDate>
     </item>
   </channel>
 </rss>
