@@ -3,7 +3,48 @@
   <channel>
     <title>Hacker News: Best</title>
     <description>基于个人兴趣筛选的 hacker-news 内容</description>
-    <lastBuildDate>Sat, 05 Dec 2026 21:52:58 GMT</lastBuildDate>
+    <lastBuildDate>Sun, 06 Dec 2026 03:11:51 GMT</lastBuildDate>
+    <item>
+      <title>⭐⭐ Mistral 发布 Vibe 编程智能体：Le Chat 改名并入，主打超大代码库与长任务</title>
+      <link>https://news.ycombinator.com/item?id=50774578</link>
+      <description>
+        <![CDATA[<p><small style="opacity: 0.7;">[critical] 主题为 Mistral 发布编程智能体工具（Vibe），属于用户很感兴趣的编程工具发布/分享范畴，兼有 AI 模型厂商产品动态，故列为必看</small></p><p>Mistral 上线了 <a href="https://mistral.ai/products/vibe/">Vibe</a>，把聊天助手 Le Chat 更名为 Vibe for work，并与编程智能体 Vibe for code 合并为同一产品，口号是面向「chonky codebases」（体量庞大的代码库）与长周期任务（long-horizon tasks）。官方称其「熟悉你的知识和工具」，可用于聊天、思考、搜索、写作、编程与流程自动化。</p>
+
+<p>在形态上，Vibe 以终端 harness（运行框架）或独立桌面应用存在，同时提供 Web、VS Code 与 Slack 入口；macOS、Windows 可下载，Linux、iOS、Android 均标注「即将推出」。定价分为免费版、Pro（每月 14.99 美元）、Team（每用户每月 24.99 美元）与 Enterprise（自定义模型、私有部署、数据驻留），均附「合理使用」限制条款。页面还列出 ASML、BNP Paribas、卢森堡政府、CMA CGM、Stellantis、SNCF 等客户标识。</p>
+
+<p>展示能力的产品图：<img src="/_astro/graphic-vibe-ship-code_Z1DQzaP.webp?dpl=6b133de55fb4ce41e6be4c81" alt="Ship code before the standup." width="2092" height="2092" /></p>
+
+<p>页面用一段长演示而非功能清单来说明产品力：某文档预览服务在 EC2 上抓取用户粘贴的 URL 生成缩略图，红队从中取走了实例角色的 IAM 凭证。Mistral Large 4 先给出完整攻击链推断——SSRF 是设计内生问题、元数据地址 169.254.169.254 属链路本地流量不经过出口防火墙、出站白名单可用 DNS 重绑定绕过——随后提出取证查询（筛查经由预览角色、来源 IP 不在 VPC 内的 CloudTrail 会话）以及按影响排序的修复顺序：全线强制 IMDSv2（跳数限制 1）、吊销并轮换被窃会话、修补服务、缩小角色权限。</p>
+
+<p>演示的第二幕从「分析」转向「执行」：模型在仓库中检索所有出站请求，定位到 <code>services/preview/src/fetcher.ts</code> 里 <code>redirect: 'follow'</code> 且无主机/IP 校验的热点路径，新增 <code>assertSafeTarget()</code> 拒绝回环、RFC 1918、169.254.0.0/16 及对应 IPv6 网段，把自动跟随重定向改为逐跳手动校验，并固定解析出的 IP 以防重绑定；补写 8 个回归测试，<code>npm test</code> 61 项通过，最后创建分支、提交并开启 PR #481，PR 描述中含风险说明、回滚方案与范围外事项（IMDSv2 全机群强制、角色权限收缩分列 SEC-1043/1044）。整体呈现「检索—读码—改码—跑测试—提 PR」的完整闭环，以及异步代理在团队离线时写代码的能力。</p>
+
+<p>页面罗列的其他代码场景包括：用单条提示搭建多文件功能（含测试、类型与文档）、按既有模式生成单元与集成测试、追踪跨服务架构、学习团队约定与库偏好、接入 GitHub/GitLab/Jira 上下文、遗留系统语言与框架迁移、单体拆服务与数据库迁移、批量升级依赖。值得注意的设计取向是图中所强调的「Intelligence you own, not rent」（自有而非租用的智能）。</p>
+
+<p><img src="/_astro/graphic-vibe-delegate-coding_Z18vrOW.webp?dpl=6b133de55fb4ce41e6be4c81" alt="异步代理写代码" width="2400" height="1875" /></p>
+
+<p>在 <a href="https://news.ycombinator.com/item?id=50774578">Hacker News 讨论</a>（341 分、119 条评论）中，反馈集中在几点：</p>
+
+<ul>
+<li><strong>命名与信息传达</strong>：多位用户称读完整页仍不清楚这是什么，直到 FAQ 的「Le Chat 发生了什么」才明白；有人指出他们把原有的 Le Chat 与既有的编程 harness「Vibe」合并并沿用同名，难以不引起混淆。另有人怀念 Le Chat 与猫咪标志（chat 在法语中意为猫）的呼应，也有人认为英文「vibe」在法语语境下没有额外联想。</li>
+<li><strong>关键问题被回避</strong>：评论认为访客只关心两件事——「是否达到 Opus 5.5 的水平」「配额与 Claude 相比如何」，而页面用客户 logo、功能和动图填充，却没正面回答；Linux 未首日支持也被点名。</li>
+<li><strong>限制第三方 harness</strong>：多名用户称 Mistral 近期切断了通过第三方 harness 使用订阅的能力，对此不满，有人因此取消订阅；也有人表示通过 JetBrains Rider 等处仍可用，但走的是标准 API 计费。</li>
+<li><strong>实测对比</strong>：一位用户用了一周，称聊天体验与 Claude 差别不大，深度研究上 Mistral 更快、Claude 更彻底；编码方面 harness 功能较「素」，缺少计划模式，子代理使用少导致长任务偏慢，「智能批准」频繁为安全操作索要许可，但用它审阅 Claude 的产出效果不错，且用量相当宽松。另一位免费版用户提到免费层只提供 Mistral Medium 3.5、devstral-small 与 GLM-5.3 Flash，不含大模型，配额按月计算且不透明，聊天与编码体验可用但不及 Claude Code + Opus。</li>
+<li><strong>数据主权</strong>：部分用户正是为「欧洲托管」而选择 Mistral，但有人援引 <a href="https://opentermsarchive.org/en/memos/mistral-operates-usa-no-notification/">Open Terms Archive 的记录</a>指出其 DPA 于 2025 年 2 月新增美国为处理地，且官方<a href="https://mistral.ai/news/regional-inference-open-models-new-compute/">区域推理公告</a>保留了「有限、有保障的跨区域传输」措辞；支持者则指向<a href="https://docs.mistral.ai/inference/regional-inference">按 API 端点选择的区域推理文档</a>与<a href="https://trust.mistral.ai/subprocessors">子处理者清单</a>，称主要推理设施位于法国埃松。</li>
+<li><strong>模型水平之争</strong>：有评论直言 Mistral 模型落后近两年、自 Mixtral 7B 后便不再处于前沿；反驳者认为 Mistral Large 4 大致相当于 GPT 6 的轻量型号，不算落后两年。</li>
+</ul>
+
+<p>此外，「chonky」一词也让部分读者一头雾水，有人猜是 chunky 与 shonky 的混成词，随后被科普为网络迷因中形容「胖得敦实」的用法。</p>
+
+<h2>你知道吗？</h2>
+<ul>
+<li>演示中的攻击链依赖 <strong>SSRF（服务端请求伪造）</strong>：服务替用户去请求任意 URL，攻击者便可让服务器去访问自己够不到的内部地址。EC2 上的元数据服务位于 <code>169.254.169.254</code>，属链路本地网段，流量不出网卡，因此出口防火墙与出站白名单天然看不到它。</li>
+<li><strong>IMDSv2</strong> 要求先取会话令牌（token）再做请求，纯 GET 拿凭证的 IMDSv1 路径被堵死，所以强制 IMDSv2 是成本最低的单点修复；「跳数限制 1」则进一步阻止容器内嵌套转发。</li>
+<li>DNS 重绑定（DNS rebinding）的原理是让同一域名在「校验时」与「连接时」解析出不同地址：先解析到公网 IP 通过检查，连接瞬间换成内网 IP。因此校验后必须把连接固定在已校验的 IP 上，而不仅仅是校验域名。</li>
+</ul>]]>
+      </description>
+      <guid isPermaLink="false">https://news.ycombinator.com/item?id=50774578</guid>
+      <pubDate>Sat, 05 Dec 2026 15:38:36 GMT</pubDate>
+    </item>
     <item>
       <title>⭐ Anthropic 与 OpenAI 联合声明：AI 在未发布模型测试中发现现有密码学弱点，呼吁加速迁移至后量子密码</title>
       <link>https://news.ycombinator.com/item?id=50775641</link>
@@ -1482,28 +1523,6 @@ $ rex capture -b tests | grep -- '--- FAIL'</code></pre>
       </description>
       <guid isPermaLink="false">https://news.ycombinator.com/item?id=50682381</guid>
       <pubDate>Sat, 28 Nov 2026 21:41:36 GMT</pubDate>
-    </item>
-    <item>
-      <title>费曼谈「计算机病」：玩机器的乐趣如何挤掉了正事</title>
-      <link>https://news.ycombinator.com/item?id=50679708</link>
-      <description>
-        <![CDATA[<p><small style="opacity: 0.7;">[optional] 费曼谈玩机器的乐趣与正事之争，属经典旧文/工程文化随笔，偏向历史旧闻一类，不属技术进展或工具发布，主题界定偏模糊，故可选。</small></p><p>这篇 <a href="https://blog.adafruit.com/2020/01/13/richard-feynman-on-computer-disease/">Adafruit 博客文章</a>摘录了理查德·费曼（Richard Feynman）在《别闹了，费曼先生！》中讲述的一段见闻：曼哈顿计划期间，负责 IBM 打孔卡制表机小组的弗兰克尔（Frankel）染上了费曼所说的「计算机病」（computer disease）——一种任何与计算机打交道的人都会得的毛病。</p>
-<p>症状是这样的：计算机太好玩了。你可以拨弄那些开关，偶数走这条路，奇数走那条路，只要够聪明，就能在一台机器上做出越来越复杂的花样。于是弗兰克尔不再管理任何人，整个系统运转得极慢，而他本人正关在房间里琢磨如何让制表机自动打印反正切（arc-tangent）X 的表格——让它自动积分、逐列输出，一次运算生成整张表。费曼的评价是：「绝对没用。我们本来就有反正切表。」但这也承认了这种病的本质：亲眼看见自己究竟能做多少事所带来的喜悦。他还补了一句同情——「可怜的家伙，发明这玩意儿的人头一个得了这病」。</p>
-<h3>社区讨论</h3>
-<ul>
-<li><b>是寓言还是技术事实？</b>有评论认为弗兰克尔很可能是在验证自己的 atan() 实现——打印输出与既有表格比对，这其实是完全合理的验证手段；也有人反驳说这明显是用来阐明道理的轶事，不必过度考据。</li>
-<li><b>「绝对没用」后来被打脸了</b>：三角函数表最终正是被这类程序送进历史的垃圾堆。但也有人指出，费曼指的是对当时「向纳粹（后来是日本）倾泻核火」这一具体任务无用；放到时代背景里，在计算机上首次实现三角函数本身就是有价值的工作，只是优先级排不上。</li>
-<li><b>查表还是现算</b>：早年用查表预计算加速三角函数确有效果，但 2000 年以后一次内存往返就要几百个时钟周期，直接重算反而更快；FPGA 上仍有人用查表。</li>
-<li><b>「病」的说法是否刺耳</b>：有人不愿把「玩」视作疾病，认为玩耍带来了许多好东西；回应者强调这是费曼的讽刺口吻，且语境是重要人物因沉迷而耽误了曼哈顿计划的本职工作。</li>
-<li><b>作者身份之争</b>：多位评论者提醒《别闹了，费曼先生！》并非费曼亲笔，而是拉尔夫·莱顿（Ralph Leighton）根据与费曼的谈话录音整理成书，因此更接近合著；有人引用天体物理学家 Angela Collier 的视频 <a href="https://youtube.com/watch?v=TwKpj2ISQAc">The Sham Legacy of Richard Feynman</a> 作为批评资源，也有人认为这类「不是他写的」式纠正在该书的成书方式面前过于学究。</li>
-<li><b>对费曼形象的反思</b>：一位读者说少年时以费曼为偶像，年长后发现其不少观点短视、缺少同理心，书中还有明显的自我夸大和炫耀倾向；也有人认为即便故事经过润色，仍瑕不掩瑜。</li>
-<li><b>与 AI 的类比</b>：有人把「看见自己能做多少事」套到生成式 AI 上——AI 让人感觉强大，但它只放大原本就存在的东西，而那常常并不好看。</li>
-</ul>
-<h3>你知道吗？</h3>
-<p>这段轶事发生在洛斯阿拉莫斯（Los Alamos）的曼哈顿计划计算组。当时「计算机」还是指人——一屋子手工推算的年轻人和 IBM 打孔卡制表机，费曼曾负责组织这套人机混合的计算流程，用于模拟内爆式原子弹的爆炸行为。正因如此，一台制表机被拿去做反正切表，才显得如此刺眼：稀缺的机器时间被花在了已经有现成答案的问题上。</p>]]>
-      </description>
-      <guid isPermaLink="false">https://news.ycombinator.com/item?id=50679708</guid>
-      <pubDate>Sat, 28 Nov 2026 17:12:25 GMT</pubDate>
     </item>
   </channel>
 </rss>
