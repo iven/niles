@@ -3,7 +3,96 @@
   <channel>
     <title>Hacker News: Best</title>
     <description>基于个人兴趣筛选的 hacker-news 内容</description>
-    <lastBuildDate>Tue, 08 Dec 2026 02:57:37 GMT</lastBuildDate>
+    <lastBuildDate>Tue, 08 Dec 2026 14:15:12 GMT</lastBuildDate>
+    <item>
+      <title>⭐⭐ Cohere 发布开源语音识别模型 Transcribe 2：英文 WER 4.39%，同时推出 450M 的 Nano 版本</title>
+      <link>https://news.ycombinator.com/item?id=50799662</link>
+      <description>
+        <![CDATA[<p><small style="opacity: 0.7;">[critical] 新 AI 模型发布公告，且为开源语音识别模型，命中很感兴趣的新模型发布与感兴趣的开源项目主题</small></p><p>Cohere 发布两款 <strong>Apache 2.0</strong> 许可的开源权重语音识别（ASR）模型：Transcribe 2（2B 参数）与 Transcribe 2 Nano（450M 参数），宣称在准确率与推理效率上同时刷新开源模型的纪录。权重已上传 Hugging Face，也可通过 Cohere API、Model Vault 以及 OpenRouter 调用，并已集成到多款语音听写应用中。</p>
+
+<h3>模型与架构</h3>
+<ul>
+<li>采用基于 <strong>FastConformer</strong> 变体的编码器-解码器结构：编码器引入旋转位置编码（RoPE）、RMSNorm 与 SwiGLU，解码器使用分组查询注意力（GQA）。</li>
+<li>训练目标为输出 token 的监督交叉熵，词级时间戳则通过 <strong>Bayes Risk CTC</strong> 预测；两款模型均从零训练，而非从既有模型微调。</li>
+<li>训练语料覆盖 14 种语言：英语、法语、德语、意大利语、西班牙语、葡萄牙语、希腊语、荷兰语、波兰语，以及中文（普通话）、日语、韩语、越南语和阿拉伯语。</li>
+<li>新增能力：词级时间戳、自动语言检测、可切换的「逐字（verbatim）」与「清洗（clean）」转写模式。</li>
+</ul>
+
+<h3>基准成绩</h3>
+<ul>
+<li>在 Hugging Face Open ASR Leaderboard 的七项英文公开数据集上平均 <strong>WER 4.39%</strong>，为榜单上排名最高的开源权重模型：比初代 Cohere Transcribe（03-2026）低 1.87 个百分点，比 OpenAI Whisper large-v3 低 3.45 个百分点。</li>
+<li>六种欧洲语言平均 WER 2.55%，略优于微软 MAI-Transcribe-2。</li>
+<li>在 Google 的 FLEURS 多语言基准上，14 种语言平均 WER 2.99%，比 Whisper large-v3 与 NVIDIA Nemotron 3.5 Transcribe 低四成以上。</li>
+<li>Nano 版在英文榜上 WER 5.22%，超过 ElevenLabs Scribe v3 与 Mistral Voxtral Mini Transcribe 3 等商业 API。</li>
+</ul>
+
+<img src="https://cdn.sanity.io/images/rjtqmwfu/web3-prod/ed2f75b4818e78c8666de2efb078d3a993831560-3140x1804.png?auto=format&fit=max&amp;q=80&amp;w=800" alt="Open ASR Leaderboard 英文七数据集平均 WER 对比" width="800" height="460" />
+
+<img src="https://cdn.sanity.io/images/rjtqmwfu/web3-prod/7c8bdc9e7089dc0a3754c51c98b37228c4941ad2-3140x1684.png?auto=format&fit=max&amp;q=80&amp;w=800" alt="FLEURS 14 种语言平均 WER 对比" width="800" height="429" />
+
+<p>在多语言方面，阿拉伯语因其方言众多而属于最难转写的语言之一。Transcribe 2 与 Nano 在 Open Universal Arabic ASR Leaderboard 上的成绩分别为 19.96% 和 22.29%，均超过此前登顶的 Cohere Transcribe Arabic，意味着阿拉伯语用户不再需要依赖专用模型。</p>
+
+<img src="https://cdn.sanity.io/images/rjtqmwfu/web3-prod/60ee6ee9401d0af1e8ffa35f8460aea24add4fc0-3140x1684.png?auto=format&fit=max&amp;q=80&amp;w=800" alt="阿拉伯语语音识别 WER 对比" width="800" height="429" />
+
+<h3>真实场景鲁棒性</h3>
+<ul>
+<li><strong>噪声与远场</strong>：在远场多说话人对话数据集 CHiME-6 上 WER 13.26%，比 ElevenLabs Scribe v3 低 38%、比 Whisper large-v3 低 35%，优于所有参与对比的模型；在 Far-Field ASR Leaderboard 上排名第一，领先第二名 2.21 个百分点。</li>
+<li><strong>长音频</strong>：六项英文长音频数据集平均 WER 7.77%，Nano 为 8.20%，均优于 Nemotron 3.5 Transcribe。</li>
+<li><strong>口音与语码转换</strong>：EdAcc（多口音日常英语）WER 11.99%、Monsoon en-IN（印度英语）2.81%，均为对比模型中最低；在语码转换基准 SwitchLingua 上错误率 7.05%，比 Nemotron 3.5 Transcribe 少 64%，在 CS-FLEURS 上 21.16%，仅落后于微软 MAI-Transcribe-2。</li>
+<li><strong>主观评测</strong>：人工两两对比中，评审在所有开源模型对比里都更偏好 Transcribe 2 的英文转写，并优于 Voxtral Mini Transcribe 3、Gemini 3.5 Transcribe 等商业模型。</li>
+</ul>
+
+<img src="https://cdn.sanity.io/images/rjtqmwfu/web3-prod/05a0a87c041a4b26c8c8d7a02970b50897ba6e2f-3140x1804.png?auto=format&fit=max&amp;q=80&amp;w=800" alt="人类评审对转写结果的偏好比例" width="800" height="460" />
+
+<img src="https://cdn.sanity.io/images/rjtqmwfu/web3-prod/b18fd36c7c79a4c140e22c88345d1fa294057c68-3140x1444.png?auto=format&fit=max&amp;q=80&amp;w=800" alt="远场语音识别基准 FFASR Leaderboard 排名" width="800" height="368" />
+
+<h3>效率与部署</h3>
+<ul>
+<li>Nano 版在六个基准中的五个都是 10 亿参数以下最准确的开源模型，并全面优于参数更大的 NVIDIA Parakeet TDT 0.6B v3、Alibaba Qwen3-ASR-0.6B 与 IBM Granite Speech 5.0 470M。</li>
+<li>两者在批量离线处理上构成开源语音识别的新「帕累托前沿」（没有哪个开源模型同时更快且更准），并在 vLLM 上取得同类最优的吞吐表现（原文该段落恰在此处截断）。</li>
+<li>定价：OpenRouter 上 Transcribe 2 为每音频秒 0.000025 美元，Nano 为 0.00000833 美元；用户也可在 Hugging Face Space 试用或自行下载权重本地运行。</li>
+<li>Superwhisper、Handy、Spokenly、OpenWhispr、TypeWhisper 等听写应用的开发者给出了正面评价，其中 Handy 创始人称 Nano 版「在 Mac 上瞬时响应，日常听写基本完美」。</li>
+</ul>
+
+<h3>社区讨论</h3>
+<p>在 Hacker News 的讨论中，赞叹与质疑并存。部分用户怀疑这类榜单成绩属于「为基准而优化」（benchmaxxing）：一位从事转写业务的用户称，Nemotron Transcribe 会凭空生成语法通顺、内容却与音频完全无关的长篇转写，而 Whisper 出错时会陷入重复固定短语、至少容易察觉；另一位有付费客户的开发者表示，Transcribe 2 在自己的内部基准上明显不如原版 Whisper large-v3。也有人反驳说，许多模型是在改进被要求改进的能力，而不是在针对性作弊。</p>
+<p>其他讨论包括：有人指出 Cohere 对比的是旧版 MAI-Transcribe，且「新版并非开源」，因此领先幅度被夸大；有用户质疑 Cohere 的整体战略定位，回复戏称其目标是「做加拿大的主权 AI 供应商」；还有关于语音合成（TTS）模型选型、以及联合国口译员是否会因 ASR 进步而失业的讨论，主流观点认为责任归属与判断力仍需人类，但岗位数量会显著减少。此外，有用户呼吁尽快推出支持更多语言、更好处理录音中语言切换的 2.1 版本。</p>]]>
+      </description>
+      <guid isPermaLink="false">https://news.ycombinator.com/item?id=50799662</guid>
+      <pubDate>Mon, 07 Dec 2026 19:49:54 GMT</pubDate>
+    </item>
+    <item>
+      <title>Ask HN 讨论：AI「使用技能」是否根本不重要？</title>
+      <link>https://news.ycombinator.com/item?id=50796504</link>
+      <description>
+        <![CDATA[<p><small style="opacity: 0.7;">[optional] 仅为关于 AI 使用技能是否重要的泛化讨论，主题与用户兴趣关系不明确</small></p><p>一位 Hacker News 用户（nonethewiser）在参加公司内部的 AI 工作流分享会后提出一个观点：AI 使用「技能」要么无关紧要，要么根本不存在。他的核心论据是，工作质量几乎完全由<strong>用户的领域知识</strong>和<strong>模型自身能力</strong>决定，工作流、知识库 wiki、图数据库、项目管理框架等周边设施并不会真正抬高产出质量的上限——唯一的例外是有人可能连最基本的使用能力都欠缺（比如连基本上下文都不提供）。他认为工作流确实有意义，但更多是个人偏好和重复性任务的自动化，无法把质量推过「领域知识 × 模型能力」这条线。</p>
+
+<p>这条讨论获得约 410 分、360 多条评论，观点明显分成两派。</p>
+
+<p><strong>支持方：技能只是通用能力的延伸</strong></p>
+<ul>
+<li>一位自称「完全在技术圈之外」的英国圣公会牧师分享了自己的经历：他几乎不懂 JS 和网页架构，却在十天里用 AI 搭出了所在礼仪传统（1940 年代罗马礼的英译版本）的在线弥撒书。网站能顺利推进，靠的是他对礼仪规则、各权威文本优先级的理解，以及快速判断模型输出是否「不对」的能力。他直言很难想象一个完全不懂礼仪的人能做出同样结果。</li>
+<li>一位负责数百名销售、市场、支持人员「AI 赋能」的从业者总结，做出有用工具需要三件事：理解受众需求、掌握主题内容、把问题拆成小块——这本来就是任何解题工作所需的通用能力。会解题的人现在依然会解题。他的金句是：「AI 会让有愿景和驱动力的人把愿景做成，但不会给缺乏愿景和驱动力的人提供这些。」</li>
+<li>有人指出更微妙的变化：AI 让非技术人员不再对编程感到敬畏，以前写个 bash 脚本都会被视为了不起，如今同事的反应变成了「你不就是问问那个魔法盒子吗」。有位评论者用画家与摄影师类比：两者的技艺都真实存在，但照片里的技术含量更容易被外行忽略，于是从业者难免产生「被低估」的焦虑。</li>
+</ul>
+
+<p><strong>反对方：技能体现在别处</strong></p>
+<ul>
+<li>最常被提到的技能是<strong>判断力与取舍</strong>：知道什么地方该用 AI、什么时候不该用；有人见到同样强的开发者，一个用模型去做过去不敢做的事，另一个只拿来做自动补全。</li>
+<li>其次是<strong>上下文策展与纠偏能力</strong>——真正提供有效背景信息，而不是指望模型读心，并能识破模型一本正经胡说八道的倾向。</li>
+<li>也有人认为技能稀缺性转移到了「把 AI 接进真实流程」：谁能把它嵌入实际业务，谁就能获得 10 倍产出，这本身就是壁垒。另有评论者反驳「过度工程化」：有些人堆砌规划、规格和 skills，最后只是浪费时间和 token 并产出垃圾。</li>
+<li>关于成本与模型档位：如果使用前沿模型且不在意时间和成本，论点大体成立；但在弱模型上、或要在时间与金钱上更省，脚手架与编排（orchestration）依然能带来收益。有 UX/UI 相关的 skills 被点名为确有帮助的例子。</li>
+<li>有人提醒多数人其实低估了最新模型的能力，现在可以直接在「目标级」下任务，例如「实现一支虚拟内部销售团队」。</li>
+</ul>
+
+<p><strong>引申出的可维护性争议</strong></p>
+<p>讨论还滑向一个更现实的问题：AI 默认写不出可维护的代码。有人担忧复杂项目迟早会被反噬；也有人反驳说自己维护过 50 万行、50 多个界面的项目，现状并不差，并认为「AI 写的代码不可维护」是工程师对就业前景的自我安慰（cope）。另一边则摆出市场信号：资深工程师招聘仍在上升，说明企业愿意为 AI 解决不了的问题付钱；对此的解释是，那类需求往往牵涉组织、合规与法律责任，而非纯技术问题。也有人给出折中判断：AI 就是新的 Excel——领域专家先用它搭出有用东西，等它变得重要，再由专业工程师重写。</p>
+
+<p>整体来看，多数评论者并不接受「技能不存在」的强命题，但普遍承认技能的内涵已经从「提示词技巧」转向领域判断力、问题拆解能力和工程纪律——这些恰好是 AI 之前的通用能力。</p>]]>
+      </description>
+      <guid isPermaLink="false">https://news.ycombinator.com/item?id=50796504</guid>
+      <pubDate>Mon, 07 Dec 2026 15:39:06 GMT</pubDate>
+    </item>
     <item>
       <title>⭐ Ask HN： AI 几分钟就能克隆应用，学习还值得吗？</title>
       <link>https://news.ycombinator.com/item?id=50797973</link>
@@ -1456,80 +1545,6 @@ $ rex capture -b tests | grep -- '--- FAIL'</code></pre>
       </description>
       <guid isPermaLink="false">https://news.ycombinator.com/item?id=50726701</guid>
       <pubDate>Wed, 02 Dec 2026 08:41:23 GMT</pubDate>
-    </item>
-    <item>
-      <title>⭐ OpenMono：OpenCode 团队发布基于 Iosevka 的开源等宽字体，含 90 种样式</title>
-      <link>https://news.ycombinator.com/item?id=50724381</link>
-      <description>
-        <![CDATA[<p><small style="opacity: 0.7;">[recommended] 开源等宽字体发布，面向编程场景，属开源项目与编程工具相关兴趣</small></p><p><a href="https://openmono.com/">OpenMono</a> 是由 Anomaly（开源编码代理 <a href="https://opencode.ai">OpenCode</a> 背后的团队）推出的开源等宽字体，采用 SIL Open Font License 1.1 授权，个人、开源项目与商业用途均可免费使用，唯一限制是不能单独售卖字体文件本身。</p>
-
-<h3>规格</h3>
-<ul>
-<li><strong>90 种样式</strong>：9 个字重（Thin 100 至 Black 900）× 5 个字宽（Normal 至 UltraCondensed，单元格宽度从 600 单位收窄到 450），正体与斜体均可，共 3,527 个字符、6 种书写系统（拉丁、越南语、IPA、希腊、西里尔、亚美尼亚）。</li>
-<li><strong>55 个代码连字</strong>：默认开启（位于 <code>calt</code> 特性中），可用 <code>"calt" 0</code> 关闭。设计上刻意保持字符格数不变，例如严格的 <code>===</code> 仍是三条线，<code>&lt;&lt;</code> 与 <code>&gt;&gt;</code> 保持原样。</li>
-<li><strong>4 个可选字形替换</strong>（cv01–cv04）：带长斜杠的零、单层 a、带尾巴的 f、双层 g，默认关闭。</li>
-<li>单元格比例：cap height 690、x-height 520、descender −220，斜体倾斜 11.8°。</li>
-<li>另有 <strong>OpenMono Nerd</strong>（含 16 套 Nerd Fonts 共 10,876 个图标，所有字符等宽，适合终端）与 <strong>OpenMono Kinky</strong>（11 个字母改用带曲线、尾巴和环的造型）两个衍生家族，可与主家族并存安装。</li>
-<li>不提供可变字体（variable font）：90 种样式各自独立成型，而非由少数母版插值混合。</li>
-</ul>
-
-<h3>与 Iosevka 的关系</h3>
-<p>OpenMono 并非从零绘制的新字体，而是 <a href="https://typeof.net/Iosevka/">Iosevka</a> 的一个定制构建。变化在于「用哪些字形、如何排布、随包附带什么」：固定了 Iosevka 提供的 92 处字形选择以获得统一观感（如点式零、带衬线的 i 和 l、平钩的 f）；单元格从 Iosevka 默认的 500 单位加宽到 600；连字换成自有的一套 55 个；越南语等双重变音符号被重新绘制以容纳两个标记，重字重下变音符更轻、轻字重下点更重，保证小字号下的清晰度。官方坦言，若用 Iosevka 自行编译出同样结果需要编写构建方案，喜欢 Iosevka 原样的人直接用 Iosevka 即可。</p>
-
-<p>安装方式覆盖 macOS（Font Book）、Windows、Linux（<code>fc-cache</code>）、网页（逐个文件写 <code>@font-face</code>）、编辑器（VS Code 需手动打开 <code>editor.fontLigatures</code>）与终端（推荐 OpenMono Nerd）。目前 OpenCode 的桌面与移动应用、网站、文档及 Console 均采用该字体，OpenTUI 官网亦在使用。</p>
-
-<h3>社区讨论</h3>
-<p>讨论集中在几处：</p>
-<ul>
-<li><strong>「又多一款开源等宽字体」的质疑</strong>：有人认为 DejaVu Sans Mono 等老牌字体已足够优秀；也有评论指出，如今优秀的免费编码字体层出不穷，而真正盯着代码看的人却越来越少。</li>
-<li><strong>可变字体缺失</strong>：多位用户对没有可变版本表示遗憾，认为网页端需为每种样式单独加载文件略显繁琐。</li>
-<li><strong>连字争议</strong>：有用户批评连字设计「走火入魔」，称 <code>!===</code> 之类的连字与原始字符几乎看不出关联，<code>==</code>/<code>===</code> 的连字把可数的符号变成了肉眼估算的量度；也有人认为更克制的做法（稍微挤压字形而非把笔画连成一体）是可接受的。</li>
-<li><strong>何不直接定制 Iosevka</strong>：不少长期使用自编译 Iosevka 的用户推荐<a href="https://typeof.net/Iosevka/customizer">官方定制器</a>，称「做一款属于自己的字体既简单又有趣」，多年未再更换。</li>
-<li><strong>对新特性的期待</strong>：有人希望看到类似 <a href="https://monaspace.githubnext.com">Monaspace</a> 的「纹理修复」（texture healing），并结合 <a href="https://commitmono.com">Commit Mono</a> 的智能字距；回复指出该特性实现负担很重——需要为同一字符准备多个不同宽度的副本，且简单横向缩放画不出好字形。</li>
-</ul>]]>
-      </description>
-      <guid isPermaLink="false">https://news.ycombinator.com/item?id=50724381</guid>
-      <pubDate>Wed, 02 Dec 2026 02:50:06 GMT</pubDate>
-    </item>
-    <item>
-      <title>⭐ 用代码画图：代码驱动的 AI 插画为何比图像模型更实用</title>
-      <link>https://news.ycombinator.com/item?id=50724017</link>
-      <description>
-        <![CDATA[<p><small style="opacity: 0.7;">[recommended] 探讨以代码驱动生成插画相比图像模型更实用的趋势，涉及 AI 模型能力与编程实践</small></p><p>Simon Willison 在博客中提出一个观察：2026 年下半年发布的前沿大语言模型（LLM）在视觉推理与创意「设计」能力上远超前代，让这些纯文本输出的模型生成二维图像甚至三维模型，往往能得到有用的结果，而且因为图像由代码定义，可以继续迭代修改，不会像文本输入—图像输出的模型那样越改越乱。原文见 <a href="https://simonwillison.net/2026/Nov/28/code-driven-ai-illustrations/">simonwillison.net</a>。</p>
-
-<h3>用 Gemini 4 Neon 做一张海报</h3>
-<p>作者以因二维设计能力受到关注的 Gemini 4 Neon 为例，在 AI Studio 中要求它先做资料检索，再生成一张 1970 年代风格、推广鸮鹦鹉（kākāpō）保护项目的 SVG 海报。过程中需要多轮修正：改用图像搜索获取参考让鸟脸更写实、修正溢出胶囊框的文字排版等（部分原因是 AI Studio 本身不渲染 SVG，模型看不到视觉错误）。最终结果：</p>
-<p><img src="https://static.simonwillison.net/static/2026/kakapo-poster-neon.webp" alt="1970 年代复古风格的鸮鹦鹉保护海报，包含种群数量等统计数据" /></p>
-<p>作者核对过模型通过 Google 搜索得到的数据，全部正确；海报里还画上了繁殖季必需的红色瑞木（rimu）果实。他更强调的是：海报的一切都可编辑——既能直接改 SVG 里的文字，也能用 Inkscape、Adobe Illustrator 或 Boxy SVG 打开做可视化编辑。</p>
-
-<h3>不只是 SVG</h3>
-<p>接入编码智能体（coding agent）环境的模型可以执行代码来生成图片，从而覆盖图像文件、HTML/CSS、Canvas、Blender 脚本、WebGPU 着色器、PDF 等任何能以磁盘文件或脚本输出的图形形式。近期「vibe 游戏开发」的爆发部分正源于此：Claude Opus 5.5、GPT-6 Astra、Gemini 4 Neon 等能纯靠写代码产出够用的 3D 模型、贴图、精灵图等游戏资源，而调整、复用、混搭这些资源也只是让模型再写点代码。</p>
-
-<h3>与专用图像模型的比较</h3>
-<p>Stable Diffusion、DALL-E、Midjourney 等直接输出位图的模型，以及近 15 个月出现的 LLM 驱动变体（Google 的 Nano Banana、OpenAI 的 ChatGPT Images），在编辑已有图像、保留细节方面已相当能干，多轮迭代不至于崩坏。但它们仍有局限：放大细节会看到奇怪的瑕疵；文字是模型直接「画」出来的形状，得不到真正基于字体的排版一致性；图像本质上是扁平的，只能用文字描述或手绘标注来提要求，无法直接操纵某个元素或图层。作者补充说 Ideogram 4.0 已声称可通过结构化 JSON 提示实现「包围盒布局控制」。用生成代码的方式作图可解决上述所有问题；不过要生成照片级写实图像，专用模型仍有其位置。对作者关心的说明性图表、可编辑海报、UI 组件、可视化、游戏资源而言，代码驱动的图像更划算。</p>
-
-<h3>「我原以为 Anthropic 处于劣势」</h3>
-<p>作者曾认为，在 OpenAI 与 Google 都拥有优秀图像生成模型（甚至视频模型）的情况下，Anthropic 缺少图像生成是明显的产品缺口，尤其企业客户用 PowerPoint 办公、很可能把图像生成当作标配功能。但如今 Claude 能顺畅产出有视觉吸引力的演示文稿与网站设计，Claude Design 还提供完整的设计系统平台——全都建立在代码驱动的图像之上。他把这看作「苦涩教训（bitter lesson）」的又一变体：他本以为需要专门的图像模型来服务有设计需求的客户，结果文本输出的 LLM 一路变强，靠写代码就解决了视觉设计。</p>
-
-<h3>社区反馈</h3>
-<p>讨论热烈（近 200 条评论），观点分歧明显：</p>
-<ul>
-<li><b>可编辑性 vs 精致度</b>：支持者认为这就像让模型一次性产出二进制可执行文件，与产出可迭代的代码之间的差别；与人类协作同理，可共享、可编辑的工程文件总是优于光栅化、渲染或导出的成品。</li>
-<li><b>质量批评</b>：不少人认为这张海报一眼就能看出是 AI 生成——鸮鹦鹉解剖结构变形（喙上长出须、脚不对）、果实悬浮、枝叶不合理，文字层级混乱；有人主张「可编辑但难看」并不能救场，改到能用还不如重做；也有人指出「AI 文本一直可编辑，可 AI 写作依然糟糕」。作者回应：海报好坏不是重点，重点在于一切都是可编辑的。</li>
-<li><b>对推广效果的怀疑</b>：有评论者尝试让 AI 智能体用 Ipe 或 diagrams.net、Mermaid 生成流程图，发现反复迭代后同事仍觉得「很 AI」，但承认最终可用代码定义再做手工打磨。</li>
-<li><b>质疑「不伤 Anthropic」</b>：有人指出这是作者的推测；作者承认只有直觉依据（Anthropic 在企业客户收入上更高、Claude 大量用于制作幻灯片），支持者则提到其已先于 OpenAI 走到 IPO。</li>
-<li><b>对游戏资源能力的怀疑</b>：有人称前沿模型离「真正生成游戏资源」还很远，「干净房间」实验全部失败；作者表示四个月前模型几乎做不出可信的 3D 模型，而现在可用 Blender 渲染鹈鹕骑自行车的场景（不过他自己不懂骨骼绑定，无法评估）。</li>
-<li><b>毛利语细节</b>：有新西兰用户称赞模型自动为 kākāpō 补上了长音符（macron），并由毛利语词义引申出关于语言与文化所有权、kaitiakitanga（守护责任）的讨论。</li>
-</ul>
-
-<h3>你知道吗？</h3>
-<ul>
-<li>毛利语的长音符表示元音拉长且重读，会彻底改变词义：kākā = 鹦鹉，pō = 夜晚（合起来即「夜鹦鹉」）；kaka 意为「衣物」，po 不是词。类似的还有 papa（臀部）、papā（爆炸）、pāpā（父亲）。</li>
-<li>鸮鹦鹉（Strigops habroptilus）是世界上唯一不会飞的夜行性鹦鹉，海报中「325 只」的数字对应其从 1995 年 51 只恢复而来的种群数量。</li>
-</ul>]]>
-      </description>
-      <guid isPermaLink="false">https://news.ycombinator.com/item?id=50724017</guid>
-      <pubDate>Wed, 02 Dec 2026 01:56:11 GMT</pubDate>
     </item>
   </channel>
 </rss>
