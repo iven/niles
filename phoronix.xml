@@ -3,7 +3,89 @@
   <channel>
     <title>Phoronix</title>
     <description>基于个人兴趣筛选的 phoronix 内容</description>
-    <lastBuildDate>Mon, 07 Dec 2026 13:07:47 GMT</lastBuildDate>
+    <lastBuildDate>Tue, 08 Dec 2026 02:57:04 GMT</lastBuildDate>
+    <item>
+      <title>AMD Ryzen AI NPU 推理运行时 FastFlowLM 现已「完全开源」</title>
+      <link>https://www.phoronix.com/news/FastFlowLM-Fully-Open-Source</link>
+      <description>
+        <![CDATA[<p><small style="opacity: 0.7;">[optional] 开源 AI 推理后端发布，与开源项目/AI 技术沾边，但核心是 AMD Ryzen AI NPU 专用硬件相关，兴趣不明确</small></p><p>FastFlowLM（FLM）是为 NPU 打造的本地 AI 推理运行时，源自大学研究成果并以开源形式发布，聚焦 AMD Ryzen AI NPU 支持，其开发团队已于今年夏天加入 AMD。自今年年初起，正是 FastFlowLM 让 Ryzen AI NPU 在 Linux 下真正可用；8 月起它还被整合进 ROCm 生态，并被 Lemonade AI 服务器和较新的 Unsloth Desktop 等项目采用。</p>
+
+<img src="//www.phoronix.net/image.php?id=2026&image=flm_med" alt="FLM logo" />
+
+<p>本次发布的 FastFlowLM 1.0.15 新增了对 NPU 上 qwen4:35b-a3b 35B MoE 视觉模型的支持，并包含多项性能优化、新的服务器 API、GPU 后端改进等。官方发布公告并未提及的是，作者在查看新版本时发现 FLM 的 NPU 后端设计已悄然转为「完全开源」：引擎库、NPU 内核（.xclbin）与权重转换器均已放入 <code>flm-dev-kit/</code> 目录，并附有各部分构建说明。</p>
+
+<p>此前 FastFlowLM 虽被视作开源项目，实际仍包含预编译的 NPU 内核、引擎库和权重转换器，而这些限制并未在以往的沟通中透明告知。作者对此表示肯定，认为「完全开源」有望促使更多 Linux 发行版打包该软件，从而在不依赖二进制固件模块（NPU 固件本身除外，其属于 linux-firmware.git）的情况下获得更广泛的开源/Linux 生态支持。想构建或查看这些新开放组件的用户可在 <code>flm-dev-kit</code> 目录中找到。</p>
+
+<img src="//www.phoronix.net/image.php?id=2026&image=flm_fully_open_med" alt="FastFlowLM now fully open-source" />
+
+<h2>你知道吗？</h2>
+<p>.xclbin 是 AMD/Xilinx 平台的二进制容器格式，用于存放编译后的硬件加速内核（bitstream）及元数据，通常在运行时由驱动加载到可编程逻辑或 NPU 上执行。这类二进制文件过去常被视为闭源障碍，因为它们以预编译形式发布、难以审计与针对不同平台重新构建。</p>]]>
+      </description>
+      <guid isPermaLink="false">https://www.phoronix.com/news/FastFlowLM-Fully-Open-Source</guid>
+      <pubDate>Tue, 08 Dec 2026 01:30:05 GMT</pubDate>
+    </item>
+    <item>
+      <title>Linux 内核提交数十个严重漏洞修复补丁，均由 Sashiko AI 审查发现</title>
+      <link>https://www.phoronix.com/news/Dozens-Critical-Linux-Patches</link>
+      <description>
+        <![CDATA[<p><small style="opacity: 0.7;">[optional] 大量内核高危漏洞补丁，属于系统底层安全修复，与 Linux 桌面技术稍有关系但不是核心兴趣，无明确倾向</small></p><p>Linux 内核开发者在同一天提交了数十个补丁，用于修复被评为“严重”和“高危”的安全漏洞。这些补丁覆盖多个子系统，全部由 Google 开发的 Sashiko AI 代码与补丁审查工具发现；长期参与内核开发的 Google 工程师 Lee Jones 于当天完成了相应修复。</p><p><img src="//www.phoronix.net/image.php?id=2026&image=sashiko_critical" alt="Sashiko critical" /></p><p>补丁按子系统分为多组，主要包括：</p><ul><li><strong>NAND 驱动</strong>：10 个严重和高危问题，涉及 Ingenic、Qualcomm、QPIC、Renesas FLCTL、FSMC 与 Nuvoton MA35D1 驱动，修复内容包括 ECC 寄存器偏移、返回码、缓冲区边界、原始读取与坏块错误处理、命令描述符校验、DMA 完成与取消映射路径，以及按芯片分配子页缓冲区等。</li><li><strong>蓝牙</strong>：10 个严重和高危问题，影响 6LoWPAN、btintel_pcie、btmtkuart、hci_bcm 和 hci_qca，涉及 skb 头部线性检查、6LoWPAN 模块引用与设备拆除串行化、Intel PCIe 环形索引与空 hdev 校验、MediaTek skb 释放后使用、Broadcom 设备查找安全性，以及 Qualcomm memdump 工作取消等。</li><li><strong>错误检测与纠正（EDAC）</strong>：14 个严重和高危问题，涉及 GHES、EDAC PCI 核心、ThunderX、Altera、Versal NET、i82875p、i10nm 和 AMD64，修复内容包括 CPER 位置缓冲区边界、EDAC PCI kobject 生命周期与私有数据释放、ThunderX 字符串边界与 IRQ 拆除、Versal NET RPMsg 校验、地址解码、日志与拆除流程、PCI 引用计数，以及 AMD64 ECC 状态恢复等。</li><li><strong>x86 平台驱动</strong>：10 个严重和高危问题，涉及 amd-pmc、hp-bioscfg、lenovo-yogabook 和 x86-android-tablets，修复内容包括 devres 拆除顺序、SMU 命令错误检查、BIOS 属性错误传播、整数溢出、sysfs kobject 生命周期、ACPI 缓冲区对齐、IRQ 申请与释放顺序，以及平板设备错误路径中的引用泄漏。</li><li><strong>串口驱动</strong>：10 个严重和高危问题，涉及 ma35d1、8250、fsl_lpuart 和 arc_uart，修复内容包括别名边界、时钟校验、IRQ 锁与 sysrq 处理、console section 不匹配、IRQ 哈希锁、GPIO 与 DMA 指针拆除、端口数组清理，以及 ARC UART 移除与错误路径等。</li></ul><p>除当前正在进行的 Linux 7.4 开发周期外，这些补丁还被标记为需要回移到受支持的 Linux 稳定内核版本。文章认为，随着 AI/LLM 持续发现安全缺陷，内核开发空间可能迎来又一个繁忙的开发周。</p>]]>
+      </description>
+      <guid isPermaLink="false">https://www.phoronix.com/news/Dozens-Critical-Linux-Patches</guid>
+      <pubDate>Mon, 07 Dec 2026 22:00:10 GMT</pubDate>
+    </item>
+    <item>
+      <title>⭐ LLVM 开始合并 Intel GPU 可移植指令集 PISA，对标 NVIDIA PTX</title>
+      <link>https://www.phoronix.com/news/LLVM-Begins-Landing-Intel-PISA</link>
+      <description>
+        <![CDATA[<p><small style="opacity: 0.7;">[recommended] LLVM 编译器引入新的可移植 GPU ISA 技术，属编译器/编程工具技术进展，符合编程工具与 AI 软件技术兴趣</small></p>LLVM 主线仓库已开始接收 Intel GPU 可移植指令集 PISA（Portable ISA）的初期实现，此前 Intel 已在面向 Windows 与 Linux 的 Intel Compute Runtime 中做过相关工作。PISA 是面向通用并行编程的编程模型与指令集，目标是在不同 GPU 型号与家族之间保持可移植性的同时，提供「贴近硬件（close to the metal）」的性能，定位类似 NVIDIA 的 PTX 中间表示/指令集。<img src="//www.phoronix.net/image.php?id=2026&image=pisa_sml" alt="Intel PISA" />
+<p>最近进入 LLVM Git 的提交包括：PISA 目标注册与后端桩代码、PISA IR intrinsics（中间表示内建函数）、PISA 寄存器文件、指令集与 MC 层、PISA 的 GlobalISel lowering、指令选择器、代码生成流水线与 lowering passes，以及 PISA 汇编打印器。这些内容合起来构成了一条完整的代码生成流水线，可实现 Intel PISA 的端到端代码输出。</p>
+<img src="//www.phoronix.net/image.php?id=2026&image=pisa_goals" alt="Intel PISA design goals" />
+<p>目前还有大量 PISA 相关 pull request 等待合入 LLVM Git。这批工作预计将出现在 2 月底前后发布的 LLVM 24.1 编译器版本中。文章提到 PISA 规范已在 GitHub 上公开。</p>]]>
+      </description>
+      <guid isPermaLink="false">https://www.phoronix.com/news/LLVM-Begins-Landing-Intel-PISA</guid>
+      <pubDate>Mon, 07 Dec 2026 21:35:04 GMT</pubDate>
+    </item>
+    <item>
+      <title>⭐⭐ KDE 新终端模拟器 Kwi 发布 0.2 版，性能与配置选项进一步改进</title>
+      <link>https://www.phoronix.com/news/Kwi-0.2-Released</link>
+      <description>
+        <![CDATA[<p><small style="opacity: 0.7;">[critical] KDE 全新终端模拟器发布，KDE 与新软件项目均为很感兴趣，直接命中来源高优先级兴趣</small></p><p>KDE Plasma 桌面的新终端模拟器 Kwi 发布了 0.2 版本。Kwi 定位为比 Konsole 更快的终端，底层借助 Ghostty 的 libghostty-vt 库完成繁重的终端解析工作，同时与 KDE Frameworks 良好集成，并支持通过 OpenGL 或 Vulkan 进行 GPU 加速。该项目上月刚发布首个版本 0.1。</p>
+
+<p>0.2 版重点提升了两处性能：文本渲染，以及粘贴大量文本时的处理速度。此外新增了若干配置选项，可控制粗体/高强度终端文字的显示外观、是否隐藏滚动条等。同时改进了 Flatpak 构建，并带来颜色与样式调整、标签页（tab）改进及其他细节打磨。</p>
+
+<img src="//www.phoronix.net/image.php?id=2026&image=kwi_01_med" alt="Kwi" />
+
+<p>下载地址与更多细节见 <a href="https://blogs.kde.org">KDE 博客</a>上的发布公告。原文有 10 条评论。</p>
+
+<h3>你知道吗？</h3>
+<ul>
+<li>libghostty-vt 是 Ghostty 终端项目抽出的 VT（虚拟终端）序列解析库，其他终端可直接复用其解析与控制序列实现，从而避免从零编写这部分核心逻辑；Kwi 正是采取这一路线，把精力集中在 KDE 集成与渲染性能上。</li>
+<li>与 Konsole 相比，Kwi 属于全新实现而非渐进改造，其借助 GPU 加速（OpenGL/Vulkan）来应对高帧率滚动与大量输出场景。</li>
+</ul>]]>
+      </description>
+      <guid isPermaLink="false">https://www.phoronix.com/news/Kwi-0.2-Released</guid>
+      <pubDate>Mon, 07 Dec 2026 21:09:21 GMT</pubDate>
+    </item>
+    <item>
+      <title>托瓦兹一行改动修复 Ath10k 无线驱动多年不稳定问题</title>
+      <link>https://www.phoronix.com/news/Ath10k-One-Line-Torvalds-Fix</link>
+      <description>
+        <![CDATA[<p><small style="opacity: 0.7;">[optional] WiFi 驱动一行代码修复趣闻，涉及 Linux 内核但与桌面技术/编程工具关系薄弱，兴趣不明确</small></p>&lt;p&gt;莱纳斯·托瓦兹（Linus Torvalds）为自己使用多年的旧款戴尔 XPS 13 笔记本找到了 WiFi 长期不稳定的根源，并亲自编写、亲自合并了一处仅一行的驱动改动。该补丁已进入 Linux 7.4 内核，针对 Qualcomm Atheros QCA988x / 802.11ac 的 Ath10k 驱动，理论上也可能惠及其他无线网卡。&lt;/p&gt;
+
+&lt;img src="//www.phoronix.net/image.php?id=dell-xps-os&amp;image=dell_xps_windows4_med" alt="Dell XPS laptop" /&gt;
+
+&lt;p&gt;此前这台笔记本用久了无线就会停止工作，必须重启系统、或至少重置无线网卡才能恢复。托瓦兹的改动是为某一特定硬件版本设置 &lt;code&gt;hw_restart_disconnect&lt;/code&gt; 标志，此后他连续运行了近一个月，无线再未出现需要手动重启的情况——据他所说，这是他拥有这台笔记本多年来第一次获得长期稳定的无线体验。&lt;/p&gt;
+
+&lt;p&gt;问题机理是：固件重启会重置 WiFi 的 MAC 序号（sequence number），使得序号“跳回过去”，于是接入点（AP）不再与该机器通信。结果就是固件重启后表面一切正常，实际却没有数据流量通过。他也引用了此前的相关提交 &lt;a href="https://git.kernel.org/pub/scm/linux/kernel/git/torvalds/linux.git/commit/?id=2c3fc50591ff"&gt;2c3fc50591ff&lt;/a&gt;（“ath10k: Trigger sta disconnect on hardware restart”）和 &lt;a href="https://git.kernel.org/pub/scm/linux/kernel/git/torvalds/linux.git/commit/?id=75bd32f5ce94"&gt;75bd32f5ce94&lt;/a&gt;（“wifi: ath10k: Trigger STA disconnect after reconfig complete on hardware restart”），并坦言自己只是转述提交说明，并不真正了解 ath10k 硬件重启的内部机制。&lt;/p&gt;
+
+&lt;p&gt;托瓦兹认为，所有 ath10k 硬件可能都应设置该标志，或者干脆删除 &lt;code&gt;ath10k_reconfig_complete()&lt;/code&gt; 中对它的判断，但他手上只有这一款硬件可测，因此把范围扩大到全部版本的决定留给更熟悉该驱动的开发者。文章作者提醒，若你使用高通 802.11ac 无线硬件并遇到过长时间使用后 WiFi 失效的情况，这条经验值得参考。&lt;/p&gt;
+
+&lt;h3&gt;你知道吗？&lt;/h3&gt;
+&lt;p&gt;802.11 帧头中包含 12 位的序号（sequence number）字段，用于让接收端识别重传与重复帧、并按序处理。若发送端在固件重启后把序号计数器清零，接收端看到的序号会“倒退”，常见的重放/重复检测机制就可能把这些帧当作过期或重复而丢弃，从而出现链路看似正常却不通流量的现象。&lt;/p&gt;]]>
+      </description>
+      <guid isPermaLink="false">https://www.phoronix.com/news/Ath10k-One-Line-Torvalds-Fix</guid>
+      <pubDate>Mon, 07 Dec 2026 16:27:25 GMT</pubDate>
+    </item>
     <item>
       <title>⭐ CachyOS 新一轮 PGO 优化见效：Bash 提速 18%，Valkey 提升 26%</title>
       <link>https://www.phoronix.com/news/CachyOS-More-PGO-EOY2026</link>
@@ -847,95 +929,6 @@
       </description>
       <guid isPermaLink="false">https://www.phoronix.com/news/Linux-Mint-27-Beta</guid>
       <pubDate>Fri, 27 Nov 2026 15:37:29 GMT</pubDate>
-    </item>
-    <item>
-      <title>systemd 263-rc1 发布：初步引入 Rust 代码，新增实验性伪终端代理与清单工具</title>
-      <link>https://www.phoronix.com/news/systemd-263-rc1</link>
-      <description>
-        <![CDATA[<p><small style="opacity: 0.7;">[optional] 主要是systemd这一基础设施的版本更新（含Rust代码试点），基础组件类全局标记为不太感兴趣，Rust相关内容仅占次要地位，兴趣不明确，故列为可选</small></p><p>systemd 263 的首个候选版本 263-rc1 已打上标签，为这一下一个大版本做准备。据 <a href="https://www.phoronix.com/news/systemd-263-rc1">Phoronix</a> 报道，该版本首次引入对 Rust 编程语言的支持，并带来实验性的伪终端代理服务（pseudo TTY broker）、清单工具、新的密钥环服务等多项改动。</p>
-<h3>主要亮点</h3>
-<ul>
-<li><strong>Rust 支持</strong>：systemd 现在可以编写 Rust 程序。Rust 代码目前仅位于 systemd 的「叶子」代码（leaf code）中，尚未进入核心库代码。官方意图是让 Rust 用于新的开发工作，而不是为了改而改、把现有 C 代码重写为 Rust。</li>
-<li><strong>实验性伪终端代理</strong>：新增 <code>systemd-ptybrokerd</code> 服务，可创建伪终端并使其独立于请求它的客户端保持打开状态。例如可以从容器控制台断开后再重新连接，而无需停止容器。</li>
-<li><strong>systemd-manifest</strong>：新工具，用于为目录树生成并校验文件清单，默认格式为 UAPI.16 File Manifest。</li>
-<li><strong>systemd-keyring-setup.service</strong>：在启动早期把 X.509 证书注册进内核的 dm-verity、fs-verity 与 BPF 密钥环，随后对这些密钥环进行封闭（sealing）。</li>
-<li><strong>日志读取提速</strong>：大型 journal 的读取与校验更快，默认 <code>journalctl</code> 输出场景约提升 1.7 倍。</li>
-<li><strong>体积缩减</strong>：<code>systemd-networkd</code> 与 <code>networkctl</code> 合并为单个多调用二进制（multi-call binary），以减小安装体积。</li>
-<li><strong>后量子 DNSSEC</strong>：<code>systemd-resolved</code> 现在可以校验 ML-DSA-44 签名的 DNSSEC 记录。</li>
-<li><strong>新配置项</strong>：为 <code>system.conf</code> 与 <code>user.conf</code> 新增 <code>SecureBits=</code> 设置，用于为服务管理器本身设定 secure bits；单元新增 <code>IOuringFilter=</code> 设置，可为 IO_uring 操作配置允许或拒绝列表。</li>
-<li><strong>硬件指标</strong>：<code>systemd-report</code> 新增指标提供者，可报告硬件温度、可写文件系统剩余空间、SMART 信息以及 NVMe 磁盘健康详情。</li>
-</ul>
-<p>更多改动细节可参阅 263-rc1 的发布公告。该文发布后已有 4 条评论。</p>
-<h3>你知道吗？</h3>
-<ul>
-<li><strong>伪终端代理的用途</strong>：传统 PTY 在客户端断开时往往一并消失或导致会话终止。<code>systemd-ptybrokerd</code> 把 PTY 的生命周期托管给独立的守护进程，从而支持「断开—重连」式的工作流，这对容器控制台、串口调试等场景尤其有用。</li>
-<li><strong>ML-DSA-44</strong>：即 FIPS 204 标准化的 Dilithium 数字签名算法的一个参数集（NIST 后量子密码标准化项目成果），systemd-resolved 支持它意味着 DNSSEC 校验可以应对未来的量子计算威胁。</li>
-<li><strong>密钥环封闭</strong>：向内核密钥环注册证书后执行 sealing，可防止其后再被修改，常用于构建完整性校验链（dm-verity / fs-verity）与 BPF 程序签名校验的可信根。</li>
-</ul>]]>
-      </description>
-      <guid isPermaLink="false">https://www.phoronix.com/news/systemd-263-rc1</guid>
-      <pubDate>Fri, 27 Nov 2026 11:42:12 GMT</pubDate>
-    </item>
-    <item>
-      <title>⭐ ZenSMU：为 AMD Ryzen 提供 Rust 编写的 TUI 与桌面图形界面监控调优工具</title>
-      <link>https://www.phoronix.com/news/ZenSMU-Linux-TUI-GUI</link>
-      <description>
-        <![CDATA[<p><small style="opacity: 0.7;">[recommended] 介绍一个Rust编写的新开源软件项目（AMD Ryzen监控调优的CLI/TUI与GUI工具），契合来源配置中新软件项目与Rust的兴趣，故推荐</small></p><p>由于 AMD 官方并未为 Linux 提供类似 Ryzen Master 的处理器监控与超频调优工具，社区中已出现若干非官方开源替代方案。Phoronix 介绍的 ZenSMU 是其中较新的一款，同时提供命令行/终端界面（TUI）和完整的 Linux 桌面图形界面（GUI）。</p>
-<p>ZenSMU 基于 Rust 编写，用于控制和监控 AMD Ryzen 的 SMU（System Management Unit，系统管理单元）。工具支持设置功耗与温度限制、曲线优化器（Curve Optimizer）、遥测数据导出以及其他调节项，并已在 Zen 1 至 Zen 5 的处理器上完成测试。</p>
-<img src="https://www.phoronix.net/image.php?id=2026&image=zensmu_1" alt="ZenSMU TUI" />
-<p>该工具依赖独立的树外（out-of-tree）内核驱动 <code>ryzen_smu</code>，正是这一驱动负责向用户空间暴露 Ryzen 系统管理单元的全部能力。文章指出，该树外驱动已三年未更新，但即便在较新的 Ryzen CPU 上似乎仍可正常工作。</p>
-<p>作者也对主线 Linux 内核至今仍无同类驱动表示遗憾，不过这一状况可能很快改变——上月已有报道称 AMD 正在着手开发官方的 Linux Ryzen 超频驱动。ZenSMU 的代码以 MIT 许可证发布于 GitHub，感兴趣的读者可以自行获取。</p>]]>
-      </description>
-      <guid isPermaLink="false">https://www.phoronix.com/news/ZenSMU-Linux-TUI-GUI</guid>
-      <pubDate>Fri, 27 Nov 2026 11:05:00 GMT</pubDate>
-    </item>
-    <item>
-      <title>⭐⭐ Omarchy 4.6-RC1 发布：增强本地 AI 集成并推出自有文件管理器</title>
-      <link>https://www.phoronix.com/news/Omarchy-4.6-Released</link>
-      <description>
-        <![CDATA[<p><small style="opacity: 0.7;">[critical] 讲的是Linux发行版Omarchy新版本发布，带有本地AI集成与自带文件管理器等新功能，命中来源配置中的新发行版/新软件项目（很感兴趣）以及AI软件进展（感兴趣），属重点关注内容</small></p><p>基于 Arch Linux 的 Omarchy 发行版推出了新版本 4.6-RC1。该项目以 AI 优先为特色，并持续获得业内知名人士的支持，正逐步从最初的 Arch Linux 与 Hyprland 定制方案演进为独立发行版。</p>
-<p><strong>本地 AI 集成</strong>：4.6 版本进一步简化了在本地运行 AI 模型的流程。现在会提供一份经过筛选的开放 AI 模型清单，并根据系统的内存与算力匹配合适的模型，方便用户挑选。此外还新增了「Game Vibes」功能，作为一个街机式平台，用于展示由本地 AI 代理（agent）制作的游戏，同时附带国际象棋、纸牌等内置小游戏。</p>
-<img src="//www.phoronix.net/image.php?id=2026&image=omarchy_46_1" alt="Omarchy 4.6 AI agents integration" />
-<p><strong>自有应用生态</strong>：Omarchy 4.6 引入了自研文件管理器「Folio」（基于 Qt6），此前发行版使用的是 Nautilus。同时还用 Omaview 作为自家的图片查看器和媒体播放器，Omawrite 负责 Markdown 文件编辑，Plain 用于编辑配置文件。</p>
-<p><strong>默认浏览器更换</strong>：Google Chrome 现已成为 Omarchy 的默认浏览器，取代此前的 Chromium。改用 Chrome 的原因是它通过 PGO 优化后速度更快，并具备各类 Google 集成以及面向 Netflix 等服务的 DRM 视频支持。</p>
-<img src="//www.phoronix.net/image.php?id=2026&image=omarchy_46_2" alt="Omarchy 4.6 Game Vibes" />
-<p><strong>硬件支持</strong>：4.6 延续了 4.5 的工作，继续扩大硬件支持范围，尤其是在 ARM 笔记本方面。</p>
-<p>更新：据报道，该项目的发布自动化流程出现了问题——Omarchy 4.6 曾被正式打标签发布，随后被撤下并替换为 4.6-rc1。</p>
-<img src="//www.phoronix.net/image.php?id=2026&image=omarchy_46" alt="Omarchy 4.6 tag" />]]>
-      </description>
-      <guid isPermaLink="false">https://www.phoronix.com/news/Omarchy-4.6-Released</guid>
-      <pubDate>Fri, 27 Nov 2026 01:33:14 GMT</pubDate>
-    </item>
-    <item>
-      <title>⭐ 面向 AI 代理的内核「技能」文档或将随 Linux 7.5 进入主线</title>
-      <link>https://www.phoronix.com/news/Linux-AI-Agent-Skills-Ready</link>
-      <description>
-        <![CDATA[<p><small style="opacity: 0.7;">[recommended] 涉及 AI 代理工具进入 Linux 内核开发流程，属于 AI 软件技术进展与编程效率工具范畴，与用户兴趣方向契合，但主题偏内核侧，故为推荐阅读。</small></p><p>据 Phoronix 报道，即将在 12 月下旬开启的 Linux 7.5 合并窗口（merge window）中，可能会提交一套面向 AI 代理（AI agent）的「技能」（skills）文档，用于在源码树内指导 AI 代理完成各类内核工作流程。</p>
-<p>这套 AI 代理技能由 NVIDIA 的 Linux 开发者 Sasha Levin 推进，他同时是 Linux LTS 分支的联合维护者。过去几个月，他在此前「用 AI 辅助内核开发」的基础上继续扩展这一方向，例如利用 AI 从上游找出需要回移到 stable/LTS 内核的补丁。</p>
-<p>为表明将把 AI 代理技能提交进主线的意图，Sasha Levin 当天在邮件列表中请求把自己的「agents」Git 分支从 linux-next 中移除。理由是他已准备好将这些内容提交给 Linus Torvalds：该分支包含 agent skills 系列，「我打算把它发给 Linus」。由于这并非缺陷修复，且当前已处于 Linux 7.4 周期后段，外界推测其将在 12 月下旬 Linux 7.5 合并窗口期间正式发出。邮件中展示的分支目录结构如下：</p>
-<img src="//www.phoronix.net/image.php?id=2026&image=linux_ai_agent_skills_1_med" alt="agents/skills" />
-<p>该 agents 分支在内核源码树中新增了 <code>agents/skills</code> 目录作为基础设施，并引入了首批 AI 代理技能，具体包括：</p>
-<ul>
-<li>判断补丁上的 <code>Fixes:</code> 标签；</li>
-<li>确定 stable 标签（即补丁是否应回移到稳定版本）；</li>
-<li>查找某个已修复缺陷的其他出现实例；</li>
-<li>撰写提交信息（commit message）；</li>
-<li>编写 KUnit 测试。</li>
-</ul>
-<img src="//www.phoronix.net/image.php?id=2026&image=linux_ai_agent_skills_2_med" alt="Linux kernel AI agents skills" />
-<p>若 Linus Torvalds 在收到合并请求后没有异议，主线 Linux 内核将很快开始提供这些 AI 代理技能。文章发布时共有 2 条评论。</p>]]>
-      </description>
-      <guid isPermaLink="false">https://www.phoronix.com/news/Linux-AI-Agent-Skills-Ready</guid>
-      <pubDate>Thu, 26 Nov 2026 20:55:02 GMT</pubDate>
-    </item>
-    <item>
-      <title>⭐ Ubuntu 27.04 首个月度快照（Snapshot 1）发布，代号 Tenacious T-Rex</title>
-      <link>https://www.phoronix.com/news/Ubuntu-27.04-Snapshot-1</link>
-      <description>
-        <![CDATA[<p><small style="opacity: 0.7;">[recommended] Ubuntu 新版本快照开放测试，属于新发行版动态，来源配置中为很感兴趣，但仅为开发快照而非正式发布，故为推荐。</small></p><p>Canonical 工程师 Utkarsh Gupta 宣布发布 Ubuntu 27.04 Snapshot 1，这是面向 Ubuntu 27.04（代号 Tenacious T-Rex）的第一个月度快照，发布日期为 11 月 26 日（美国感恩节假期期间）。</p><p>此类月度快照的主要作用是持续检验 Ubuntu Linux 的自动化构建系统，并与已经在跟踪 27.04 最新开发状态的每日 ISO 镜像互补。Snapshot 1 在 Ubuntu 26.10 之后从 Debian 同步（sync）中引入了大量更新的软件包，另有一批其他更新。</p><p>Ubuntu 27.04 的开发时间表如下：</p><ul><li>功能冻结（feature freeze）与 Debian 导入冻结：2 月 25 日</li><li>UI 冻结：3 月 18 日</li><li>内核冻结：4 月 8 日</li><li>Beta 版发布：预计 4 月 1 日</li><li>正式版发布：预计 4 月 22 日</li></ul><p>未来数周和数月内还将有更多更新并入。希望尝鲜的用户可通过邮件列表公告获取该快照的详细信息。</p>]]>
-      </description>
-      <guid isPermaLink="false">https://www.phoronix.com/news/Ubuntu-27.04-Snapshot-1</guid>
-      <pubDate>Thu, 26 Nov 2026 17:21:13 GMT</pubDate>
     </item>
   </channel>
 </rss>
