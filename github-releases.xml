@@ -3,7 +3,78 @@
   <channel>
     <title>GitHub 软件版本更新</title>
     <description>基于个人兴趣筛选的 github-releases 内容</description>
-    <lastBuildDate>Tue, 08 Dec 2026 14:14:00 GMT</lastBuildDate>
+    <lastBuildDate>Wed, 09 Dec 2026 00:41:30 GMT</lastBuildDate>
+    <item>
+      <title>Claude Code v2.1.340：托管设置可锁定 effort 级别，桌面端与多端大量稳定性修复</title>
+      <link>https://github.com/anthropics/claude-code/releases/tag/v2.1.340</link>
+      <description>
+        <![CDATA[<p><small style="opacity: 0.7;">[unknown] 未分级</small></p><p><a href="https://github.com/anthropics/claude-code/releases/tag/v2.1.340">Claude Code v2.1.340</a> 是一次以稳定性修复为主的大版本，同时带来若干管理能力与行为变更。以下按重要性排列主要改动，Windows 平台专属改动与安全相关调整从略。</p>
+
+<h3>重要改动</h3>
+<ul>
+  <li><strong>托管设置新增 <code>lockedEffortLevel</code></strong>：管理员可为整个组织锁定 effort（推理投入）级别。</li>
+  <li><strong><code>/login</code> 支持 Google 登录</strong>：适用于使用 Vertex AI、且在 Anthropic Enterprise Admin Console 中托管的组织，此时将用该登录代替用户自己的 gcloud 凭据。</li>
+  <li><strong>新增多处警告提示</strong>：组织配置的插件无法安装时会给出警告；<code>claude -p</code> 无法保存 transcript 时也会警告。</li>
+  <li><strong>accept edits 模式改为每次 <code>mv</code> 前都询问</strong>：在该模式下，headless、后台与定时任务需要显式允许规则（如 <code>Bash(mv *)</code>）才能执行移动操作。</li>
+  <li><strong>macOS 15+ 的 computer use 可后台运行</strong>：不再独占你的 Mac，可在 <code>/config</code> 的「How Claude uses the apps you allow」中改回原行为。</li>
+  <li><strong>登录与账号状态处理更严格</strong>：Team / Enterprise 登录过期后通常会直接停止，而不再沿用已保存的 Console 登录继续工作；Remote Control 在电脑切换到其他账号时会停止，桌面端启动时不再带入属于其他账号的历史消息。</li>
+  <li><strong>插件与技能加载规则调整</strong>：第三方市场的插件列表修改，大多需要版本更新或重装才会到达用户；项目或插件中的 skills、commands、agents 若文件头部 frontmatter 超过 64 KB 将不再加载，<code>/status</code> 会指出具体文件；插件下载时若 git 无法应用 git 模板中的 <code>insteadOf</code> 地址改写，则会失败。</li>
+  <li><strong>Gateway（网关）管理能力</strong>：审计事件中新增登录记录以及每次请求的 IP 地址与 user agent；启动时会对 Claude Desktop 自 2026 年 12 月 17 日起不再接受的四项设置（如 <code>chatTabEnabled</code>）给出警告。</li>
+  <li><strong>云定时任务更智能</strong>：Claude 请求打开网页而无人应答时，改为自行搜索该页面。</li>
+  <li><strong>自托管 runner（破坏性变更）</strong>：会话将使用 <code>managed-settings.json</code> 中指定的云服务商与登录命令（计入你的云账单），更新前请删除其中不需要的配置；编排器退出时会删除写入 <code>--debug-dir</code> 的文件。</li>
+  <li><strong>Esc 行为扩展</strong>：除了原有用途，现在也会取消「Claude 正忙时你请求恢复的」工作流。</li>
+</ul>
+
+<h3>其他修复与优化</h3>
+<ul>
+  <li><strong>会话与进程稳定性</strong>：修复 Apple silicon Mac 上 Intel（x64）Linux 容器中崩溃；修复响应中途被杀导致恢复会话丢失消息；修复 git 无响应时（退出、恢复会话、使用 worktree）卡住；修复 <code>~/.claude.json</code> 含非法值时崩溃；修复 <code>NODE_OPTIONS</code> 含 <code>--inspect</code> 时无法启动；修复工作流偶发「bad file descriptor」中止。</li>
+  <li><strong>输入与交互</strong>：修复快速连续两次粘贴导致文本丢失及部分非英文字符乱码；修复启动时输入的文本被误当作 Remote Control 提问的回答；修复部分提示处（如 Chrome、Remote Control 相关提问）Ctrl+C 与 Ctrl+D 无反应；修复窄窗口中显示超长文件或 notebook cell 时的冻结。</li>
+  <li><strong>Code Mode</strong>：修复问题与权限提示在你回答前就被关闭、后台 agent 忙碌时压住你的消息；读写文件超时由 20 秒放宽到 5 分钟。</li>
+  <li><strong>MCP 与 hooks</strong>：修复远端服务器响应缓慢后 MCP 工具持续不可用、响应异常后调用挂起、包含大量图片的结果被截断；修复部分机器上指向 <code>localhost</code> 的 HTTP hook 被拒绝、在桌面端编辑较早消息后 SessionStart hook 输出未送达 Claude。</li>
+  <li><strong>桌面端专属修复</strong>：修复 <code>/clear</code>、回滚或 fork 后 artifacts 无法发布、切换账号后无法打开、被误报为缺失；修复 Claude 执行的 <code>pkill</code> / <code>kill</code> 有时导致应用崩溃或终结自身会话；修复侧边聊天与 fork 中被误告知后台命令已停止；修复 Claude 工作时 <code>/goal clear</code> 无效；修复登录后需重启才能使用 computer use。</li>
+  <li><strong>其他行为修正</strong>：修复被终止的 <code>grep</code> / <code>diff</code> 被报为「No matches found」或「Files differ」；修复云会话中按 Esc 有时连后台 agent 一起停止；修复 2.1.339 引入的部分插件被更新关闭的回归；修复 <code>claude respawn --all</code> 重复执行已运行的 shell 命令、更新后已结束的后台会话仍留在旧版本；修复托管设置中拼错的 <code>maxEffortLevel</code>、<code>forceLoginMethod</code> 被静默忽略；修复 Enterprise Admin Console 托管的组织在 Bedrock、Vertex、Foundry 上无法使用 <code>/logout</code>；修复印地语、泰语等语言下运行命令的描述不显示。</li>
+  <li><strong>性能</strong>：提升超大文件中少量修改的 diff 速度。</li>
+  <li><strong>Remote Control</strong>：修复 Claude Code 在 Claude 读取消息前关闭或重启导致消息丢失；修复会话在等待只能在电脑上完成的操作时看似卡住，现在会给出提示（需 v2.1.326+）；修复 Open in Terminal 与 <code>/teleport</code> 有时打开空会话；修复 claude.ai/code 对终端会话显示 $0.00 费用、以及隐藏未变更行且无法展开。</li>
+  <li><strong>VSCode 扩展</strong>：修复聊天面板输入文本丢失、点击被忽略、回答提示后快捷键作用于打开的文件；修复会话列表显示已删除会话、Web 会话有时加载失败；修复建议任务以默认模式而非会话自身模式启动；改善长会话内存占用与超长会话打开时的短暂卡顿；提升 macOS 14+ 首次启动速度；新界面起始页的近期会话会标出哪一个需要你输入。</li>
+  <li><strong>Claude Code on the web</strong>：更多命令提供实时输出；修复按下 Stop 后 Claude 立刻又启动、草稿 PR 的定时任务常常不运行、一次性任务运行期间不出现在定时任务页、长命令完整输出与无仓库会话中的文件常常打不开、云端与 Remote Control 会话中 <code>/output-style</code> 被拒绝；打开的文件在 Claude 编辑过程中即会更新；单条消息可接受更多图片；GitHub 未连接导致定时任务无法运行时页面会说明原因；归档空闲云会话时若后台任务在运行通常跳过确认（归档会终止它们）。</li>
+  <li><strong>Claude Tag</strong>：Enterprise 方案（含 Slack ID）在 Claude 首次被加入或用于某 Slack 频道时于 Compliance API 中新增记录；修复大多数新 Slack 线程重复执行环境初始化脚本；修复环境网络受限时 Claude 有时无法使用频道关联的 GitHub 仓库。</li>
+</ul>]]>
+      </description>
+      <guid isPermaLink="false">https://github.com/anthropics/claude-code/releases/tag/v2.1.340</guid>
+      <pubDate>Tue, 08 Dec 2026 22:05:51 GMT</pubDate>
+    </item>
+    <item>
+      <title>chezmoi v2.75.0 发布：新增 JSONC 模板函数、默认启用抗量子 age 加密</title>
+      <link>https://github.com/twpayne/chezmoi/releases/tag/v2.75.0</link>
+      <description>
+        <![CDATA[<p><small style="opacity: 0.7;">[unknown] 未分级</small></p><h3>chezmoi v2.75.0</h3>
+<p>dotfiles 管理工具 chezmoi 发布 v2.75.0，本次更新的重点是新增一组处理 JSONC（带注释的 JSON）的模板函数，以及默认改用抗量子的 age 加密。</p>
+
+<p><strong>重要改动</strong></p>
+<ul>
+  <li><strong>新增 JSONC 模板函数</strong>：引入 <code>parseJsonc</code>、<code>patchJsonc</code>、<code>formatJsonc</code>，以及 <code>addValueAtPathJsonc</code>、<code>removeValueAtPathJsonc</code>、<code>replaceValueAtPathJsonc</code>。配合这些函数，可以更可靠地按路径增删改 JSONC 文件中的值，例如在模板中维护 VS Code 的 <code>settings.json</code>；官方文档中的 VS Code 示例也已改用新函数。</li>
+  <li><strong>默认启用抗量子 age 加密</strong>：使用 age 加密时默认采用后量子（post-quantum）方案，为加密的 dotfiles 提供面向未来的安全基础。</li>
+  <li><strong>新增全局 <code>--http-cache</code> 参数</strong>：可控制 HTTP 下载的缓存行为，便于在反复执行时复用已下载内容。</li>
+  <li><strong>无 TTY 时的多选提示改进</strong>：在非交互环境（无终端）下，多选提示的行为得到优化，减少脚本化场景中的阻塞与误操作。</li>
+  <li><strong>GitHub 凭据错误提示增强</strong>：当 GitHub 返回 bad credentials 错误时，提示信息会标注对应的访问令牌环境变量，便于快速定位是哪一份凭据失效。</li>
+  <li><strong>Windows 只读文件属性</strong>：对以 <code>readonly_</code> 命名的文件，在 Windows 上现在会正确设置只读属性。</li>
+</ul>
+
+<p><strong>其他改动</strong></p>
+<ul>
+  <li>修复 Windows 上未遵循 <code>scriptTempDir</code> 设置的问题。</li>
+  <li>修复重新添加（re-add）时，在 exact 目录中误处理外部条目的问题。</li>
+  <li>修复 HTTP 下载进度指示显示不正确的问题。</li>
+  <li>在 <code>upgrade</code> 中补上缺失的 <code>apk add</code> 子命令，完善 Alpine 包管理器支持。</li>
+  <li>文档更新：新增相关软件 <code>github.com/chocs-cat/cheztui</code>、补充若干文章链接、更新 Vim 插件 vimoi.nvim 的描述、将 FAQ 移至文档顶层、明确说明只有 Debian sid 提供 chezmoi 软件包，以及多项文档整理。</li>
+</ul>
+
+<h3>你知道吗？</h3>
+<p>JSONC 是 JSON 的扩展格式，允许注释和尾随逗号，被 VS Code 等编辑器的配置文件广泛使用。标准 JSON 解析器无法直接处理这类文件，因此 chezmoi 专门提供 <code>parseJsonc</code> 等函数，让模板在读取和改写这类配置时不会破坏原有注释与格式。</p>]]>
+      </description>
+      <guid isPermaLink="false">https://github.com/twpayne/chezmoi/releases/tag/v2.75.0</guid>
+      <pubDate>Wed, 09 Dec 2026 00:15:03 GMT</pubDate>
+    </item>
     <item>
       <title>Claude Code v2.1.339：Haiku 5.5 上线、账号切换提示、Code Mode 支持 Remote Control 与 /fork</title>
       <link>https://github.com/anthropics/claude-code/releases/tag/v2.1.339</link>
@@ -1883,48 +1954,6 @@
       </description>
       <guid isPermaLink="false">https://github.com/sharkdp/bat/releases/tag/v0.23.0</guid>
       <pubDate>Sat, 25 Mar 2023 09:33:05 GMT</pubDate>
-    </item>
-    <item>
-      <title>Devbox 0.22.0：移除隐藏命令 devbox log，install/update 与 shell 启动全面提速</title>
-      <link>https://github.com/jetify-com/devbox/releases/tag/0.22.0</link>
-      <description>
-        <![CDATA[<p><small style="opacity: 0.7;">[unknown] 未分级</small></p><h3>Devbox 0.22.0</h3>
-<p><strong>破坏性变更</strong>：隐藏命令 <code>devbox log</code> 被移除——该命令用于上报 shell 就绪与首次交互耗时（time-to-interactive）的遥测数据，且没有替代方案。同时移除过期的 <code>.envrc</code> 提醒及其退出开关 <code>DEVBOX_NO_ENVRC_UPDATE</code>，该提醒自 2024 年年中起已不再触发（<a href="https://github.com/jetify-com/devbox/pull/3059">#3059</a>）。</p>
-<p><strong>性能优化</strong>：</p>
-<ul>
-<li>锁文件中缺失的包现在并行解析（<a href="https://github.com/jetify-com/devbox/pull/3054">#3054</a>）；</li>
-<li><code>nix path-info</code> 调用改为批处理，且每次安装只预取一次 nixpkgs（<a href="https://github.com/jetify-com/devbox/pull/3053">#3053</a>）；</li>
-<li><code>devbox update</code> 并行解析，仅刷新发生变化的包，并在最后统一重算一次（<a href="https://github.com/jetify-com/devbox/pull/3055">#3055</a>）；</li>
-<li>每次环境计算跳过重复的 runx、脚本与状态哈希工作（<a href="https://github.com/jetify-com/devbox/pull/3056">#3056</a>）。</li>
-</ul>
-<p>总体效果是 <code>install</code>、<code>update</code> 与 shell 启动更快。</p>
-<p><strong>其他改动</strong>：</p>
-<ul>
-<li>修复自行设置的自定义 CA 证书包被覆盖的问题：在企业代理环境下常设的 <code>NIX_SSL_CERT_FILE</code> 或 <code>SSL_CERT_FILE</code>，不再因某个包引入 <code>nss-cacert</code> 而被覆盖（<a href="https://github.com/jetify-com/devbox/pull/2896">#2896</a>）。</li>
-<li>Devbox Docker 镜像恢复构建：此前在 0.21.0 中因 <code>chown</code> 权限错误而失败（<a href="https://github.com/jetify-com/devbox/pull/3052">#3052</a>）。</li>
-<li>发布归档文件附带构建来源证明（build provenance attestation）（<a href="https://github.com/jetify-com/devbox/pull/3081">#3081</a>），issue 模板改用 GitHub issue types 取代 bug/feature 标签（<a href="https://github.com/jetify-com/devbox/pull/3125">#3125</a>）。</li>
-</ul>
-<p>完整变更记录见 <a href="https://github.com/jetify-com/devbox/compare/0.21.0...0.22.0">0.21.0...0.22.0 对比</a>。</p>]]>
-      </description>
-      <guid isPermaLink="false">https://github.com/jetify-com/devbox/releases/tag/0.22.0</guid>
-      <pubDate>Tue, 17 Nov 2026 05:38:10 GMT</pubDate>
-    </item>
-    <item>
-      <title>hapi v0.36.4：支持从指定用户消息处分叉对话，并可选择 harness 与模型</title>
-      <link>https://github.com/tiann/hapi/releases/tag/v0.36.4</link>
-      <description>
-        <![CDATA[<p><small style="opacity: 0.7;">[unknown] 未分级</small></p><p>hapi 发布 v0.36.4，本次为小型版本更新，仅包含一项功能改动。</p>
-<h3>重要改动</h3>
-<ul>
-<li><strong>对话分叉（branch）能力</strong>：新增支持在某一轮用户消息处对会话进行分叉。分叉时可以重新选择 harness（运行框架）与模型，便于从历史的某个节点出发，用不同的配置探索新的对话走向，而不影响原有会话。<a href="https://github.com/tiann/hapi/pull/2247">#2247</a></li>
-</ul>
-<h3>其他改动</h3>
-<ul>
-<li>无其他功能调整、性能优化或缺陷修复记录；完整变更可参见 <a href="https://github.com/tiann/hapi/compare/v0.36.3...v0.36.4">v0.36.3...v0.36.4 对比</a>。</li>
-</ul>]]>
-      </description>
-      <guid isPermaLink="false">https://github.com/tiann/hapi/releases/tag/v0.36.4</guid>
-      <pubDate>Tue, 17 Nov 2026 05:17:22 GMT</pubDate>
     </item>
   </channel>
 </rss>

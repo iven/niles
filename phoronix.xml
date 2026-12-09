@@ -3,7 +3,88 @@
   <channel>
     <title>Phoronix</title>
     <description>基于个人兴趣筛选的 phoronix 内容</description>
-    <lastBuildDate>Tue, 08 Dec 2026 14:14:19 GMT</lastBuildDate>
+    <lastBuildDate>Wed, 09 Dec 2026 00:41:43 GMT</lastBuildDate>
+    <item>
+      <title>⭐ Linus Torvalds 引入新的 Linux 内核辅助函数，规避控制推测（Spectre V1）问题</title>
+      <link>https://www.phoronix.com/news/Linux-ternary-nospec</link>
+      <description>
+        <![CDATA[<p><small style="opacity: 0.7;">[recommended] Linus 提交内核新 helper 避免控制推测漏洞，属内核开发/编程实践内容，与编程及 Linux 技术兴趣相符</small></p><p>在修复了 ath10k WiFi 驱动的长期问题后，Linus Torvalds 本周转向内核核心代码，新增了一组用于规避类 Spectre V1 场景下控制推测（control speculation）问题的新辅助函数。</p>
+<p>新引入的函数为 <code>ternary_nospec()</code> 与 <code>ternary_nospec_eq()</code>，首批实现了 ARM64 与 x86_64 版本。其思路是把控制依赖转为数据依赖，从而阻止 CPU 的推测执行沿着被误预测的分支前进。它们可以视作既有 <code>array_index_nospec()</code> 辅助函数的泛化版本。</p>
+<img src="//www.phoronix.net/image.php?id=2026&image=ternary_nospec" alt="ternary_nospec" />
+<p>Torvalds 说明，一个典型用途是避免推测执行导致的类型混淆（type confusion）。合并中附带的若干提交以文件指针及 <code>file-&gt;private_data</code> 的使用为例，演示了实际用法；同时在网络、文件系统和 fsnotify 子系统也提供了示例补丁。</p>
+<p>他强调这个「典型」场景并非唯一适用场合，并希望人们不要因此以为这是一次严重的性能损失。代码中包含一些看起来「丑陋」的宏，但目的正是让各架构能写出简洁高效的 inline asm——x86 与 ARM64 的正常路径只是一个简单的「比较 + 条件移动」序列，因此不应带来实际性能下降。尽管命名为「non-speculative」，作者认为它对仅追求数据依赖的场景同样有用，例如内存序所需的地址依赖，或类似 hazard pointer 的方案。</p>
+<p>关于文件类型检查的示例，Torvalds 坦言它部分只是「玩具案例」：一方面是为了堵住 LLM（大语言模型）生成的安全报告，另一方面更重要的是把它做成一个良好使用范例。他特别提醒：要让 <code>ternary_nospec[_eq]()</code> 的输出构成数据依赖，其<strong>输入</strong>也必须是数据依赖；用控制依赖作为输入，并不能神奇地消除前面的条件分支预测。因此「请负责任地使用」。</p>
+<p>这批代码当天合入正在进行的 Linux 7.4 开发周期，而非等到 Linux 7.5 合并窗口。文章作者表示，除合并信息中「部分是为了堵住 LLM 报告」的说法外，未能在内核邮件列表上找到此次晚期合并或此刻着手该工作的其他理由。</p>]]>
+      </description>
+      <guid isPermaLink="false">https://www.phoronix.com/news/Linux-ternary-nospec</guid>
+      <pubDate>Tue, 08 Dec 2026 23:25:20 GMT</pubDate>
+    </item>
+    <item>
+      <title>Oracle 发布 Solaris 11.4 SRU 97：推进后量子加密，新增 ripgrep</title>
+      <link>https://www.phoronix.com/news/Oracle-Solaris-11.4-SRU-97</link>
+      <description>
+        <![CDATA[<p><small style="opacity: 0.7;">[optional] Solaris 的小版本更新，虽含新特性但属小众非 Linux 系统维护，与用户关注的新发行版/Linux 桌面主题关联不明确</small></p><p>Oracle 发布了 Solaris 11.4 SRU 97，这是这款仍在持续维护的操作系统的最新更新。相比近期的若干 SRU，本次更新内容更为值得关注，主要集中在后量子加密（PQC）支持与存储子系统调整两方面。</p>
+
+<h3>全面推进后量子加密</h3>
+<p>Oracle 正在其全线产品中引入后量子加密（Post-Quantum Cryptography，PQC）支持，Solaris 也在其中。SRU 97 将 OpenSSL 从 3.0 升级至 <strong>3.5</strong>，OpenSSH 从 10.4 升级至 <strong>10.7</strong>，两项升级在部分程度上都是为后量子加密路线服务。此外，该版本还更新了 Python Cryptography 模块以在 Python 中提供 PQC 支持，并更新 Golang 以支持 HPKE 加密与 ML-DSA 等能力，另有多项围绕 PQC 的改动。</p>
+
+<h3>ZFS 与存储</h3>
+<p>在 ZFS 方面，SRU 97 新增了在只读池中发送活动块（send live blocks）的支持。该功能定位为一种数据恢复机制：适用于池能够被挂载并读取、但无法被修改以创建恢复快照的场景。</p>
+<p>同时，SRU 97 将 Solaris Volume Manager（SVM）标记为逐步淘汰，并将在未来的更新中移除。Oracle 建议 SVM 用户迁移至 ZFS 或硬件 RAID。</p>
+
+<h3>软件包更新</h3>
+<p>该版本还引入了流行的搜索工具 <strong>ripgrep</strong> 软件包。更多细节可参阅 Oracle Solaris 官方博客的发布说明。</p>
+
+<h2>你知道吗？</h2>
+<p>文中提到的 ML-DSA 是后量子数字签名算法（即 CRYSTALS-Dilithium）在 NIST 标准化后的名称，属于格密码体系；而 HPKE（Hybrid Public Key Encryption，混合公钥加密）是一套标准化的公钥加密封装方案，由于其后量子版本可组合新的 KEM（密钥封装机制），常被用作向 PQC 迁移的落地方式。Solaris Volume Manager 则源自早期的 Solstice DiskSuite，长期用于镜像与软 RAID 管理，其退出意味着 Solaris 存储栈进一步向 ZFS 集中。</p>]]>
+      </description>
+      <guid isPermaLink="false">https://www.phoronix.com/news/Oracle-Solaris-11.4-SRU-97</guid>
+      <pubDate>Tue, 08 Dec 2026 21:13:42 GMT</pubDate>
+    </item>
+    <item>
+      <title>AMD 发布 MLIR-AIE 1.5，为下一代 Ryzen AI NPU（AIE4/NPU3）做准备</title>
+      <link>https://www.phoronix.com/news/AMD-MLIR-AIE-1.5</link>
+      <description>
+        <![CDATA[<p><small style="opacity: 0.7;">[optional] AMD 发布 AI 编译器工具链，偏 AI 软件但有较强 AMD 硬件/新芯片属性，与来源中 AMD 显卡及芯片类不感兴趣项冲突，兴趣不明确</small></p>    <p>AMD 发布 <a href="https://github.com/Xilinx/mlir-aie">MLIR-AIE</a> 1.5 版本。该项目源自 AMD/Xilinx，是一套贴近硬件的 Python API，用于在 Windows 和 Linux 上为 Ryzen AI NPU / AI Engine 编写程序，降低了针对 NPU 进行开发的门槛。</p>
+    <p>本版最值得关注的变更是加入对 <strong>AI Engine 4（AIE4）/ NPU3</strong> 的支持。业界推测 AIE4/NPU3 正是将随 Zen 6 客户端平台亮相的下一代 Ryzen AI NPU。此前数月，Linux 内核侧的 AMDXDNA 加速器驱动已陆续出现 AIE4 相关开发；如今用户态组件也开始补齐，为 2027 年初 Zen 6 客户端平台上市做好准备。从目前的进展看，下一代 Ryzen AI NPU 的性能有望明显高于现有产品。</p>
+    <img src="https://www.phoronix.net/image.php?id=2026&image=aie4" alt="AIE4" />
+    <p>具体而言，MLIR-AIE 1.5 带来了面向 AIE4 核心的多项编译器改动、IRON JIT 支持，以及针对新 NPU 核心的代码生成与任务派发等一整套栈更新。除 AIE4/NPU3 的初步支持（bring-up）外，该版本还扩展了面向现有 Ryzen AI NPU 的 AIEVec lowering、改进了 OpenFIFO lowering，并包含若干工具链更新。</p>
+    <p>这一发布与本周另一则消息相呼应：FastFlowLM 更新后已具备完全开源的 NPU 后端。下载与详细说明见 <a href="https://github.com/Xilinx/mlir-aie">GitHub</a>。</p>
+    <h3>你知道吗？</h3>
+    <ul>
+      <li>MLIR-AIE 建立在 LLVM 的 MLIR（Multi-Level Intermediate Representation）多级中间表示之上，因此名字中的「MLIR」指其编译基础设施，而「AIE」指 AMD/Xilinx 的 AI Engine 阵列架构。</li>
+      <li>AMD 的 NPU 在硬件与驱动层面沿用 Xilinx 的 AI Engine 与 XDNA 命名体系，「AIE4/NPU3」即第四代 AI Engine 核心与第三代 NPU IP 的组合代号。</li>
+    </ul>]]>
+      </description>
+      <guid isPermaLink="false">https://www.phoronix.com/news/AMD-MLIR-AIE-1.5</guid>
+      <pubDate>Tue, 08 Dec 2026 19:00:00 GMT</pubDate>
+    </item>
+    <item>
+      <title>⭐ TrueNAS 27 正式发布：基于 Linux 6.18 LTS 与 OpenZFS 2.4</title>
+      <link>https://www.phoronix.com/news/TrueNAS-27-Released</link>
+      <description>
+        <![CDATA[<p><small style="opacity: 0.7;">[recommended] 开源网络存储系统新版本发布，属新软件项目/发行版发布及软件新功能，符合高兴趣类目</small></p><p>基于 Linux 的网络附加存储（NAS）操作系统 TrueNAS 27 稳定版已发布。该版本采用 Linux 6.18 LTS 内核，并搭载树外维护的 OpenZFS 2.4 文件系统。</p><p>OpenZFS 2.4 带来性能与可靠性提升，在现代 CPU 上实现更快的加密性能，并包含其他改进。Linux 6.18 内核则提供更新的硬件支持、新的内核特性以及更好的安全性。</p><img src="//www.phoronix.net/image.php?id=2026&image=truenas_webshare_1" alt="TrueNAS" /><p>功能方面，TrueNAS 27 新增原生 S3 支持的对象存储（TrueNAS Object Storage），为企业级高可用（HA）系统提供透明的 SMB 故障转移，并以早期访问形式提供面向 AI 智能体的 MCP 支持。此外还有多项存储增强。</p><p>TrueNAS 27 社区版已开放下载，更多发布详情可参阅 TrueNAS 官方博客。</p>]]>
+      </description>
+      <guid isPermaLink="false">https://www.phoronix.com/news/TrueNAS-27-Released</guid>
+      <pubDate>Tue, 08 Dec 2026 18:43:55 GMT</pubDate>
+    </item>
+    <item>
+      <title>⭐ LLVM 修正并增强 AMD Zen 4 调度模型</title>
+      <link>https://www.phoronix.com/news/LLVM-2026-Znver4-Sched-Fixes</link>
+      <description>
+        <![CDATA[<p><small style="opacity: 0.7;">[recommended] LLVM 针对 Zen 4 调度模型的编译器改进，属编程工具/编译器优化类技术进展，符合编程兴趣</small></p><p>AMD 近年在新 CPU 目标的编译器支持上比以往更早，GCC 与 LLVM/Clang 都能较快加入新 Zen 架构目标，但调度模型（scheduling model）的精确优化仍是 AMD 与 Intel 共同的短板。本周 LLVM Git 中除了 Intel Arrow Lake、Panther Lake / Wildcat Lake 的调度模型变动外，AMD Zen 4 的调度模型也迎来了调整。</p>
+
+<p><img src="//www.phoronix.net/image.php?id=amd-ryzen-7-7800x3d-linux&image=amd_7800x3d_1_med" alt="AMD Ryzen 7000 series Zen 4 CPUs" /></p>
+
+<p>虽然 Znver4 目标自 2022 年起就已存在于开源编译器中，但仍有不少改进空间。两周前一份针对 Zen 4 的缺陷报告指出，LLVM 的 Znver4 调度模型中延迟（latency）与吞吐量（throughput）条目的数值与实际硬件表现不符。来自 Google 波兰的编译器工程师 Przemysław Leśniak 在 Ryzen 7 7800X3D 上做了实测，发现模型与真实硬件之间存在偏差。</p>
+
+<p>他使用 LLVM 的机器指令基准测试工具 llvm-exegesis 对指令逐条测量，但全量扫描产生的差异项超过 3000 条、难以处理，于是借助 AI 帮助筛选噪声，并手工复核了若干指令，结果与实测相符。相关差异现已通过新的拉取请求逐步修正。</p>
+
+<p>目前已合入的修复涉及 VFMSUB231SSZrkz_Int 以及标量 WriteFMA 资源的吞吐量。仍待处理的问题包括 VALIGND/Q、VDPBF16PS、VEXPANDPD/PS 以及 512 位加载/存储等条目。作者希望借助 llvm-exegesis 与 AI，这些调度模型缺陷能尽快补齐；长期来看，也期待 Intel 和 AMD 在开源编译器中投入更多精力优化各自的 CPU 调度模型。作为对照，LLVM 目前的 AMD Znver5 与 Znver6 目标仍直接沿用 Zen 4 的调度模型，尚无专属模型。</p>]]>
+      </description>
+      <guid isPermaLink="false">https://www.phoronix.com/news/LLVM-2026-Znver4-Sched-Fixes</guid>
+      <pubDate>Tue, 08 Dec 2026 14:24:48 GMT</pubDate>
+    </item>
     <item>
       <title>Linux 内核 2026 年安全修复量暴增 500%，维护者承压</title>
       <link>https://www.phoronix.com/news/Linux-500p-Security-Fixes</link>
@@ -849,87 +930,6 @@
       </description>
       <guid isPermaLink="false">https://www.phoronix.com/news/digiKam-9.2-Released</guid>
       <pubDate>Sun, 29 Nov 2026 11:08:58 GMT</pubDate>
-    </item>
-    <item>
-      <title>⭐ SquashFS 因 AI 生成的报告涌入大量补丁，维护者与 Andrew Morton 公开冲突</title>
-      <link>https://www.phoronix.com/news/SquashFS-AI-Patches</link>
-      <description>
-        <![CDATA[<p><small style="opacity: 0.7;">[recommended] 讲开源文件系统维护者应对 AI 生成的灌水补丁潮，属于开源项目与 AI 在开发流程中的影响，与开源项目和编程相关兴趣相符</small></p><p>Linux 内核几乎没有哪个子系统能躲开由 AI／大语言模型（LLM）驱动的缺陷报告和补丁。最新一个补丁密集涌入的地方是只读文件系统 SquashFS（SquashFS）的代码。</p>
-
-<p>SquashFS 原作者 Phillip Lougher 正在推进一个大型补丁系列，用于处理大量由 AI 生成的问题——从真正的 bug 到编码风格缺陷。他在补丁说明中解释道：这组补丁受到近期「AI 生成代码报告潮」的启发，其中 4 个补丁直接修复 AI 报告的隐患，其余补丁则是他通读代码并测试后人工发现的。除少数与主题无关的补丁外，大部分都在处理变量溢出、算术溢出、变量符号性（signedness）以及从磁盘读取数据时缺乏合理性检查（sanity check）一类疏漏；这些问题可能导致代码失败，并可能被用作攻击面的利用点。</p>
-
-<p>其中第 18、19、20 号补丁修复的是潜在的内存过度占用问题：相关代码写于 SquashFS 文件系统规模还很小的年代，如今面对超大文件系统时，可能尝试分配超过 4 MiB、最高达 64 MiB 的内存。这组补丁之前，Lougher 还先提交了一轮过渡性补丁，专门用于降低 AI 工具 Sashiko 产生的噪声。</p>
-
-<p>持续的 AI 噪声已在开发者之间造成摩擦。长期内核开发者、内存管理（MM）子系统维护者 Andrew Morton 把这些 SquashFS 补丁交给 Claude，让 AI 给出「AI 视角」的评审意见，引来 Lougher 措辞激烈的回应：他表示 AI 放大了问题，因为它缺乏上下文与洞察力；AI 的结论会随分析深度而自相矛盾，若照单全收就会陷入无休止的循环。他直言「Andrew，你把我彻底惹火了」，宣布今后不再让 Morton 插手 SquashFS，并称自己因长期受到的「霸凌」几乎想要辞去 SquashFS 维护者职务，但最终表示不会辞职，以免让对方「赢了」。</p>
-
-<p>文章结论是：AI／LLM 固然能提供不少帮助，但也正给本就超负荷运转的开源开发者带来沉重负担。（原文下有 1 条评论。）</p>
-
-<h2>你知道吗？</h2>
-<p>SquashFS 是 Linux 上广泛使用的压缩只读文件系统，常见于 Live CD、嵌入式设备与 Snap／AppImage 等打包格式。由于长期由单人维护且代码历史悠久，它成了自动化工具批量扫描时很容易「翻出旧账」的目标。文中提到的 Sashiko 则是面向 Linux 内核的 AI 评审工具，会在邮件列表中自动生成审查意见；这类自动化输出虽然能发现真实问题，但大量误报与重复评论会显著消耗维护者的时间。</p>]]>
-      </description>
-      <guid isPermaLink="false">https://www.phoronix.com/news/SquashFS-AI-Patches</guid>
-      <pubDate>Sat, 28 Nov 2026 21:35:02 GMT</pubDate>
-    </item>
-    <item>
-      <title>Armbian 推出搭载 Hyprland 的「代理式桌面」版本</title>
-      <link>https://www.phoronix.com/news/Armbian-Agentic-Desktop</link>
-      <description>
-        <![CDATA[<p><small style="opacity: 0.7;">[optional] 涉及新发行版变体（高兴趣），但核心是 Hyprland 平铺式桌面与 ARM 非主流硬件平台，兴趣冲突明显，故为可选</small></p><p>以支持各类 ARM 单板计算机（SBC）而闻名的 Debian 衍生发行版 Armbian，成为最新一家加入「代理式桌面」（agentic desktop）潮流的发行版。官方当日宣布推出新变体 <strong>Armbian Hyprland</strong>，并将其定位为「面向代理时代的代理式桌面」。</p>
-
-<p>根据官方说法，该版本具有以下特点：</p>
-<ul>
-<li>面向 AI 代理（agent）做好了准备；</li>
-<li>由内核开发者基于 Debian 构建；</li>
-<li>首次启动时自动检测语言与时区；</li>
-<li>可从 GitHub 导入用户的 SSH 密钥与 dotfiles 配置；</li>
-<li>面板中可随时打开代理。</li>
-</ul>
-
-<img src="//www.phoronix.net/image.php?id=2026&image=armbian_hyprland" alt="Armbian Hyprland" />
-
-<p>Armbian 此前已为通用平台和特定单板机提供多种基于 Debian/Ubuntu 的变体，桌面环境涵盖 GNOME、KDE Plasma、Cinnamon 等，另有广为人知的极简命令行版本。Armbian Hyprland 是这一系列中的最新成员。感兴趣的用户可在 Armbian.com 下载各版本镜像。</p>
-
-<p>文章发布后仅有两条评论，社区反响有限。</p>
-
-<h2>你知道吗？</h2>
-<p>「代理式桌面」是 2025—2026 年间逐渐流行的说法，指操作系统层面为 AI 代理预留了运行与交互入口（如常驻面板按钮、预置凭据与配置导入流程），而非仅提供一个聊天应用。至于 Hyprland，则是一个基于 Wayland 的平铺式窗口合成器，以动画效果和高度可定制性著称，近年来在 Linux 桌面用户中人气上升。</p>]]>
-      </description>
-      <guid isPermaLink="false">https://www.phoronix.com/news/Armbian-Agentic-Desktop</guid>
-      <pubDate>Sat, 28 Nov 2026 15:44:06 GMT</pubDate>
-    </item>
-    <item>
-      <title>Wine-Staging 11.23 发布：修复 Steam 游戏状态显示异常等两个新补丁</title>
-      <link>https://www.phoronix.com/news/Wine-Staging-11.23</link>
-      <description>
-        <![CDATA[<p><small style="opacity: 0.7;">[optional] Wine 常规更新，主要内容是修复 Steam 兼容性，属于游戏支持方向的不太感兴趣主题，仅具一般软件更新价值</small></p><p>在 Wine 11.23 发布次日，Wine-Staging 11.23 随之推出。该版本在上游代码基础上叠加了共 272 个补丁，其中包含两个新增补丁——这也是隔了一段时间后 Wine-Staging 再度引入值得关注的新改动。</p>
-<p>第一个新补丁针对 <a href="https://bugs.winehq.org/show_bug.cgi?id=60864">Bug 60864</a>，用于测试一项修复：在 GOG 版《近距离作战 I》（Close Combat I，1996）中播放 Intel Indeo 4.1（IV41）与 Cinepak（CVID）编码的视频时，窗口移动会变得不可见。修复落在 mciavi32 中，改进了调整窗口大小时的窗口移动处理。</p>
-<img src="//www.phoronix.net/image.php?id=2026&image=steam_bf_med" alt="Steam Black Friday" />
-<p>第二个补丁修复 <a href="https://bugs.winehq.org/show_bug.cgi?id=60642">Bug 60642</a>：通过 Windows 版 Steam 启动游戏后关闭游戏，Steam 仍将该游戏状态显示为「运行中」。这项 win32u 修复恢复了 Steam 客户端中「停止」按钮的功能，解决了近期出现的回归问题。</p>
-<p>此外，Wine-Staging 11.23 还同步引入了面向 Vulkan 上 D3D12 的最新 VKD3D 代码，以及若干其他更新补丁。Wine-Staging 11.23 与 Wine 11.23 均可从 WineHQ.org 获取。</p>]]>
-      </description>
-      <guid isPermaLink="false">https://www.phoronix.com/news/Wine-Staging-11.23</guid>
-      <pubDate>Sat, 28 Nov 2026 13:20:58 GMT</pubDate>
-    </item>
-    <item>
-      <title>⭐ Intel 为 FFmpeg 贡献 oneVPL AI 超分辨率集成</title>
-      <link>https://www.phoronix.com/news/FFmpeg-oneVPL-Super-Resolution</link>
-      <description>
-        <![CDATA[<p><small style="opacity: 0.7;">[recommended] FFmpeg 集成 AI 超分辨率功能，属 AI 软件技术进展与开源项目新功能，符合感兴趣方向</small></p><p>Intel 向上游 FFmpeg 库贡献了一个新的视频滤镜，用于在较新的 Intel 显卡硬件上支持基于 oneVPL 的 AI 超分辨率（AI Super Resolution）视频放大。</p>
-<p>oneVPL 是 Intel 面向基于 AI 的帧插值等场景的视频处理库，早在 2024 年就已加入 AI 超分辨率功能。如今 <code>vf_vpp_qsv</code> 滤镜的最新更新已合并进上游 FFmpeg，这意味着在配备支持快速同步视频（Quick Sync Video，QSV）的较新 Intel GPU、并安装好 oneVPL 运行时的环境中，FFmpeg 可以对视频内容执行 AI 超分辨率处理。</p>
-<p><img src="//www.phoronix.net/image.php?id=2026&image=ffmpeg_ai_sr" alt="FFmpeg AI SR" /></p>
-<p>该功能可通过 vpp_qsv 的 <code>ai_sr</code> 选项启用，具体用法与更多信息可参阅对应的 <a href="https://www.phoronix.com/news/FFmpeg-oneVPL-Super-Resolution">FFmpeg 提交</a>。</p>]]>
-      </description>
-      <guid isPermaLink="false">https://www.phoronix.com/news/FFmpeg-oneVPL-Super-Resolution</guid>
-      <pubDate>Sat, 28 Nov 2026 11:35:39 GMT</pubDate>
-    </item>
-    <item>
-      <title>⭐ AI 辅助逆向工程催生新的 Linux ReFS 只读驱动</title>
-      <link>https://www.phoronix.com/news/New-ReFS-FUSE-Driver-2026</link>
-      <description>
-        <![CDATA[<p><small style="opacity: 0.7;">[recommended] 介绍全新的 Linux 文件系统驱动项目，结合 AI 与逆向工程，符合新软件项目与开源项目兴趣</small></p><p>微软的弹性文件系统（ReFS，Resilient File System）自 Windows Server 2012 起就已存在，但十多年过去，Linux 上仍没有广泛可用的支持方案。原因在于微软从未公开 ReFS 的磁盘格式和相关规范，第三方只能依靠逆向工程。目前可用的选择包括 Paragon Software 的闭源驱动，以及树外项目 refsprogs（近期更名为 OpenReFS）——后者同时提供内核驱动与 FUSE 驱动，是最被看好的方案，但尚未进入主线。</p><p>如今又出现了一个新选择：名为 <strong>linux-refs</strong> 的项目。该项目在 Phoronix 论坛上公布，目标是实现 ReFS 以及微软存储空间（Storage Spaces）的只读支持。开发者坦承在驱动开发过程中使用了 Anthropic 的 Claude（Claude Code）等 AI 工具，并声称逆向工程采用干净房间（clean-room）流程完成。</p><p>与 OpenReFS 类似，linux-refs 同时提供 FUSE 与原生内核驱动两种实现，并附带相应的用户空间工具。当前限制包括：不支持 BitLocker 加密卷，也尚不支持写入操作。项目托管在 GitHub 上；此外还有配套的 linux-storage-spaces 项目，用于在 Linux 上处理微软存储空间池。</p><p>该报道由 Michael Larabel 发布于 2026 年 11 月 28 日，目前尚未有读者评论。</p>]]>
-      </description>
-      <guid isPermaLink="false">https://www.phoronix.com/news/New-ReFS-FUSE-Driver-2026</guid>
-      <pubDate>Sat, 28 Nov 2026 11:20:34 GMT</pubDate>
     </item>
   </channel>
 </rss>
