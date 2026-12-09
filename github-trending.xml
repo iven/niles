@@ -3,7 +3,134 @@
   <channel>
     <title>GitHub Trending</title>
     <description>基于个人兴趣筛选的 github-trending 内容</description>
-    <lastBuildDate>Wed, 09 Dec 2026 00:41:07 GMT</lastBuildDate>
+    <lastBuildDate>Wed, 09 Dec 2026 12:40:42 GMT</lastBuildDate>
+    <item>
+      <title>⭐ Hindsight：会「学习」而不只是「记住」的 Agent 记忆系统</title>
+      <link>https://github.com/hindsightai/hindsight</link>
+      <description>
+        <![CDATA[<p><small style="opacity: 0.7;">[recommended] Agent 记忆系统，属于 AI 软件技术进展与开源项目，符合用户兴趣，但非模型发布，故为推荐。</small></p><p><strong>Hindsight</strong> 是一个面向 AI Agent 的长期记忆系统，采用 MIT 许可、以 Python 实现，主打「让 Agent 逐次变聪明，而不只是记得聊天记录」。项目原属 Vectorize 公司，该公司现已更名为 Hindsight AI，代码库迁移至 <a href="https://github.com/hindsightai">github.com/hindsightai</a>。</p>
+
+<h3>定位与效果</h3>
+<p>多数 Agent 记忆方案依赖向量检索（RAG）或知识图谱，Hindsight 则声称规避了这些方案的短板，并在长期记忆任务上取得领先表现。据其公布，Hindsight 在广泛用于评估对话式 AI 记忆能力的 LongMemEval 基准上达到当前最优水平；相关成绩由弗吉尼亚理工 <a href="https://sanghani.cs.vt.edu/">Sanghani 人工智能与数据分析中心</a>及《华盛顿邮报》的研究者独立复现，其余竞品分数则为厂商自报。完整的分模型准确率、延迟与成本数据持续更新于 <a href="https://benchmarks.hindsight.ai/">benchmarks.hindsight.ai</a>，技术细节见 <a href="https://arxiv.org/abs/2512.12818">论文</a>。项目方表示其已被《财富》500 强企业与多家 AI 初创公司用于生产环境。</p>
+
+<h3>核心机制</h3>
+<p>系统围绕三个基本操作组织：<strong>retain</strong>（写入记忆）、<strong>recall</strong>（检索记忆）、<strong>reflect</strong>（结合记忆生成带倾向性的回答）。所有记忆都归属于「记忆库（bank）」，可按用户、项目或业务对象划分。</p>
+<p>在数据结构上，Hindsight 采用仿生式设计，模仿人类记忆的组织方式而非单纯的向量索引，区分不同类型的信息，例如关于外部世界的<strong>世界事实</strong>（如「炉子会烫手」）与 Agent 自身的<strong>经验</strong>；在此基础上还提供<strong>观察（observations）</strong>、<strong>心智模型与页面（mental models &amp; pages）</strong>、<strong>决策模型（decision models）</strong>等概念，用于沉淀更高层次的结论与行为偏好。</p>
+
+<h3>接入方式</h3>
+<ul>
+<li><strong>LLM 封装层</strong>：通过 <code>wrap_openai</code> / <code>wrap_anthropic</code> 替换现有客户端，每次调用前后自动召回与写入记忆，底层经 LiteLLM 覆盖 100+ 模型，可逐次调用覆盖记忆库、召回预算等参数。</li>
+<li><strong>SDK 与 API</strong>：提供 Python、Node.js/TypeScript、Go 客户端、CLI 及 REST 接口，适合需要显式控制记忆写入与检索时机的场景。</li>
+<li><strong>集成生态</strong>：宣称 60+ 集成，多数无需改动代码，包括编码 Agent（Claude Code、Codex、Cursor、GitHub Copilot、Cline、Aider、Zed 等）、Agent 框架（LangGraph/LangChain、LlamaIndex、CrewAI、Pydantic AI、OpenAI Agents SDK、Google ADK、AutoGen、Vercel AI SDK 等）、低代码平台（n8n、Zapier、Dify、Flowise）以及 ChatGPT、Perplexity、Obsidian 等应用。</li>
+<li><strong>编码 Agent 专用包</strong>：可为 CLI 编码助手自动按仓库建立记忆库，从 git 历史与历史会话中提取内容，并整理出架构、约定、进行中工作等页面，在 Agent 启动时注入上下文，安装后无需额外配置即可自动摄取。</li>
+<li><strong>内置 MCP 服务</strong>：每个服务端默认在每个记忆库上暴露 <a href="https://modelcontextprotocol.io/">Model Context Protocol</a> 端点，把 retain/recall/reflect 暴露为工具。</li>
+</ul>
+
+<h3>部署形态与模型支持</h3>
+<p>支持 Docker、外接 PostgreSQL（企业场景另支持 Oracle AI Database）、裸机 pip、Kubernetes（Helm）等多种自托管方式，也提供全托管的 Hindsight Cloud（自动扩缩、看板、备份、团队协作与 99.9% 可用性 SLA，按用量计费）；另有 Python 内嵌模式，可在进程内拉起服务并使用内置数据库，无需独立部署。模型侧通过环境变量切换 25+ 提供商，涵盖 OpenAI、Anthropic、Gemini、Bedrock、Vertex AI、DeepSeek、Groq 等云服务，Ollama、LM Studio、llama.cpp 等本地推理，以及任何 OpenAI 兼容端点与 LiteLLM 网关；ChatGPT Plus/Pro、Claude Pro/Max、Cursor、GitHub Copilot 等既有订阅也可直接使用。</p>
+
+<h3>适用场景</h3>
+<p>面向需要跨会话长期积累上下文的个人助理与客服机器人、需要记住用户偏好与历史决策的业务 Agent、希望复用项目知识的编码助手，以及需要在多轮、长周期交互中保持事实一致性与时效性的对话系统。</p>
+
+<h3>你知道吗？</h3>
+<p>LongMemEval 是长期记忆评测中引用较多的基准之一，它并不只考察「能否找回某句话」，而是把记忆能力拆成信息提取、多会话推理、时间推理、知识更新、以及在信息不足时拒答等维度，因此能区分「检索得准」和「真正理解并随时更新」两类系统。这也解释了为什么 Hindsight 强调「学习」而非「回忆」——单纯堆叠对话历史或向量索引，在需要合并、修正旧信息的场景中往往失效。</p>]]>
+      </description>
+      <guid isPermaLink="false">https://github.com/hindsightai/hindsight</guid>
+      <pubDate>Wed, 09 Dec 2026 12:40:01 GMT</pubDate>
+    </item>
+    <item>
+      <title>⭐ Locally Uncensored：整合聊天、图像视频生成与编码智能体的本地 AI 桌面应用</title>
+      <link>https://github.com/PurpleDoubleD/locally-uncensored</link>
+      <description>
+        <![CDATA[<p><small style="opacity: 0.7;">[recommended] 本地 AI 桌面应用，整合聊天、生成与编码智能体，属开源项目与 AI 软件技术，符合兴趣。</small></p><p><strong>Locally Uncensored（LU）</strong>是一款基于 Tauri 构建的桌面端“一体化本地 AI 工作室”，把对话、图像与视频生成、编码智能体（coding agent）放进同一个窗口，采用 AGPL-3.0 协议开源，本地使用无需账号。其核心卖点是“装好即用”：不需要 Docker、命令行或配置文件，首次启动会引导用户选择或一键安装推理引擎与图像引擎。仓库现有约 5.8k stars、900 forks，主语言为 TypeScript。</p>
+<h3>三步入门</h3>
+<ol>
+<li><strong>安装</strong>：像普通软件一样运行安装包；首次启动的向导会检测机器上已有的 AI 引擎，若没有则一键安装，对负责出图出视频的 ComfyUI 也做同样处理。</li>
+<li><strong>选模型</strong>：模型管理器会标注哪些模型适配当前硬件并支持一键下载；兼容已有的 Ollama、LM Studio 等引擎，可直接引用这些工具已下载的模型而不复制副本。</li>
+<li><strong>创作</strong>：Chat、Create、Code、Agent 是同一窗口内的标签页，切换时共用同一套模型。</li>
+</ol>
+<h3>主要功能模块</h3>
+<ul>
+<li><strong>Chat（聊天）</strong>：除主流模型外，还并列提供“直接回答、不作拒答”的模型；实时展示思考过程并可调节推理强度；支持图像理解、基于本地索引的文档问答、语音输入与朗读、跨会话记忆、人格切换，以及导入 ChatGPT／Claude／Gemini 的历史对话；超长对话会自动把早期轮次折叠为摘要。</li>
+<li><strong>Create（创作）</strong>：通过应用自动安装、启动、修复和更新的 ComfyUI（一种节点式图像生成工作流后端）调用本机 GPU，用户无需接触节点图。内置文本生图、编辑与带遮罩的图生图（局部重绘）、去背景、生视频、图片动画化、片段延长、运动控制、说话角色、音乐，以及可在本机显卡上训练角色并自动放入本地 LoRA（低秩适配微调模型）目录的 Character Studio；带 LoRA 堆叠与强度滑块的实时选择器，所有产物进入画廊。仅放大与擦除物体两项依赖云端。</li>
+<li><strong>Code（编码）</strong>：智能体先构建仓库结构图，只改动用户指定的行，应用前展示 diff（差异），可运行测试并读取失败信息，支持类型化的 git 工具与项目级 <code>.lurules</code> 规则；每次对话可选 Ask／Plan／Bypass 模式。设置中的 Local API 可把本地模型统一暴露为兼容 OpenAI 的接口，供其他编码工具调用。</li>
+<li><strong>Agent（智能体）</strong>：具备网页搜索与抓取、文件读写、Shell、代码执行、截屏、图像视频生成以及自定义 MCP（Model Context Protocol，模型上下文协议）服务；长任务交给后台智能体并发执行；所有工具调用都经过用户可控的权限门，只读任务保持只读。</li>
+<li><strong>Voice（语音，Beta）</strong>：与所选聊天模型进行实时语音对话，语音识别、音色和轮次切换均在本机运行，提供 15 种英文音色，可打断回答；仅在本地模式可用，开启云端开关后隐藏。</li>
+<li><strong>Computer control（电脑操作，Beta）</strong>：模型观察屏幕并操控已授权应用，默认关闭，新会话需授权，每个动作默认需确认；不触碰终端、密码管理器与密码框，发送、购买、删除类操作必须点击确认；自主会话中移动鼠标即暂停，快捷键可随时中止。</li>
+<li><strong>跨设备访问</strong>：可通过局域网或 Cloudflare 隧道用手机访问桌面端，以二维码加口令配对，默认关闭；还支持双模型并排对比、在本机硬件上对速度／成本／正确性做基准测试，并通过签名通道接收更新。</li>
+</ul>
+<h3>平台与硬件</h3>
+<p>提供 Windows 10/11、Linux（AppImage/deb/rpm）、Apple Silicon 上的 macOS 14+（Beta，已签名并公证，Intel Mac 不支持）以及 Android 7.0+ arm64 安装包；iPhone 版正在 App Store 审核。聊天在 8GB 内存的普通 PC 上即可运行，图像生成建议 6–8GB 显存，较大视频模型需 12GB 以上。Windows 安装包尚未取得代码签名证书（SignPath Foundation 的免费签名已在申请中），因此会触发 SmartScreen 提示，README 说明了如何校验来源。</p>
+<h3>可选云端</h3>
+<p>对于桌面显卡跑不动的大模型，可在同一应用内打开 Cloud 开关改用托管 GPU，并提供云端专属的放大与擦除物体功能。计费方式为 15 欧元的不过期点数包或每月 19 欧元的订阅，另可在 <a href="https://lu-labs.ai/?src=github&amp;utm_source=github&amp;utm_medium=readme">lu-labs.ai</a> 网页端使用；本地模式始终免费。</p>
+<h3>近期版本要点</h3>
+<p>v3.1.6 支持 Qwen 4 系列模型并修复 macOS 上的图像模型安装；v3.1.5 支持在一张图中放置两三个自训练角色、由场景拼成长视频、运行前自动释放显存；v3.1.0 重做了编码智能体（逐块审阅改动、中途引导任务、回退到任意消息之前），新增定时任务监视器、本机或云端 3D 模型生成、带来源引用的网页搜索，以及把 Neurons 恢复为插件、在 Whisper 之外增加 Parakeet 用于听写。</p>]]>
+      </description>
+      <guid isPermaLink="false">https://github.com/PurpleDoubleD/locally-uncensored</guid>
+      <pubDate>Wed, 09 Dec 2026 12:40:01 GMT</pubDate>
+    </item>
+    <item>
+      <title>⭐ LangBot：面向大模型时代的开源多平台智能机器人开发平台</title>
+      <link>https://github.com/langbot-app/LangBot</link>
+      <description>
+        <![CDATA[<p><small style="opacity: 0.7;">[recommended] 开源多平台大模型机器人开发平台，属开源项目与 AI 技术进展，符合兴趣。</small></p><p><strong>LangBot</strong> 是一个开源的生产级平台，用于构建由大语言模型（Large Language Model, LLM）驱动的即时通讯（IM）机器人。它的核心思路是把各类大模型接入任意聊天平台，让机器人既能对话，也能执行任务、对接既有工作流。项目使用 Python 开发，在 GitHub 上已获得约 2 万颗星。</p>
+
+<img src="res/langbot-overview.png" alt="LangBot Web 管理面板，包含实时调试聊天、监控、模型与会话管理" width="720" />
+
+<h3>核心能力</h3>
+<ul>
+<li><strong>对话与智能体</strong>：支持多轮对话、工具调用、多模态输入与流式输出；内置 RAG（检索增强生成）知识库，并可与 <a href="https://dify.ai">Dify</a>、<a href="https://coze.com">Coze</a>、<a href="https://n8n.io">n8n</a>、<a href="https://langflow.org">Langflow</a>、<a href="https://deerflow.tech">Deerflow</a> 等外部编排平台深度集成。</li>
+<li><strong>可视化工作流（Beta）</strong>：在画布上编排固定步骤——由消息、指令、定时任务、平台事件或 Webhook 触发，再依次进行分类、调用模型／Agent／API、存储数据并回复。还可以用一句话描述需求，由内置助手自动搭建、测试并启用。</li>
+<li><strong>广泛的平台适配</strong>：一套代码覆盖 Discord、Telegram、Slack、LINE、QQ、微信（个人号与公众号）、企业微信、飞书、钉钉、KOOK、Satori、邮件等；通过 Matrix 桥接还可间接触达 Signal、WhatsApp、Messenger、iMessage、Mattermost、Google Chat、IRC、XMPP、Zulip 等平台。</li>
+<li><strong>生产级特性</strong>：访问控制、速率限制、敏感词过滤、完整的监控与异常处理，并提供多流水线（Multi-Pipeline）架构，让不同场景使用不同的机器人配置。</li>
+<li><strong>插件生态</strong>：已有数百个插件，采用事件驱动架构，支持组件扩展与 <a href="https://modelcontextprotocol.io/">MCP（Model Context Protocol）</a>协议。</li>
+<li><strong>Web 管理面板</strong>：通过浏览器完成配置、管理与监控，无需手写 YAML。</li>
+</ul>
+
+<h3>模型与接入支持</h3>
+<p>官方支持 OpenAI、Anthropic、Google Gemini、DeepSeek、xAI、Moonshot、智谱等云端模型，也支持 Ollama、LM Studio 等本地部署方案；同时兼容 SiliconFlow、阿里云百炼、火山方舟、ModelScope、302.AI 等多种模型网关与 GPU 平台，并可作为 MCP 客户端使用。</p>
+
+<h3>面向 AI 编程助手的设计</h3>
+<p>项目强调「对智能体友好」，让 Claude Code、Codex、Copilot、Cursor 等编码助手能够直接操作、扩展和部署 LangBot：内置 <code>/mcp</code> 端点，可像 HTTP API 一样以 API Key 认证并程序化管理机器人、流水线、插件与模型；提供独立的命令行工具 <code>lbctl</code>；仓库中的 <code>skills/</code> 目录作为开发、测试与部署的知识源，<code>AGENTS.md</code>（软链至 <code>CLAUDE.md</code>）描述架构与约定，另有面向 LLM 的 <code>llms.txt</code>。插件市场 LangBot Space 也开放了 MCP 服务。</p>
+
+<h3>使用场景</h3>
+<p>典型用途包括：在 Slack／Discord／Telegram 上部署基于自有知识库的客服智能体；把 n8n、Dify 工作流接到企业微信／钉钉以自动化业务流程；用 AI 内容过滤与互动管理 QQ、Discord 社群；以及「一个机器人、全平台在线，单一面板统一管理」的多平台覆盖需求。</p>
+
+<h3>部署方式</h3>
+<p>提供免部署的 LangBot Cloud、一条命令安装（基于 lbctl，可选原生或 Docker）、Docker Compose，以及 Zeabur、Railway 一键云端部署和 Kubernetes 等方式。</p>]]>
+      </description>
+      <guid isPermaLink="false">https://github.com/langbot-app/LangBot</guid>
+      <pubDate>Wed, 09 Dec 2026 12:40:01 GMT</pubDate>
+    </item>
+    <item>
+      <title>Sellbird（原 Harvey）：跑在 Claude 或 ChatGPT 订阅上的开源冷邮件外呼平台</title>
+      <link>https://github.com/ethanplusai/sellbird</link>
+      <description>
+        <![CDATA[<p><small style="opacity: 0.7;">[optional] 核心是冷邮件外呼营销平台，偏向销售获客工具，虽为开源项目但主题与用户技术兴趣关联弱，故可选。</small></p><p><strong>Sellbird</strong>（前身 Harvey，0.4.0 起改名）是一个开源的 B2B 外呼（outreach）平台。它在本机运行，借助你已有的 Claude Pro/Max 订阅（通过 Claude Code CLI）或 ChatGPT 订阅（通过 Codex）完成"思考"，不需要任何模型 API Key，也没有按 token 计费，并且会自动限流以给你的日常使用留出余量。</p>
+<p>核心是一条可以整条跑完、也可以随时中断的自动化流水线：</p>
+<ul>
+<li><strong>找公司</strong>：按客户画像搜索企业，默认走 OpenStreetMap 免费源，也可选用付费数据源（如 DataForSEO，约每 1000 条 0.37 美元）；每次付费搜索执行前都会先显示费用。</li>
+<li><strong>判断购买理由</strong>：抓取目标公司官网，比对你确认过的购买信号（例如没有在线预约、正在投广告、正在招聘某个岗位）。约 3 次 HTTP 请求，不调用模型，零成本。</li>
+<li><strong>找决策人</strong>：从公司自有页面中找出老板或管理者，每家公司最多两人。</li>
+<li><strong>验证邮箱</strong>：推断公司的邮箱命名规则并校验具体地址，标记为已验证、有风险、猜测或无效，只有可投递的地址才会被发送。</li>
+<li><strong>撰写与发送</strong>：基于调研结果为每个人写一段简短序列，从你的 Gmail、Microsoft 365 或 SMTP 邮箱发出，遵守每日额度和对方办公时间。</li>
+<li><strong>处理回复</strong>：读取每封回信、起草答复，自动搁置自动回复，立即执行退订要求，把不宜自行处理的情况交给你。</li>
+</ul>
+<p>只要名单的话，可在验证环节后停下，用 <code>sellbird export</code> 导出可直接导入序列化工具（sequencer）的 CSV。</p>
+<p>0.5 版的重点是"住进你的 Agent"：在 Claude Code、Claude 桌面端和 Codex 中执行一次 <code>sellbird connect</code>，就能在对话里问 "What needs me?" 或 "What did you do overnight?"，由 Agent 以卡片形式回答完成了什么、哪些在等你确认、各活动的进展，并可一键在侧栏打开完整应用（已登录）。Agent 可以读取一切、起草、规划和解释，但<strong>批准、发送、付费、恢复运行永远需要你在应用里亲自点击</strong>；Agent 只拿到权限受限的独立密钥，绝不接触你的 dashboard token，且每次调用都有日志、有总开关。</p>
+<p>应用本身包含 Today、Outbound（待发草稿、回复、活动、找企业、信号、社交）、Inbound（官网表单、短信、提及带来的线索）、People 与公司、Calendar（周/月视图、会议与定时发送）、Numbers（趋势图表与"找到→开会"漏斗）以及 Set up，布局同时适配手机和 Agent 应用狭窄的侧边栏。</p>
+<p>在安全与合规上，所有外发邮件默认先进入 Outbox 等待批准，除非你主动开启 autopilot。发送前有一道不涉及模型的预检，会拦下未替换的合并标签、违禁措辞、过长正文、多余链接和不可投递地址；即使开启 autopilot，指向非自有域名的链接或引用 Sellbird 自身指令的邮件仍会被扣下。<code>sellbird sending pause</code> 可一键全停。</p>
+<p>成本结构方面：模型能力来自你已有的订阅；找企业与读官网几乎为零成本；发送侧只需一个邮箱（Google Workspace 约每月 7 美元）；官方推荐 TrulyInbox 做新邮箱预热（warmup），以及 Reoon、ZeroBounce 做地址校验。项目明确不依赖 Apollo、ZoomInfo、Clearbit、Clay 等付费获客工具。项目采用 AGPL-3.0 许可，Python 3.11+，当前约 9.4k stars、1.97k forks。已预告将推出托管版本（sellbird.ai）。</p>
+<p>旧版 Harvey 用户升级后配置、数据与面板登录态会保留：首次运行会把 <code>harvey.local.yaml</code> 和 <code>data/harvey.db</code> 自动改名，<code>HARVEY_*</code> 环境变量在 <code>SELLBIRD_*</code> 未设置时依然生效。</p>
+<h3>你知道吗？</h3>
+<ul>
+<li><strong>邮箱预热（warmup）与地址校验</strong>是冷邮件能否送达的两个关键前置：新邮箱若立即群发容易被判定为垃圾邮件来源，预热通过一段时间的正常往来建立信誉；而把"猜测"的地址发出去会推高退信率，进一步损伤发信域名的声誉。Sellbird 的做法是把校验等级显式写进数据模型，只发"可投递"的那一类。</li>
+<li>项目把"模型决策"和"不可逆动作"彻底分离：调研、撰写、判断都交给 Agent，而发信、付费这类有外部副作用的操作只能由人触发，这也是对 Agent 自动化常见的风险顾虑的一种工程回应。</li>
+</ul>]]>
+      </description>
+      <guid isPermaLink="false">https://github.com/ethanplusai/sellbird</guid>
+      <pubDate>Wed, 09 Dec 2026 12:40:01 GMT</pubDate>
+    </item>
     <item>
       <title>⭐ Helm：Kubernetes 的包管理器，用 Chart 打包与发布应用</title>
       <link>https://github.com/helm/helm</link>
@@ -1399,116 +1526,6 @@
       </description>
       <guid isPermaLink="false">https://github.com/ashhart/TensorFold</guid>
       <pubDate>Thu, 12 Nov 2026 12:35:37 GMT</pubDate>
-    </item>
-    <item>
-      <title>⭐ llama.cpp：用 C/C++ 在各类硬件上高效运行大模型推理</title>
-      <link>https://github.com/ggml-org/llama.cpp</link>
-      <description>
-        <![CDATA[<p><small style="opacity: 0.7;">[recommended] 在多种硬件上高效运行大模型的推理引擎，关涉 AI 软件技术进展与开源项目，硬件部分略涉基础设施但主体为 LLM 推理</small></p><p><b>llama.cpp</b> 是一个用纯 C/C++ 实现的大语言模型（LLM）与视觉语言模型（VLM）推理引擎，建立在 <a href="https://github.com/ggml-org/ggml">ggml</a> 张量库之上。项目的核心目标是：以最小的安装配置成本，在尽可能广泛的硬件上（本地或云端）实现业界领先的推理性能。仓库目前拥有约 13.4 万 Star、2.5 万 Fork，是 GitHub Trending 上的常客。</p>
-
-<h3>核心功能</h3>
-<ul>
-<li><b>零依赖的纯 C/C++ 实现</b>：无需复杂运行时环境，易于移植与嵌入。</li>
-<li><b>跨架构优化</b>：Apple Silicon 为一等公民（ARM NEON、Accelerate、Metal）；x86 支持 AVX、AVX2、AVX512、AMX；RISC-V 支持 RVV、ZVFH、ZFH、ZICBOP、ZIHINTPAUSE。</li>
-<li><b>多级整数量化</b>：支持 1.5、2、3、4、5、6、8 bit 量化，在加快推理速度的同时显著降低显存/内存占用。</li>
-<li><b>CPU + GPU 混合推理</b>：可将超出显存总量的模型部分卸载到 GPU 加速。</li>
-</ul>
-
-<h3>后端支持</h3>
-<p>覆盖的硬件范围极广，包括 CUDA（NVIDIA GPU）、HIP（AMD GPU）、MUSA（摩尔线程 GPU）、Metal（Apple Silicon）、SYCL / OpenVINO（Intel GPU、CPU、NPU）、CANN（华为昇腾 NPU）、Hexagon（骁龙）、OpenCL（Adreno GPU）、IBM zDNN（IBM Z 与 LinuxONE）、ZenDNN（AMD CPU）、BLAS / BLIS、Vulkan、WebGPU、VirtGPU，以及 RPC 分布式方案。</p>
-<img src="https://github.com/user-attachments/assets/88726b48-1713-48aa-a525-95a02e78afc4" alt="VLM session with llama cli" width="1310" height="888" />
-<p>上图展示了用 <b>llama cli</b> 进行视觉语言模型会话的界面。</p>
-
-<h3>工具与使用方式</h3>
-<p>安装方式十分轻量（提供 curl / PowerShell 一键脚本、Docker 镜像、预编译二进制以及源码编译），安装后可一条命令直接从 Hugging Face 拉取并运行模型：</p>
-<pre><code>llama cli -hf ggml-org/Qwen3.5-0.8B-GGUF   # 命令行对话
-llama serve -hf ggml-org/Qwen3.5-0.8B-GGUF # 启动 OpenAI 兼容 API 服务</code></pre>
-<p>仓库包含的主要工具包括 <a href="https://github.com/ggml-org/llama.cpp/blob/master/tools/cli/README.md">cli</a>、<a href="https://github.com/ggml-org/llama.cpp/blob/master/tools/completion/README.md">completion</a>、<a href="https://github.com/ggml-org/llama.cpp/blob/master/tools/server/README.md">server</a>，以及用于约束输出的 <a href="https://github.com/ggml-org/llama.cpp/blob/master/grammars/README.md">GBNF 语法</a>。</p>
-<img src="https://github.com/user-attachments/assets/b402f972-2e32-4def-8771-8d849f08cf2e" alt="Built-in web UI against llama serve" width="1392" height="958" />
-<p>如上图，<b>llama serve</b> 提供 OpenAI 兼容接口，并附带内置 Web UI，可直接在浏览器中与模型交互。</p>
-
-<h3>项目定位</h3>
-<p>llama.cpp 已成为本地部署开源大模型最主流的底层推理方案之一：它以 MIT 协议开源，向上支撑大量桌面端、移动端和边缘设备的 AI 应用，同时提供多 GPU、Android、XCFramework 等部署文档与性能调优指引。</p>]]>
-      </description>
-      <guid isPermaLink="false">https://github.com/ggml-org/llama.cpp</guid>
-      <pubDate>Thu, 12 Nov 2026 12:35:37 GMT</pubDate>
-    </item>
-    <item>
-      <title>⭐⭐ Modern Web Guidance 源码仓库：把现代 Web 平台知识注入编码代理</title>
-      <link>https://github.com/GoogleChrome/modern-web-guidance-src</link>
-      <description>
-        <![CDATA[<p><small style="opacity: 0.7;">[critical] 面向编码代理的现代 Web 平台知识库工具，属于用户很感兴趣的编程工具发布/分享，也契合 AI 软件技术进展</small></p><p><strong>Modern Web Guidance</strong> 是一套面向编码代理（coding agents）的“技能”，用于把 Web 平台专业知识、最佳实践和浏览器兼容性数据直接嵌入代理的上下文。本仓库是 <a href="https://github.com/GoogleChrome/modern-web-guidance">GoogleChrome/modern-web-guidance</a> 的源码仓库，包含内容编写、校准与评估相关的代码和文档。</p>
-<p>项目要解决的问题是：编码代理受训练数据中大量遗留代码影响，常默认采用旧模式，为已有原生高性能 Web 方案的任务生成臃肿的 JavaScript；即使模型知道某个 API 存在，也往往缺乏生产级现代实现模式。Modern Web Guidance 通过命令行工具返回经过专家筛选的针对性指南，重点包括：正确使用现代浏览器 API、优先采用浏览器可优化且自带无障碍能力的平台级 API，以及使用轻量回退方案而非重型垫片（polyfill）或旧库。</p>
-<p>指南覆盖近数年 Web 平台新特性并延伸至前沿，设计上强调令牌（token）效率，并通过评估剔除模型已掌握的通用内容，目前列出 250 项现代 Web 特性。其命令行工具支持按关键词搜索指南、按 ID 获取指南，以及扫描代码库中的遗留模式以进行现代化改造。</p>
-<p>主要覆盖方向包括：</p>
-<ul>
-<li><strong>用户体验</strong>：视图过渡（View Transitions）、进入/退出动画、视差滚动、CSS <code>scrollbar-color</code> 等平滑视觉状态。</li>
-<li><strong>CSS 布局</strong>：容器查询（container queries）、<code>subgrid</code>、<code>oklch</code> 等现代色彩空间、文本换行调节与行高裁剪。</li>
-<li><strong>性能</strong>：即时预加载、交互到下一次绘制（Interaction to Next Paint，INP）诊断、通过 <code>scheduler.yield</code> 调度任务。</li>
-<li><strong>表单与 UI</strong>：用于提示框的锚点定位（Anchor Positioning）、弹出层 API（Popover API）、对话框、<code>:user-invalid</code> 校验、自动调整尺寸的输入框。</li>
-<li><strong>无障碍</strong>：屏幕阅读器与键盘可操作性、内容导航与可发现性。</li>
-<li><strong>内置 AI</strong>：本地客户端模型提供的原生翻译、摘要和语言检测 API。</li>
-</ul>
-<p>该项目由 Google Chrome、Microsoft Edge、Mozilla Firefox 和 MDN 团队与 Web 开发社区共同维护，并提供<a href="https://developer.chrome.com/docs/modern-web-guidance">官方文档</a>、<a href="https://googlechrome.github.io/modern-web-guidance-src/">评估仪表盘</a>以及<a href="https://github.com/GoogleChrome/modern-web-guidance/blob/main/skills/modern-web-guidance/guides/ui-components/navigation-drawer.md">示例指南（navigation-drawer）</a>。</p>]]>
-      </description>
-      <guid isPermaLink="false">https://github.com/GoogleChrome/modern-web-guidance-src</guid>
-      <pubDate>Wed, 11 Nov 2026 16:05:35 GMT</pubDate>
-    </item>
-    <item>
-      <title>⭐⭐ shadcn/improve：用最强模型审计代码库，为廉价模型撰写可执行实施计划</title>
-      <link>https://github.com/shadcn/improve</link>
-      <description>
-        <![CDATA[<p><small style="opacity: 0.7;">[critical] 用大模型审计代码库并生成实施计划的开发效率工具，同时命中编程工具分享与编程效率改进经验两类高兴趣主题</small></p><p>由 shadcn 发布的 <a href="https://github.com/shadcn/improve">improve</a> 是一个「智能体技能（Agent Skill）」，用于审计任意代码库，并生成可供其他智能体执行的实施计划。它提出的核心思路是：把「智能复利」最高的环节——理解代码库、判断哪些事值得做、撰写规格说明——交给能力最强的模型；执行部分则交给更廉价的模型。该技能自身从不实现任何代码，<strong>计划本身就是产物</strong>。</p>
-
-<p>工作流被描述为三段：你用昂贵模型运行 <code>/improve</code> 获得建议；<code>plans/</code> 目录中生成自包含的规格文件；其他智能体用廉价模型完成实现、测试与发布。项目在 GitHub Trending 上榜时已获约 1.06 万星、433 个 fork，采用 MIT 协议。</p>
-
-<p>使用方式是一组斜杠命令：<code>/improve</code> 做全量审计并输出按优先级排列的问题清单；<code>quick</code> 只做低成本扫描（热点与高优先级问题）；<code>deep</code> 覆盖每一个包、每一类问题；也可指定 <code>security</code>、<code>perf</code>、<code>tests</code>、<code>bugs</code> 等专项；<code>branch</code> 只审计当前分支的改动；<code>next</code> 给出功能方向建议；<code>plan &lt;描述&gt;</code> 跳过审计直接为某件事写规格；<code>review-plan</code> 对已有计划做批判性打磨；<code>execute &lt;plan&gt;</code> 派发廉价执行者并审查其成果；<code>reconcile</code> 刷新积压清单；<code>--issues</code> 可把计划发布为 GitHub Issue。</p>
-
-<p>典型首次使用流程是：在仓库中打开智能体运行 <code>/improve</code>，得到一张问题表格后回复「给第 1、3、5 条写计划」；计划落入 <code>plans/</code>，每个问题一个文件，外加带推荐顺序的索引；随后把计划交给任意智能体实现，或直接 <code>/improve execute 001</code>，由技能在隔离工作树中派发更便宜的模型执行、对照计划审查 diff 并给出结论，合并仍由人决定。下次会话可用 <code>/improve reconcile</code> 清理积压。提交 PR 前可用 <code>/improve branch</code> 做限定范围的同类检查。</p>
-
-<p>作者以 <a href="https://github.com/shadcn-ui/ui">shadcn/ui</a> 为例展示效果：一次运行返回诸如「<code>shadow-config</code> 在 search.ts 与 view.ts 中重复，且副本已经漂移」「<code>migrate-icons.ts</code> 存在 O(n²) 的图标迁移」等问题，并标注类别、工作量与置信度；同时也驳回了若干误报，例如把 <code>https_proxy</code> 环境变量当作 SSRF 漏洞，理由记录在案以免下次重复出现。被选中的第一条最终生成了附带当前代码片段、精确步骤、仓库自身测试与 lint 命令作为验证关卡、以及「若现实不符则停止」条件的计划文档。</p>
-
-<p>其内部机制分为五步：<strong>侦察</strong>——梳理技术栈、约定以及确切的构建/测试/lint 命令，并读取 ADR（<code>docs/adr/</code>）、PRD、<code>CONTEXT.md</code>、<code>DESIGN.md</code> 等意图文档，避免把已决定的取舍重新当作问题，让方向建议基于已声明的产品意图，并使用仓库自身的术语；<strong>审计</strong>——并行分派子智能体覆盖正确性、安全、性能、测试覆盖、技术债、依赖与迁移、开发体验、文档与方向（功能建议必须引用仓库内证据）九类，每条问题都带 <code>file:line</code> 证据、影响、工作量与置信度；<strong>核查</strong>——顾问模型会亲自重读每个被引用的位置，剔除误报、纠正归因错误并记录驳回理由；<strong>排序</strong>——按「影响 ÷ 工作量」并叠加置信度权重排序；<strong>撰写计划</strong>——每个入选问题一个文件，附索引、优先级顺序和依赖关系图。</p>
-
-<p>计划之所以可执行，是因为它们面向「最弱但合理的执行者」——一个从未见过顾问会话、可能规模小得多的模型编写，靠三点保证：<strong>自包含</strong>（内联所有上下文：确切文件路径、当前代码片段、带示例文件的仓库约定、已验证的命令，不出现「如上所述」）；<strong>验证关卡</strong>（每一步都以命令和预期输出收尾，完成标准可机器校验，执行者无需自行判断是否成功）；<strong>硬边界</strong>（明确的范围外清单与「若遇 X 则停止并上报」的 STOP 条件，防止小模型在现实不符时自由发挥）。每份计划还会记录撰写时所基于的 git 提交，便于执行前做机械式的漂移检查。</p>
-
-<p>闭环方面，<code>execute</code> 会在隔离 git 工作树中派出更便宜的执行子智能体，随后像技术负责人那样审查：重跑全部完成标准、检查范围合规、对照意图阅读 diff，结论为批准（合并由你决定）、退回修改（最多两轮）或阻止并细化计划；<code>reconcile</code> 则处理此后发生的变化——确认已完成计划仍然成立、调查受阻计划并绕开障碍重写、刷新已漂移的计划、退役已被独立修复的问题。</p>
-
-<p>硬性规则包括：从不修改源码（唯一写入目标是 <code>plans/</code>，执行者只在一次性工作树中编辑，合并永远由你操作）；从不运行会改动工作区的命令，仅做读取、搜索与只读分析；从不复现密钥值，只报告位置与凭据类型并始终建议轮换；若被要求直接实现，它会拒绝并指向计划，或建议改用 <code>execute</code>。</p>]]>
-      </description>
-      <guid isPermaLink="false">https://github.com/shadcn/improve</guid>
-      <pubDate>Wed, 11 Nov 2026 16:05:35 GMT</pubDate>
-    </item>
-    <item>
-      <title>⭐⭐ OpenAI 开源 Codex Security：用 CLI 与 TypeScript SDK 发现并修复代码安全漏洞</title>
-      <link>https://github.com/openai/codex-security</link>
-      <description>
-        <![CDATA[<p><small style="opacity: 0.7;">[critical] OpenAI 开源的代码安全审计 CLI 与 SDK，属于编程工具发布分享且涉 AI 技术，属必看内容</small></p><p>OpenAI 开源了 <strong>Codex Security</strong>，一套用于在代码中发现、调查并修复漏洞的安全工具链，提供 Codex 内的工作流、命令行工具（CLI）和 TypeScript SDK，支持本地扫描与 CI 自动化。</p>
-
-<h3>核心功能</h3>
-<ul>
-<li><strong>扫描</strong>：可扫描整个仓库、指定路径或 Git 变更；「深度扫描（Deep scan）」会重复标准扫描并返回去重后的结果。</li>
-<li><strong>验证与修复</strong>：验证候选漏洞、生成补丁、并复核已有修复是否有效。</li>
-<li><strong>策略与威胁模型</strong>：起草 <code>SECURITY.md</code> 安全策略，保存威胁模型以便后续审阅。</li>
-<li><strong>发现项管理</strong>：浏览历史扫描与发现项、识别重复、按自定义标准评估严重程度，并依据源码与 Git 历史推荐负责人。</li>
-<li><strong>第三方扫描器集成</strong>：可预览并本地保存其他扫描器的结果，或将受支持的报告发布到 Codex Security Cloud。</li>
-<li><strong>协作与导出</strong>：在 Linear、Jira、GitHub 中跟踪发现项，导出 SARIF、JSON、CSV 格式，适用于 CI 场景。</li>
-<li><strong>批量与容器化</strong>：支持跨仓库/跨组件的自动化扫描，包括容器与 Docker Compose 批量场景。</li>
-</ul>
-
-<h3>使用方式</h3>
-<ul>
-<li><strong>Codex 内</strong>：在启用了 Codex Security 插件的会话中直接下达扫描指令，完成后生成报告与发现项，可进一步要求补丁或验证修复。</li>
-<li><strong>终端</strong>：安装 <code>@openai/codex-security</code> 后运行 <code>cs scan .</code> 即可首次扫描，也支持 <code>--path</code> 指定路径、<code>--diff</code> 只扫描提交区间、<code>--mode deep</code> 深度扫描，以及 <code>--max-time</code> 限制调查时长。CI 场景可通过环境变量（<code>OPENAI_API_KEY</code> 或 <code>CODEX_API_KEY</code>）鉴权。</li>
-<li><strong>SDK</strong>：在 TypeScript 项目中 <code>new CodexSecurity()</code> 后调用 <code>run()</code> 获取报告路径，支持深度扫描配置、严重程度分类、负责人建议等。</li>
-<li><strong>GitHub Actions</strong>：提供每周仓库扫描的示例工作流，默认每次扫描约 5 美元预算上限，仅报告问题而不使任务失败。</li>
-</ul>
-
-<h3>其他要点</h3>
-<p>扫描支持多家模型提供方，包括 OpenAI、Amazon Bedrock（使用 AWS 凭据，无需单独 OpenAI 登录）、OpenRouter、Fireworks AI 和 Cheaper Inference。部分网络安全请求与受保护发现项需要「Trusted Access for Cyber」权限。此外，本地 <code>serve</code> 命令与浏览器面板已被移除，但既有数据库与扫描产物仍可用；findings 服务支持本地存储、去重以及对接自建端点。项目当前在 GitHub Trending 上榜，约 1.15 万 star。</p>]]>
-      </description>
-      <guid isPermaLink="false">https://github.com/openai/codex-security</guid>
-      <pubDate>Wed, 11 Nov 2026 16:05:35 GMT</pubDate>
     </item>
   </channel>
 </rss>

@@ -3,7 +3,41 @@
   <channel>
     <title>GitHub 软件版本更新</title>
     <description>基于个人兴趣筛选的 github-releases 内容</description>
-    <lastBuildDate>Wed, 09 Dec 2026 00:41:30 GMT</lastBuildDate>
+    <lastBuildDate>Wed, 09 Dec 2026 12:40:20 GMT</lastBuildDate>
+    <item>
+      <title>Codex CLI 0.175.0：新增 `codex exec --cloud` 脚本化云端任务，`/diff` 覆盖整个工作区</title>
+      <link>https://github.com/openai/codex/releases/tag/rust-v0.175.0</link>
+      <description>
+        <![CDATA[<p><small style="opacity: 0.7;">[unknown] 未分级</small></p><p>OpenAI Codex CLI 发布 0.175.0，主要围绕云端任务脚本化、diff 视图扩展和终端（TUI）体验改进。</p>
+
+<h3>重要改动</h3>
+<ul>
+  <li><strong>脚本化 Cloud 任务</strong>：新增 <code>codex exec --cloud</code>，可在脚本中运行云端任务、恢复已有的 Cloud 会话（thread），并以 JSON 流式输出结果。与此同时，旧的 <code>codex cloud</code> 与 <code>codex apply</code> 命令被移除，非交互式云端运行统一走 <code>codex exec --cloud</code>。</li>
+  <li><strong><code>/diff</code> 覆盖整个工作区</strong>：现在会展示整个 worktree 的已暂存（staged）、未暂存（unstaged）和未跟踪（untracked）改动，即使当前位于子目录中也能看到全貌。</li>
+  <li><strong>对话宽度限制</strong>：可通过 <code>config.toml</code> 中的 <code>tui.max_conversation_width</code> 限制宽屏终端下对话内容与输入框的宽度，改善长行阅读体验。</li>
+  <li><strong>快捷键与键位</strong>：支持在键位绑定中使用 Unicode 字符；快捷键指南中新增修饰键分层（modifier layers）与动作标签展示，方便探索组合键。</li>
+  <li><strong>自定义模型提供商的速率限制</strong>：在 <code>/status</code> 中可查看自定义模型提供商上报的速率限制。</li>
+  <li><strong>Agent Plugins 声明钩子</strong>：插件可在 <code>plugin.json</code> 中声明 hooks，并复用现有的钩子审批流程。</li>
+  <li><strong>配置参数弃用</strong>：<code>-c</code> 与 <code>--config</code> 被标记为弃用，且仅限旧的配置键使用；其他设置应改用专用命令行参数或 <code>config.toml</code>。</li>
+</ul>
+
+<h3>其他改动</h3>
+<ul>
+  <li><strong>TUI 响应性</strong>：图像预览改为后台加载并对大型 JPEG 降采样；在 WSL 中从 Windows 剪贴板粘贴图片时界面不再卡顿，并修复了 WSL 终端下的剪贴板图片粘贴问题。此外还修复了启动 DA1 超时时退出阶段挂起鼠标报告的问题。</li>
+  <li><strong>键盘输入</strong>：修复非 ASCII 键盘布局下 <kbd>Ctrl</kbd>+<kbd>C</kbd> / <kbd>Ctrl</kbd>+<kbd>D</kbd> 失效的问题；从管道安装器启动时键盘输入异常的问题也已解决；Windows TUI 启用 bracketed paste。</li>
+  <li><strong>工作区与目录</strong>：启动本地会话时保留 <code>--add-dir</code> 指定的目录，并尊重其他客户端对工作区的改动；发送 WebSocket 轮次帧前刷新工作区 Git 状态。</li>
+  <li><strong>审批范围</strong>：<code>--approve-for-me</code> 不再延续到通过 <code>/new</code> 或 <code>/resume</code> 打开的后续会话。</li>
+  <li><strong>中断与恢复</strong>：Unix 上本地 <code>codex exec</code> 在输出管道阻塞时也能被中断；TUI 重连恢复被限定在受影响的后端，运行时覆盖也按后端隔离。</li>
+  <li><strong>主题与颜色</strong>：切换主题、重新获得焦点或从外部编辑器返回后，会刷新终端颜色，并处理延迟返回的颜色响应而不吞掉输入。</li>
+  <li><strong>其他 TUI 细节</strong>：在可选开启的列表过滤器中支持 Vim 编辑；侧边栏文件预览提示更清晰；内联显示任务打开进度；输入变化时刷新自定义状态行；切换会话时并发加载初始 Cloud 历史。</li>
+  <li><strong>命令行与模型</strong>：<code>--search</code> 与 <code>--oss</code> 支持共享后台服务器；<code>/model --speed</code> 使用模型特定的速度值；在混合 Code Mode 中描述仅可执行（exec-only）工具。</li>
+  <li><strong>文档</strong>：补充 app-server API 的助手文本流式输出、按提供商读取支出限额，以及在不允许 HTTP <code>CONNECT</code> 的网络中为 SSH 隧道选择 WebSocket 传输的说明。</li>
+  <li>其余大量改动集中在遥测指标、Guardian 审核管道、MCP 与配置加载的内部重构和测试整理，对日常使用影响较小。</li>
+</ul>]]>
+      </description>
+      <guid isPermaLink="false">https://github.com/openai/codex/releases/tag/rust-v0.175.0</guid>
+      <pubDate>Wed, 09 Dec 2026 01:53:45 GMT</pubDate>
+    </item>
     <item>
       <title>Claude Code v2.1.340：托管设置可锁定 effort 级别，桌面端与多端大量稳定性修复</title>
       <link>https://github.com/anthropics/claude-code/releases/tag/v2.1.340</link>
@@ -1928,32 +1962,6 @@
       </description>
       <guid isPermaLink="false">https://github.com/sharkdp/bat/releases/tag/v0.24.0</guid>
       <pubDate>Wed, 11 Oct 2023 18:20:46 GMT</pubDate>
-    </item>
-    <item>
-      <title>bat v0.23.0 发布：环境变量可覆盖配置文件、新增控制字符 caret 表示法与多种语法支持</title>
-      <link>https://github.com/sharkdp/bat/releases/tag/v0.23.0</link>
-      <description>
-        <![CDATA[<p><small style="opacity: 0.7;">[unknown] 未分级</small></p><p><code>bat</code>（带语法高亮的 <code>cat</code> 替代品）发布 v0.23.0。本次更新包含若干新命令行选项、一项优先级规则的破坏性变更，以及大批语法定义的新增与完善。</p>
-
-<h3>重要改动</h3>
-<ul>
-<li><strong>环境变量可覆盖配置文件</strong>：这是一项<strong>破坏性变更</strong>。环境变量的优先级现在高于配置文件设置，但命令行参数仍具有最高优先级（<a href="https://github.com/sharkdp/bat/pull/2381">#2381</a> 等）。</li>
-<li><strong>新增 <code>-S</code> / <code>--chop-long-lines</code></strong>：作为 <code>--wrap=never</code> 的别名，方便截断过长行（<a href="https://github.com/sharkdp/bat/pull/2309">#2309</a>）。</li>
-<li><strong>新增 <code>--nonprintable-notation=caret</code></strong>：可用 caret（脱字符）表示法显示不可打印字符，此前仅支持 unicode 表示法（<a href="https://github.com/sharkdp/bat/pull/2429">#2429</a>）。</li>
-<li><strong>大量新增语法支持</strong>：Ada（<a href="https://github.com/sharkdp/bat/pull/2316">#2316</a>）、<code>todo.txt</code>（<a href="https://github.com/sharkdp/bat/pull/2375">#2375</a>）、<code>requirements.txt</code>（<a href="https://github.com/sharkdp/bat/pull/2361">#2361</a>）、VimHelp（<a href="https://github.com/sharkdp/bat/pull/2366">#2366</a>）、Crontab（<a href="https://github.com/sharkdp/bat/pull/2509">#2509</a>），并将 <code>pdm.lock</code> 关联到 TOML 语法（<a href="https://github.com/sharkdp/bat/pull/2410">#2410</a>）。</li>
-<li><strong>语法细节改进</strong>：重写 <code>cmd-help</code> 的作用域（scope）命名以改善主题配色兼容性（<a href="https://github.com/sharkdp/bat/pull/2419">#2419</a>）；修正 <code>done.txt</code> 开头处 context 与 project 的高亮；改进 Manpage 语法（<a href="https://github.com/sharkdp/bat/pull/2364">、</a><a href="https://github.com/sharkdp/bat/pull/2461">#2461</a>）。</li>
-</ul>
-
-<h3>其他改动</h3>
-<ul>
-<li><strong>缺陷修复</strong>：修复指定 <code>--target</code> 目录时 <code>bat cache --clear</code> 未能清空该目录的问题（<a href="https://github.com/sharkdp/bat/pull/2393">#2393</a>）。</li>
-<li><strong>性能</strong>：显著提升 macOS 上的启动速度（<a href="https://github.com/sharkdp/bat/pull/2442">#2442</a>）。</li>
-<li><strong>Shell 补全</strong>：多项 bash 补全改进（<a href="https://github.com/sharkdp/bat/pull/2310">#2310</a>），并禁用 <code>cache</code> 子命令的补全（<a href="https://github.com/sharkdp/bat/pull/2399">#2399</a>）。</li>
-<li><strong>构建</strong>：最低支持的 Rust 版本（MSRV）提升至 1.62（<a href="https://github.com/sharkdp/bat/pull/2496">#2496</a>）。</li>
-</ul>]]>
-      </description>
-      <guid isPermaLink="false">https://github.com/sharkdp/bat/releases/tag/v0.23.0</guid>
-      <pubDate>Sat, 25 Mar 2023 09:33:05 GMT</pubDate>
     </item>
   </channel>
 </rss>

@@ -3,7 +3,37 @@
   <channel>
     <title>Phoronix</title>
     <description>基于个人兴趣筛选的 phoronix 内容</description>
-    <lastBuildDate>Wed, 09 Dec 2026 00:41:43 GMT</lastBuildDate>
+    <lastBuildDate>Wed, 09 Dec 2026 12:40:32 GMT</lastBuildDate>
+    <item>
+      <title>Linux 7.5 将改进软件 RAID5/RAID6：条带哈希表可随缓存规模扩展</title>
+      <link>https://www.phoronix.com/news/Linux-7.5-RAID5-Improvement</link>
+      <description>
+        <![CDATA[<p><small style="opacity: 0.7;">[optional] 讲的是内核软件RAID（存储子系统）性能改进，属于基础设施类技术且带性能色彩，既不在明确感兴趣项内，也未触及避开项，故判为可选</small></p><p>继面向 x86_64 系统的 MD RAID6 改进之后，Linux 7.5 还将为软件 RAID5/RAID6 带来另一项性能优化。由 Miroslav Cimerman 编写的补丁已进入 MD 代码队列，核心思路是让条带哈希表（stripe hash table）随条带缓存（stripe cache）规模一同增长，从而缓解查找瓶颈。</p>
+
+<p>作者指出的现状是：条带哈希表大小固定为一页，即 512 个桶、每页 4 KiB。当 <code>stripe_cache_size</code> 取当前最大值 32768 时，平均每个桶要容纳 64 个条带。每次条带查找都在关闭中断、持有哈希锁的情况下遍历一条链；在随机 I/O 场景中，多数查找会落空并走完整条链，这既消耗 CPU，也加剧哈希锁竞争。</p>
+
+<p>新方案在写入 <code>stripe_cache_size</code> 时扩表，目标约为每个桶 2 个条带（STRIPES_PER_HASH_BUCKET），并按 2 的幂向上取整。新表在任何哈希锁获取之前完成分配，随后在持有全部哈希锁的状态下迁移条带；表大小保持为 2 的幂且为 NR_STRIPE_HASH_LOCKS 的倍数，因此每个条带仍对应原有的哈希锁。若分配失败则保留旧表。迁移约 2.4 万个条带（只有被使用过的条带会入表）在测试的 Xeon 机器上约耗时 2 ms。表初始仍为一页，每条约带最多额外占用 8 字节——在 <code>stripe_cache_size=32768</code> 时为 128 KiB，而 RAID-6 4+2 下条带页本身就要占 768 MiB。值得注意的是，降低 <code>stripe_cache_size</code> 时表不会缩小。</p>
+
+<p>测试平台为双路 Xeon E5-2699 v3（仅使用一个 NUMA 节点）、RAM 磁盘、512K 块大小、<code>stripe_cache_size=32768</code>、<code>group_thread_cnt=8</code>、io_uring，补丁前后对比如下：</p>
+<ul>
+<li>RAID-6 4+2，4k 随机写，16 作业 QD64：320k → 355k IOPS（+11%）</li>
+<li>RAID-6 6+2，4k 随机写，16 作业 QD64：345k → 381k IOPS（+10%）</li>
+<li>RAID-5 5+1，4k 随机写，16 作业 QD64：437k → 514k IOPS（+18%）</li>
+<li>RAID-6 4+2，1M 顺序写，4 作业 QD16：4410 → 4971 MiB/s（+13%）</li>
+<li>RAID-6 4+2，降级状态 4k 随机读：543k → 705k IOPS（+30%）</li>
+</ul>
+
+<p><img src="//www.phoronix.net/image.php?id=2026&image=raid5_linux_75" alt="RAID5 Linux 7.5 benchmark" /></p>
+
+<p>在 HPE DL345 Gen11（AMD EPYC 9455、6 块 PCIe 5.0 NVMe 的 KIOXIA CM7-V 3.2 TB）上，采用相同 MD 设置与块大小：RAID-6 4+2 的 4k 随机写从 501k 提升到 536k IOPS（+7%），2M 顺序写从 10342 提升到 13523 MiB/s（+31%）。</p>
+
+<p>CPU 开销方面，Xeon 上每次 I/O 的 CPU 时间下降 21%–34%，EPYC 上随机负载下降 12%、顺序负载下降 49%。4k 随机写测试中，<code>find_get_stripe()</code> 占用的周期比例在 Xeon 上从 9.2% 降至 0.6%，在 EPYC 上从 3.4% 降至 0.2%。若使用 MD 默认的 <code>stripe_cache_size</code>，则没有变化。</p>
+
+<p>这项改动仅涉及几十行代码，收益却相当可观，已作为 MD 变更的一部分排队，等待提交至即将到来的 Linux 7.5 合并窗口。</p>]]>
+      </description>
+      <guid isPermaLink="false">https://www.phoronix.com/news/Linux-7.5-RAID5-Improvement</guid>
+      <pubDate>Wed, 09 Dec 2026 11:28:17 GMT</pubDate>
+    </item>
     <item>
       <title>⭐ Linus Torvalds 引入新的 Linux 内核辅助函数，规避控制推测（Spectre V1）问题</title>
       <link>https://www.phoronix.com/news/Linux-ternary-nospec</link>
@@ -909,27 +939,6 @@
       </description>
       <guid isPermaLink="false">https://www.phoronix.com/news/RenkuOS-AI-Haiku-Vulkan</guid>
       <pubDate>Sun, 29 Nov 2026 11:31:19 GMT</pubDate>
-    </item>
-    <item>
-      <title>⭐⭐ digiKam 9.2 发布：新增自然语言搜索</title>
-      <link>https://www.phoronix.com/news/digiKam-9.2-Released</link>
-      <description>
-        <![CDATA[<p><small style="opacity: 0.7;">[critical] digiKam 作为 KDE 生态软件的 9.2 版本发布，带来自然语言搜索等新功能，同时命中来源配置的 KDE、新软件项目高兴趣与全局的软件新功能、AI 软件技术进展兴趣，属必看内容</small></p><p>基于 KDE/Qt 的照片管理与编辑软件 digiKam 发布了 9.2 版功能更新。本次最受关注的新特性是<b>自然语言搜索</b>，它作为现有高级搜索功能的替代方案，让用户可以用「去年夏天在海滩拍的照片」这类日常语句直接查找图片，无需手动组合搜索条件。该功能源自 Google Summer of Code 项目，依赖通过 Llama.cpp 后端运行的小型语言模型。</p>
-<img src="//www.phoronix.net/image.php?id=2026&image=digikam_92" alt="digiKam 9.2 natural language search UI" />
-<p>除此之外，9.2 版还带来：</p>
-<ul>
-<li>新增 Immich 网络服务插件；</li>
-<li>预览与媒体相关改进；</li>
-<li>工作流改进；</li>
-<li>扩展对更多索尼（Sony）与佳能（Canon）相机型号的 RAW 格式支持；</li>
-<li>人脸识别功能改进；</li>
-<li>AI 工具改进；</li>
-<li>若干性能优化。</li>
-</ul>
-<p>下载与更多详情可访问 <a href="https://www.digikam.org">digikam.org</a>。原文发布时暂无评论。</p>]]>
-      </description>
-      <guid isPermaLink="false">https://www.phoronix.com/news/digiKam-9.2-Released</guid>
-      <pubDate>Sun, 29 Nov 2026 11:08:58 GMT</pubDate>
     </item>
   </channel>
 </rss>
