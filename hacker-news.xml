@@ -3,7 +3,213 @@
   <channel>
     <title>Hacker News: Best</title>
     <description>基于个人兴趣筛选的 hacker-news 内容</description>
-    <lastBuildDate>Thu, 10 Dec 2026 04:05:03 GMT</lastBuildDate>
+    <lastBuildDate>Thu, 10 Dec 2026 19:32:53 GMT</lastBuildDate>
+    <item>
+      <title>⭐⭐ Qwen-SVG：用纯 SVG 代码统一生成视觉、语言与音频</title>
+      <link>https://news.ycombinator.com/item?id=50837516</link>
+      <description>
+        <![CDATA[<p><small style="opacity: 0.7;">[critical] Qwen 官方新模型（纯 SVG 统一生成视觉/语言/音频）的开源发布，属于新AI模型发布公告与开源项目双重高兴趣主题</small></p><p>阿里 Qwen 团队发布 <a href="https://github.com/QwenLM/Qwen-SVG">Qwen-SVG</a>，尝试用同一种「代码」表示来统一视觉、语言与音频的生成。团队认为，多模态智能的核心难题是跨模态的语义对齐：语言通过符号表达明确含义，视觉把时空变化记录为像素，音频把声学动态记录为波形，而视觉与音频通常被映射到难以解释的隐空间。Qwen-SVG 的出发点是改用一种显式、统一、可解释的表示——完全用代码书写三种模态。</p>
+
+<p><img src="https://camo.githubusercontent.com/3b7620fba62a89b7faa7cffd5b04ddc8501555bc221f84c296f38ab7ee216864/68747470733a2f2f6f66617379732d7667656e2d7368616e676861692e6f73732d636e2d7368616e676861692e616c6979756e63732e636f6d2f7177656e2d7376672f6d61737465722f326232316563322d3230323631323039543138333431355a2f6769746875622d70726576696577732f5177656e2d5356472d42616e6e65722d4c6f6f705f454e2e776562703f4f53534163636573734b657949643d4c54414935743854696b694a586d6233336e63536e484a7a26457870697265733d31383238333737323535265369676e61747572653d4f5525324673717a444e504a59685336326c727450356133253242544a6f73253344" alt="Qwen-SVG generates visuals, language, and audio through a shared code representation" /></p>
+
+<h3>四个子模块</h3>
+<p><strong>CodeImage（用图形代码绘制画面）</strong>：以 <code>&lt;path&gt;</code> 和基础图形拼接对象，用 <code>&lt;linearGradient&gt;</code> 等渐变表现光影与材质，用 <code>&lt;g&gt;</code> 按物体或部件分组，因此渲染结果中的单个部件仍可检索和编辑。示例是一张丁香与茶杯的照片：路径勾轮廓、渐变表现花瓣与茶色的变化、透明度表现玻璃质感。</p>
+
+<p><img src="https://camo.githubusercontent.com/e87a5aed507b49d06e9d781e7d79a905cddf97524c5b23b1ad24b7185c37d476/68747470733a2f2f6f66617379732d7667656e2d7368616e676861692e6f73732d636e2d7368616e676861692e616c6979756e63732e636f6d2f7177656e2d7376672f6769746875622f70726576696577732f666132323265642d3230323631323039543130333033395a2f506978656c496d6167652d436f6465496d6167652e776562703f4f53534163636573734b657949643d4c54414935743854696b694a586d6233336e63536e484a7a26457870697265733d31383238333437323132265369676e61747572653d51464d534338535256534636656e446d5550505a394a7272763751253344" alt="A reference photo of lilacs and a teacup appears alongside the vector image drawn layer by layer" /></p>
+
+<p><strong>CodeVideo（带时间轴的变换动画）</strong>：用 <code>&lt;animateTransform&gt;</code> 或 CSS <code>@keyframes</code> 对静态场景中的物体做位移、旋转、缩放，参数与关键帧同时决定「怎么动」和「何时动」。示例中蝴蝶的振翅、身体姿态和花间漂移由不同的关键帧规则分开控制。</p>
+
+<p><strong>CodeLanguage（用代码写字）</strong>：既编码文字内容，也编码字形。排版形式用 <code>&lt;text&gt;</code> 保留字符本身，通过字体、坐标和间距控制布局，可编辑；矢量形式用 <code>&lt;path&gt;</code> 记录字形轮廓与笔顺路径——示例《春晓》中每个字一个 <code>&lt;g&gt;</code> 组，墨迹路径定义轮廓，中线路径按书写顺序勾出笔画，最终得到一幅竖排书法。</p>
+
+<p><img src="https://camo.githubusercontent.com/549dd9d8f3f9ff1903f54ae2d3596c57a33e55782b0db960638548cf85c15b37/68747470733a2f2f6f66617379732d7667656e2d7368616e676861692e6f73732d636e2d7368616e676861692e616c6979756e63732e636f6d2f7177656e2d7376672f6769746875622f70726576696577732f666132323265642d3230323631323039543130333033395a2f686f70652d616e642d737072696e672d6461776e2e776562703f4f53534163636573734b657949643d4c54414935743854696b694a586d6233336e63536e484a7a26457870697265733d31383238333437323132265369676e61747572653d4a723166447744253246414a6a6345375a77494850696469776d715145253344" alt="Text elements form the lines of English verse, and glyph paths form the Chinese calligraphy" /></p>
+
+<p><strong>CodeAudio（用代码合成声音）</strong>：把语音、音效和音乐表示成频率成分、能量值与增益。<code>&lt;cosine&gt;</code> 元素为每个窗口保存量化后的余弦系数，<code>&lt;band&gt;</code> 描述低电平噪声的背景能量包络；浏览器里的 JavaScript 解码器据此为每个窗口合成波形，并在相邻窗口重叠处叠加。</p>
+
+<p><img src="https://camo.githubusercontent.com/aec595978e4e0e46ea05b3e16867cb136cd91c3eaaed17d9dae17ad4d83d2120/68747470733a2f2f6f66617379732d7667656e2d7368616e676861692e6f73732d636e2d7368616e676861692e616c6979756e63732e636f6d2f7177656e2d7376672f6769746875622f70726576696577732f666132323265642d3230323631323039543130333033395a2f636f6465617564696f2d7265636f6e737472756374696f6e2e776562703f4f53534163636573734b657949643d4c54414935743854696b694a586d6233336e63536e484a7a26457870697265733d31383238333437323132265369676e61747572653d6578704636504f3242466f694e70637273665834417969253246526d51253344" alt="The JavaScript decoder reads the audio code and synthesizes frequency components to reconstruct the speech waveform" /></p>
+
+<p>编码细节：波形被切成互相重叠的短窗，用基于改进离散余弦变换（MDCT）的 C-DCT 变换编码余弦系数；普通话示例采用 16 kHz 采样率、64 ms 窗长、32 ms 帧移。例如某一行 <code>&lt;cosine at="9.536s" gainOffsetDb="-20" bins="50:-9"/&gt;</code> 表示 9.536 秒处的窗口相对其所属块有 −20 dB 增益偏移，第 50 号频点的量化系数为 −9。团队也强调其与曲线绘制的同构性：CodeImage 用控制点加权组合画出曲线，CodeAudio 用加窗余弦成分的加权组合重构声音——前者调控制点改变空间中的形状，后者调系数改变时间上的振荡。示例中 107 行代码重构了 73,168 个音频采样点。</p>
+
+<h3>一份文件承载全部模态</h3>
+<p><img src="https://camo.githubusercontent.com/bbdddcf78fd15a2690d8d75c27b20e01494d961e78654665579d0a8f50f95002/68747470733a2f2f6f66617379732d7667656e2d7368616e676861692e6f73732d636e2d7368616e676861692e616c6979756e63732e636f6d2f7177656e2d7376672f6769746875622f70726576696577732f666132323265642d3230323631323039543130333033395a2f7465612d7363656e652e776562703f4F53534163636573734B657949643d4c54414935743854696b694a586d6233336e63536e484a7a26457870697265733d31383238333437323132265369676e61747572653d25324649662532424b4a61676d4c536865396d4835495845446d773462494d253344" alt="The generated code appears on the left; on the right, three panels show movements, Chinese subtitles, and the reconstructed speech waveform" /></p>
+<p>演示场景「哆啦A梦喝茶」把 CodeImage（外观）、CodeVideo（动作）、CodeLanguage（字幕）、CodeAudio（声音）放进同一个 SVG 文件：浏览器负责渲染画面，JavaScript 负责解码音频。团队同时提供了渲染视频（MP4）与源文件（SVG）下载。</p>
+
+<h3>定位与局限</h3>
+<p>官方把这项工作总结为从「隐式连续信号」到「结构化代码」的范式探索：模型不只是生成像素和波形，而是在生成可被理解、修改和执行的世界描述。目标是推动多模态生成从「感知逼真」走向「语义统一」，从「黑箱采样」走向「可控创作」，并与推理、工具使用、环境交互进一步衔接。团队同时承认，受 SVG 表达能力限制，Qwen-SVG 尚无法刻画真实世界的全部复杂度，这只是一次初步探索；但代码本身远超 SVG 范畴，可作为连接感知、推理与行动的通用媒介。</p>
+
+<h3>社区反馈</h3>
+<p>Hacker News 上的讨论（约 485 分、73 条评论）总体积极，但提出了几点关切：</p>
+<ul>
+<li><strong>能否真正上手</strong>：多人称赞演示效果，但表示想亲自试用，并追问发布时间与权重情况。有评论指出目前并无权重下载，因此算不上「开放权重」；另有评论澄清，其与商业产品 Quiver AI 的关键差别在于来自 Qwen 且同时支持文本与音频输出。</li>
+<li><strong>缺少评测</strong>：有人翻看论文后发现没有任何评测表格，尤其没有与 Quiver 的对比。</li>
+<li><strong>浏览器 SVG 实现差距</strong>：有评论认为 Firefox/WebKit 的 SVG 性能落后于 Chrome，复杂滤镜（如滤镜套用图案后缩小放大）会严重掉帧，Safari 甚至渲染失败，而这些 bug 报告年代久远；如果未来 SVG 图像普遍变重，Mozilla 与 Apple 应投入更多资源。</li>
+<li><strong>延伸想象</strong>：有人畅想用它做 CAD 图像描摹、做「从代码生成动画电影」，也有人调侃「想要一个 Macromedia Flash 8 的 MCP 服务器」。另有评论指出，Claude 等模型已能用 Three.js 或 Blender 生成相当复杂的 3D 场景，空间理解能力足够支撑这类创作。</li>
+<li><strong>关于「鹈鹕」的争论</strong>：有人开玩笑说这是「鹈鹕内卷（pelicanmaxxing）」的意外收获；随即有人反驳：用模型生成 SVG 的研究早在十年前就有专门模型，LLM 生成 SVG 也早于 2023 年初，远早于那只骑自行车的鹈鹕。</li>
+</ul>
+
+<h3>你知道吗？</h3>
+<ul>
+<li>HN 上反复提到的「骑自行车的鹈鹕（pelican on a bicycle）」是 Simon Willison 提出的非正式测试题，用来考察模型能否一次性写出可用的 SVG。Qwen-SVG 的路线某种意义上把这个玩笑变成了正题：既然模型要写代码画图，不如干脆让 SVG 类代码成为多模态输出的统一底座。</li>
+<li>CodeAudio 的编解码思路并不神秘：加窗、余弦变换、量化、重叠相加（overlap-add），这套流程与 MP3/AAC 等音频压缩标准同源，只是它把系数直接写进了可读的 SVG 文本里。</li>
+</ul>]]>
+      </description>
+      <guid isPermaLink="false">https://news.ycombinator.com/item?id=50837516</guid>
+      <pubDate>Thu, 10 Dec 2026 12:50:21 GMT</pubDate>
+    </item>
+    <item>
+      <title>GitHub Sponsors 把 1000 美元的捐款当作手续费吞掉，只打款 60 美元</title>
+      <link>https://news.ycombinator.com/item?id=50837118</link>
+      <description>
+        <![CDATA[<p><small style="opacity: 0.7;">[optional] 主要讲 GitHub 平台手续费与捐赠打款的商业/政策纠纷，偏向行业公司动态，但涉及开源项目资助生态，兴趣不明确</small></p><p>开源地图项目 <a href="https://hyperknot.com/blog/github-sponsors-fee-bug/">OpenFreeMap</a> 的作者发现，GitHub Sponsors 从未把「一次性赞助」的款项打给自己：平台把捐款金额和手续费两个字段弄反了，导致大额捐款被记为 GitHub 的手续费，而按 6% 计算的手续费被当成捐款打给了作者。</p>
+<img src="/_astro/531adc28561694ed.DGH7CH3b_1l0DH.webp" alt="OpenFreeMap 最近 30 天独立访客：2.1928 亿" width="703" height="175" />
+<p>背景：OpenFreeMap 上线两年多，月独立访客已达 2.19 亿，每月分发 2 PB 数据。项目唯一的捐赠渠道就是 GitHub Sponsors，月捐收入约 1100 欧元，加上 Cloudflare 免费带宽与 Hetzner 的克制涨价，平台已能自负盈亏。</p>
+<p>作者收到「你有一位新赞助者，一次性捐赠 1000 美元」的邮件（<img src="/_astro/1ee9f25d2902fb17.DOAlVuhm_2wViT7.webp" alt="GitHub 邮件：@acme 一次性赞助 1000 美元" width="552" height="194" />），却在导出交易记录后发现只到账 60 美元——正好是组织账户 6% 的手续费率。核对赞助者提供的收据后确认：对方被扣了 1060 美元，其中 60 美元记为「赞助金额」付给作者，1000 美元则被记成「手续费」（<img src="/_astro/342b88a1c4bc465e.69BDLnpO_1xw23M.webp" alt="赞助收据：赞助金额 60 美元，手续费 1000 美元，合计 1060 美元" width="506" height="182" />）。</p>
+<p>个人账户捐赠更糟：个人赞助费率为 0%，于是作者收到的「0%」就是 0 美元；有个人赞助者被扣 200 美元，收据上却是「赞助金额 0.00 美元，手续费 200.00 美元」（<img src="/_astro/54f1c3f4bb7f7981.00xB15JU_7YwA0.webp" alt="个人赞助收据：赞助金额 0.00 美元，手续费 200.00 美元" width="507" height="163" />）。个人捐赠部分的导出记录里干脆完全缺失，项目本应因此获得 4200 多美元。</p>
+<p>保守估计，GitHub 以「手续费」名义留下了约 5400 美元的一次性赞助款；该问题自 2024 年 9 月第一笔一次性赞助起就存在，至少持续了两年。作者质疑：GitHub Sponsors 首页宣称已向维护者返还超过 4000 万美元（<img src="/_astro/718ff86e3bd1b352.weL_r64Q_Z1mnEXY.webp" alt="GitHub Sponsors：已向维护者返还超过 4000 万美元" width="343" height="120" />），其中有多少被这样处理掉了？他向社区提出三项请求：认识 GitHub 员工的人帮忙推动工单处理；其他接受捐赠的开源作者对照「赞助动态」与「交易导出 CSV」核查；在修复前请改用可随时取消的按月赞助，不要使用一次性赞助。</p>
+<p>社区讨论中，多数人对这种低级错误难以置信，认为企业内部财务系统理应发现异常。但多位评论者指出，正因为钱是「配平」的（流入 1060 美元，流出 1000 美元手续费 + 60 美元打款），单靠会计对账无法察觉，只能靠人去看那 6% 是否恰好与打款数额相同。有人推测这是变量顺序写反，只在特定账户、地区或支付方式路径上触发；也有用户实测自己 4 月的一次性赞助收款正常，说明问题并非全站通用。还有人调侃「单元测试全部通过」「断言写错了就改断言」，并呼吁 GitHub 给出事后复盘（postmortem），并认为小额诉讼足以解决这类纠纷。</p>]]>
+      </description>
+      <guid isPermaLink="false">https://news.ycombinator.com/item?id=50837118</guid>
+      <pubDate>Thu, 10 Dec 2026 12:11:35 GMT</pubDate>
+    </item>
+    <item>
+      <title>⭐ Meta 开源通用脑模型：一个编码器统管五种脑成像设备，预训练 113k 小时</title>
+      <link>https://news.ycombinator.com/item?id=50832741</link>
+      <description>
+        <![CDATA[<p><small style="opacity: 0.7;">[recommended] Meta 开源通用脑基础模型，属开源项目与科学前沿/新AI模型进展，符合感兴趣主题</small></p><p>Meta 基础人工智能研究团队（facebookresearch）在 GitHub 上开源了 <a href="https://github.com/facebookresearch/universal-brain">Universal Brain Model</a>，一个覆盖五类人脑记录设备的基础模型：脑电（EEG）、脑磁（MEG）、颅内脑电（iEEG，含 sEEG/ECoG/DBS）、功能磁共振（fMRI）与功能性近红外光谱（fNIRS）。每种设备各自经过一个输入层，之后共享同一个编码器。</p>
+
+<img src="https://raw.githubusercontent.com/facebookresearch/universal-brain/main/assets/hero_paper.webp" alt="Universal Brain Model: one model for EEG, MEG, iEEG, fMRI and fNIRS, ranked first on each device's NeuralBench" width="100%" />
+
+<p>模型在 113k 小时的脑记录上预训练，训练目标是双重的：重建被掩码（masked）的脑信号，以及从脑信号预测所对应的刺激（文本、语音、图像、视频）。刺激特征由三个现成模型提供——Llama-3.2-3B、w2v-BERT 2.0、DINOv2-large，共 5,120 维。</p>
+
+<p><strong>成绩</strong>：在 <a href="https://github.com/facebookresearch/neuralbench">NeuralBench</a> 的 74 项任务、60 个对比模型上，该模型在每一种设备上都排名第一，并且性能随模型规模与算力呈现可扩展趋势。</p>
+
+<p><strong>已发布的权重</strong>（v0.1，托管于 Hugging Face）：</p>
+<table>
+<tr><th>模型</th><th>编码器</th><th>参数量</th><th>含输入投影的参数量</th></tr>
+<tr><td>xtiny</td><td>6 层，宽度 128</td><td>1.6M</td><td>46M</td></tr>
+<tr><td>tiny</td><td>12 层，宽度 192</td><td>5.3M</td><td>50M</td></tr>
+<tr><td>small</td><td>12 层，宽度 384</td><td>21M</td><td>66M</td></tr>
+<tr><td>base</td><td>12 层，宽度 768</td><td>85M</td><td>130M</td></tr>
+<tr><td>large</td><td>24 层，宽度 1024</td><td>308M</td><td>354M（即将发布）</td></tr>
+</table>
+<p>作者说明，v0.1 检查点只用了预训练数据集的一个子集训练，更新版本与 large 模型会随后发布。</p>
+
+<p><strong>上手方式</strong>：<code>pip install universal-brain</code>（需 Python 3.12 以上），权重首次使用时从 Hugging Face Hub 自动下载，无需登录。仓库附带五个可在 CPU 上几分钟跑完的 Colab 教程，分别演示：用 1 秒 MEG/EEG 判断四种刺激（音调、棋盘格，左/右）；用 ECoG 每秒预测左手握力；用 30 秒 fNIRS 判断受试者是青年还是老年；用 4 秒 fMRI 判断图片中是否为动物；以及 MNI 空间下的 fMRI 容积数据分类。</p>
+
+<p>API 相当直接：加载某设备对应的 processor 与 encoder，把一段 8 秒窗口切成 token，得到（窗口数 × 通道 patch 数 × 768）的嵌入，再取均值即可接线性探针。各设备的预处理差异被明确列出——例如 EEG/MEG 统一重采样到 200 Hz、8 秒窗口、每个 token 对应 0.5 秒；iEEG 为 500 Hz；fMRI 为 1 Hz、16 秒窗口、每个 token 对应一个 Glasser 分区的 2 秒；fNIRS 为 5 Hz、16 秒窗口。通道的空间位置（MNI305 坐标）是核心输入之一，fMRI 则以 91k fs_LR CIFTI grayordinates 的标准顺序表示。评测侧可安装 <code>neuralbench</code> 并指定任务与检查点。</p>
+
+<p>预训练配置位于 <code>universal_brain/configs/</code>，<code>launch.py</code> 可在 Slurm 上运行，目录、Slurm 分区与 W&amp;B 日志均通过环境变量配置。许可方面：代码为 MIT，权重为 CC BY-NC 4.0，仅限非商业使用。论文与演示见 <a href="https://aidemos.atmeta.com/universal-brain/">aidemos.atmeta.com/universal-brain</a>。</p>
+
+<p><strong>社区反应</strong>（Hacker News，321 分、202 条评论）：讨论很快从技术转向用途与伦理。有人问「这东西能干什么」，回答是「用念头控制东西」「读心」；不少人表示既兴奋又不安，质疑 Meta 掌握这类能力的动机，并举出消费级硬件问题——有人指出 Muse S Athena、Neurosity Crown 已能提供相当不错的 EEG 与 fNIRS 信号质量，也有人设想用蒸馏出的替代模型配合消费级设备。多条评论引用了 qntm 的科幻短篇《Lena》（其中描写了对大脑的「mmacevedo」式扫描与上传），以及《黑镜》和 Daniel Suarez 的《Daemon》。也有理性的声音提醒：这本质上是一个脑记录的特征提取器，同类工具已有不少，只是规模大了一个数量级，它既不是脑模拟器，也不等于读心装置。</p>
+
+<h2>你知道吗？</h2>
+<ul>
+<li><strong>NeuralBench</strong> 是本项目配套发布的评测基准，把脑数据任务按设备与领域分组；评分方式是「相对于该任务最佳模型的成绩」做归一化再取均值，因此跨任务比较不会因各任务指标量纲不同而失真。</li>
+<li>模型的分层设计意味着「一个编码器」并不等于「一套输入」：不同设备的采样率、通道语义（电极、传感器、灰质坐标、光源-探测器对）差异极大，靠各自的输入投影层把异构数据映射到统一的 token 空间，才使共享编码器成为可能。</li>
+<li>训练数据中被明确剔除了 NeuralBench 的测试数据，以避免评测泄漏。</li>
+</ul>]]>
+      </description>
+      <guid isPermaLink="false">https://news.ycombinator.com/item?id=50832741</guid>
+      <pubDate>Thu, 10 Dec 2026 02:39:35 GMT</pubDate>
+    </item>
+    <item>
+      <title>⭐ Olo：一个向 BeOS 致敬的 Linux 桌面——自研 Wayland 窗口服务器 + 24 个 Rust 原生应用</title>
+      <link>https://news.ycombinator.com/item?id=50829167</link>
+      <description>
+        <![CDATA[<p><small style="opacity: 0.7;">[recommended] 基于 Rust 与 Wayland 自研的开源 Linux 桌面及原生应用套件，属开源项目与软件新功能，感兴趣但非直接编程工具</small></p><p>作者发布了一个名为 <a href="https://olo-desktop.com/">Olo</a> 的 Linux 桌面环境，设计上致敬 BeOS。它由自研的 Wayland 窗口服务器和 24 个用 Rust 编写的原生应用构成，这些应用共享同一套工具包（kit），因此控件、快捷键和主题完全一致。</p>
+
+<img src="assets/img/desktop-1920.webp" alt="Olo 桌面总览：编码代理及其子任务泳道、Tracker 文件窗口、日历月视图，右上角是 Deskbar" width="1920" height="1080" />
+
+<h3>交互模型：沿用 BeOS 的窗口哲学</h3>
+<p>每个窗口标题都放在左上角的标签（tab）里，激活时变黄；按下 <code>⌃⌘/</code>（Fan Out）可以把所有标签并排铺开，避免被遮挡。像 BeOS 一样，每个窗口自带菜单栏而不是统一挂到屏幕顶部。桌面由 Tracker 管理，显示磁盘、Home 目录和桌面文件；Deskbar 则容纳 Olo 菜单、带日程的时钟、托盘和实时监控表。每个工作区支持七种平铺布局（Main、Stack、Halves、Columns、Rows、Grid、Spiral、Scrolling 等）或自由浮动窗口，应用可自适应到屏幕的 1/2、1/3、1/4。命令面板（<code>⌘Space</code>）可搜索应用、当前窗口的菜单命令、单项设置、已开窗口、代理泳道、密码、日历事件与算式，并用一个在本地按用户习惯训练的小模型排序。</p>
+
+<h3>面向 AI 代理的"双读者"设计</h3>
+<p>项目最核心的卖点：<strong>凡是能被你看到的东西，代理也能读到</strong>。每个 Olo 窗口都暴露一棵带名称的控件树及其屏幕坐标，代理通过 CLI 按名字检查并操作，不需要动用户的鼠标或靠像素猜位置——例如 <code>olo-screen tree</code> 能列出计算器的每个按键，<code>olo-screen click agent --name "="</code> 按名点击，且每次操作都返回更新后的界面状态，避免在过期 UI 上行动。控件树覆盖 Olo 自身的控件、网页文本与表单，以及 GTK 和 Qt 窗口。</p>
+<p>每个代理可拥有独立的 Agent Screen：一块 120Hz 桌面、独立的会话总线（session bus）和 Chrome 配置，可实时观看、回放历史、导出 MP4，或用 <code>⌘K</code> 接管输入。远端代理运行软件渲染的屏幕，无需 GPU 或 root 权限，空闲时几乎不耗 CPU。</p>
+<p>配套的 Agent Armada 在本地或远程 Linux 主机上运行持久的 Claude Code、Codex、Antigravity 和 Pi 代理树，走 CNSA 2.0 标准的 QUIC 连接；每次恢复对话都会先校验活动会话 ID，共享项目 Vault（可导入 1Password 的 <code>op://</code> 密钥），并通过 Token Pool 把 Claude 与 ChatGPT 订阅配额按最早过期优先分配。终端 Shell 运行在独立守护进程（olo-termd）中，重载与升级不会杀掉会话。</p>
+
+<img src="assets/img/agent-armada-1to1-1x.webp" alt="Olo Agent Armada：左侧是代理树与状态标记，右侧是"舰队"式状态看板，需要你关注的代理被琥珀色圈出" width="688" height="431" />
+
+<h3>为性能做的实测工作</h3>
+<p>Olo 强调"静止时不做无用功"：避免后台轮询，界面无变化就不绘帧。文章列出了带提交号的具体数字：日历视图空闲帧从每 10 秒 4–10 帧降到 0 帧、CPU 0.0%、唤醒 0 次/秒；Agent Screen 空闲 CPU 从 1.9% 降到 0.1%，唤醒从 90/s 降到 8/s；完全相同的图表跳过重绘，CPU 从 8.60% 降到 0.90%；5K 全屏窗口失焦 30 秒后显存从 244 MiB 缩到 44 MiB，切回时 1.4–3.1 ms 恢复；监控 36,873 个文件夹的命令面板空闲 CPU 从 3.9% 降到接近 0。作者强调这些数据是对照硬件预算（120Hz 下每帧 8.3 ms）衡量的，而不是与其他工具包横向比较。</p>
+
+<h3>应用与外观</h3>
+<p>24 个原生应用全部在 Rust 进程内实现，包括终端、Tracker、StyledEdit、Viewer（图像/PDF/PPTX/音视频）、DeskCalc、日历、待办、密码（XChaCha20-Poly1305 本地加密）、原生蓝牙手机协议（MAP/PBAP/ANCS/HFP）、纯 Rust 的 Telegram MTProto 客户端、天气、截图录屏、活动监视器、Olo Doctor、系统更新（直连 DNF5 daemon）、日志查看器、分区工具、磁盘用量、DiskBackup（FastCDC + zstd）、测速和 Rust 编译缓存 Kache；另有 29 个偏好设置面板和通知中心。外观提供五种经典风格（Classic/BeOS、Platinum/Mac OS 9、BeOS R5、AmigaOS Workbench 3、Aqua）与 23 种配色，在 1×–2× 缩放间都做到像素精确。安装方式是在 Fedora 44/45 Workstation 上运行安装器，与 GNOME 并存，登录时二选一。</p>
+
+<img src="assets/img/look-classic-1to1-1x.webp" alt="Olo 的 Classic 外观：Tracker 窗口、标签页、菜单栏与文件列表" width="688" height="303" />
+
+<h3>社区讨论</h3>
+<p>HN 上的讨论（562 分、282 条评论）大体分为两条线。赞叹的一方认为界面漂亮、真正不同于熟悉的桌面隐喻，有人特别看好 Agent Screen 与密码应用之间"一次传一个密码"的集成，希望它成为新桌面环境的标准功能；页面上截图自动切换深色模式的处理也被称赞。多条评论借机怀念 90 年代统一而克制的 UI，并讨论窗口内菜单栏与 macOS 全局菜单栏的取舍。</p>
+<p>对 BeOS 血脉的追问也很多：有人推荐仍在活跃开发的 <a href="https://www.haiku-os.org/" rel="nofollow">Haiku</a>，指出它缺少桌面合成（最近才发布合成应用服务器 RC1 征求测试）、无线支持实验性；也有人提到早些年的 BeOS 风格 Linux 发行版 <a href="https://archiveos.org/blueeyedos/" rel="nofollow">BlueEyedOS</a>、<a href="https://v-os.dev/" rel="nofollow">V/OS</a>、Cosmoe，以及正在做 NeXTSTEP 风格桌面的 <a href="https://github.com/felixding/nextspace" rel="nofollow">NextSpace 分支</a>。批评则集中在文案：多条评论认为页面上的宣传语是明显的 AI 生成"slop"（"The same picture is never a frame"之类无法理解的句子），与精心制作的站点和截图形成强烈反差，也有人因此对这样一个"vibe coding"产物能否长期维护持观望态度。</p>
+
+<h3>你知道吗？</h3>
+<ul>
+<li>BeOS 的窗口标签是桌面界面的经典设计：一个窗口内可以堆叠多个文档标签，Tracker 的文件夹则"空间化"打开，每个文件夹记住自己的视图——Olo 明确复刻了这两点，连 StyledEdit 把样式存进文件属性（正文保持纯文本）的做法也沿袭自 BeOS。</li>
+<li>Be 公司 2001 年被 Palm 收购后停止 BeOS 开发，社区随后以 Haiku 之名重写兼容系统；因此"BeOS 式的 Linux 桌面"并不是新想法，Olo 的差异在于它站在 Wayland 与 Rust 生态上，并把代理可读性当成一等设计目标。</li>
+<li>文中那个反复出现的 8.3 毫秒不是随便选的数字：它是 120Hz 刷新率下每帧的时间预算（1000 ÷ 120），Olo 用它当作一切性能指标的参照系。</li>
+</ul>]]>
+      </description>
+      <guid isPermaLink="false">https://news.ycombinator.com/item?id=50829167</guid>
+      <pubDate>Wed, 09 Dec 2026 21:29:44 GMT</pubDate>
+    </item>
+    <item>
+      <title>OpenAI 公布 ChatGPT 单次查询的耗水、耗电与碳排放估算</title>
+      <link>https://news.ycombinator.com/item?id=50828791</link>
+      <description>
+        <![CDATA[<p><small style="opacity: 0.7;">[optional] 内容为 ChatGPT 单次查询的能耗与水耗数据披露，偏向公司声明与基础设施能耗话题，技术进展成分有限</small></p><p>OpenAI 发布了一份研究，基于 2026 年 7 月真实的请求记录与承载这些请求的数据中心数据，估算回答一次 ChatGPT 或 Codex 查询到底消耗多少电、多少水、产生多少碳排放。OpenAI 称这是业界首个同时报告"数据中心直接耗水"与"发电所需耗水"的研究。</p>
+<p>此前流传的数字差异极大：一说生成一封 100 词的邮件相当于一瓶水，一说一段 5 秒的 AI 视频耗电超过微波炉运行一小时，也有公司说一次典型提示只消耗五滴水。OpenAI 解释说，差异源于各家测量的对象不同——有的只算直接消耗（运行与冷却数据中心），有的还算间接消耗（发电厂为发电消耗的水），而且假设、地点、能源结构各不相同。</p>
+<h3>核心数字</h3>
+<p>作者强调，一次查询指一次请求及回答它所需的全部计算（多步推理、联网搜索、图片、音频）加上冷却与冗余设备。由于中位数、平均值、90 分位是同一组数据的不同切面，不能相加。</p>
+<ul>
+<li><strong>电力</strong>：中位数 0.33 瓦时（约相当于电视播放 15 秒）；平均值 2.9 瓦时（约 2 分钟电视）；90 分位 2.7 瓦时。</li>
+<li><strong>数据中心耗水</strong>：中位数 0.002 毫升（芝麻大小的一滴）；平均 0.97 毫升；90 分位 1.0 毫升（均约五分之一茶匙）。</li>
+<li><strong>发电耗水（仅美国站点）</strong>：中位数 0.91 毫升；平均约 11 毫升；90 分位约 11 毫升。</li>
+<li><strong>排放（仅美国站点）</strong>：中位数 0.15 克 CO₂ 当量（约汽油车行驶两英尺）；平均与 90 分位均为 1.5 克（约 20 英尺）。</li>
+</ul>
+<p>平均值远高于中位数，是因为极少数超长任务（例如让 Codex 依据实验数据筛选候选药物）耗电远超普通查询，把平均值拉高，甚至高于 90 分位。耗水的波动更大，部分原因是所研究的数据中心采用不同冷却方式：闭环冷却循环用水、持续耗水极少，蒸发冷却耗水但省电。</p>
+<h3>换算成直观场景</h3>
+<p>按体积算、不含发电耗水：半升瓶装水约等于 25 万次中位查询；一次淋浴（约 60 升）约等于 3000 万次；普通美国人一天的家庭用水（约 310 升）约等于 1.55 亿次。电力方面，微波炉运行一分钟约等于 51 次中位查询，冲一壶咖啡约 364 次，用烘干机烘一桶衣服约 9700 次。假设有 10 亿次查询、构成与本研究相同，耗电不到美国家庭电视日均用电量的 3%。</p>
+<h3>研究的局限</h3>
+<ul>
+<li><strong>只是抽样</strong>：数据覆盖略超四分之一的推理算力，虽在所检查指标上与整体机队一致，但其他地方可能存在差异。</li>
+<li><strong>电网数据仅限美国</strong>：其他国家缺乏可比的电网数据；排放按当地电网计算，未计入清洁能源采购（若计入，Google 站点的排放会下降 89%）。</li>
+<li><strong>只是快照</strong>：仅为单月数据，模型、芯片和使用方式都在变化。</li>
+<li><strong>并不完整</strong>：不含训练（某近期旗舰模型的预训练折算下来约每次查询 2.43 瓦时，且随服务查询数增加而摊薄）、API 流量、数据中心建设与芯片制造；也不代表总足迹或对具体社区的影响，因为算力多为租用。</li>
+</ul>
+<h3>改进与承诺</h3>
+<p>2026 年 3 月至 7 月，尽管单次平均查询消耗的 token 更多，单次平均耗电下降 27%、数据中心平均耗水下降 49%，主要来自软件优化；但用户与用量增长仍可能推高总量。OpenAI 表示每个自建数据中心都会依据当地条件设计水方案（在合适处采用闭环或低水冷却），并支付项目所需的电网升级费用以免成本转嫁给当地用户。按其"全国社区契约"（National Community Compact），未来每个自有并运营的数据中心都将有定制用水计划并公开实际用水量；得州 Milam County 与威斯康星州 Port Washington 的 Project Lighthouse 等园区计划在运营五年内实现"水正效益"。</p>
+<h3>社区讨论</h3>
+<p>Hacker News 上的讨论围绕方法与边界展开：</p>
+<ul>
+<li><strong>平均值 vs. 边际归因</strong>：有评论（自称 OpenAI 员工、与该研究无关）指出，如果按边际口径计算——即新增负载并不导致新的水电建设——间接耗水会从每查询 11 毫升降到 5.7 毫升，因为其中一半来自水电站水库蒸发；但也有人认为边际分析假设更脆弱、更易被操纵。</li>
+<li><strong>电价争论</strong>：有人断言新增用电者必然推高电价，随即被反驳——多项研究显示数据中心与电价的相关性很弱，甚至略有下降；也有人指出水系统在未触及瓶颈前，增加用户反而摊薄固定成本。</li>
+<li><strong>口径质疑</strong>：评论认为统计合并了所有用户（以免费套餐、廉价模型为主），却没有按付费用户或按模型分别披露；也有人指出代理式（agent）工作流反复调用工具带来的"间接耗电"被忽略。</li>
+<li><strong>是否包含训练</strong>：多人批评摘要" buried"了不含训练的说明，但亦有评论指出完整技术报告其实已把预训练按截至分析时点悲观摊销，误差应在两倍以内。</li>
+<li><strong>数字自相矛盾</strong>：有人注意到平均值（2.9 瓦时）竟高于 90 分位（2.7 瓦时），并调侃"OpenAI 现在没人校对"；随后有人解释这正是长尾分布的体现。</li>
+<li><strong>框架之争</strong>：一部分人认为按次查询的数字已足以说明 AI 的资源消耗"微不足道"，另一部分人认为脱离总量、缺少与其他活动（如流媒体）可比的强度指标，这类比较意义有限。</li>
+</ul>
+<p>原文与完整技术报告：<a href="https://openai.com/index/how-much-water-and-electricity-does-ai-use/">OpenAI 博客</a>、<a href="https://cdn.openai.com/pdf/inference-energy-and-water-use.pdf">技术报告 PDF</a>。</p>]]>
+      </description>
+      <guid isPermaLink="false">https://news.ycombinator.com/item?id=50828791</guid>
+      <pubDate>Wed, 09 Dec 2026 21:02:22 GMT</pubDate>
+    </item>
+    <item>
+      <title>⭐⭐ GPUI 独立建库：Zed 的 Rust UI 框架以 Apache 2.0 开源并发布到 crates.io</title>
+      <link>https://news.ycombinator.com/item?id=50827147</link>
+      <description>
+        <![CDATA[<p><small style="opacity: 0.7;">[critical] Zed 的 GPUI Rust UI 框架独立开源并发布到 crates.io，属编程工具发布与开源项目，高度契合很感兴趣主题</small></p><p>Zed 联合创始人 Nathan Sobo 宣布，支撑 Zed 编辑器的 Rust UI 框架 <strong>GPUI</strong> 正式从 Zed 主仓库迁出，成立<a href="https://zed.dev/blog/gpui-own-repository">独立仓库</a>，采用 Apache 2.0 许可证，并在 crates.io 发布新版本。同时上线了新文档与站点 <a href="https://gpui.rs">gpui.rs</a>，其中包含用 GPUI 构建的应用展示。</p>
+<p><strong>背景动机</strong>：作者曾参与创建 Electron（在开发 Atom 时），认可它让小团队用熟悉技术跨三平台发布桌面应用，但也认为它为应用体验设下了天花板。构建 Zed 时团队希望编辑器能在一帧内响应每次按键，而当时现存的 Rust UI 框架都太新，难以确认能否达到标准，于是他自学图形编程，与联合创始人 Antonio 从零实现 GPUI。GPUI 以类似游戏引擎的方式组织应用——围绕向 GPU 着色器喂数据——Zed 的每个像素自始至终都由它绘制。此前 GPUI 一直寄居在 Zed 仓库内，按 Zed 的需求和节奏演进。</p>
+<p><strong>第二个应用与 Web 支持</strong>：构建 Delta（Zed 的继任产品）时团队没有犹豫技术选型，但 Delta 对框架要求更高：由于线程通过链接分享，接收方不应需要安装任何东西，因此他们把 GPUI 移植到 Web——同一套 Rust 代码现在可编译为 WebAssembly，在浏览器标签页中渲染 Delta。</p>
+<p><strong>为何此时独立</strong>：越来越多团队选择 Rust，看中原生性能与能在运行前排除整类错误的编译器，但学习曲线一直是成本。作者称编码代理（agent）擅长写 Rust 的转折点是 Opus 4.5，此后新模型进一步加速了这一趋势，代理大多能一次写对。这一变化既让团队有能力构建 Delta，也让原本默认选择 Web 技术的团队开始考虑原生应用，其中不少人找到了 GPUI，并反复要求给它独立仓库，以便采用、跟踪和贡献。</p>
+<p><strong>治理方式</strong>：Zed 继续维护 GPUI 核心并保留合并权，因为 Zed 与 Delta 每天依赖它，出现回归时最先感受到。贡献始终欢迎：缺陷修复、文档、示例和带基准的性能改进可随时提交；新核心特性需先发起讨论，避免在达成一致前投入大量工作。构建于 GPUI 之上的库（组件套件、图表、主题等）无需放进核心仓库，作者可在自己仓库发布，并由 gpui.rs 展示。作者表示不希望 Zed 永远是唯一的管理者，正与采用 GPUI 的公司商讨分担责任。仓库还包含 <code>AGENTS.md</code> 和一组面向编码代理的技能说明。</p>
+<p><strong>社区讨论</strong>（94 条评论）：有开发者询问在 macOS 上何时该选 GPUI 而非 Swift + 原生组件，讨论集中在无障碍支持——有人指出 GPUI 新文档提供了到 macOS 无障碍的 AccessKit 桥接，并附<a href="https://gpui.rs/docs/app/accessibility/">可运行的示例</a>，但自定义渲染的组件作者仍需处理焦点与键盘行为；也有人推荐用 <a href="https://redbadger.github.io/crux">Crux</a> 等方式将业务逻辑写在 Rust、UI 交给原生。另一些评论认为，GPU 渲染 UI 的真正难点不是帧率，而是输入法（CJK 组合输入）、系统文件面板、快捷键一致性等系统集成细节，以及驱动带来的内存占用。还有人质疑 Delta 的定位（究竟是 AI 开发环境还是代码托管平台）及其“不丢失历史”的卖点。此外有用户提到 GitHub 会提示仓库中存在其已屏蔽的贡献者，引发了一段关于开源项目成员品行的争论；也有用户抱怨 Linux 下的字体问题和无法完全关闭自动换行。评论中亦有人指出此前已有<a href="https://news.ycombinator.com/item?id=50619103">相关讨论</a>。</p>
+<h3>你知道吗？</h3>
+<ul>
+<li>AccessKit 是用 Rust 编写的跨平台无障碍树（accessibility tree）库，负责把自绘 UI 的控件语义暴露给 VoiceOver、Narrator 等系统读屏工具。由于 GPUI 不使用系统原生控件，这类桥接是获得无障碍支持的关键路径。</li>
+</ul>]]>
+      </description>
+      <guid isPermaLink="false">https://news.ycombinator.com/item?id=50827147</guid>
+      <pubDate>Wed, 09 Dec 2026 19:05:35 GMT</pubDate>
+    </item>
     <item>
       <title>LibreOffice 下载量与捐款激增，欧洲对美国科技的警惕推高需求</title>
       <link>https://news.ycombinator.com/item?id=50827884</link>
@@ -1353,184 +1559,6 @@
       </description>
       <guid isPermaLink="false">https://news.ycombinator.com/item?id=50762368</guid>
       <pubDate>Fri, 04 Dec 2026 15:44:29 GMT</pubDate>
-    </item>
-    <item>
-      <title>「避免尴尬」正变得代价高昂：AI 时代的知识工作者需要重新评估风险</title>
-      <link>https://news.ycombinator.com/item?id=50757548</link>
-      <description>
-        <![CDATA[<p><small style="opacity: 0.7;">[optional] 属于讨论 AI 对知识工作者价值与风险影响的观点评论，不是技术进展或工具实践，与配置的高兴趣主题无直接对应，兴趣不明确，仅可选。</small></p><p>作者 <a href="https://tornikeo.com/avoiding-embarrassment/">Tornikeo</a> 借一位 X 用户 @aporia9n 回帖 Sarah Guo 的言论展开论述：世界上大多数问题的瓶颈并不是智力。原文观点认为，高智力的历史性特权之一，是可以在不亲自销售、不投入自有资本、不在公众面前出丑的前提下赚到不少钱——这几乎就是许多精英白领职业的全部吸引力所在。</p>
-
-<p>作者回顾成长经历：父母推动「好好读书、上大学、找份体面的办公室工作」，明面理由是避开体力劳动、过上舒适生活；但事后看，那些年的学习真正的回报之一，是买到了一个「不必尴尬」的位置。做工程师或分析师，可以赚钱而不必冷启动陌生电话、承受拒绝、讨价还价或押上自己的储蓄，也很少在尊敬的人面前显得愚蠢；只需坐在电脑前解决定义明确的问题并领薪水。</p>
-
-<p>问题在于：与「被 AI 取代而失业」相比，尴尬是微不足道的事。无论 AI 是降低了知识劳动的价值，还是只为少数善用者抬高了价值，安静躲在屏幕后面都不再是过去那种安全职业。作者呼吁重新权衡：为了不在人前丢脸，我们究竟愿意承担多大的失业风险。</p>
-
-<p>文章后半部分复述并认同 @aporia9n 的几个延伸论点：</p>
-<ul>
-<li>长期待在奖励纯粹智力的环境（数学竞赛、名校、大型科技公司）中的人，会高估整个经济中这类规则所占的比重。在伊维萨岛建成夜店帝国、或经营区域性垃圾处理生意的人，饭桌上谈 AI 与地缘政治或许并不出彩，但对人性与激励结构的理解可能远超多数科技圈意见领袖。</li>
-<li>很多赚钱的领域里，「想清楚该做什么」从来不是难点。难的是成为那个愿意真正去做、并承受随之而来的财务不确定性、被拒绝、正面对抗和在同行面前显得愚蠢的人。大多数人终生回避这些，正是它们回报丰厚的原因。</li>
-<li>许多问题迟迟无解，并非集体智力不足，而是现状对有能力改变的人太有利。伦敦需要更多住房，屋主、依赖选票的地方政客与开发商都清楚自己的利益（而未来会受益的租户还不住在这个区）。即便明天给所有人超级智能，得到的也不过是一场更精巧的规划争议。「看起来的集体愚蠢，通常是个人层面的理性行为。」</li>
-</ul>
-
-<p>结论：长期以来，聪明让你可以退出赚钱过程中那些不适的、属于人的部分——用成绩与技术换取一份没人当面拒绝你的工作。但无论 AI 让案头知识工作变便宜，还是只是减少了所需人数，真正保值的恰恰是聪明人试图回避的东西：与人交谈、销售、处理混乱的激励关系、在摸索清楚前承担显得愚蠢的风险。避免尴尬曾是技术职业的免费福利，如今它附带了真实的失业风险。</p>
-
-<h3>社区反馈</h3>
-<p>该文在 Hacker News 获得 417 分、246 条评论，多数人认可文笔与核心观点，但对「技术职业无需面对尴尬」提出质疑：</p>
-<ul>
-<li><strong>招聘本身就是持续的尴尬</strong>：有评论指出软件工程师的招聘流程十年来一直「非常尴尬」，聪明人不断被羞辱和拒绝；小公司也照搬大厂的白板面试流程。有人追溯到 15 年前「白板手写 FizzBuzz」的招聘风潮，认为那是尴尬的起点。</li>
-<li><strong>尴尬并未消失</strong>：多名从业者表示，要面对同事、上下级、利益相关者、求职与面试，写烂代码或速度太慢同样会在自己尊敬的人面前丢脸，而且技术能力往往正是评判工作的门槛；「有太多人不为烂代码感到羞愧，问题恰恰在此」。</li>
-<li><strong>风险才是关键变量</strong>：有人说作者忽略了风险——不创业不只是怕尴尬，更是怕失败后失去生计；经营夜店和垃圾处理还可能牵涉犯罪元素与人身安全。也有人反驳「夜店/垃圾处理必然涉黑」的成见，指出软件行业的作恶规模可能更大。</li>
-<li><strong>AI 对「神经多样性」人群的影响</strong>：一种流行观点认为，早期 AI 冲击对「技术型」人才的伤害可能大于普通人——这些人的专长与 AI 擅长的任务重叠度高，而人类连接的价值会随 AI 普及而上升；不过也有自称神经多样性的开发者表示，AI 反而放大了自己的价值，因为系统性的理解仍然不可替代。</li>
-<li><strong>对「手艺崇拜」的调侃</strong>：有评论指出 HN 上存在对蓝领/农业的浪漫化倾向，「每个 HN 用户都懂如何靠农业发大财，但对农业几乎一无所知」。</li>
-<li><strong>对「尴尬归雇主」的反例</strong>：一位创始人表示，为别人打工时做销售电话远不如自己创业时尴尬，因为那时羞耻感落在雇主而非自己身上。</li>
-</ul>]]>
-      </description>
-      <guid isPermaLink="false">https://news.ycombinator.com/item?id=50757548</guid>
-      <pubDate>Fri, 04 Dec 2026 07:29:18 GMT</pubDate>
-    </item>
-    <item>
-      <title>「知识债」时代：生成式 AI 如何让理解与表达脱钩</title>
-      <link>https://news.ycombinator.com/item?id=50757517</link>
-      <description>
-        <![CDATA[<p><small style="opacity: 0.7;">[optional] 同样是关于生成式 AI 导致理解与表达脱钩的思辨性评论文章，偏社会影响讨论，不涉及具体技术进展或开发实践，兴趣不明确。</small></p><p>Noema Magazine 刊文梳理了「知识债」（intellectual debt）这一概念及其在生成式 AI 时代的后果，作者 James O'Sullivan 任教于爱尔兰科克大学学院英语与数字人文学院。文章的核心追问是：当人与机构不再培养真正的专业能力时，代价由谁承担？</p>
-<h3>从技术债到知识债</h3>
-<p>1992 年，发明首个 wiki 的程序员 Ward Cunningham 用金融比喻向老板解释：首次交付未成熟的代码就像负债，即「技术债」（technical debt）。若及时通过修复和重写偿还，少量债务反而能加快开发；若长期不还，利息就是以绕开烂代码所耗费的时间。Cunningham 认为技术债真正欠下的是<strong>理解</strong>，偿还就是把学到的东西折回代码——这一思路后来演化为敏捷开发。他的灵感来自 George Lakoff 与 Mark Johnson 的《我们赖以生存的隐喻》。</p>
-<p>2019 年，互联网法学者 Jonathan Zittrain 把这一隐喻扩展到社会文化层面：人们偏爱实用有效，而轻视背后机理。阿司匹林卖了大半个世纪，才有人能解释它为何起效。在 ChatGPT 出现之前，他就警告说，把机器学习用于医疗预测等领域，会加速积累「有用但无法解释」的知识，即知识债。适量举债未必错——机理未明的药也能救命——问题在于：当学生的论文、分析师报告这类「理解的标志物」不再意味着背后存在理解时，文化会怎样？</p>
-<h3>认知债与债的常态化</h3>
-<p>2025 年 6 月，MIT 媒体实验室 Nataliya Kosmyna 团队发表预印本《Your Brain on ChatGPT》，记录 54 名参与者（多为学生）写作文时的脑电活动，发现使用 ChatGPT 者 EEG 连通性更低、对产出内容的记忆更弱、归属感更低；部分人随后脱离 AI 写作时连通性同样偏低，研究者称之为「认知债」（cognitive debt）。</p>
-<p>过去机构举债是窄范围、有意识的选择：需要有人采购系统、嵌入流程、决定问什么。如今知识工作里的举债已成惯例：对 1500 多万篇生物医学摘要的分析显示，2022 年后语言模型偏爱的词汇突然增多；英国高等教育政策研究所（HEPI）调查显示，用生成式 AI 辅助课业评估在学生中几乎已成普遍做法。</p>
-<h3>写作即思考</h3>
-<p>文章强调，写作历来重在过程而非结果：它让人发现自己不知道什么、检验自己的假设。Michael Polanyi 在《默会维度》开篇写道，人「知道的比能说出来的多」；反过来，试图把想法写成文字，会暴露自己究竟懂多少。E. M. Forster 的名言是「我怎么知道我想到什么，直到我看见我说了什么」；Joan Didion 则说她写作完全是为了弄清自己在想什么。</p>
-<p>作者由此提出：我们身处「知识债时代」——理解不再可靠地存在于其标志所在之处，而标志仍在履行旧的社会功能。围绕大模型的公共讨论多聚焦于「幻觉」，但捕捉错误本身仍需并促成某种理解；Zittrain 的论点提示，<strong>正确性可以掩盖另一种伤害</strong>：正确让人得以在不必具备相应理解的情况下继续推进。因此，当模仿人类表达的机器运转得越好，知识债越容易累积。</p>
-<p>为什么这种债难以察觉？因为「能力感」很大程度上就是流畅感。心理学上的「解释深度错觉」（illusion of explanatory depth）表明，Leonid Rozenblit 与 Frank Keil 让受试者评估自己对拉链、抽水马桶等机制的理解，再要求详细解释，信心立刻下滑——熟悉被误当成了理解。语言学家 Merrill Swain 也发现，沉浸式学外语的孩子能听懂的远多于能说出的，因为开口说话才逼人识别自己表达不了的部分。生成式 AI 在用户形成自己的解释之前就给出解释，剥夺了他们发现自身理解边界的机会。当然，并非所有困难都有价值：识别一个论证缺失的前提，与在糟糕的界面上白费力气，是两回事。</p>
-<h3>证据：效率幻觉与技能流失</h3>
-<ul>
-<li><strong>METR</strong>（2025 年初）测试 AI 是否让资深程序员更快：开发者预期省时约 24%，实际却因审查、修正 AI 代码多花了 19% 时间；事后回看，他们仍觉得自己快了约 20%。2026 年 2 月的更新称新工具下确实更快，但幅度难以测量——部分开发者不愿参与或隐瞒任务，因为他们不想在没有 AI 的情况下工作。</li>
-<li><strong>土耳其高中生实验</strong>：练习阶段可用 ChatGPT 的组比对照组高 48%，但在真正考试、失去 AI 时反而低 17%。</li>
-<li><strong>《柳叶刀》波兰结肠镜研究</strong>：四家内镜中心的 19 名资深专家开始常规使用可标记息肉的计算机视觉系统后，在没有该系统时其腺瘤（可发展为癌症的息肉）检出率从 28.4% 降至 22.4%。</li>
-<li><strong>Lisanne Bainbridge</strong> 1983 年的《自动化的讽刺》早已指出：自动化剥夺了操作者积累专业能力的日常实践，等到系统无法处理的异常出现时，人已无力应对。</li>
-<li><strong>微软研究院与卡内基梅隆的 Hao-Ping（Hank）Lee</strong> 的调查：越信任 AI 的人越少质疑或评估其答案；对自身能力越有信心的人越会核查。</li>
-</ul>
-<p>作者描绘了一个「认知死亡螺旋」：越把任务交给 AI，越少练习；越缺少练习，越无力判断 AI 输出；越无力纠错，越依赖它，个人与社会层面的知识债不断膨胀。</p>
-<h3>历史回响</h3>
-<p>这类担忧早于 AI。柏拉图《斐德罗篇》中，国王 Thamus 警告文字会让人依赖书写而不再锻炼记忆与心智，重复读来的话却并不理解。但借助他人知识本身并非缺陷——哲学家 John Hardwig 称之为「认知依赖」（epistemic dependence），没有人能亲自掌握一切。（原文在此处截断）</p>
-<h3>社区讨论</h3>
-<p>Hacker News 上的讨论（300 余条）多围绕「别把大脑外包」。有人提到 Claude Code 的 <code>/output-style</code> 中有个 Learning 模式，会暂停并要求你亲手写一小段代码，甚至留下 <code>TODO(Human)</code> 让人填空；也有人表示从未用过 LLM，认为在 AI 格局未定前，削弱思考能力的风险远大于暂时落后于工具熟练度，而反驳意见是输出量的落后会累积成现实成本。有开发者称「用上智能体编程后，能实时感到大脑在萎缩」，也有人认为省下 CRUD、组件升级这类琐事的时间去思考架构更有价值——对此的回应是：这些「琐事」本来也应用脑力去避免。</p>
-<p>更具体的担忧是「vibeware」：团队用 AI 拼出一个自己看不懂的项目，再丢给懂行的人去部署和加固；有评论总结说，AI 让不懂自己在做什么的人得以继续不懂。也有人认为这不过是几百年来常见的治理与运营问题，只是软件工程师此前少有面对。另有观点认为，真正值得积累的是底层模式而非两年一换的前端框架细节；最悲观的看法是：若深度理解不再是产出「足够好结果」的必要条件，理解本身就会被贬值，而不只是个人失去它。有人引用 <a href="https://www.apa.org/monitor/2026/07-08/ai-job-skills-thinking" rel="nofollow">APA 的报道</a>指出，重度依赖生成式 AI 可能削弱批判性思维与岗位技能；也有人推荐了 <a href="https://blog.est.im/2026/stderr-04" rel="nofollow">一篇相关随笔</a>。</p>]]>
-      </description>
-      <guid isPermaLink="false">https://news.ycombinator.com/item?id=50757517</guid>
-      <pubDate>Fri, 04 Dec 2026 07:24:44 GMT</pubDate>
-    </item>
-    <item>
-      <title>⭐ 在单张 RTX 4090 加一颗 EPYC 上运行未量化的 748B DeepSeek-V4.1-Flash</title>
-      <link>https://news.ycombinator.com/item?id=50751970</link>
-      <description>
-        <![CDATA[<p><small style="opacity: 0.7;">[recommended] 主题是用单卡 RTX 4090 加单颗 EPYC 运行 748B 未量化 DeepSeek 模型的推理引擎技术，属 AI 软件技术进展/大模型部署范畴，符合感兴趣项；但侧重推理工程实践而非新模型发布本身，故为推荐而非必看</small></p><p>Axel Labs 发布了一份可复现的运行记录：完整 748B 参数的 DeepSeek-V4.1-Flash 在<b>一张 24 GB RTX 4090</b> 和一颗 AMD EPYC 9534 CPU 上被交互式推理，使用官方发布精度的 FP8 + MXFP4 权重（未重新量化，发布体积 510.3 GB），由自研的 Axel Engine 提供服务。引擎进程占用 468.1 GiB 常驻主机内存、0 B swap；显卡仪表显示 24.0 GiB 中占用 22.7 GiB，机器上另外三块 GPU 各仅 1 MiB、利用率 0。全部 52 个文件通过 SHA-256 校验。</p>
-
-<h3>跑分结果</h3>
-<ul>
-<li><b>「骑自行车的鹈鹕」SVG 测试</b>（thinking 关闭，模型在输出 <code>&lt;/svg&gt;</code> 后自然停止）：共输出 6,862 token，用时 91.61 秒；解码阶段 78.76 tok/s，端到端 74.91 tok/s（含 4.50 秒首 token 等待）。</li>
-<li><b>短请求基准</b>：同一台机器上 18 个限长 256 token 的散文与代码请求，聚合平均解码速度为 42.81 tok/s——作者主动把这项数据一并公开，以示单次 SVG 生成与整体负载的差距。</li>
-<li><b>128K 长上下文检索</b>：thinking 开启，输入 127,993 token 的合成工程日志，要求以 JSON 返回分处首、中、尾的三个精确值。三个值全部命中；首 token 耗时 196.90 秒，随后 3.05 秒内产出 183 个 token（推理 + JSON），平均 59.69 tok/s，总耗时 199.95 秒。</li>
-</ul>
-<p>作者提供了原速录像、精确 prompt、逐字节保存的 SVG 响应、<code>receipt.json</code> 与校验和组成的「证明包」，声称读者可据此复现两项吞吐计算。</p>
-
-<h3>动机与后续计划</h3>
-<p>Axel Labs 正在构建名为 Axel 的持久化长期上下文智能体，以及配套的 Mynd 用户世界模型，目标是让整套系统在用户自有的硬件上私密运行。他们认为这类负载（边回答边处理先前任务、从很长历史中抽取一个关键细节、数月后复用今天的结果）需要模型、推理引擎与硬件协同设计，因此自研引擎并开发新的稀疏注意力形式。本次运行被定位为<b>基线</b>：下一个问题是「拥有一台能干这活的机器要花多少钱」，他们计划在更便宜的 DDR4 平台上重跑同样负载，测量多少参数必须常驻高速内存。</p>
-
-<h3>社区反馈</h3>
-<p>讨论的焦点是<b>被标题省略的成本</b>：评论者估算，12 通道 DDR5 ECC 内存（约 512 GB）加上 CPU、主板、SSD 和显卡，整套硬件按市价需 3 万至 3.5 万美元，因此「7.6 万 token 每秒」并不算惊人；也有人调侃钱只是从 NVIDIA 流向内存厂商。多位本地推理实践者分享了对照数据：一位用双 3090 + 双 4090 与 512 GB DDR4 跑量化版 DeepSeek 的网友只有 40 tok/s；另一位用 4 张 RTX Pro 6000 的配置可达约 300 tok/s（主要用于编码任务）。<a href="https://github.com/valarauca/Strata/blob/main/migration/NOTES.md">Strata</a> 等项目作者则讨论 NVMe 卸载的现实困难（PCIe 5.0 设备的 race-to-sleep 行为导致启动延迟）以及为后续 token 预载 MoE 专家的可能性。</p>
-<p>创始人 <a href="https://news.ycombinator.com/item?id=50751970">bobbitybobob</a> 在帖中补充：引擎目前闭源，本次测试启用了 DSpark 投机解码，报告的速度按交付给客户端的「已提交 token」计算；128K 检索的首 token 延迟为 196.9 秒。有评论者追问 thinking 性能、prefill 表现与是否提供 OpenAI / Anthropic 兼容端点，也有人希望其最终开源。</p>]]>
-      </description>
-      <guid isPermaLink="false">https://news.ycombinator.com/item?id=50751970</guid>
-      <pubDate>Thu, 03 Dec 2026 20:30:54 GMT</pubDate>
-    </item>
-    <item>
-      <title>⭐⭐ Qwen4-35B-A3B 发布：总参数 57B、激活仅 3B，AA 智能指数 25</title>
-      <link>https://news.ycombinator.com/item?id=50755448</link>
-      <description>
-        <![CDATA[<p><small style="opacity: 0.7;">[critical] 新 AI 模型（Qwen4-35B-A3B）发布公告，直接命中很感兴趣主题</small></p>    <p>阿里通义千问发布新模型 <strong>Qwen4-35B-A3B</strong>，这是一款总参数 57B、每 token 仅激活约 3B 的混合专家（MoE）图像-文本到文本模型，已在 Hugging Face 上线。Hacker News 讨论热度很高（396 分、79 条评论），主要围绕本地部署能力与基准表现。</p>
-
-<h3>性能与定位</h3>
-<ul>
-  <li>根据 <a href="https://artificialanalysis.ai/models/qwen4-35b-a3b">Artificial Analysis</a> 的数据，该模型在 AA Intelligence Index v5.0.2 上得分 <strong>25</strong>；作为对照，Mistral Large 4 为 26，Qwen3.8-Flash-Next 为 28。</li>
-  <li>多位评论者指出，它以仅 3B 的激活参数在部分评测中胜过 Qwen3.8 27B，并接近 Flash-Next 的水平，被认为是同尺寸级别的新标杆。有人形容这是本地模型「教科书式的好看」。</li>
-  <li>模型包含约 20B 的「Engram」参数（嵌入/记忆类参数），几乎不占显存，因此 57B 总量并不等于同等推理成本。</li>
-  <li>官方博客地址（发帖时尚未发布）：<a href="https://qwen.ai/blog?id=qwen4-35b-a3b">qwen.ai/blog?id=qwen4-35b-a3b</a>。</li>
-</ul>
-
-<h3>量化与本地运行</h3>
-<ul>
-  <li>Unsloth 已同步放出 <a href="https://huggingface.co/unsloth/Qwen4-35B-A3B-GGUF">GGUF 量化权重</a>，并提供 <a href="https://unsloth.ai/docs/models/qwen4#quantization-analysis">量化分析图表</a>帮助选择版本。</li>
-  <li>据评论，Qwen4 通过 Engram 将部分参数存放在 SSD 上并按需流式加载，Unsloth Desktop 会自动管理这一机制，使 3-bit GGUF 能在 18GB 内存上运行；而 <a href="https://llama.app/models/qwen-4">llama.app</a> 对同款量化模型（约 36GB 权重）给出的建议是 32GB 内存。</li>
-  <li>有人实测在纯 CPU、老旧低端显卡（如 RTX 2060）上也能跑到约 5–10 tokens/s，认为对消费级硬件相当友好。</li>
-  <li>也有反馈称下载耗时较长（十余小时），且 llama.cpp、Unsloth 在发布当日即提供支持，社区对此评价颇高。</li>
-</ul>
-
-<h3>社区的不同声音</h3>
-<ul>
-  <li><strong>务实派</strong>：一位长期在内部产品使用 Qwen3.5 27B FP16 的用户表示，只要 A3B 的性能提升足够大，可以接受少量质量损失；也有人表示一直在等这个尺寸的换代（此前的 3.6 35B 被认为是「传奇」型号）。</li>
-  <li><strong>质疑派</strong>：有评论认为它在「智能/成本」曲线上并不处于帕累托前沿，且参数总量较少可能削弱世界知识与复杂代码任务的表现，建议再观望；也有人拿它与实际可运行的 Flash-Next 量化版本比较，认为优势不够明显。</li>
-  <li><strong>经验派</strong>：有用户认为 MoE 模型在写作稳定性上仍不如稠密模型，并好奇它是否继承了 QFN 的「坏文风」；同时指出基准分数终究不能替代自己的实测。</li>
-  <li>关于微调生态，有人预测 Qwen4-35B-A3B 会像 Qwen3.8-27B 一样催生一个庞大的社区微调产业，并期待更小的稠密版 Qwen4。</li>
-  <li>另有一串关于「是否会在你写美国软件时植入漏洞」的调侃式提问，随后被其他评论者以玩笑回应。</li>
-</ul>
-
-<h3>你知道吗？</h3>
-<p><strong>Engram</strong> 是 Qwen4 引入的一种参数存放/调度机制：把部分不常驻的参数放在 SSD 上，运行时按需流式读入，从而显著降低内存与显存占用。代价是推理速度受存储带宽影响，这也是社区强调「量化版本 + 合适引擎」搭配的原因。此外，MoE 模型的「总参数」与「激活参数」是两个不同概念——决定推理速度的是激活参数，而决定知识容量的往往更接近总参数，这也是评论中对 3B 激活能否撑起复杂任务存在分歧的根源。</p>]]>
-      </description>
-      <guid isPermaLink="false">https://news.ycombinator.com/item?id=50755448</guid>
-      <pubDate>Fri, 04 Dec 2026 02:12:12 GMT</pubDate>
-    </item>
-    <item>
-      <title>NixOS 26.11「Zokor」发布：新增 8486 个软件包，GNOME 升级至 51</title>
-      <link>https://news.ycombinator.com/item?id=50751083</link>
-      <description>
-        <![CDATA[<p><small style="opacity: 0.7;">[optional] Linux 发行版/Nix 包管理新版本发布，介于编程工具与基础设施之间，兴趣不明确</small></p><p><img src="/_astro/nixos-logo-26.11-zokor-lores.DYizLfOF_ZVV3a9.webp" alt="NixOS 26.11 Zokor logo" width="512" height="512" /></p>
-<p>NixOS 发布 26.11 版本，代号「Zokor（鼢鼠）」。该版本由发布经理 Scrumplex 与 yayayayaka 宣布正式公开发行，将获得为期七个月的缺陷修复与安全更新，直至 2027-06-30。上一个版本 26.05「Yarara」已被正式标记为弃用，将于 2026-12-31 之后停止提供安全更新。</p>
-<p>NixOS 是一个 Linux 发行版，其底层软件仓库 Nixpkgs 也可通过 Nix 包管理器在其他 Linux 系统与 macOS 上使用。</p>
-<p><strong>版本规模</strong></p>
-<ul>
-<li>自上一版本以来，共有 3348 名贡献者提交了 73910 次提交</li>
-<li>Nixpkgs 新增 8486 个软件包，更新 23965 个现有软件包，移除 3098 个过时软件包，以维持包集合的可维护性与安全性</li>
-<li>NixOS 新增 135 个模块与 2276 个配置选项；移除 36 个过时模块与 759 个配置选项</li>
-</ul>
-<p><strong>主要亮点</strong></p>
-<ul>
-<li>GNOME 升级至 51「A Coruña」，改进了图形技术与性能</li>
-<li>C 编译器 GCC 更新至 16，LLVM 维持在 21</li>
-</ul>
-<p>发布团队特别致谢了发布说明编辑 raf 与 Ross George、发布徽标作者 Yohann Boniface，以及 NixOS 基础设施团队与 Nixpkgs staging 团队。下一个版本将是 NixOS 27.05「Axolotl」。</p>
-<p><strong>社区讨论</strong></p>
-<p>Hacker News 上的讨论（434 分、183 条评论）主要围绕以下几点：</p>
-<ul>
-<li><strong>包质量与更新节奏</strong>：有用户对新增 8000 余个包、更新 25000 个包的质量表示疑虑。回应者指出，得益于 Nix 的设计，同一库的不同版本可以共存而不冲突，包维护通常只需拉取上游版本，因此打包成本远低于传统发行版；Nix 还统一管理 Python、Ruby 等语言的包，避免混用 pip、gem 等工具。也有人担忧基于 Git 的 channel 模式导致需要频繁更新锁文件（flake.lock），从而可能引入可疑的改动，希望能有类似 Rust Cargo 的「最小发布年龄」（min-publish-age）机制。</li>
-<li><strong>与 AI 的结合</strong>：多位用户认为 NixOS 是最「适合 AI 操作」的操作系统——内置回滚机制让 AI 折腾系统不至于把机器搞成无法启动，配合 borg 等备份工具更稳妥。但也有人反问：若 AI 删掉照片库或删除旧 generation，回滚机制并无帮助；建议配合文件系统沙箱工具限制 AI 的写权限。</li>
-<li><strong>用户反馈</strong>：长期用户感谢维护者，称可维护性与可复现性「无出其右」；也有前用户给出反向体验，称退出 Nix 后日常工作中并未感到明显差别，并反思当年「布道」时的担忧有些夸大。</li>
-<li><strong>生态与竞争</strong>：有人提出「三年内不会有其他发行版提供类似 NixOS 的特性」的挑战，随即被指出 Guix 已实现类似能力；另有用户询问 Lix 分支的近况，得到「仍在持续更新」的回应。</li>
-</ul>]]>
-      </description>
-      <guid isPermaLink="false">https://news.ycombinator.com/item?id=50751083</guid>
-      <pubDate>Thu, 03 Dec 2026 19:24:34 GMT</pubDate>
-    </item>
-    <item>
-      <title>⭐⭐ OpenEuroLLM 发布 Prelude 9B：欧洲首个端到端全开放基础模型</title>
-      <link>https://news.ycombinator.com/item?id=50749376</link>
-      <description>
-        <![CDATA[<p><small style="opacity: 0.7;">[critical] 新 AI 基础模型 Prelude 9B 发布且完全开源，属很感兴趣的新模型发布公告</small></p><p><img src="/assets/images/blog-post-images/prelude-horizontal-on-dark.svg" alt="OpenEuroLLM Prelude" width="760" height="125" /></p>
-<p>OpenEuroLLM 联盟发布了首个官方模型 Prelude 9B——一个稠密（dense）、纯文本的基础模型（base model），也是其新模型家族的开篇之作。项目强调「端到端完全开放」：除基础模型外，还公开了退火前（pre-anneal）与退火后（post-anneal）检查点、中间检查点、训练数据、训练配置与代码、W&amp;B 训练日志以及评测结果，全部采用 Apache 2.0 许可。指令微调（instruct）版本尚在制作中。</p>
-<p><strong>架构与训练</strong></p>
-<p>模型紧密沿用 Qwen 3 架构：36 层、稠密解码器（decoder-only）、解耦嵌入（untied embeddings）、RoPE、WSD 学习率调度。训练在欧洲超算 Leonardo（CINECA）上完成，使用 1,024 块 GPU，约 10 万亿（10T）token。模型自带团队为欧洲语言训练的分词器：256k 词表的 SentencePiece BPE（另有 128k 变体）。训练时的上下文长度为 4K，后扩展至支持 256k。</p>
-<p><strong>数据构成</strong></p>
-<p>训练数据覆盖 35 种语言，带有明显的欧洲特色，来源包括 DCLM、Nemotron-CC、FinePDFs、HPLT 3.0、MultiSynt/MT、Starcoder、Olmo-mix、MegaMath 和 FineMath。顶层配比为 80% 英语、数学与代码，其余 20% 分配给其他语言。</p>
-<p><strong>评测表现</strong></p>
-<p>在 Belebele、Global MMLU、INCLUDE、MultiBLiMP、xHellaSwag 等多语言基准上，Prelude 稳定位居所评测开放模型中的最强行列；在去污染（decontaminated）的英语基准上，与其他同等规模的全开放模型大体相当。团队还给出了德语、挪威语和芬兰语的深入评测。</p>
-<p><strong>定位与限制</strong></p>
-<p>官方明确说明这是一个基础模型，而非助手：未做指令微调、对齐或安全过滤，只做下一 token 预测，没有拒答行为或对话能力，未经进一步微调和安全缓解不应作为聊天机器人部署。性能在高资源语言上最强，「流畅不应被误认为准确」。知识截止至 2025 年底，无实时访问或工具调用能力，定位为下游微调的研究基座，不适用于高风险决策。团队将在未来几周内发布后训练（post-trained）版本。模型开箱即可配合 transformers、vLLM 和 SGLang 使用。</p>
-<p><strong>社区反应</strong></p>
-<p>讨论区普遍肯定其「真开放」程度：不仅权重开放，连训练数据和日志都一并公开，这在当前相当罕见；基础模型本身也已不多见，值得欢迎。批评意见主要有两点：一是评测中与 Llama 3.1 8B 对比被认为是在跟两年前的模型比较（也有人认为展示历史模型有助于体现进步）；二是有评论借此抨击欧洲的监管与税收环境不利于私营企业参与 AI 竞争，随即引来反驳，认为美国式「零税收、零监管」并非理想选项。关于 1,024 块 GPU 的规模也引发讨论，有人认为对 9B 级别模型算充足，而训练前沿级模型所需的算力要大出几个数量级，并非「慢一点就能追平」。此外有人指出，在指令版本发布之前，普通用户很难实际评估这个模型。项目由欧盟「数字欧洲计划」（Digital Europe Programme，资助协议号 101195233）共同资助。</p>]]>
-      </description>
-      <guid isPermaLink="false">https://news.ycombinator.com/item?id=50749376</guid>
-      <pubDate>Thu, 03 Dec 2026 17:32:51 GMT</pubDate>
     </item>
   </channel>
 </rss>
