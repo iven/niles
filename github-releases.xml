@@ -3,7 +3,66 @@
   <channel>
     <title>GitHub 软件版本更新</title>
     <description>基于个人兴趣筛选的 github-releases 内容</description>
-    <lastBuildDate>Wed, 09 Dec 2026 12:40:20 GMT</lastBuildDate>
+    <lastBuildDate>Thu, 10 Dec 2026 04:04:06 GMT</lastBuildDate>
+    <item>
+      <title>Claude Code v2.1.341：新增自定义请求头设置，压缩与插件加载显著提速</title>
+      <link>https://github.com/anthropics/claude-code/releases/tag/v2.1.341</link>
+      <description>
+        <![CDATA[<p><small style="opacity: 0.7;">[unknown] 未分级</small></p><h3>Claude Code v2.1.341</h3>
+
+<h4>重要改动</h4>
+<ul>
+<li><strong>新增 <code>customHeadersHelper</code> 设置</strong>：可指定一条命令为模型请求附加 HTTP 头，适合需要短期令牌的网关场景。</li>
+<li><strong>压缩（compaction）提速</strong>：<code>/compact</code>、自动压缩与 <code>/rewind</code> 现在直接生成摘要，不再先写草稿，因此更快。</li>
+<li><strong>插件加载更快</strong>：插件数量较多时加载速度明显提升；代理视图（agents view）也有改进——打开期间已完成的代理默认保持可恢复状态约 4 小时（原先约 1 小时）。</li>
+<li><strong>后台会话修复</strong>：修复重启后会重复首个提示或某个工具调用的问题；修复 macOS 上注销系统后后台会话丢失登录状态与网络访问，现在下次打开 <code>claude agents</code> 时会自动重启；会话转入后台后，已完成的子代理现在能收到你的消息。</li>
+<li><strong>桌面应用与 IDE</strong>：修复批准计划后 "Always allow" 规则被重复询问；修复在 rewind 或编辑消息后 Claude 跑到 worktree 之外工作；修复 macOS 上 Claude 执行的 <code>pkill</code> 误终止其他会话；修复桌面应用、VS Code 和 <code>claude -p</code> 中单轮内反复编辑大文件导致内存增长 1 GB 以上的问题。</li>
+<li><strong>对话稳定性</strong>：修复图片有时从对话中丢失、含大量大图的对话压缩失败，以及读取大量大文件后出现 "Autocompact is thrashing" 的问题。</li>
+<li><strong>计划批准体验</strong>：在 "Yes" 被选中时开始输入，输入内容现在会作为反馈发送给 Claude。</li>
+<li><strong>启动与挂起修复</strong>：修复 npm 或 git 无响应时 <code>claude doctor</code>、<code>claude update</code>、<code>/status</code> 与插件安装最长卡住 10 分钟；修复展开超大 diff、导入含数千个 MCP 服务器的设置或大批文件变动导致的卡死。</li>
+<li><strong>信任与账号行为变化</strong>：Claude 使用未信任的其他仓库（如 submodule）的 worktree 前会先询问；<code>claude -p</code> 在延续其他账号或 API Key 的会话前会停下，可用 <code>--allow-account-switch</code> 或 <code>CLAUDE_CODE_DISABLE_ACCOUNT_DIALOG=1</code> 放行；demo 模式与后台会话现在会要求文件夹信任，可在 <code>~/.claude.json</code> 中用 <code>hasTrustDialogAccepted</code> 跳过。</li>
+<li><strong>VS Code 扩展</strong>：粘贴文本上限从 5 万字符放宽到约 150 KB；长聊天和会话历史加载更快；权限提示与提问弹出时键盘焦点留在消息框，可继续输入；聊天仅在你信任的文件夹（含主目录）中启动；修复窗口重载或标签页换窗口后消息框文字丢失、<code>@terminal</code> 取错终端输出、Bedrock 上 AWS 登录超过一分钟导致聊天无法启动等问题。</li>
+<li><strong>claude.ai 云端与远程控制</strong>：云端会话重启后子代理可自动续跑（仍可回答其权限提示）；claude.ai/code 的 Changes 面板新增 "Compare against"，可与另一 GitHub 分支比较已推送提交；新建会话时改为先选机器再选文件夹。</li>
+</ul>
+
+<h4>其他改动</h4>
+<ul>
+<li>修复会话在托管/用户设置顶层为 <code>"defaultMode": "default"</code> 时误以自动模式启动，现在改为手动模式。</li>
+<li>修复设置 <code>DISABLE_TELEMETRY</code>、<code>DO_NOT_TRACK</code> 或 VS Code 关闭遥测时，claude.ai 账号的插件与技能无法同步的问题。</li>
+<li>修复多个会话同时使用远程 MCP 服务器后需重复登录，以及你对服务器提问的回答偶尔丢失。</li>
+<li>修复定时任务在多个会话中并发运行，或重启后的后台会话中不运行的问题。</li>
+<li>修复 <code>/model</code>、<code>/fast</code> 有时错误地显示快速模式已开启；修复 <code>claude -p</code> 下恢复会话丢失早期消息、以及拒绝修改未变更文件的问题。</li>
+<li>修复内置命令（如 <code>/compact</code>）失败时 <code>claude -p</code> 输出空行而非错误信息；修复 <code>claude --teleport</code> 无法接受会话链接、<code>/teleport</code> 无谓要求重新登录。</li>
+<li>修复终端可用性问题：<code>claude attach</code> 被杀后终端不可用、其他程序退出后键盘卡住（按 Enter 恢复）、全屏模式有时无法复制选中文本或滚动到底后不跟随新输出、超长列表缺项与表格/印度语系文本被裁切。</li>
+<li>修复快速输入或语音输入时 "down"、"escape" 等单词被当作按键；修复 <code>settings.json</code> 中他方程序的编辑被覆盖、拼错的权限规则在被提示前就被删除。</li>
+<li>修复 macOS 托管偏好设置的 <code>Settings</code> 键下配置被忽略；修复服务端设置无有效内容时 MDM 与 <code>managed-settings.json</code> 规则被忽略。</li>
+<li>修复 Vertex 请求因凭据文件指向自有令牌服务而被拒（必要时设置 <code>CLAUDE_CODE_GOOGLE_CREDENTIAL_HOSTS</code>）。</li>
+<li>沙盒行为调整：沙盒命令默认不再读取已保存的 SSH、云服务等登录凭据，可用 <code>sandbox.filesystem.allowRead</code> 或 <code>sandbox.credentials.preset: "none"</code> 放开。</li>
+<li>其他小调整：对话框键位提示改为小写（如 <code>enter to confirm</code>）；MCP 登录本地端口可用 <code>--callback-port</code> 指定；"You should know" 插件显示提示的频率降低；组织受限的 claude.ai 连接器在无独立设置时每次使用前询问；自动模式仅停止它自己启动的程序。</li>
+<li>自托管运行器（self-hosted runner）：新增 <code>--health-host 127.0.0.1</code>、<code>/readyz</code> 就绪页与会话释放等指标；修复超长工具列表、API 要求等待、git fetch 残留导致会话无法启动，文件句柄耗尽导致全部会话结束等问题。</li>
+<li>Code Review：修复 GitHub 评审评论中尖括号占位符（如 URL 路径中的 ID）偶尔缺失。</li>
+</ul>]]>
+      </description>
+      <guid isPermaLink="false">https://github.com/anthropics/claude-code/releases/tag/v2.1.341</guid>
+      <pubDate>Wed, 09 Dec 2026 20:25:55 GMT</pubDate>
+    </item>
+    <item>
+      <title>Neovim v0.13.0 正式发布</title>
+      <link>https://github.com/neovim/neovim/releases/tag/v0.13.0</link>
+      <description>
+        <![CDATA[<p><small style="opacity: 0.7;">[unknown] 未分级</small></p><p>Neovim 发布 v0.13.0 稳定版本。该版本为 Release 构建，内置 LuaJIT 2.1.1795877850。</p>
+<p>本次发布说明本身较为简洁，具体改动内容通过两个渠道提供：完整的<a href="https://github.com/neovim/neovim/commit/16d7f0183c8213197910de9c444f7e918d30cf30">变更日志（Changelog）</a>汇总了修复与新增功能，另有 <a href="./runtime/doc/news.txt">News 文档</a>（在 Nvim 中可通过 <code>:help news</code> 查看）以更易读的形式介绍版本要点。有意了解新特性的用户应直接查阅这两份文档。</p>
+<p>安装方面，官方为各平台提供预编译包：</p>
+<ul>
+<li><strong>Windows</strong>：提供 x64 与 ARM64 的 zip 压缩包及 MSI 安装程序；在 Windows Server 上可能需要额外安装 <a href="https://neovim.io/doc/install/#windows">vcruntime 运行库</a>。</li>
+<li><strong>macOS</strong>：分别提供 x86_64 与 arm64 的 tar.gz 包，解压前需执行 <code>xattr -c</code> 以绕过“未知开发者”提示。</li>
+<li><strong>Linux</strong>：提供 x86_64 与 arm64 的 AppImage 及 tar.gz。若系统 glibc 版本过旧，可改用<a href="https://github.com/neovim/neovim-releases">旧版 glibc 构建</a>（不受官方支持）；无 FUSE 环境可通过 <code>--appimage-extract</code> 解包运行。</li>
+<li>其他方式：可通过<a href="https://github.com/neovim/neovim/blob/master/INSTALL.md#install-from-package">包管理器</a>安装。</li>
+</ul>]]>
+      </description>
+      <guid isPermaLink="false">https://github.com/neovim/neovim/releases/tag/v0.13.0</guid>
+      <pubDate>Wed, 09 Dec 2026 17:42:01 GMT</pubDate>
+    </item>
     <item>
       <title>Codex CLI 0.175.0：新增 `codex exec --cloud` 脚本化云端任务，`/diff` 覆盖整个工作区</title>
       <link>https://github.com/openai/codex/releases/tag/rust-v0.175.0</link>
@@ -1885,83 +1944,6 @@
       </description>
       <guid isPermaLink="false">https://github.com/ogham/exa/releases/tag/v0.7.0</guid>
       <pubDate>Fri, 07 Jul 2017 17:40:36 GMT</pubDate>
-    </item>
-    <item>
-      <title>exa v0.9.0 发布：新增图标显示、Git 忽略状态与 24 位真彩色支持</title>
-      <link>https://github.com/ogham/exa/releases/tag/v0.9.0</link>
-      <description>
-        <![CDATA[<p><small style="opacity: 0.7;">[unknown] 未分级</small></p><p>Rust 编写的 <code>ls</code> 替代工具 exa 发布 v0.9.0。本次版本以功能补强为主，新增图标、目录过滤、排序列与 Git 状态显示等实用选项，同时修复了一批排序、递归和时区相关的缺陷。</p>
-<h3>重要改动</h3>
-<ul>
-<li><strong>图标支持</strong>：新增 <code>--icons</code> 选项，可在文件列表中显示对应图标（<a href="https://github.com/ogham/exa/commit/9497b30b3322c52e9c8117a97abd6d96001dac65">9497b30</a>）。</li>
-<li><strong>新的排序列</strong>：新增 <code>.name</code> 与 <code>.Name</code> 两种排序方式，排序时忽略文件名前导的点（<a href="https://github.com/ogham/exa/commit/a156d96768c5b53e32d7134b8e51a74a9374e0d6">a156d96</a>）。</li>
-<li><strong>仅显示目录</strong>：新增 <code>--only-dirs</code> 选项，过滤掉所有非目录条目（<a href="https://github.com/ogham/exa/commit/054cac6b824251eb9f28452160722a35315e619e">054cac6</a>）。</li>
-<li><strong>Git 忽略状态</strong>：现在会显示文件是否被 Git 忽略（<a href="https://github.com/ogham/exa/commit/80b0d9dd0d2e929175d2c8d24e0bf6c67e0d9df1">80b0d9d</a>）。</li>
-<li><strong>TIME_STYLE 环境变量</strong>：可通过 <code>TIME_STYLE</code> 环境变量设定时间显示格式（<a href="https://github.com/ogham/exa/commit/991781070ed378d588c887d2df014749d6cd6fda">9917810</a>）。</li>
-<li><strong>24 位颜色</strong>：支持 24 位真彩色输出（<a href="https://github.com/ogham/exa/commit/dc2009aef4d71ddb42dffb0fe5f6e62540b3f4cd">dc2009a</a>）。</li>
-</ul>
-<h3>其他改动</h3>
-<ul>
-<li>配色方案中用 <code>bO</code> 覆盖色（overlay colour）取代原来的 <code>mi</code> 颜色。</li>
-<li>预发布（pre-release）版本现在会显示其构建号。</li>
-<li>man page 中补充了 <code>--classify</code> 选项的说明。</li>
-<li>为更多文件类型增加高亮配色：<code>.zst</code>、Bazel 与 Ant 相关文件、<code>.ts</code>、<code>.m4v</code>、<code>.jpf</code>。</li>
-<li>性能优化：工作线程（worker thread）只创建一次，避免重复创建开销。</li>
-</ul>
-<h3>问题修复</h3>
-<ul>
-<li>允许 <code>$LS_COLORS</code> 中出现零填充的数字。</li>
-<li>非全大写的 <code>README</code> 文件现在也被归类为 immediate 文件；<code>README~</code> 则修正为按临时文件高亮，而非 immediate。</li>
-<li>使用更精确的时间戳，修复排序结果不一致的问题。</li>
-<li>修复 <code>-aaR</code> 组合下的无限循环问题。</li>
-<li>修复在某些时区下崩溃（panic）的问题，同时依赖上游 zoneinfo-compiled 的<a href="https://github.com/rust-datetime/zoneinfo-compiled/pull/8">相关修复</a>。</li>
-<li>修复按创建时间排序失效的问题。</li>
-<li>修复包含 <code>../</code> 的路径下 Git 状态无法正确显示的问题。</li>
-</ul>
-<p>本次发布共有数十位贡献者参与，作者也在发布说明中承诺今年将发布不止一个版本。</p>]]>
-      </description>
-      <guid isPermaLink="false">https://github.com/ogham/exa/releases/tag/v0.9.0</guid>
-      <pubDate>Mon, 15 Jul 2019 03:25:54 GMT</pubDate>
-    </item>
-    <item>
-      <title>bat v0.24.0 发布：新增 BAT_PAGING 环境变量与 LESSOPEN 可选支持</title>
-      <link>https://github.com/sharkdp/bat/releases/tag/v0.24.0</link>
-      <description>
-        <![CDATA[<p><small style="opacity: 0.7;">[unknown] 未分级</small></p><p><a href="https://github.com/sharkdp/bat/releases/tag/v0.24.0"><strong>bat v0.24.0</strong></a> 发布，主要新增分页相关配置能力，并补充多种语言的语法识别支持。</p>
-
-<h3>重要改动</h3>
-<ul>
-  <li>新增 <code>BAT_PAGING</code> 环境变量，可通过环境变量控制分页行为。</li>
-  <li>新增可选编译特性 <code>lessopen</code>，启用后支持 <code>LESSOPEN</code> 和 <code>LESSCLOSE</code>，便于与 less 的输入预处理机制集成。</li>
-</ul>
-
-<h3>其他改动</h3>
-<p><strong>修复与行为调整：</strong></p>
-<ul>
-  <li>修复 Windows 下通过 <code>BAT_PAGER</code> 指定 <code>more</code> 时找不到程序的问题。</li>
-  <li>修复当标准输出为交互式、标准输入不是交互式时分页未生效的问题。</li>
-  <li>修复 <code>LineRange::from</code> 与 <code>LineRange::parse_range</code> 中的算术溢出。</li>
-  <li><code>--map-syntax</code> 的默认行为改为大小写不敏感；<code>-pp</code> 与 <code>--paging</code> 同时传入时，以后出现的参数为准。</li>
-  <li>升级 <code>serde_yaml</code> 至 0.9。</li>
-</ul>
-
-<p><strong>语法与文件识别：</strong></p>
-<ul>
-  <li>新增 <a href="https://www.w3.org/TR/WGSL/">WebGPU Shader Language（WGSL）</a> 和 NSIS 语法支持。</li>
-  <li>将 <code>.jsonl</code> 映射到 JSON 语法；<code>os-release</code> 与 <code>ksh</code> 关联到 bash，<code>Containerfile</code> 关联到 Dockerfile，<code>sarif</code> 关联到 JSON，<code>ron</code> 关联到 Rust。</li>
-  <li>更新 Julia、<code>ssh-config</code> 等语法；忽略 <code>.dpkg-new</code> 和 <code>.dpkg-tmp</code> 后缀。</li>
-  <li>修正 fzf 集成示例脚本的引号写法，使其兼容 Windows 和 Linux。</li>
-</ul>
-
-<p><strong>构建与库接口：</strong></p>
-<ul>
-  <li>生成资产（补全、手册）的输出目录可自定义；最低支持的 Rust 版本（MSRV）提升至 1.70。</li>
-  <li>使用 <code>is-terminal</code> crate 替代 <code>atty</code>，并新增 Winget Releaser 工作流。</li>
-  <li>作为库使用时，<code>Controller::run()</code> 和 <code>Controller::run_with_error_handler()</code> 新增可选 <code>output_buffer</code> 参数。</li>
-</ul>]]>
-      </description>
-      <guid isPermaLink="false">https://github.com/sharkdp/bat/releases/tag/v0.24.0</guid>
-      <pubDate>Wed, 11 Oct 2023 18:20:46 GMT</pubDate>
     </item>
   </channel>
 </rss>

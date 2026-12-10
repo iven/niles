@@ -3,7 +3,69 @@
   <channel>
     <title>Phoronix</title>
     <description>基于个人兴趣筛选的 phoronix 内容</description>
-    <lastBuildDate>Wed, 09 Dec 2026 12:40:32 GMT</lastBuildDate>
+    <lastBuildDate>Thu, 10 Dec 2026 04:04:18 GMT</lastBuildDate>
+    <item>
+      <title>Linux 7.5 计划默认禁用驱动覆盖（driver override）以减少缺陷报告噪音</title>
+      <link>https://www.phoronix.com/news/Linux-Disable-Driver-Override</link>
+      <description>
+        <![CDATA[<p><small style="opacity: 0.7;">[optional] 内核开发策略调整（默认禁止驱动覆盖以减少噪音），属内核/基础设施类改动，与用户兴趣无明确交集，含义偏泛，故可选</small></p><p>Linux 7.5 计划默认关闭驱动覆盖（driver override）功能，仅对少数明确允许的用途开放。所谓 driver override，指允许用户空间强制某个设备只与指定驱动匹配，而不再遵循常规的 PCI/设备树（DT）/设备 ID 匹配规则。该功能在把驱动绑定到本不匹配的设备时，可能导致大量驱动触发由 root 操作引发（root-triggered）的内核 oops（内核崩溃），因此新的补丁将默认禁用这一行为。</p>
+
+<p>与近期其他旨在减少 AI 与模糊测试（fuzzing）机器人提交的不切实际驱动用法缺陷报告的做法类似，本次改动希望从源头降低噪音：在默认配置下，驱动覆盖将不再生效，除非显式启用，或通过新增的内核参数 <code>allow_driver_override</code> 恢复现有行为。</p>
+
+<p><img src="//www.phoronix.net/image.php?id=intel_baytrail_nuc&image=intel_baynuc_311panic_med" alt="oops" /></p>
+
+<p>补丁目前仍对以下驱动代码保留「不污染内核」（untainted）的驱动覆盖用法：VFIO、PCI stub 驱动、s390 CIO、SPI、remoteproc、UIO、i.MX SCU、Slimbus，以及三星 i2s 驱动。同时，改动还引入了一个新的内核污染标记（taint flag），使内核开发者在阅读缺陷报告时能尽早判断是否使用了驱动覆盖。</p>
+
+<p>文章作者 Michael Larabel 总结道，驱动覆盖本身是非常小众的功能，目前只有少数驱动真正需要。相关改动已合入 driver-core.git 的 driver-core-next 分支，等待 Linux 7.5 合并窗口；若月末前没有临时反对意见或问题，应会随 Linux 7.5 一同进入主线。</p>]]>
+      </description>
+      <guid isPermaLink="false">https://www.phoronix.com/news/Linux-Disable-Driver-Override</guid>
+      <pubDate>Thu, 10 Dec 2026 01:36:41 GMT</pubDate>
+    </item>
+    <item>
+      <title>⭐⭐ Zed 编辑器将其 GPUI Rust UI 框架拆分独立</title>
+      <link>https://www.phoronix.com/news/Zed-Splits-Out-GPUI</link>
+      <description>
+        <![CDATA[<p><small style="opacity: 0.7;">[critical] Zed 编辑器拆出 GPUI 这一 Rust UI 框架，属于编程工具发布与新的 Rust 软件项目，同时命中全局与来源的高兴趣项，必看</small></p><p>作为 <a href="https://zed.dev">Zed 编辑器</a>一部分开发的 GPU 加速 Rust UI 框架 GPUI，现已被从 Zed 代码库中拆分出来，迁入独立的 Git 仓库，以便利更多协作与采用。该消息由 Zed 团队在其博客上公布。</p>
+<p><img src="//www.phoronix.net/image.php?id=2025&image=zed_git" alt="Zed editor" /></p>
+<p>GPUI 在 Zed 本身以及团队的 Delta 项目中表现良好，同时已被多个开源项目采用，包括 GitComet、OpenLogi、Quiet.md 等。拆分后，GPUI 代码托管于 GitHub，并已建立独立网站 <a href="https://gpui.rs">GPUI.rs</a>。</p>
+<p><img src="//www.phoronix.net/image.php?id=2026&image=gpui_med" alt="GPUI" /></p>
+<p>此举意在围绕这一以 GPU 为核心的 Rust UI 框架构建更开放的生态。原文下已有 8 条评论。</p>]]>
+      </description>
+      <guid isPermaLink="false">https://www.phoronix.com/news/Zed-Splits-Out-GPUI</guid>
+      <pubDate>Wed, 09 Dec 2026 19:04:00 GMT</pubDate>
+    </item>
+    <item>
+      <title>⭐ Redox OS 十一月进展：Orbital 桌面初步支持 Wayland、内核 OOM 处理与系统恢复</title>
+      <link>https://www.phoronix.com/news/Redox-OS-November-2026</link>
+      <description>
+        <![CDATA[<p><small style="opacity: 0.7;">[recommended] Redox OS 这一 Rust 编写的新系统获得 Wayland 桌面支持与系统恢复功能，符合新软件项目、Rust 与桌面技术兴趣</small></p><p>由 Rust 编写的开源操作系统 Redox OS 在 2026 年 11 月迎来一批重要功能落地。据 Phoronix 报道，该月合入的高关注度改进涵盖桌面显示、内核健壮性与系统维护等多个方面。</p>
+
+<p>最引人注目的是 Orbital 桌面现已具备初步的 Wayland 支持。Orbital 与 Wayland 窗口可以在同一显示服务器中共存，使用软件渲染；面向 Wayland 构建的 GTK3 及其他应用因此可以直接在 Redox OS / Orbital 上运行。</p>
+
+<p><img src="//www.phoronix.net/image.php?id=2026&image=orbital_wayland" alt="Orbital on Wayland" /></p>
+
+<p>内核层面，Redox OS 实现了对内存耗尽（OOM，Out Of Memory）的基本处理能力。目前仍存在一些限制，但被视为朝着正确方向迈出的一步。此外，系统首次获得初步的系统恢复（system recovery）支持：可以在 Linux 上挂载 RedoxFS 分区，再通过运行包管理器等命令完成修复操作。</p>
+
+<p>11 月的其他改进还包括：POSIX poll 性能显著提升、修复内核死锁问题、升级至 uutils 0.13、引入初步的 DNS 缓存以及崩溃转储（crash dump）支持。完整细节可参见 Redox OS 官方博客。</p>]]>
+      </description>
+      <guid isPermaLink="false">https://www.phoronix.com/news/Redox-OS-November-2026</guid>
+      <pubDate>Wed, 09 Dec 2026 16:51:55 GMT</pubDate>
+    </item>
+    <item>
+      <title>⭐ Linux 7.5 将新增编译与启动选项，便于在 Nouveau 与 Nova 之间切换 NVIDIA 显卡驱动</title>
+      <link>https://www.phoronix.com/news/Linux-7.5-Nova-Rust-DRM</link>
+      <description>
+        <![CDATA[<p><small style="opacity: 0.7;">[recommended] 内核新增在 Nouveau 与 Rust 编写的 Nova 驱动间切换的选项，涉及 Rust 与开源新项目，属感兴趣范围</small></p><p>面向 Linux 7.5 的 Rust DRM 补丁已提交至 DRM-Next 排队，等待合并窗口开启。与 Apple Silicon 内核驱动尚未进入主线相比，这批 Rust DRM 改动仍以 NVIDIA 与 Red Hat 联合开发的 <strong>Nova</strong> 内核态显卡驱动为主。</p>
+<p>Linux 7.5 中的主要改动包括：为 NVIDIA「r000」固件做准备以更好处理 GPU 系统处理器（GSP）固件；引入 GMC 消息传递基础设施；支持带类型的 NVKV 编解码（codec）；统一 Falcon 微控制器镜像的加载与启动；Turing 平台修复；vGPU 模式相关工作；降低 GSP 轮询延迟，以及若干底层增强。</p>
+<img src="//www.phoronix.net/image.php?id=nvidia-maxwell-to-blackwell&image=nvidia_maxwell_blackwell_1_med" alt="NVIDIA graphics cards" />
+<p>更值得关注的是为 Nova 未来进入日常可用状态所做的准备。目前内核同时编译 Nouveau 与 Nova 时，默认加载的是 Nouveau；Linux 7.5 将新增 <code>DRM_NOUVEAU_BIND_GSP</code> 这个 Kconfig 编译选项，用于决定在支持 GSP 的 GPU 上是否仍以 Nouveau 作为默认驱动。由于 Nova 仅支持 Turing 及更新、具备 GSP 的 GPU，该开关实际覆盖 GTX 16 / RTX 20 及之后的产品。</p>
+<p>除编译期选项外，该补丁还提供 <code>nouveau.bind_gsp=</code> 模块参数，可在启动时控制行为：在 Linux 7.5 及以上内核、搭配支持 GSP 的显卡时设置 <code>nouveau.bind_gsp=0</code>，且内核已包含 Nova，则系统会改用 Nova 驱动。该机制便于在 Nova 逐渐成熟的过程中对比测试两种驱动。</p>
+<h2>你知道吗？</h2>
+<p>Nova 与 Nouveau 并非取代关系中的简单新版旧版：Nouveau 是长期存在于主线的社区逆向驱动，而 Nova 是从零编写的 Rust 驱动，只面向依赖 GSP 固件的 Turing 及更新 GPU，其设计前提是让大量初始化工作交由 GPU 内的 GSP 固件完成。因此新选项只对支持 GSP 的硬件生效，老架构 GPU 仍将停留在 Nouveau 上。</p>]]>
+      </description>
+      <guid isPermaLink="false">https://www.phoronix.com/news/Linux-7.5-Nova-Rust-DRM</guid>
+      <pubDate>Wed, 09 Dec 2026 13:20:21 GMT</pubDate>
+    </item>
     <item>
       <title>Linux 7.5 将改进软件 RAID5/RAID6：条带哈希表可随缓存规模扩展</title>
       <link>https://www.phoronix.com/news/Linux-7.5-RAID5-Improvement</link>
@@ -850,95 +912,6 @@
       </description>
       <guid isPermaLink="false">https://www.phoronix.com/news/LLVM-Clang-Missed-Bulldozer-Opt</guid>
       <pubDate>Mon, 30 Nov 2026 10:54:03 GMT</pubDate>
-    </item>
-    <item>
-      <title>⭐ Linux 7.4-rc5 发布：Linus 称&quot;又一个巨型 RC&quot;，AI/LLM 贡献大量修复</title>
-      <link>https://www.phoronix.com/news/Linux-7.4-rc5-Released</link>
-      <description>
-        <![CDATA[<p><small style="opacity: 0.7;">[recommended] 主题是 Linux 内核 7.4-rc5 发布这一开源项目进展，符合全局「开源项目」和来源「Linux 桌面技术」的兴趣；虽提到 AI 活动，但并非新 AI 模型发布，故不到 critical。</small></p><p>Linux 7.4-rc5 已发布，按计划正式版 Linux 7.4 有望在三周后（12 月下旬）释出。Linus Torvalds 在公告中称这是"又一个巨型 RC"——7.4 本身就是个大版本，而每个 RC 都同样庞大。他指出本周补丁量依然惊人，只是因为有大量 ext4 自测噪声以及 vme_user 暂存驱动的移除，表面上看起来有些奇怪。</p>
-
-<p><strong>本周期的主要变化：</strong></p>
-<ul>
-<li>重写了提交 Linux 内核安全漏洞报告的相关文档；</li>
-<li>HID 子系统为部分新硬件启用了支持；</li>
-<li>在使用 Clang 构建 Auto FDO 内核时禁用 LLVM Profi；</li>
-<li>移除年代久远的 VersaModular Eurocard（VME）<code>vme_user</code> 暂存驱动——它已无人使用，且是 AI 生成缺陷报告的反复来源；</li>
-<li>网络子系统正式新增一位维护者，以应对持续汹涌的 AI/LLM 补丁流量；</li>
-<li>一个规模庞大的 EXT4 拉取请求让 Linus 颇为不满。</li>
-</ul>
-
-<p>Linus 表示，除去上述噪声，其余内容"相当正常"——驱动（以 GPU、网络和 USB 为主）、网络与 BPF、架构更新（主要是 KVM）、文档（不少是为了"安抚 AI 读者"）、文件系统（除 ext4 外还有 btrfs、smb 和 ntfs）皆有涉及。他强调补丁多为错误路径等细节修复：这正是 LLM 擅长发现、现实中很少触发、但一旦触发就很有价值的那类问题。</p>
-
-<p><img src="//www.phoronix.net/image.php?id=2026&image=linux_74_rc5" alt="Linux 7.4-rc5 Git tag" /></p>
-
-<p>值得注意的是，AI/LLM 带来的提交量并未放缓，但已有部分维护者开始把非紧要修复推迟到 Linux 7.5 合并窗口，以降低发布末期的代码流动。更多关于该版本的内容可参阅作者的 <a href="https://www.phoronix.com/">Linux 7.4 功能概览</a>。</p>
-
-<h3>你知道吗？</h3>
-<ul>
-<li><strong>Auto FDO（Automatic Feedback-Directed Optimization，自动反馈优化）</strong>：利用真实负载采样得到的性能剖析数据来指导编译器优化，内核构建中用于让热路径布局更优；LLVM 的 Profi 是其剖析数据生成的一环。</li>
-<li><strong>VME（VersaModular Eurocard）</strong>：上世纪 80 年代流行的工业总线标准，<code>vme_user</code> 属于 staging 目录下的实验性驱动，早已无人维护，因此被直接删除而非修补。</li>
-</ul>]]>
-      </description>
-      <guid isPermaLink="false">https://www.phoronix.com/news/Linux-7.4-rc5-Released</guid>
-      <pubDate>Sun, 29 Nov 2026 22:38:25 GMT</pubDate>
-    </item>
-    <item>
-      <title>⭐ AI 辅助逆向工程的 NVDRIVER v0.1 发布，目标颇为宏大</title>
-      <link>https://www.phoronix.com/news/NVDRIVER-0.1</link>
-      <description>
-        <![CDATA[<p><small style="opacity: 0.7;">[recommended] 逆向工程并借助AI生成的 NVIDIA 驱动新开源项目，命中「新软件项目」与「开源项目」兴趣，虽涉及显卡驱动硬件，但主体是新软件发布，故推荐</small></p><p>在 NVIDIA 官方 Linux 驱动（现代版本内核模块开源、其余部分闭源）、上游但功能有限的 Nouveau 内核驱动，以及开发中尚未完成的 Rust 版 Nova 驱动之外，NVIDIA Linux 驱动又多了一个新选项：<strong>NVDRIVER</strong>。该项目借助 AI 进行逆向工程、以 Rust 编写，承诺提供出色性能——某些场景下甚至优于官方 NVIDIA 驱动——同时可与 NVIDIA 用户态库实现即插即用（drop-in）兼容，并支持从最新 GPU 一直回溯到 GSP（GPU System Processor）之前的历代图形处理器。</p>
-
-<p>NVDRIVER v0.1 于近日发布，覆盖 Maxwell 到 Rubin 世代的 NVIDIA GPU。不过开发者承认，目前的测试绝大多数只跑在 Volta 架构的 Tesla V100 上，Blackwell、Rubin 乃至更早的 Maxwell 都还需要在真实硬件上验证。在 Tesla V100 上的基准测试显示，其性能从略低于 NVIDIA R580 驱动，到在内存受限（memory-bound）测试中比官方 Linux 驱动快 1.23 倍不等。</p>
-
-<img src="//www.phoronix.net/image.php?id=2026&image=nvdriver" alt="nvdriver project graphic" />
-
-<p>其用户态兼容性可对接 NVIDIA CUDA 库（libcuda.so）、nvidia-smi 工具、PyTorch、cuDNN、Llama.cpp 等。感兴趣的用户可以在 GitHub 上找到这个实验性、逆向工程的驱动。</p>
-
-<p>文章作者认为这是一次有意思的 AI 实践，其在各种 NVIDIA 显卡上的实际表现值得持续观察。评论区共有 14 条讨论。</p>]]>
-      </description>
-      <guid isPermaLink="false">https://www.phoronix.com/news/NVDRIVER-0.1</guid>
-      <pubDate>Sun, 29 Nov 2026 17:58:10 GMT</pubDate>
-    </item>
-    <item>
-      <title>⭐ AMD 发布 GAIA 0.27：新增 gaiacpp 原生二进制版本，作为 Python 实现的轻量替代</title>
-      <link>https://www.phoronix.com/news/AMD-GAIA-0.27</link>
-      <description>
-        <![CDATA[<p><small style="opacity: 0.7;">[recommended] AMD 本地 AI 框架 GAIA 新版本发布并引入轻量 gaiacpp 方案，属新软件发布与 AI 软件技术进展，仅与 AMD 硬件间接相关，故推荐</small></p><p>AMD 于本周末发布 <strong>GAIA 0.27</strong>，这是其「Generative AI is Awesome」项目的最新版本，用于在 Windows、Linux 和 macOS 上构建本地 AI 智能体（AI agent）。本次更新最受关注的变化是引入 <strong>gaiacpp</strong> 的测试版（beta），定位为「快速且轻量」的 GAIA，作为原有 Python 版本的替代方案。</p>
-
-<p>gaiacpp 将该项目的旗舰工具打包进<strong>单个原生二进制文件</strong>，用户在安装流程中或设置界面内即可以在 GAIA Python 智能体（gaiapy）与 gaiacpp 之间切换。</p>
-
-<img src="//www.phoronix.net/image.php?id=2026&image=gaia_027_1" alt="AMD GAIA 0.27 with gaiacpp" />
-
-<p>两者的体积差距显著：gaiapy 约 <strong>412MB</strong>，而 gaiacpp 仅约 <strong>7MB</strong>。gaiapy 支持全部工具与功能，也是测试最充分的版本，代价是内存占用更高、启动速度更慢；采用原生 C++ 实现的 gaiacpp 则可在「零点几秒内启动，且仅占用数 MB 内存」，但尚不支持 gaiapy 的全部工具与功能，因此在 0.27 中仍标记为 beta。</p>
-
-<img src="//www.phoronix.net/image.php?id=2026&image=gaia_027_2" alt="AMD GAIA 0.27 gaiapy and gaiacpp setting" />
-
-<p>其他更新包括：</p>
-<ul>
-<li>针对仅有 <strong>16GB 内存</strong>的系统优化默认配置，默认改用较小的 <strong>Qwen 3.5</strong> 模型，以便为其他应用留出更多可用内存。</li>
-<li>新增<strong>加密凭据保险库</strong>（credential vault）。</li>
-<li>增强邮件集成功能。</li>
-<li>新增多项 AI 智能体技能：office-docs、slide-decks、report-from-sources 与 log-triage。</li>
-</ul>
-
-<p>下载与更多细节可参见 AMD 的 <a href="https://github.com/amd/gaia">GitHub 项目页面</a>。原文目前尚无评论。</p>]]>
-      </description>
-      <guid isPermaLink="false">https://www.phoronix.com/news/AMD-GAIA-0.27</guid>
-      <pubDate>Sun, 29 Nov 2026 14:51:22 GMT</pubDate>
-    </item>
-    <item>
-      <title>⭐ AI 驱动的 Haiku OS 分支 RenkuOS 推进 Vulkan 支持</title>
-      <link>https://www.phoronix.com/news/RenkuOS-AI-Haiku-Vulkan</link>
-      <description>
-        <![CDATA[<p><small style="opacity: 0.7;">[recommended] 属于新软件项目/开源项目（Haiku OS 的分支项目），符合来源配置的新软件项目高兴趣与全局开源项目兴趣；虽涉及图形/Vulkan 开发，但核心是操作系统项目动态，故推荐阅读</small></p><p>由 AI 辅助开发的 Haiku OS 分支项目 <a href="https://RenkuOS.org">RenkuOS</a> 正在推进其 Vulkan 图形 API 支持。该项目于今年 9 月从受 BeOS 启发的 Haiku 操作系统分叉而来，目标是借助 AI 加速系统开发并扩大硬件支持范围。</p>
-<p>本周，上游 Vulkan API 规范已为 RenkuOS 预留了「RENKU」作者 ID（author ID），并为其即将推出的 <code>VK_RENKU_surface</code> 扩展分配了扩展编号。该扩展用于在 RenkuOS 上处理 Vulkan API 的 surface（窗口/绘制表面）。初步补丁已经合并——值得注意的是，即便这一基础改动也是在 Claude Opus 5.5 的协助下完成的。</p>
-<img src="//www.phoronix.net/image.php?id=2026&image=renkuos" alt="RenkuOS project screenshot" />
-<p>Haiku 自身多年来也一直在推进 Vulkan 相关工作，包括将 Radeon 的 RADV 驱动移植到 Haiku、移植 Mesa 的 Zink（OpenGL-on-Vulkan）实现等，RenkuOS 的这部分工作与之方向一致。</p>
-<p>RenkuOS 自称是「从 Haiku OS 分叉而来的开源操作系统——为希望使用现代工具创建应用并推动系统前进的开发者而打造」。自两个月前分叉以来，该项目已收到超过 150 个拉取请求（pull request）。</p>
-<p>谈及分叉动机，项目方表示他们喜爱 Haiku 的速度、优雅与 BeOS 血统，但在将现代 AI 与 LLM 工具引入开发流程时遇到障碍，相关生态尚不成熟，因此选择分叉。他们将 RenkuOS 描述为「大门敞开的 Haiku」：AI 辅助编码、LLM 集成，以及一个欢迎各类贡献者——无论是否人类——的社区。</p>]]>
-      </description>
-      <guid isPermaLink="false">https://www.phoronix.com/news/RenkuOS-AI-Haiku-Vulkan</guid>
-      <pubDate>Sun, 29 Nov 2026 11:31:19 GMT</pubDate>
     </item>
   </channel>
 </rss>
