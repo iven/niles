@@ -3,7 +3,99 @@
   <channel>
     <title>GitHub 软件版本更新</title>
     <description>基于个人兴趣筛选的 github-releases 内容</description>
-    <lastBuildDate>Thu, 10 Dec 2026 19:31:43 GMT</lastBuildDate>
+    <lastBuildDate>Fri, 11 Dec 2026 10:09:23 GMT</lastBuildDate>
+    <item>
+      <title>Codex CLI 0.177.0：Cloud 支持 `/plugins` 提及插件，切换会话时保留实时输出，Vim 模式支持数字计数</title>
+      <link>https://github.com/openai/codex/releases/tag/rust-v0.177.0</link>
+      <description>
+        <![CDATA[<p><small style="opacity: 0.7;">[unknown] 未分级</small></p><p>OpenAI Codex CLI 发布 0.177.0 版本，主要围绕插件发现、多会话并行体验和 Vim 编辑体验做了增强，同时修复了自动压缩、插件提及、项目指令加载超时等问题。</p>
+
+<h3>新功能</h3>
+<ul>
+<li><strong>Cloud 插件目录与提及</strong>：在 Cloud 中可通过 <code>/plugins</code> 搜索已安装的 ChatGPT 插件，并在提示词里用自动补全直接提及插件。</li>
+<li><strong>多视图切换保留实时状态</strong>：在对话（conversations）、侧边聊天（side chats）和 Command Center 任务之间切换时，实时输出与编辑器状态都会保留，不再因切换而丢失正在进行的流式内容。</li>
+<li><strong>Vim 模式增强</strong>：支持 <code>3w</code>、<code>2dd</code> 这类数字计数前缀，并新增 <code>P</code>、<code>X</code>、<code>S</code> 普通模式绑定。</li>
+<li><strong>Dot 对话中的自动化信息</strong>：可在 Dot 对话中查看自动化审查卡片（automation review cards）与任务状态。</li>
+<li><strong>OpenTelemetry 导出</strong>：可通过受管网关（managed gateway）并复用现有凭据导出 OpenTelemetry 信号。</li>
+</ul>
+
+<h3>其他改动</h3>
+<p><strong>Bug 修复</strong></p>
+<ul>
+<li>自动压缩（auto-compaction）期间发送的转向指令（steering messages）现在能进入压缩后的第一次模型请求，不再丢失。</li>
+<li>召回、编辑并重新提交提示词时，插件提及会被正确保留。</li>
+<li>项目指令加载的超时上限放宽到五分钟，避免慢环境下的过早超时。</li>
+<li>由钩子（hook）控制的 shell 与补丁参数不再泄漏到模型元数据中。</li>
+<li>恢复 worker 时保留工作区元数据的沙箱保护。</li>
+<li>修复 OpenBSD 上剪贴板内容复制后消失的问题。</li>
+</ul>
+<p><strong>测试与内部改进</strong></p>
+<ul>
+<li>大量新增 TUI 的 UI Tree 渲染器视觉回归测试：覆盖状态行在窗口尺寸变化下的重排与渲染、视觉夹具（fixtures）的审阅与重新生成、与已验证基线和固定 React 布局的对比，并扩展了整体测试覆盖。</li>
+<li>允许宿主按模型步骤限制可用工具；在受限网络访问时保留 <code>never</code> 审批警告。</li>
+<li>限制分页历史中 MCP 工具调用参数与错误的体积；无 MCP 依赖的技能跳过 MCP 服务器查找。</li>
+<li>Code Mode 中推迟当前时间工具的发现；回合元数据纳入转向输入与附件；多项 CLI/TUI 启动与 MCP 交互测试的稳定性改进。</li>
+</ul>
+
+<h3>你知道吗？</h3>
+<p><strong>转向指令（steering）</strong>指模型正在执行任务时，用户插入的新指示。它与排队等待的执行指令不同，需要在下一轮模型请求中生效——此前如果恰好碰上自动压缩（对超长上下文做摘要压缩），这些指令可能被压缩流程吞掉，本次修复即针对该时序问题。</p>]]>
+      </description>
+      <guid isPermaLink="false">https://github.com/openai/codex/releases/tag/rust-v0.177.0</guid>
+      <pubDate>Fri, 11 Dec 2026 00:32:06 GMT</pubDate>
+    </item>
+    <item>
+      <title>Claude Code v2.1.345：支持恢复 workflow、全屏 Shift 选择、plan mode 与 auto memory 行为调整</title>
+      <link>https://github.com/anthropics/claude-code/releases/tag/v2.1.345</link>
+      <description>
+        <![CDATA[<p><small style="opacity: 0.7;">[unknown] 未分级</small></p><h3>重要改动</h3>
+<ul>
+<li><strong>Workflow 恢复</strong>：在 <code>/workflows</code> 中按 <code>p</code> 可恢复失败或手动停止的 workflow，已完成的 agent 不会重跑。</li>
+<li><strong>全屏模式下选择文本</strong>：新增 Shift-click 选中文本（无需拖动）——点击起始位置，再 Shift-click 结束位置。适用于会把 Shift-click 传给 Claude Code 的终端。</li>
+<li><strong>Fast mode 提示</strong>：订阅用户会看到 fast mode 会消耗 usage credits 的提示，分别在启动时（已开启该模式）与 <code>/fast</code> 中显示。</li>
+<li><strong>新的登录方式</strong>：<code>/login</code> 新增 Workforce Identity（Vertex AI）和 Microsoft Entra ID（Foundry）登录，供 Anthropic Enterprise Admin Console 管理的组织使用，取代 gcloud 或 az。</li>
+<li><strong>Hooks 信息更全</strong>：tool、permission 与 Stop hooks 现在可获得 <code>model</code> 和 <code>context_window.context_window_size</code>。</li>
+<li><strong>OpenTelemetry 扩展</strong>：新增跨提供商标识一致的 <code>canonical_model</code>、每次请求的成本与上下文窗口大小，以及插件加载失败事件。</li>
+<li><strong>Plan mode 行为调整</strong>：改为由 Claude 自行判断是否使用 Explore 和 Plan agent，只在做法不明确时才建议进入 plan mode。</li>
+<li><strong>提问之后的行为</strong>：Claude 向你提问后，它在同一条回复中原本计划的其他动作不再执行，而是带着你的回答重新决策。</li>
+<li><strong>Auto memory 调整</strong>：Claude 可以再次执行你让它记住的「继续」指令（例如「commit 之后总是 push」），不必每次都询问。</li>
+<li><strong>命令更名</strong>：<code>/release-notes</code> 改为 <code>/changelog</code>，可显示自上次更新以来的新内容并支持搜索，旧名字仍可用；<code>claude login</code>／<code>claude logout</code> 改为引导你使用 <code>claude auth login</code>／<code>claude auth logout</code>。</li>
+<li><strong>启动更快</strong>：提示符最多可提前 2 秒出现。</li>
+<li><strong>自动会话标题</strong>：现在会概括工作的目标，而不只是描述动作。</li>
+<li><strong>屏幕阅读器模式改进</strong>：MCP 问题与表单、标签页和 <code>/diff</code> 会读出当前选中项，Ctrl+C 清空输入框；上下键可在 <code>/</code> 和 <code>@</code> 建议间移动，Enter 只在用方向键选中或输入完整名称时才执行命令。</li>
+<li><strong>VS Code 新工具</strong>：Claude 现在能查看你最近的终端命令及其输出、列出已打开的标签页（可用权限规则要求每次询问，或完全关闭）。</li>
+<li><strong>VS Code 性能与易用性</strong>：回复时 CPU 占用降低，长会话（含压缩后）打开更快；短聊天面板中的权限提示与问题表单较少出现「No／Submit」被挤出视野。</li>
+</ul>
+
+<h3>主要修复</h3>
+<ul>
+<li><code>npm install</code> 在 Node.js 18 和 20 上会安装 6 月的旧版本 2.1.197，现在未锁定版本时会安装当前版本。</li>
+<li>MCP 工具过大导致对话卡在「Prompt is too long」；修正 MCP 服务器设置后仍被跳过最多 15 分钟；电脑从睡眠唤醒后本地 MCP 长调用超时；停止本地 MCP 服务器时误杀无关程序。</li>
+<li>插件相关：重命名后插件被卸载、marketplace 更新带来坏的 <code>marketplace.json</code> 后插件不再加载、从未打开过 Claude Code 的电脑上官方插件安装失败、Bitbucket 迁移到 <code>ssh.bitbucket.org</code> 后 SSH 上的 marketplace 失败。</li>
+<li><code>/model</code> 在 Bedrock、Vertex 和 Foundry 上会停在账号不可用的模型上并隐藏其他版本；Enterprise 成员在管理员设定默认模型后显示并运行错误的默认模型；经 <code>ANTHROPIC_BASE_URL</code> 网关恢复的会话切换到别的模型 ID 导致下一条消息失败。</li>
+<li>rewind 在 Claude 的编辑被拒绝后会覆盖你自己对该文件的修改；API 拒绝某个文件时图片和文档被静默从对话中移除。</li>
+<li>后台 hooks 失败时静默无提示，现在会告知失败，且 Claude 能收到以退出码 2 结束的 <code>async</code> hook 的消息；<code>/cd</code> 之后项目设置中的 hooks 拿到错误的 <code>$CLAUDE_PROJECT_DIR</code>；<code>SessionStart</code> hook 创建的 CLAUDE.md 未被读取；<code>~/.claude/rules</code> 中存在无法读取的链接时整个目录被忽略。</li>
+<li>worktree 会话与 subagent 拒绝普通 Bash 命令（如循环与 <code>source</code>）；<code>git status</code> 很慢的仓库中并行 subagent 的 Bash 命令会等待数分钟；计划任务中的 subagent 会拿到整个任务甚至把全部做完（#115578）。</li>
+<li>subagent 的 worktree 在后台工作结束后仍被锁定，或在 subagent 完成瞬间收到消息时被删除；rewind、retry 或编辑消息后 Claude 会等待已经完成的后台 agent。</li>
+<li>「Send now」把命令转到后台后，Stop 和 Esc 无法结束它；在 <code>claude agents</code> 中输入的 <code>/stop</code> 会新开会话，现在会提示你进入目标会话再执行。</li>
+<li>长后台会话在重启后第一轮停滞；分支或提交未检出时 <code>/code-review</code> 每次读取都请求权限；对刚用 Write／Edit 保存到已有 skills 目录的 skill 报「Unknown skill」。</li>
+<li>auto mode 会把普通工作误判为绕过被禁工具（如 Windows 上的 PowerShell）而拦截；关闭 auto-memory 后仍在打开的会话中保存记忆。</li>
+<li><code>claude purge</code> 在 <code>~/.claude/projects</code>（或其项目文件夹）是符号链接时会谎报成功并留下数据，现在以状态 1 退出并列出需手动删除的内容。</li>
+<li>编辑超大文件的会话每次提示时内存占用过高；窄窗口中问题表单和 <code>/model</code> 的选中项、MCP 工具提示中的「don't ask again」以及 <code>/config</code> 中的长设置名被隐藏；全屏选择时滚动会导致复制文本重复或乱序；在 home 目录启动 Claude Code 时 macOS 莫名请求文件夹访问权限。</li>
+<li>其他小修复：<code>/voice on</code> 被当作未知模式拒绝（#113361）、<code>modelPicker</code> 中的 opusplan 行在 <code>/model</code> 不显示（#89690）、OpenTelemetry 的活跃时间把电脑睡眠时间计入（#109242）、云与 Remote Control 会话在权限提示上永久等待／忽略模型切换／覆盖已选权限模式。</li>
+</ul>
+
+<h3>Cloud / Remote Control / 其他</h3>
+<ul>
+<li>Remote Control：时钟偏快的电脑上一次请求被拒绝后会话即结束、<code>claude remote-control</code> 把屏幕控制码写进日志、终端或 VS Code 关闭时重命名不生效等修复。</li>
+<li>Claude Code on the web：多数新云会话与 Remote Control 会话的 subagent 面板新增消息框；自托管环境中可为排队会话选择「Retry on any runner」；云会话中「Add repository」现在立即显示所选仓库；<code>/autocompact</code> 设置的大小学会被同模型的后续会话记住；一次性／Run now／API 触发的计划任务遇到临时问题会重试；无法访问仓库时的提示卡片可指出仓库名并链接到 GitHub 访问检查，未验证邮箱的提示也会链接到 GitHub 邮箱设置。</li>
+<li>claude.ai/code 的模型菜单新增 Fast mode 开关（需 v2.1.340+）；Slack 中的 Claude Tag 在 Team 和 Enterprise 计划上从 beta 转为正式可用。</li>
+<li>管理员设置方面，新增 <code>permissions.webFetchAllowRulesSkipAsk</code> 与 <code>sandbox.allowManagedExcludedCommandsOnly</code>，并对 managed <code>sandbox</code> 配置中无效值的处理改为不再忽略（可能限制命令或阻止启动，<code>claude doctor</code> 可列出大部分此类值）；macOS 托管偏好设置中 <code>Settings</code> 下的 <code>cleanupPeriodDays</code> 与 <code>desktopSessionCleanupPeriodDays</code> 恢复为被忽略。</li>
+<li>自托管 runner 有大量变更（日志与指标、breakpoint 式的 git 调用与 <code>--base-dir</code> 权限变更、<code>--push-outcome-on-release</code> 慢推送可占用会话 15 分钟、后台 hooks 可能重复执行等），均属基础设施层面，详见官方说明。</li>
+</ul>]]>
+      </description>
+      <guid isPermaLink="false">https://github.com/anthropics/claude-code/releases/tag/v2.1.345</guid>
+      <pubDate>Thu, 10 Dec 2026 22:04:55 GMT</pubDate>
+    </item>
     <item>
       <title>Claude Code v2.1.341：新增自定义请求头设置，压缩与插件加载显著提速</title>
       <link>https://github.com/anthropics/claude-code/releases/tag/v2.1.341</link>
@@ -1900,50 +1992,6 @@
       </description>
       <guid isPermaLink="false">https://github.com/ogham/exa/releases/tag/v0.10.0</guid>
       <pubDate>Sun, 04 Apr 2021 19:55:38 GMT</pubDate>
-    </item>
-    <item>
-      <title>exa v0.8.0 发布：参数解析更友好，支持 LS_COLORS 与 git-ignore</title>
-      <link>https://github.com/ogham/exa/releases/tag/v0.8.0</link>
-      <description>
-        <![CDATA[<p><small style="opacity: 0.7;">[unknown] 未分级</small></p><p><code>exa</code> v0.8.0 发布，包含新功能与错误修复。作者在<a href="https://bsago.me/blog/exa/v0.8.0">发布说明</a>中介绍了本次更新，并谈及未来提高发布频率的计划。</p><h3>重要改动</h3><ul><li>采用全新、限制更少且更友好的选项解析器，并新增严格模式，便于检查传入的选项。</li><li>新增 <code>LS_COLORS</code> 解析与着色支持；<code>EXA_COLORS</code> 可覆盖前者的颜色配置。</li><li>新增 <code>EXA_GRID_ROWS</code>，让 <code>--long --grid</code> 的输出更易使用；新增 <code>EXA_DEBUG</code> 用于输出日志信息。</li><li>初步支持 <code>--git-ignore</code> 标志，可按 Git 忽略规则过滤文件。</li></ul><h3>其他改动</h3><ul><li>默认排序改为不区分大小写。</li><li>除非显式请求扩展属性（xattr），否则不再显示相关错误。</li><li>新增 <code>orf</code>、<code>nef</code> 和 <code>bk</code> 文件类型。</li><li>终端宽度只检查标准输出（stdout），不再受标准输入（stdin）和标准错误（stderr）影响。</li><li>按日期排序新增 <code>new</code> 和 <code>old</code> 便捷别名。</li><li>改用已验证的已发布 crate，使 exa 可以发布到 crates.io。</li></ul><h3>错误修复</h3><ul><li>使用修补过的 <code>libgit2</code>，避免 <code>libhttp_parser</code> 相关错误。</li><li>修复 <code>--tree --all</code> 无法正常工作的问题。</li><li>修复 ISO 日期长短格式颠倒的问题。</li><li>修复月份名称填充导致整个表格显示异常的问题。</li></ul>]]>
-      </description>
-      <guid isPermaLink="false">https://github.com/ogham/exa/releases/tag/v0.8.0</guid>
-      <pubDate>Sat, 30 Sep 2017 11:59:34 GMT</pubDate>
-    </item>
-    <item>
-      <title>exa v0.7.0 发布：新增设备 ID 显示、权限特殊位与 --time-style 选项</title>
-      <link>https://github.com/ogham/exa/releases/tag/v0.7.0</link>
-      <description>
-        <![CDATA[<p><small style="opacity: 0.7;">[unknown] 未分级</small></p><p>Rust 编写的 <code>ls</code> 替代工具 exa 发布 v0.7.0，主要补充了设备与权限相关的显示信息，新增两个实用选项，并修复了若干影响正确性的 bug。</p>
-
-<h3>重要改动</h3>
-<ul>
-<li><strong>块设备/字符设备显示设备 ID</strong>：列出这类设备文件时会一并给出设备编号。</li>
-<li><strong>权限中显示特殊位</strong>：现在能正确展示 sticky、setuid、setgid 位。</li>
-<li><strong><code>--all --all</code> 显示 <code>.</code> 与 <code>..</code></strong>：重复两次 <code>--all</code> 即可包含这两个目录项（类似 <code>ls -a</code> 的行为，而单次 <code>--all</code> 相当于 <code>ls -A</code>）。</li>
-<li><strong><code>--sort=type</code></strong>：支持按文件类型排序，顺序为普通文件、目录、符号链接、管道、设备。</li>
-<li><strong><code>--time-style</code> 选项</strong>：可让时间戳以 ISO 格式输出。</li>
-</ul>
-
-<h3>其他改动</h3>
-<ul>
-<li><strong>性能优化</strong>：当某列不显示时，不再去查询时区或本地化信息；非 grid-details 视图不再先缓冲整张表格再输出，因此输出更早开始；帮助文本显示速度约提升 1%。</li>
-<li><strong>Bug 修复</strong>：
-  <ul>
-  <li>树视图（tree view）递归进入目录失败时，现在会真正打印错误信息（此前错误被吞掉）。</li>
-  <li>修复传入无效 UTF-8 参数时的崩溃问题。</li>
-  <li>修复文件「访问时间」（atime）实际显示成「修改时间」（mtime）的错误。</li>
-  <li>修复存在 <code>COLUMNS</code> 环境变量时 exa 总是启用颜色输出的问题。</li>
-  </ul>
-</li>
-<li>本次发布由 kballard 与 gyscos 贡献。</li>
-</ul>
-
-<h3>你知道吗？</h3>
-<p>atime 的正确性问题在实际使用中常常被掩盖：许多系统默认以 <code>relatime</code>、<code>noatime</code> 等方式挂载文件系统，访问时间本身就不会随每次读取而更新，所以即便工具正确读取，它也可能与直觉不符。此外，权限字符串中的特殊位在历史上含义各异——sticky 位作用于目录时表示「仅所有者可删除他人文件」，作用于可执行文件时则曾用于常驻内存优化。</p>]]>
-      </description>
-      <guid isPermaLink="false">https://github.com/ogham/exa/releases/tag/v0.7.0</guid>
-      <pubDate>Fri, 07 Jul 2017 17:40:36 GMT</pubDate>
     </item>
   </channel>
 </rss>
