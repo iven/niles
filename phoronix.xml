@@ -3,7 +3,29 @@
   <channel>
     <title>Phoronix</title>
     <description>基于个人兴趣筛选的 phoronix 内容</description>
-    <lastBuildDate>Sat, 12 Dec 2026 19:31:24 GMT</lastBuildDate>
+    <lastBuildDate>Sun, 13 Dec 2026 08:31:40 GMT</lastBuildDate>
+    <item>
+      <title>Linux 7.4-rc7 将修复 LLC 调度引入的性能回退</title>
+      <link>https://www.phoronix.com/news/Linux-7.4-rc7-Sched-Perf-Fix</link>
+      <description>
+        <![CDATA[<p><small style="opacity: 0.7;">[optional] 主题是 Linux 内核调度器的 LLC 性能回归修复，偏底层内核开发与性能细节，既非桌面技术也非编程效率类内容，兴趣不明确，可看可不看</small></p><p>即将发布的 Linux 7.4-rc7 内核将修复一处与末级缓存（Last Level Cache，LLC）调度行为相关的性能回退，该问题主要影响每个 LLC 域核心数较少（32 核及以下）的小型系统。</p>
+
+<p>据上月的一份缺陷报告，自 Linux 7.2 起出现的这一回退使 CPU 密集型多线程负载相比 Linux 7.1 及更早版本最多慢 12~19%。测试环境为搭载 12 个 Arm CPU 核心的 Orange Pi 6（big.LITTLE 架构），受影响的软件包括 Llama.cpp 等。该修复已进入 Linux 7.4-rc7，并计划回移到 Linux 7.3。</p>
+
+<p>补丁通过扩大 SIS_UTIL 的扫描深度来解决问题。Intel 工程师 Chen Yu 在补丁说明中解释：在此前引入 SIS_UTIL 支持用于 <code>select_idle_capacity()</code> 的提交（61ea17a63719）之后，在 LLC 较小的系统上扫描更多 CPU 对负载更有利——因为多扫描几个 CPU 开销不大，且更倾向于保持工作守恒（work conservation）。因此本次修改让每个 LLC 下核心数少于 32 的系统表现得如同 32 核系统，从而将扫描数量按比例放大。</p>
+
+<p>Phoronix 指出，Intel 服务器通常每个 LLC 拥有超过 23 个核心，而 AMD 则低于 32 核/LLC 这一阈值，因此也可能从中受益；已有 AMD 工程师反馈该补丁带来了若干性能提升案例。</p>
+
+<img src="//www.phoronix.net/image.php?id=2023&image=znver4_512_vectors_med" alt="AMD CPUs" />
+
+<p>该调度修复已随本周的调度器修复拉取请求（pull request）合入 Linux Git。Linux 7.4 稳定版预计于下周日（12 月 20 日）发布。</p>
+
+<h2>你知道吗？</h2>
+<p>调度器的空闲 CPU 扫描深度是一个权衡：扫描太深会浪费调度延迟，扫描太浅则可能找不到真正空闲的核而让任务挤在同一个物理核上争夺缓存。SIS_UTIL 机制会依据当前 CPU 利用率动态收缩扫描范围，这一设计在大规模服务器上很有效，但在 LLC 域较小的消费级或嵌入式平台上，收缩过度反而会削弱把负载摊开的能力——这正是此次回退的成因。</p>]]>
+      </description>
+      <guid isPermaLink="false">https://www.phoronix.com/news/Linux-7.4-rc7-Sched-Perf-Fix</guid>
+      <pubDate>Sat, 12 Dec 2026 20:25:33 GMT</pubDate>
+    </item>
     <item>
       <title>⭐ Bcachefs 完成从 C 到 Rust 的转换，实现「100% Rust」</title>
       <link>https://www.phoronix.com/news/Bcachefs-100p-Rust</link>
@@ -880,31 +902,6 @@
       </description>
       <guid isPermaLink="false">https://www.phoronix.com/news/KDE-Plasma-6.9-System-Tray</guid>
       <pubDate>Sat, 05 Dec 2026 11:00:29 GMT</pubDate>
-    </item>
-    <item>
-      <title>⭐ Wine 12.0-rc1 发布，功能冻结启动，目标 1 月推出正式版</title>
-      <link>https://www.phoronix.com/news/Wine-12.0-rc1-Released</link>
-      <description>
-        <![CDATA[<p><small style="opacity: 0.7;">[recommended] Wine 新版本发布，属于开源项目/软件新版本动态，符合感兴趣范围；但并非配置中明确的高兴趣条目</small></p><p>随着每年 12 月初的惯例节奏，Wine 项目正式开启功能冻结与候选版本（RC）流程，朝向下一年度稳定版 Wine 12.0 推进。Wine 12.0-rc1 已发布，标志着基于 Wine 11.xx 双周开发版的特性开发阶段结束，正式版预计在 1 月推出。</p>
-
-<p>赶在 rc1 之前合并的最后一批改动包括：GdiPlus 代码的性能优化、对 TCP/IP 拥塞通知（congestion notifications）的支持，以及 macOS 上通过 OpenGL 实现的跨进程渲染支持。过去两周内还修复了 15 个已知缺陷，涉及多款游戏和应用，其中最久远的一个可追溯到 2008 年的报告——游戏《纪元 1503》（Anno 1503）的背景音乐无法播放。</p>
-
-<p>就 Wine 12.0 整体而言，本次版本的亮点包括：</p>
-<ul>
-<li>Wayland 支持大幅改进；</li>
-<li>ARM64 macOS 支持终于进入上游；</li>
-<li>借助最新 VKD3D 代码的 Direct3D 12 改进；</li>
-<li>ARM64 代码改进，例如 AVX 指令模拟；</li>
-<li>WoW64 下 OpenGL 性能提升；</li>
-<li>CEF（Chromium Embedded Framework）处理改进；</li>
-<li>VA-API 硬件解码支持；</li>
-<li>以及更多其他改进。</li>
-</ul>
-
-<p>作者认为 Wayland 支持的增强是 Wine 12.0 最令人兴奋的部分之一，这些改进最终也会进入 Valve 面向 Steam Play 的 Proton 12.0。未来一个多月里，各轮候选版本将主要集中于缺陷修复。完整改动列表可在 <a href="https://WineHQ.org">WineHQ.org</a> 查询。</p>]]>
-      </description>
-      <guid isPermaLink="false">https://www.phoronix.com/news/Wine-12.0-rc1-Released</guid>
-      <pubDate>Fri, 04 Dec 2026 21:43:55 GMT</pubDate>
     </item>
   </channel>
 </rss>

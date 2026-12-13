@@ -3,7 +3,90 @@
   <channel>
     <title>Hacker News: Best</title>
     <description>基于个人兴趣筛选的 hacker-news 内容</description>
-    <lastBuildDate>Sat, 12 Dec 2026 19:32:06 GMT</lastBuildDate>
+    <lastBuildDate>Sun, 13 Dec 2026 08:32:22 GMT</lastBuildDate>
+    <item>
+      <title>TableTop-Beamer：用吊顶短焦投影仪为实体桌游叠加「氛围投影」</title>
+      <link>https://news.ycombinator.com/item?id=50867196</link>
+      <description>
+        <![CDATA[<p><small style="opacity: 0.7;">[optional] 主题是实体桌游的吊顶投影氛围效果，属于开源DIY硬件项目；虽涉及开源项目（感兴趣），但核心是桌游+投影硬件玩法，与用户关注的技术方向关联较弱，故为可选</small></p><p>开源项目 <a href="https://github.com/McFredward/TableTop-Beamer">TableTop-Beamer</a> 将一个吊顶安装的短焦投影仪变成桌游玩玩过程中的「氛围层」：投出的动画（警报、火光、入侵者、太空背景、MP4 循环等）会精确落在实体棋盘上，玩家在游戏中用手机按房间实时触发。项目作者自称这是业余爱好作品（hobby project），开发中大量使用 AI，bug 也在所难免，欢迎 PR。</p>
+
+<img src="/McFredward/TableTop-Beamer/raw/master/readme-assets/tt-beamer-readme.png" alt="TableTop Beamer 参考搭建：USB 摄像头与投影仪接在树莓派上，摄像头画面回传 PC 做识别与自动校准，PC 再把渲染效果推流回树莓派" width="760" />
+
+<h3>工作原理</h3>
+<p>系统由两个浏览器页面构成：手机上运行的<b>控制面板</b>（可点选房间触发效果、调节速度/透明度/音量），以及接投影仪的树莓派上全屏运行的 <b>/output 输出页</b>（无 UI，只显示经网格变形贴合实体棋盘的动画）。两者通过服务端同步，一端改动可在一帧内同步到所有客户端，并支持多台控制器同时连接。</p>
+<p>用户可在棋盘上绘制任意多边形定义「房间」，将其编组为「集群」，一次点击即可对多个房间同时触发效果。投影对齐使用 WebGL 加速的网格变形，可拖拽、旋转、缩放直到精确贴合实体棋盘，配置按棋盘保存在服务端。</p>
+
+<h3>棋盘摄像头与自动校准</h3>
+<p>树莓派上的 USB 摄像头把画面送到主机做本地处理。自动校准功能会让摄像头观察一系列投影图案，与印刷的房间轮廓比对后微调，保存并立即应用新的校准配置（校准前需清空棋盘）。在《Nemesis》和《Nemesis: Lockdown》（A/B 双面棋盘）上，一个 24 类的本地 EdgeCrafter 检测器可识别模型、标记物、伤害方块、Lockdown 电力槽、移动的电梯以及回合/时间/自毁轨道，从而根据实体游戏的实时状态自动触发火警、故障、断电、警报等序列。</p>
+
+<img src="/McFredward/TableTop-Beamer/raw/master/readme-assets/camera-recognition.gif" alt="真实 Nemesis 桌上的模型与标记物识别，以及回合计数器读数 9、1、0" />
+
+<h3>预置棋盘与动画编辑器</h3>
+<p>项目内置《Nemesis》两款棋盘、《Nemesis: Lockdown》两款棋盘与《Frostpunk》桌游的手工多边形和入门动画库，Lockdown 两面还配有对齐到印刷棋盘的高分辨率美术资源。动画编辑器支持内置的代码生成特效与用户自行上传的 GIF / MP4 / 音频，可按作用域（房间/内部/外部）分类并拖拽排序。</p>
+<p>「代码特效」不依赖视频解码、分辨率无关、不会卡顿，包括可调节密度与风速的暴风雪、提灯巡街的「City Workers」、热量、扫描、警报、船体闪烁、视差星空等。每个动画支持淡入淡出、运行中实时调参并保存为新默认值，以及循环、播放一次后消失、播放后冻结、回旋等播放模式。此外还支持每个动画独立音效、带循环与音量控制的动态环境音（Nemesis 的异形尖啸可由摄像头驱动）、德语与英语播报，以及可在面板上拖拽或由摄像头实时跟随的「可移动投影对象」（如 Lockdown 的电梯）。整套棋盘可导出为单个 .zip 独立包，在另一台机器上重新导入。</p>
+
+<img src="/McFredward/TableTop-Beamer/raw/master/readme-assets/ai-xeno-player.gif" alt="AI Xeno Player 实机演示：放下红色方块触发全盘扫描，AI 直接投影展示入侵者移动与目标高亮，并扫描放在投影槽位上的实体事件卡" width="576" />
+
+<h3>可选的 AI「异形玩家」</h3>
+<p>项目还内置一个默认关闭的可选模块，在桌上直接扮演官方「Xeno Player」变体规则（规则书第 27 页）。它结合俯拍摄像头照片、实时棋子检测、真实的入侵者/事件卡组，以及贯穿整局的持续状态化 CLI 会话，按「冷酷 / 战术 / 恐怖电影」三种风格规划合法移动、攻击与伏击；同时投影 HUD（公开手牌/弃牌数、当前卡牌、房间高亮），并支持把实体事件卡放在投影槽位上由摄像头扫描识别。用户可自带订阅或 API Key，向导会自动安装并连接 Google Antigravity、Claude Code、OpenAI Codex，或直接驱动 Anthropic / OpenAI / Google Gemini 的官方 CLI。还提供可选的神经语音旁白（Qwen3-TTS、Kokoro、Piper 等本地模型或云端 TTS）、撤销/重做、中途纠错聊天面板与存档续玩。</p>
+
+<h3>硬件要求与性能</h3>
+<p>需要吊顶短焦 DLP 投影仪、树莓派 4/5（或任意 Linux 迷你主机）作为输出端、同局域网内任意 64 位 Linux/Windows 主机作为服务端（摄像头驱动特效建议有 GPU），以及可选的高于 4K 的 USB 摄像头。作者的参考配置为 BenQ TH671ST 投影仪、树莓派 5（8GB）与带 5–50mm CS 卡口镜头的 SVPRO IMX678 4K USB 摄像头。启动脚本会下载便携版 Node 22 并自动安装依赖。</p>
+<p>文档提示：投影端页面须保持前台，Chromium 会节流后台标签导致「连接丢失」；除非服务端有硬件 VP9 编码器，否则建议统一使用 H.264；默认开启的「自适应画质」会在掉帧压力下把播放中的多个 MP4 切到 480p 代理并保持播放位置。</p>
+
+<h3>已知问题与社区讨论</h3>
+<p>作者坦言摄像头识别可能漏检或误判（尤其被遮挡或被投影光冲淡时），一次回放测试中回合计数在 350 帧里有 327 帧读取正确；ARM64 Windows 上因 Mediasoup 缺少预编译 worker 而无法使用。而「代码特效」与整机联动的复杂度也意味着这是一个偏极客的装置。</p>
+<p>Hacker News 讨论（329 分、63 条评论）主要围绕替代方案与价值争论：有人提出为何不直接用大屏幕电视/桌面显示屏，回应者指出顶部投影才能真正在棋子「之上」叠加效果，而屏幕顶多让棋盘透过半透明垫显示；也有不少人认为顶投投影会因手掌遮挡而中断。另一派质疑这类「效果堆砌」反而加重主持人（DM）负担、削弱「心中剧场」的沉浸感，但也有人认为 AI 辅助乃至自动化 DM 能降低参与门槛，让更多人玩得起来。还有人认为这类技术更适合展会与赛事的展台，而非普通桌游之夜。</p>
+
+<h3>扩展阅读</h3>
+<p>项目文档包括安装指南（INSTALL.md）、使用手册（USAGE.md）、辅助脚本（UTILITIES.md）与摄像头识别调优（BOARD-VISION.md），Nemesis 摄像头数据集发布于 Hugging Face。项目采用 GNU GPL v3.0 许可。</p>]]>
+      </description>
+      <guid isPermaLink="false">https://news.ycombinator.com/item?id=50867196</guid>
+      <pubDate>Sat, 12 Dec 2026 17:02:50 GMT</pubDate>
+    </item>
+    <item>
+      <title>Hacker News 讨论：你最喜欢的冷门书是哪一本？</title>
+      <link>https://news.ycombinator.com/item?id=50865757</link>
+      <description>
+        <![CDATA[<p><small style="opacity: 0.7;">[optional] 内容为 HN 上关于冷门书籍推荐的话题讨论，与用户的技术类兴趣主题无明显交集，但也未触及避开项，兴趣不明确，故为可选</small></p><p>Hacker News 用户 Rocka24 发起提问：不论领域，从学科入门读物到虚构作品，你最喜欢哪些"被忽视却极有意思"的冷门书？他本人举的例子包括阿西莫夫的《化学简史》、莱辛的《恩斯特与法尔克》、克努特·汉姆生的《潘》，以及莱辛的剧作《艾米莉亚·嘉洛蒂》。帖子获得约 370 点赞、400 多条回复，推荐书目大致聚成几条主线。</p>
+
+<h3>厨房里的科学</h3>
+<p>热度最高的一条支线来自 dataviz1000：Harold McGee 的《食物与厨艺》（On Food and Cooking）。他 19 岁在拉斯维加斯和旧金山的米其林星级餐厅做厨师时读到这本书，此前他的慕斯和舒芙蕾总是发不起来；理解了蛋白打发的蛋白质变性过程后，他在厨房里"能想象出蛋白链松开、变得黏稠"。他还分享了自己最爱的<a href="https://www.youtube.com/watch?v=RVsfvbZTBzU">巧克力慕斯做法</a>。</p>
+<ul>
+<li>后续补充：《The Flavour Thesaurus》（风味搭配词典，<a href="https://en.wikipedia.org/wiki/The_Flavour_Thesaurus">维基条目</a>）、James Peterson 的《Sauces》（写给真正厨师的教科书）、Michael Ruhlman 的《Ratio》（用比例而非配方，适合有孩子的周末）、Samin Nosrat 的《盐、脂、酸、热》、Ken Forkish 的《面粉 水 盐 酵母》、J. Kenji López-Alt 的《The Food Lab》、Michael Pollan 的《烹》、Bill Buford 的《Heat》与《Dirt》。</li>
+<li>更硬核的还有《Modernist Cuisine》与《The Flavor Equation》（印度菜视角）、烧烤向的《Meathead》；做酸面团则可看开源的《The Bread Code》。</li>
+<li>由此引发一场关于"烘焙是化学、烹饪是艺术"的争论。多位读者认为烘焙的精确性被网络夸大，饼干、香蕉面包一类的快速面包在面粉、糖、黄油、蛋的用量上容错空间极大；也有人指出这句话对面包、比司吉等咸味烘焙更不成立。</li>
+</ul>
+
+<h3>建筑、城市与"模式"</h3>
+<p>Christopher Alexander 等人的《建筑模式语言》（A Pattern Language）被反复提起：这本 1970 年代的奇书从城市设计一路放大到住宅最细微的层面，讨论什么样的空间让人舒适，配有老照片和手绘平面图。读者称它解释了为什么意大利小镇比现代城市街区更宜人，也有人说自己照着它建了房子（有程序员 Gary Zuker 的<a href="https://youtu.be/DXmAwx8Imxw">实践视频</a>）。有人澄清它更像作者的个人哲学而非"最佳实践"，也别把它当作有实证依据的专业规范。</p>
+<ul>
+<li>软件开发者对这本书的热情令人意外：它对"四人帮"（Gang of Four）的设计模式一书及整个软件模式运动有直接影响；也有人说 Alexander 本人曾在主题演讲中表示开发者普遍误解了他（可能是 <a href="https://www.youtube.com/watch?v=98LdFA-_zfA">Patterns in Architecture</a> 这场）。</li>
+<li>同系列还有《The Timeless Way of Building》（理论篇，与《建筑模式语言》互为表里）、《The Oregon Experiment》（<a href="https://en.wikipedia.org/wiki/The_Oregon_Experiment">俄勒冈实验</a>），以及较晚的《The Nature of Order》；也有人整理过 <a href="https://the.natureof.software/">the.natureof.software</a> 这样的软件视角解读。</li>
+</ul>
+
+<h3>学术入门与科学史</h3>
+<ul>
+<li>牛津大学出版社的《Oxford Handbook of &lt;主题&gt;》系列被盛赞为"令人瞠目的好用入门书"：每本约请 50–60 位各子领域研究者各写 10 页研究现状综述，附参考文献与延伸阅读，足以让本科生过渡到研究生阶段。覆盖面从古典世界经济、阿奎那、日本电影、卡尔·施密特、临床医学、句法制图学、巴尔干史前史，一直到库尔德语言学、加拿大社会政策。</li>
+<li>Henry Petroski 的《The Pencil》——听上去枯燥，实则用 400 页讲石墨分级和梭罗家族在康科德经营的铅笔厂。</li>
+<li>Phillip Ball 的《Beautiful Experiments》：科普书通常聚焦理论与哲学，这本罕见地聚焦"实验"本身。</li>
+<li>数学/物理之外，读者还推荐了 Frances Yates 的记忆术研究三部曲（《The Art of Memory》《Giordano Bruno and the Hermetic Tradition》《The Rosicrucian Enlightenment》）——它让秘传学成为严肃研究对象，深刻影响了 Ted Hughes 与 Philip Pullman；也有人提醒 Yates 的叙事在历史脉络上略有误导。延伸可看 John Crowley 的《The Solitudes》、Frazer 的《金枝》，以及《Secret History of Western Esotericism》播客。</li>
+<li>技术类冷门书同样不少：船舶内燃机、金矿加工工程、战斗机结构解剖图鉴、汽车变速器设计、非常规计算手册（Handbook of Unconventional Computing）、Simon Singh 的《The Code Book》与 David Kahn 的《The Codebreakers》。</li>
+</ul>
+
+<h3>虚构与杂项</h3>
+<ul>
+<li>Nassim Nicholas Taleb 的《Incerto》五卷本被当作进入古典文献的入口；更有人干脆照着他书中引用的书目顺藤摸瓜，一路追溯到古希腊史、建筑与工程史等基础研究。</li>
+<li>Andreas Eschbach 的《The Carpet Makers》：由短篇、报告与若干线索拼接而成，逐步揭开"每个男人一生为皇帝织一张妻女头发制成的地毯"这一设定的真相；同作者的《Eines Menschen Flügel》尚未译成英文。</li>
+<li>qntm 的《There Is No Antimemetics Division》与 Susanna Clarke 的《Piranesi》被视为各自类型（科幻／类奇幻）的独特之作——前者源自 <a href="https://scp-wiki.wikidot.com/antimemetics-division-hub">SCP  wiki 上的系列条目</a>，正式出版时出于授权考虑删去了 SCP 相关指涉，作者本人有<a href="https://qntm.org/antifaq#sec0">说明</a>。</li>
+<li>其他：Irene Emery 的《The Primary Structure of Fabrics》（织物组织结构图解分类）、漫画《A Chinese Life》、Francis Hallé 的《In Praise of Plants》、Alberto Manguel 的《A History of Reading》、Nicholas Ostler 的《Empires of the Word》、Tim Wu 的《The Curse of Bigness》、Richard Schmid 的绘画教程《Alla Prima II》、Scott Alexander 的《Unsong》、Ben Rich 的《Skunk Works》（书中 F-117 因雷达反射面过小而让蝙蝠不断撞机的轶事被读者津津乐道）、Reinertsen 的《Principles of Product Development Flow》。</li>
+</ul>
+
+<p>整场讨论的基调是：真正"冷门"的书往往不是古怪，而是把一个看似枯燥的题目（铅笔、纽扣、织物结构、变速器、实验装置）写到让人上瘾，并且常常在评论区引出二手、三手的延伸书单——这也是此类问答帖最实用的价值。</p>]]>
+      </description>
+      <guid isPermaLink="false">https://news.ycombinator.com/item?id=50865757</guid>
+      <pubDate>Sat, 12 Dec 2026 14:19:14 GMT</pubDate>
+    </item>
     <item>
       <title>⭐ 「搜索走私」：AI 把答案先猜进搜索框，超半数 agent 运行悄悄污染了数据</title>
       <link>https://news.ycombinator.com/item?id=50863065</link>
@@ -1516,66 +1599,6 @@ NGINX</code></pre>
       </description>
       <guid isPermaLink="false">https://news.ycombinator.com/item?id=50783316</guid>
       <pubDate>Sun, 06 Dec 2026 12:32:50 GMT</pubDate>
-    </item>
-    <item>
-      <title>OpenSSH 加入 ML-DSA-87 + ECDSA P-384 复合签名密钥支持</title>
-      <link>https://news.ycombinator.com/item?id=50781297</link>
-      <description>
-        <![CDATA[<p><small style="opacity: 0.7;">[optional] OpenSSH 加密签名算法支持更新，偏底层基础设施与密码学，用户对基础设施不感兴趣，但属开源新功能，故可选</small></p><p>OpenSSH portable 合并了<a href="https://github.com/openssh/openssh-portable/commit/fc6f265302adcbf88c5b4273e9cc9f4e5f81ab94">一个提交</a>，新增「ML-DSA-87 + ECDSA P-384」复合（composite）签名密钥类型 <code>mldsa87-p384</code>，补上了此前仅有的 <code>mldsa44-ed25519</code> 之外的高强度后量子选项。作者为 Damien Miller（djm）。</p>
-<h3>改动内容</h3>
-<ul>
-<li><b>启用 ML-DSA-87 本体</b>：在 <code>libcrux-mlkem-mldsa.c</code> 中移除包住 ML-DSA-87 密钥生成/签名/验签函数的 <code>#if 0</code>，使最高安全等级的 ML-DSA（FIPS 204）真正可用，底层仍走 libcrux 实现。</li>
-<li><b>新增源文件</b> <code>ssh-mldsa-ecdsa.c</code>，实现 ML-DSA-87 与 ECDSA P-384 的复合密钥逻辑，并加入构建列表。</li>
-<li><b>默认路径与密钥类型</b>：主机密钥 <code>ssh_host_mldsa87_p384_key</code>、用户身份文件 <code>~/.ssh/id_mldsa87_p384</code>，并在 <code>pathnames.h</code>、<code>servconf.c</code>、<code>readconf.c</code> 中登记为默认候选项。</li>
-<li><b>工具链打通</b>：<code>ssh-keygen -t mldsa87-p384</code> 可生成密钥，<code>-A</code> 批量生成主机密钥时包含该类型；<code>ssh-keyscan</code> 新增 <code>KT_MLDSA87_P384</code> 位标志并加入默认探测类型；<code>ssh-add</code>、<code>authfd.c</code>、<code>authfile.c</code> 支持加入 agent 与读取私钥/证书。</li>
-<li><b>依赖 OpenSSL</b>：与可脱离 OpenSSL 的 <code>mldsa44-ed25519</code> 不同，P-384 部分需要 <code>WITH_OPENSSL</code>，因此 <code>ssh-add</code> 的默认文件列表和 <code>ssh-keygen -A</code> 的主机密钥表都用 <code>#ifdef</code> 包裹。</li>
-</ul>
-<p>多数文件只是同步 OpenBSD CVS 版本号注释，实际逻辑增量约 +110/−51 行。</p>
-<h3>社区讨论</h3>
-<ul>
-<li><b>动机与合规</b>：评论普遍认为此举是为满足 <a href="https://news.ycombinator.com/item?id=50772977">把默认生成的密钥类型切换为 ECDSA NIST P-384</a> 之后的配套布局，目标是符合「商业国家安全算法套件 2.0（CNSA Suite 2.0）」对 ML-KEM-1024 与 ML-DSA-87 的要求；这类组织往往强制合规，因此 P-384 而非 P-521/Ed448 被选中。</li>
-<li><b>硬件生态</b>：有人指出 ML-DSA 与 P-384 都已被 Apple Secure Enclave 支持，理论上可用少量 Swift 代码获得硬件级防外泄保护，或等 Secretive 4.1；YubiKey 另有 <a href="https://www.yubico.com/pqc-beta-program/">PQC Beta 计划</a>，但因固件不可升级，现有用户只能靠新硬件，Pico FIDO（RP2350，XIP 执行固件）被认为有空间容纳更大的算法。</li>
-<li><b>复合算法的争议史</b>：多位评论者提到 NSA/NIST 长期不热衷混合/复合方案，有人猜测原因是复合签名更难攻破；也有人援引 SIMON/SPECK、Dual_EC_DRBG 的历史教训主张保持警惕，反方则强调 ML-DSA 经过公开标准化流程、且必须同时攻破 ML-DSA 与较新的 P-384，现在正是仔细审视的时机，并有人引用 <a href="https://soatok.blog/2026/10/29/your-cryptography-conspiracy-theory-is-wrong/">关于密码学阴谋论的科普文章</a>反驳「Utah 数据中心已有量子计算机」之类说法。</li>
-<li><b>性能与体积</b>：有人担心密钥、签名体积与计算开销翻倍，被纠正为「主要只是处理时间翻倍」——ML-DSA-87 的密钥与签名本就极大，再叠加三条 NIST ECDSA 曲线、两条 EdDSA 曲线和一张大 RSA 公钥也不会让体积翻倍。</li>
-<li><b>缺失的曲线</b>：评论遗憾 P-521 虽已支持却不能做复合，Ed448 则从未进入 OpenSSH，因此对 NSA/NIST 体系有疑虑的用户缺少「来源多样化」的混合选项。</li>
-<li><b>代码质量与运维</b>：有人吐槽改动散落多处、信噪比低，被解释为老项目的 CVS 关键字与大量登记点所致，属正常；另有人询问是否有一键轮换密钥的工具，被推荐 <a href="https://github.com/ThomasHabets/sshkey-audit">sshkey-audit</a>，并提醒大多数机构仅轮换 SSH CA 密钥就要数年，因此先做可选（opt-in）上线是合理路径。</li>
-</ul>
-<h3>你知道吗？</h3>
-<p>「复合签名」并不是把两种签名拼接成新算法，而是要求同一份数据上同时持有 ML-DSA（抗量子的格密码）与 ECDSA P-384（传统椭圆曲线）两条独立签名的有效结果，验签方通常会分开验证。其意义在于：即便某一天 ML-DSA 被发现有结构性缺陷，或 P-384 被量子计算机/新算法攻破，只要另一条签名仍然安全，整体认证就不会失守。代价是密钥与签名体积、以及签名/验签耗时都显著增加。CNSA 2.0 时间表要求美国国家安全系统逐步迁移到 ML-KEM-1024 与 ML-DSA-87，这也是 OpenSSH 优先支持 87 级而非 65 级复合方案的原因之一。</p>]]>
-      </description>
-      <guid isPermaLink="false">https://news.ycombinator.com/item?id=50781297</guid>
-      <pubDate>Sun, 06 Dec 2026 05:37:18 GMT</pubDate>
-    </item>
-    <item>
-      <title>⭐⭐ 微软发布 MAI Transcribe 2.5：号称全球最快、最准、最便宜的语音识别模型</title>
-      <link>https://news.ycombinator.com/item?id=50780836</link>
-      <description>
-        <![CDATA[<p><small style="opacity: 0.7;">[critical] 微软发布新语音识别模型，明确属于新AI模型发布公告，高兴趣</small></p><p><img src="https://microsoft.ai/wp-content/uploads/2026/09/Transcribe-2_Final_No_Text.webp" alt="Abstract image with horizontal green, yellow, and pink bands, evoking the feel of a blurry landscape or seascape at sunset, with a soft, hazy, and gradient effect throughout." /></p>
-
-<p>微软发布语音识别模型 MAI Transcribe 2.5，官方宣称它是目前速度最快、准确率最高且价格最低的语音识别（ASR）模型。该模型通过 Azure 与 <a href="https://playground.microsoft.ai/">playground.microsoft.ai</a> 提供，也出现在 OpenRouter 等第三方平台上。文章本身篇幅极短，主要信息来自 Hacker News 上的用户实测与讨论（384 分、118 条评论）。</p>
-
-<p><strong>用户实测反馈</strong></p>
-<ul>
-<li>一位用户在 Android 设备上通过 <a href="https://dictatekeyboard.com/">Dictate Keyboard</a> 调用 OpenRouter 接口做听写，认为准确率极高、成本极低，但经常遇到 OpenRouter 的速率限制；另一位用户为此写了 macOS 客户端，向多家供应商并行发起请求来规避限流。</li>
-<li>有人通过 <a href="https://playground.microsoft.ai/">playground.microsoft.ai</a> 绕开 Azure 复杂的登录流程后，用约 20 秒完成了 24 分钟 mp3 的转写，认为速度"非常惊人"。不过也有评论指出，如今多数模型都能达到类似速度，真正的竞争点在于词错误率（WER）。</li>
-<li>价格与上一代持平被认为是一大利好。有用户用于本地警用/政府 P25 无线电系统的转写，2.5 提升的领域专有词汇（热词）上限让他终于可以加入北约音标字母与各类 "10-" 无线电代码。不过也有人提醒这只是临时促销价。</li>
-<li>关于短音频（30 秒–2 分钟）的加速是否线性，有用户表示几秒以内的短句效果很好，且不像 Whisper 那样会自动在句尾补一句"thank you"。</li>
-<li>产品本地化出现低级失误：德语版页面未替换占位文本，直接显示了一句意为"这将是本模型的卖点"的占位说明。</li>
-<li>有用户用刚入手的 Even Realities G2 智能眼镜做语音指令转写，称赞其多语言、句中切换语言和技术术语的表现；该眼镜无摄像头与扬声器，但开发环境完善、BLE 协议已被逆向并开源。</li>
-</ul>
-
-<p><strong>与开源/自托管方案的对比讨论</strong></p>
-<ul>
-<li>NVIDIA 的 Parakeet 被多次推荐为轻量、快速且准确的自托管选择，Canary 准确率更佳，Nemotron 3.5 适合流式/实时场景——有人在 N100 处理器上以 560ms 模型为 F1 直播生成字幕。</li>
-<li>手机端可尝试新发布的 <a href="https://huggingface.co/Banafo/Kroko-ASR-XL-EN-Offline">Kroko-ASR-XL-EN-Offline</a>，但一般认为流式转写精度不如分块转写；也有观点认为 Parakeet 在手机通话那种嘈杂音频上表现不佳，容易把背景音误识别为"Mmhmm"、"Yeah"。</li>
-<li>有评论质疑为何主流模型不原生支持电话录音最常见的双声道音频。回答是训练数据中双声道样本稀少，需要同时解决多说话人音频获取、分离与利用三个问题。</li>
-<li>关于小语种微调，观点两极：一方认为准确率来自语言模型与声学模型的协同，10 小时数据微调的大模型远不如 1 万小时语言专属数据训练的小模型，重点是收集数据而非找微调来源；另一方则认为这是过度简化，生产级音频骨干模型通常已见 1–10 百万分钟音频，跨语言迁移效果不错，真正的瓶颈在编码器训练。</li>
-</ul>
-
-<p><strong>社区情绪</strong>：普遍认可微软近期在 AI 领域的表现，认为竞争对用户有利；也有人提醒，谁能建立足够深的护城河以支撑当前投入，可能还需十年才能见分晓。</p>]]>
-      </description>
-      <guid isPermaLink="false">https://news.ycombinator.com/item?id=50780836</guid>
-      <pubDate>Sun, 06 Dec 2026 04:03:56 GMT</pubDate>
     </item>
   </channel>
 </rss>
