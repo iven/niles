@@ -3,7 +3,130 @@
   <channel>
     <title>GitHub Trending</title>
     <description>基于个人兴趣筛选的 github-trending 内容</description>
-    <lastBuildDate>Sun, 13 Dec 2026 08:31:15 GMT</lastBuildDate>
+    <lastBuildDate>Mon, 14 Dec 2026 00:47:31 GMT</lastBuildDate>
+    <item>
+      <title>⭐ Shannon：开源自主 AI 渗透测试智能体，只报告被真实利用验证的漏洞</title>
+      <link>https://github.com/KeygraphHQ/shannon</link>
+      <description>
+        <![CDATA[<p><small style="opacity: 0.7;">[recommended] 面向安全测试的开源 AI 智能体，属 AI 软件技术进展与开源项目范畴，且以「真实利用验证」为特色，实用性强，符合兴趣</small></p><p><img src="./assets/github-banner-light.png" alt="Shannon, AI Pentester for Web Apps and APIs, by Keygraph" /></p>
+<p><strong>Shannon</strong> 是由 <a href="https://keygraph.io/?utm_source=github&amp;utm_medium=referral&amp;utm_campaign=shannon_oss_2026q4&amp;utm_content=readme_intro">Keygraph</a> 开发的自主 AI 渗透测试工具，面向 Web 应用及其底层 API。它的核心工作方式是：先分析目标应用的源代码，梳理出潜在攻击路径，再通过浏览器自动化和命令行工具对运行中的应用发起真实漏洞利用，只有拿到可复现的概念验证（PoC）的漏洞才会被写进最终报告——即其主张的「没有利用，就没有报告（No exploit, no report）」。本仓库是可在本地命令行直接运行的完整开源版。</p>
+
+<h3>解决什么问题</h3>
+<p>借助 Claude Code、Cursor 等工具，团队的代码发布频率大幅提高，但渗透测试往往一年才做一次，于是剩下 364 天都可能在无感知地向生产环境推送漏洞。Shannon 试图把渗透测试左移进软件开发生命周期（SDLC），以按需、自动化的方式对每个构建版本或发布版本运行测试。</p>
+<p>项目明确表示<strong>不替代人类渗透测试专家</strong>：专家能理解业务、以出人意料的方式串联攻击链，这是当前模型难以企及的。Shannon 真正覆盖的是人力无暇顾及的「长尾」——大量内部应用、API 和快速迭代的服务。它适合在预发布（staging）环境上随着发布节奏运行，把专家时间留给更需要组织层面判断的风险。</p>
+<p>名字来自信息论之父克劳德·香农（Claude Shannon）：渗透测试本质上是一个信息问题，每次探测都在降低系统状态的不确定性，好的工具应当最大化每次请求带来的信息增益，并把这些知识片段拼成攻击路径。</p>
+
+<h3>主要能力</h3>
+<ul>
+<li><strong>深度代码分析</strong>：在把候选攻击路径交给实弹测试代理之前，先绘制架构、信任边界、接口、数据流与关键资产。</li>
+<li><strong>自主执行</strong>：侦察、分析、利用、报告全流程由单条命令驱动。</li>
+<li><strong>交互式终端体验</strong>：简化扫描配置并展示智能体进度与结果，不暴露底层编排日志。</li>
+<li><strong>认证态测试</strong>：支持配置凭据、登录流程、TOTP、邮件认证、重点测试区域以及测试规则约定。</li>
+<li><strong>OWASP 导向的覆盖</strong>：针对可利用的注入、XSS、SSRF、认证与授权缺陷进行测试。</li>
+<li><strong>可恢复工作区</strong>：扫描中断后可继续，无需重做已完成的部分。</li>
+<li><strong>多格式报告</strong>：输出带证据的 PDF 与 Markdown 报告，以及 JSON 和 SARIF 2.1.0（利用模式下默认启用 SARIF）。</li>
+<li><strong>模型无关与自带密钥（BYOK）</strong>：支持 Anthropic、OpenAI、xAI、AWS Bedrock、兼容 API 与 LLM 网关，也可通过 Ollama、vLLM、LM Studio 使用本地模型；Keygraph 不经手用户的模型流量。</li>
+<li><strong>隐私设计</strong>：全部在你自己的基础设施中运行，结果存储在本地。</li>
+</ul>
+
+<h3>使用方式与运行机制</h3>
+<p>通过 <code>npx @keygraph/shannon@latest setup</code> 用交互式向导配置凭据，随后执行 <code>npx @keygraph/shannon@latest start -u &lt;目标地址&gt; -r &lt;仓库路径&gt;</code> 启动扫描。运行时会从 Docker Hub 拉取 worker 镜像，在本地启动所需基础设施，将目标仓库以只读方式挂载进临时容器，并把结果写入本地工作区。前置条件包括 Docker（worker 容器）、Node.js 22+ 以及模型提供方凭据。此外也支持直接使用 ChatGPT Plus/Pro、Claude Pro/Max 等订阅方式，而非 API 计费。</p>
+<p><img src="./assets/shannon-demo.gif" alt="Shannon running an autonomous pentest" /></p>
+<p>仓库还提供了与 Doyensec《AI 应用安全测试平台对比》研究中同一应用版本（Photoview 2.4.0）的独立复现结果，公开了 DeepSeek v4 Flash、Grok 4.6、Claude Opus 5 三种模型下的报告 PDF 与 SARIF 文件，并附有方法论、局限与成本的说明。</p>
+
+<h3>CI/CD 集成</h3>
+<p>官方提供 <a href="https://github.com/KeygraphHQ/shannon-action">GitHub Actions</a> 与 <a href="https://gitlab.com/KeygraphHQ/shannon-ci">GitLab CI/CD</a> 组件，可在已部署的预发布或开发环境中持续运行。两者都会分析已检出的源码仓库并对运行中的目标发起攻击，保留 PDF、Markdown、SARIF 报告以及扫描/智能体日志作为流水线产物，支持 PR、发布和定时扫描，并能区分「评估未完成」与「扫描完成但无发现」。可配置在 Shannon 实际利用到等于或高于指定严重度的漏洞时使流水线失败——仅靠代码分析得出的假设不会触发失败，严重度门禁只统计 <code>status: exploited</code> 的发现项。GitHub Action 还支持将发现项上传至 GitHub Code Scanning。要求目标为私有仓库、runner 具备 Docker 与 Docker Compose v2、可访问预发布目标，并将模型凭据存入 Actions secret。</p>
+
+<h3>版本与许可</h3>
+<p>开源版采用 AGPL-3.0 许可，用户只需自付模型费用，适合个人开发者和小团队；同一套 Shannon 也支撑 Keygraph 的商业版 Pro 与 Enterprise，以及社区计划。</p>
+
+<h3>安全与限制</h3>
+<p>项目明确警示：Shannon 会真实执行漏洞利用，只能用于自己拥有或已获书面授权的应用与环境，禁止对生产系统使用。Anthropic 与 OpenAI 对网络安全类负载设有实时防护机制，可能在扫描中途中断，官方建议在首次运行前先完成针对合法安全测试者的验证流程；xAI 模型近期开始拒绝对网络安全类任务作答且不提供验证计划，因此暂不支持。最新动态还包括可由讨论区了解的直接扫描 Git worktree、针对慢速模型端点调整扫描限额，以及在扫描前检测 OpenAI 访问权限是否缺失等改进。</p>]]>
+      </description>
+      <guid isPermaLink="false">https://github.com/KeygraphHQ/shannon</guid>
+      <pubDate>Mon, 14 Dec 2026 00:46:57 GMT</pubDate>
+    </item>
+    <item>
+      <title>Kronos：把 K 线当作语言的开源金融基础模型</title>
+      <link>https://github.com/shiyu-coder/Kronos</link>
+      <description>
+        <![CDATA[<p><small style="opacity: 0.7;">[optional] 本质是金融量化/K线预测基础模型，虽为开源且带 AI 属性，但主题偏金融交易，与关注方向关联不明确</small></p><p><a href="https://github.com/shiyu-coder/Kronos">Kronos</a> 是面向金融市场 K 线（OHLCV，即开盘、最高、最低、收盘、成交量）序列的开源基础模型。项目称其为首个开源的金融 K 线基础模型，训练数据覆盖全球 45 家以上交易所，目标是应对金融数据高噪声、非平稳等特征。</p><p>与通用时间序列基础模型不同，Kronos 采用两阶段框架：</p><ul><li><strong>专用分词器：</strong>将连续的多维 K 线数据量化为层次化离散 token；</li><li><strong>自回归 Transformer：</strong>在这些 token 上预训练，以统一模型支持多种量化任务。</li></ul><p>模型基于 decoder-only 架构，已发布多个规模版本：Kronos-mini（4.1M 参数，上下文长度 2048）、Kronos-small（24.7M，512）、Kronos-base（102.3M，512）；499.2M 参数的 Kronos-large 尚未开源。预训练权重可通过 Hugging Face 获取，项目还提供 BTC/USDT 未来 24 小时的<a href="https://shiyu-coder.github.io/Kronos-demo/">在线预测演示</a>。相关论文已发布在 <a href="https://arxiv.org/abs/2508.02739">arXiv</a>，项目公告称其已被 AAAI 2026 接收。</p><p>在实际使用中，KronosPredictor 接收历史 K 线数据及历史、未来时间戳，输出开盘、最高、最低、收盘、成交量、成交额预测；成交量和成交额数据可选。它支持通过温度、top-p 和采样次数进行概率式预测，也支持多组时间序列的批量并行预测，适合多资产、多周期的预测场景。项目同时提供基于 Qlib 的微调与回测示例，以中国 A 股日频数据演示从数据准备、分词器微调到预测器微调以及 top-K 策略回测的完整流程。</p><p>需要注意，作者明确表示该回测流程只是微调演示，并非生产级量化交易系统。模型输出属于原始预测信号，真实策略还需组合优化、风险因子中性化等处理，才能提取更纯粹的 alpha（超额收益）。</p>]]>
+      </description>
+      <guid isPermaLink="false">https://github.com/shiyu-coder/Kronos</guid>
+      <pubDate>Mon, 14 Dec 2026 00:46:57 GMT</pubDate>
+    </item>
+    <item>
+      <title>Blackbird：覆盖 600+ 平台的用户名与邮箱 OSINT 检索工具</title>
+      <link>https://github.com/antoniaci/blackbird</link>
+      <description>
+        <![CDATA[<p><small style="opacity: 0.7;">[optional] OSINT 用户名与邮箱检索工具，属开源安全类小工具，既非 AI 模型也非编程效率改进，兴趣程度一般</small></p>Blackbird 是一个用 Python 编写的开源情报（OSINT）工具，核心用途是输入一个用户名或电子邮箱，快速在 600 多个社交与网络平台上检索是否存在对应账号，并可将结果导出用于进一步分析。
+
+<h3>核心功能</h3>
+<ul>
+<li><b>双维度检索</b>：支持 <code>--username</code> 按用户名搜索，也支持 <code>--email</code> 按邮箱搜索，一次运行即可批量比对大量站点。</li>
+<li><b>数据来源</b>：完全集成社区项目 <a href="https://github.com/WebBreacher/WhatsMyName">WhatsMyName</a> 的 600+ 站点清单，借助社区持续维护的规则提高准确度、压低误报率。</li>
+<li><b>结果处理</b>：提供智能过滤（smart filters）以减少噪声，并支持导出为排版完整的 PDF 与 CSV 文件，便于存档或写报告。</li>
+<li><b>单一命令行入口</b>：所有功能通过一个 CLI 完成，从检索到导出、再到 AI 分析均为自动化流程。</li>
+</ul>
+
+<h3>内置 AI 画像（免费）</h3>
+<p>项目集成了一个 AI 引擎，会对「命中站点」这一信息进行分析，输出关于目标用户的行为特征与技术画像，帮助使用者在更短时间内形成整体判断。其设计上有几点值得注意：</p>
+<ul>
+<li>隐私方面只发送站点名称，不上传任何敏感数据；</li>
+<li>使用完全免费，仅设有一个每日公平用量上限；</li>
+<li>启用方式为先用 <code>--setup-ai</code> 生成 API key，再在检索时加上 <code>--ai</code>；</li>
+<li>使用 <code>--pdf</code> 导出时，AI 分析结论会一并写入 PDF。</li>
+</ul>
+
+<h3>项目情况</h3>
+<p>作者为 Lucas Antoniaci（GitHub 账号 p1ngul1n0），语言为 Python，目前在 GitHub 上约有 1.08 万星标、1668 次 fork。另有第三方安装器 OTinstaller 可供使用，社区反馈的安装问题由该安装器自身的 issue 跟踪。</p>
+
+<h3>使用边界</h3>
+<p>README 中明确声明该程序仅供教育用途，未获授权不得使用；作者不承担因直接或间接使用该工具所造成的数据丢失、系统损坏等后果的责任。实际使用时应结合当地法律与目标平台的条款，只对自有资产或获得明确授权的目标进行检索。</p>
+
+<h3>你知道吗？</h3>
+<p><b>反用户名搜索（reverse username search）</b>的原理并不复杂：对每个平台，工具按其账号 URL 规则拼接出形如 <code>site.com/&lt;username&gt;</code> 的链接并发起请求，然后根据响应状态码、页面中的特定字符串（如「用户不存在」）、头像或页面的存在与否来判定账号是否注册。不同站点的判定逻辑差异很大，这也是此类工具普遍存在误报的原因——WhatsMyName 这类社区数据集的价值，正在于为每个站点维护一份经过人工校验的判定规则，并随平台改版持续更新。</p>]]>
+      </description>
+      <guid isPermaLink="false">https://github.com/antoniaci/blackbird</guid>
+      <pubDate>Mon, 14 Dec 2026 00:46:57 GMT</pubDate>
+    </item>
+    <item>
+      <title>LibreDesk：以单个二进制分发的开源自助客服工单系统</title>
+      <link>https://github.com/abhinavxd/libredesk</link>
+      <description>
+        <![CDATA[<p><small style="opacity: 0.7;">[optional] 通用客服工单系统，虽为开源项目、单二进制部署，但属业务应用而非开发者工具或 AI 技术，兴趣不明确</small></p><p><strong>LibreDesk</strong> 是一款开源、可自托管的客户支持系统（客服工单台），定位为 Intercom、Zendesk、Chatwoot 的轻量替代品，整个应用以单个二进制文件形式分发，同时支持 Docker 与 Railway 一键部署。项目由 Zerodha Tech 支持，官网为 <a href="https://libredesk.io">libredesk.io</a>，并提供<a href="https://demo.libredesk.io/">在线演示</a>。</p>
+
+<h3>统一收件箱与多渠道</h3>
+<ul>
+<li><strong>共享收件箱</strong>：把邮件、实时聊天与 WhatsApp 会话集中在一个界面处理。</li>
+<li><strong>实时聊天</strong>：可在网站嵌入聊天挂件；WhatsApp 通过 Meta Cloud API 接入号码。</li>
+<li><strong>收件箱组织</strong>：支持团队、标签、自定义状态、自定义属性、稍后处理（snooze）与搜索。</li>
+</ul>
+
+<h3>帮助中心与 AI</h3>
+<ul>
+<li><strong>帮助中心</strong>：发布可搜索的多语言知识库。</li>
+<li><strong>AI 助手</strong>：基于知识库自动回答实时聊天提问，必要时转交人工客服。</li>
+<li><strong>客服副驾驶</strong>：在收件箱内直接起草回复、总结会话、检索答案。</li>
+</ul>
+
+<h3>流程自动化与报表</h3>
+<ul>
+<li><strong>自动化规则</strong>：按自定义规则打标签、分配与流转会话；<strong>宏（Macros）</strong>可一步完成发送预设回复并执行会话操作。</li>
+<li><strong>自动分配</strong>：按客服负载或自定义条件分配新会话。</li>
+<li><strong>SLA 管理</strong>：设定响应时限，并对即将超时的会话发出提醒。</li>
+<li><strong>CSAT 与数据分析</strong>：收集客户评分，跟踪响应时长、解决率与客服活跃度。</li>
+</ul>
+
+<h3>管理与集成</h3>
+<p>提供细粒度的角色权限、通过 Google、Microsoft 或其他 OIDC 提供商单点登录，以及操作活动日志；同时开放 API 与 Webhook 以便与其他系统对接。</p>
+
+<h3>技术栈与部署</h3>
+<p>后端使用 Go 编写，前端为 Vue.js 3 搭配 Shadcn UI，依赖 PostgreSQL 与 Redis。除下载二进制文件直接运行外，也可使用 Docker Compose 或 Railway 模板快速启动，首次使用需通过命令行设置系统用户（System）密码。安装与配置细节见<a href="https://docs.libredesk.io/getting-started/installation">安装文档</a>；计划中的功能见仓库的 ROADMAP，多语言翻译通过 Crowdin 协作完成。</p>]]>
+      </description>
+      <guid isPermaLink="false">https://github.com/abhinavxd/libredesk</guid>
+      <pubDate>Mon, 14 Dec 2026 00:46:57 GMT</pubDate>
+    </item>
     <item>
       <title>⭐ ARTEX：带证据链的自托管自主渗透测试平台</title>
       <link>https://github.com/BaaRai/ARTEX</link>
@@ -1424,109 +1547,6 @@
       </description>
       <guid isPermaLink="false">https://github.com/google-labs-code/stitch-skills</guid>
       <pubDate>Sun, 15 Nov 2026 17:40:52 GMT</pubDate>
-    </item>
-    <item>
-      <title>ggml：零依赖、可移植的机器学习张量库</title>
-      <link>https://github.com/ggml-org/ggml</link>
-      <description>
-        <![CDATA[<p><small style="opacity: 0.7;">[optional] 底层机器学习张量库，偏基础设施与通用依赖组件，虽为知名开源项目且与大模型生态相关，但缺乏面向用户的新功能或工具价值，兴趣不明确</small></p><p><strong>ggml</strong> 是一个用纯 C/C++ 实现的机器学习张量库（Tensor library），核心目标是「简单、可移植、高效、几乎零配置」——不含任何第三方依赖，开箱即可编译使用。项目当前在 GitHub 上获得约 1.58 万星标、近 2000 次 fork，以 C++ 编写，采用 MIT 许可证。</p>
-<h3>核心特性</h3>
-<ul>
-<li><strong>无依赖的纯 C/C++ 实现</strong>：无需引入额外框架或运行时，降低了集成与调试成本。</li>
-<li><strong>跨平台覆盖广</strong>：支持 x86、ARM、RISC-V、LoongArch、PowerPC、s390x 以及 WebAssembly。</li>
-<li><strong>SIMD 优化内核</strong>：针对 x86、ARM、RISC-V 提供手工优化的向量化计算内核。</li>
-<li><strong>多后端支持</strong>：可运行于 CPU、GPU、NPU 乃至浏览器环境。</li>
-<li><strong>低精度量化</strong>：支持 2 至 8 位整数量化，并支持 MXFP4、NVFP4 等微缩放（microscaling）格式，便于在有限显存/内存下部署大模型。</li>
-<li><strong>运行时零内存分配</strong>：计算图执行期间不做动态内存分配，有利于确定性的内存占用与嵌入式场景。</li>
-</ul>
-<h3>生态与文档</h3>
-<p>项目配套定义了模型文件格式 <a href="https://github.com/ggml-org/ggml/blob/master/docs/gguf.md">GGUF</a>，并提供<a href="https://huggingface.co/blog/introduction-to-ggml">ggml 入门介绍</a>与 <a href="https://github.com/ggml-org/llama.cpp/wiki/GGML-Tips-&-Tricks">GGML 技巧与窍门</a>等资料。仓库中的 <code>examples/simple</code> 提供了一个带完整注释的最小矩阵乘法示例，便于理解基本用法。</p>
-<h3>开发与协作方式</h3>
-<p>值得注意的是，针对核心库（包括 CMake 构建系统）的改动建议直接向 <a href="https://github.com/ggml-org/llama.cpp">llama.cpp</a> 仓库提交 PR，这样可以获得更高的曝光度、更充分的测试和更快的评审。</p>
-<h3>你知道吗？</h3>
-<p>ggml 是 <a href="https://github.com/ggml-org/llama.cpp">llama.cpp</a> 的底层计算引擎——本地运行大语言模型时所依赖的张量运算、量化与多硬件后端调度都由它完成，而 GGUF 则是与之配套的模型权重封装格式。因此，这个仓库的演进实际上决定了大量本地推理工具的性能上限与硬件兼容范围。</p>]]>
-      </description>
-      <guid isPermaLink="false">https://github.com/ggml-org/ggml</guid>
-      <pubDate>Sun, 15 Nov 2026 17:40:52 GMT</pubDate>
-    </item>
-    <item>
-      <title>Claude-BugHunter：面向漏洞挖掘与外部红队工作的 Claude Code 技能包（83 项技能、681 份公开报告模式）</title>
-      <link>https://github.com/elementalsouls/Claude-BugHunter</link>
-      <description>
-        <![CDATA[<p><small style="opacity: 0.7;">[optional] 面向漏洞挖掘与红队测试的 Claude Code 技能包，主题偏安全攻防，不属于用户关注的编程效率或 AI 技术发布方向，兴趣不明确</small></p><p><img src="https://raw.githubusercontent.com/elementalsouls/Claude-BugHunter/main/assets/banner-v2.svg" alt="claude-bughunter banner" /></p>
-<p><strong>Claude-BugHunter</strong> 是一个可直接安装的 <a href="https://docs.claude.com/en/docs/claude-code/skills">Claude Code 技能（skills）包</a>，目标是让 Claude Code 从普通对话机器人变成一名资深漏洞挖掘研究员或红队操作员。项目由 Sachin Sharma 开发，聚焦「漏洞赏金 + 外部红队」两条主线，目前在 GitHub Trending 上榜，约 6.1k star、938 fork。</p>
-<p>核心规模：<strong>83 个技能</strong>、<strong>15 个斜杠命令</strong>、<strong>681 条已公开披露报告的检测模式</strong>（其中 433 条已逐条标注来源、可审计），覆盖 24 类核心漏洞，并附带企业身份与基础设施攻击矩阵。作者称其已在获授权的红队/赏金项目以及 DVWA、OWASP Juice Shop、Hacker101、testphp.vulnweb.com 等公开靶场中实测过。</p>
-<h3>四层结构</h3>
-<ul>
-<li><strong>思考层</strong>（<code>bb-methodology</code>、<code>redteam-mindset</code>）：5 阶段非线性工作流、批判性思维框架与红队操作纪律。</li>
-<li><strong>Web 漏洞挖掘层</strong>：58 个 <code>hunt-*</code> 技能，源自 681 份 HackerOne 披露报告，按漏洞类别提供检测思路、payload、绕过技巧表和攻击链模板（XSS、SQLi、SSRF、IDOR、LFI、SSTI、XXE、CSRF、CORS、开放重定向等）。</li>
-<li><strong>外围资产层</strong>：企业平台攻击链，涵盖 M365/Entra ID、Okta、VMware vCenter、SSL VPN 设备、SharePoint、云 IAM，含 2024–2026 年的 CVE 利用链与拿到凭据后的横向提权路径。</li>
-<li><strong>交付层</strong>（<code>triage-validation</code>、报告写作、<code>evidence-hygiene</code>）：提交前必经的「7 问关卡」、按 Bugcrowd VRT 定级、驳回范围的抗辩话术、PII 脱敏以及客户向红队交付物格式。</li>
-</ul>
-<p>技能由主题自动触发：用自然语言描述你在测什么，对应技能即自动加载，无需按名称调用。</p>
-<h3>安装与使用</h3>
-<p>推荐方式是作为 Claude Code 插件安装（<code>/plugin marketplace add elementalsouls/Claude-BugHunter</code> 后 <code>/plugin install claude-bughunter@elementalsouls</code>），技能以 <code>claude-bughunter:</code> 命名空间加载并可随版本更新；另一条路是克隆仓库后运行 <code>scripts/install.sh</code>（Windows 用 <code>install.ps1</code>）复制到 <code>~/.claude/</code>，可额外获得 <code>hunt</code> 项目脚手架和 <code>cbh</code> 命令行工具（后者也可通过 <code>pipx</code> 单独安装）。</p>
-<p>由于技能采用通用的 <code>SKILL.md</code> 格式，同一套知识层还能移植到 OpenCode、OpenAI Codex CLI、Hermes Agent、Google AntiGravity 等 agent 运行时（<code>--all</code> 可自动探测并分发），但斜杠命令与 <code>/hunt</code> 引擎仍仅限 Claude Code。</p>
-<p><img src="https://raw.githubusercontent.com/elementalsouls/Claude-BugHunter/main/assets/harness-routing.svg" alt="One install, agent harnesses — Claude Code, OpenCode, Codex CLI, Hermes Agent, Google AntiGravity" /></p>
-<h3>范围与边界</h3>
-<p>项目明确只覆盖<strong>外部攻击面</strong>——即无需先攻陷内部端点、从互联网可达的资产：Web/API 渗透、外部红队初始访问、云配置错误与凭据后提权、侦察与 OSINT、以及各赏金平台的报告格式。</p>
-<p>作者刻意<strong>排除</strong>了内部 Active Directory 攻击（BloodHound、Kerberoasting、DCSync 等）、C2 框架（Cobalt Strike、Sliver、Mythic）、后渗透/持久化/横向移动、免杀规避、iOS/硬件/射频/工控以及二进制与内核漏洞利用，并说明这是设计决策而非覆盖缺口，未来可能单独发布内部 AD 相关包。</p>
-<h3>授权与合规提示</h3>
-<p>文档强调仅可用于自有或获得书面授权的资产。<code>triage-validation</code> 的 7 问关卡会自动询问资产是否在范围内、是否属于项目的可接受影响清单；<code>bugcrowd-reporting</code> 则内置研究者侧的合规习惯（专用化名、账号状态复原、友善测试者姿态）。</p>
-<p>另一个实用提醒：Anthropic 模型默认会对「漏洞利用或攻击性安全工具开发」类请求触发安全限制，即使工作本身已获授权也可能被拒。从事合法渗透/赏金/红队工作的人可申请免费的 <a href="https://claude.com/form/cyber-use-case">Cyber Verification Program（CVP）</a> 调整防护策略。此外在 Opus 5 上，漏洞利用生成、二进制漏洞扫描、渗透测试等少数高风险请求会<strong>自动回退到 Opus 4.8</strong> 而非直接拒绝，长会话中容易误以为模型能力下降，可通过「设置 → Capabilities」关闭自动切换。</p>
-<p>文档体系较完整，含安装指南、使用与实战示例、6 阶段架构与技能映射、<code>cbh</code> CLI 说明以及 CISA KEV CVE 覆盖快照等。</p>]]>
-      </description>
-      <guid isPermaLink="false">https://github.com/elementalsouls/Claude-BugHunter</guid>
-      <pubDate>Sun, 15 Nov 2026 17:40:52 GMT</pubDate>
-    </item>
-    <item>
-      <title>⭐ NVIDIA SkillEvaluator：用三层框架评估 AI Agent 技能的质量与实际效果</title>
-      <link>https://github.com/NVIDIA/SkillEvaluator</link>
-      <description>
-        <![CDATA[<p><small style="opacity: 0.7;">[recommended] 评估 AI Agent 技能质量与效果的三层框架，属于 AI 软件技术进展与开源项目，符合用户兴趣</small></p><p>NVIDIA 开源了 <strong>SkillEvaluator</strong>（Apache 2.0，标注为实验性项目），用于检查 AI Agent 技能（skill）的静态质量，并量化技能对任务结果的实际影响。这里的「技能」指按 <a href="https://agentskills.io/">Agent Skills 规范</a>组织的指令与配套文件目录，该项目也是 NVIDIA Verified Skills 流水线的组成部分。</p>
-
-<p>它的核心设计是<strong>三层相互独立、可按需组合</strong>的评估流水线：</p>
-<img src="https://raw.githubusercontent.com/NVIDIA/SkillEvaluator/ad2815fe78c045db91d230681d32863698da08cf/docs/assets/three-tier-overview.svg" alt="SkillEvaluator 三层流水线：技能 → Tier 1 校验 → Tier 2 去重 → Tier 3 实机评估 → 报告" />
-
-<ul>
-<li><strong>Tier 1 校验（Validation）</strong>：判断技能是否安全、格式合规、与执行框架兼容。缺省时会拉取固定版本的 <a href="https://github.com/NVIDIA/SkillSpector">SkillSpector</a>（面向技能的安全扫描器）与 Gitleaks 进行扫描，Semgrep 可选；可关闭 LLM 检查（<code>--no-llm</code>）纯静态运行，但扫描器仍属必需，无法运行会判为 <code>INCOMPLETE</code> 并以非零码退出。该层具有门禁（gate）作用。</li>
-<li><strong>Tier 2 去重（Deduplication）</strong>：用嵌入（embedding）检测技能内部以及技能之间的语义重复与重叠，可通过 <code>--catalog</code> 提供技能目录做跨技能比对。默认参与门禁，可用 <code>--no-block-on-dedup</code> 关闭。</li>
-<li><strong>Tier 3 实机评估（Live Evaluation）</strong>：在沙箱中真实运行 Agent，对比「用技能」与「不用技能」的运行结果，衡量技能对 Agent 行为的影响。沙箱由开源 Agent 评估框架 <a href="https://github.com/harbor-framework/harbor">Harbor</a> 驱动，默认使用 Docker。该层还支持<strong>合成评估数据集生成</strong>（<code>tier3 create-eval-dataset</code>）：可依据 <code>evals/EVAL.md</code>、含任务与预期结果的提示词文件或已有的运行轨迹生成用例，autopilot 模式在素材不足时会自动创建一个基于技能的用例，覆盖面有限。默认不参与门禁，需加 <code>--block-on-agent-eval</code>。</li>
-</ul>
-
-<p>三种使用入口共用同一套 CLI 与结果：直接命令行使用；通过 <code>skillevaluator ci init</code> 生成 GitHub Actions 配置 PR（GitLab 提供 CI 模板），在每次 Pull Request 上检查改动的技能；以及作为「技能评估技能」接入 Claude Code、Codex 等支持技能的 Agent（<code>npx skills add NVIDIA/SkillEvaluator</code>）。</p>
-
-<p>上手门槛分两档：无 LLM 路径只需 Git 与 uv，对内置示例技能 <code>text-analyzer</code> 运行 <code>quality-check</code> 可得到确定性的质量分 <strong>86.2/100（B）</strong>，默认及格线为 70，输出 CLI 与 JSON 报告；但此时发布证据仍是 <code>INCOMPLETE</code>，安全扫描与 Agent 影响评估尚缺。另一档使用 NVIDIA Build 托管端点的免费额度（需申请 API Key），运行 <code>rubric-eval</code> 获得模型评分与反馈，同一密钥也支持 Tier 2 的嵌入与部分 Tier 3 Agent。完整流水线前可用 <code>doctor</code> 检查环境就绪状态（仅验证就绪，不代表推理成功）。</p>
-
-<p>方法学方面项目配有 arXiv 论文（<a href="https://arxiv.org/abs/2608.20614">2608.20614</a>）与 <a href="https://developer.nvidia.com/blog/evaluating-ai-agent-skill-performance-with-nvidia-skillevaluator/">NVIDIA Developer 博客</a>说明。项目定位为社区支持的实验性工具，不提供 SLA 或企业级支持，也可通过 GitHub Issues 反馈问题。</p>]]>
-      </description>
-      <guid isPermaLink="false">https://github.com/NVIDIA/SkillEvaluator</guid>
-      <pubDate>Sun, 15 Nov 2026 17:40:52 GMT</pubDate>
-    </item>
-    <item>
-      <title>⭐ AG-UI：把 AI 智能体接入前端应用的开放交互协议</title>
-      <link>https://github.com/ag-ui-protocol/ag-ui</link>
-      <description>
-        <![CDATA[<p><small style="opacity: 0.7;">[recommended] 主题是 AI 智能体与前端应用交互的开源协议，属于 AI 软件技术进展与开源项目，符合用户感兴趣范围，但非新模型发布或编程效率类内容，故为推荐</small></p><p><strong>AG-UI（Agent-User Interaction Protocol）</strong> 是一个开放、轻量、基于事件的协议，用于标准化 AI 智能体与面向用户的前端应用之间的连接。它源自 CopilotKit 与 LangChain、CrewAI 的合作，目前在 GitHub 获得约 1.7 万 stars 和 1577 forks，主要使用 TypeScript 开发，采用 MIT 许可证。</p>
-
-<p><strong>核心机制：</strong>智能体后端在执行过程中发出与 AG-UI 约 16 种标准事件类型兼容的事件，并接收少量简单输入。协议包含灵活的中间件层，可适配 SSE、WebSockets、Webhooks 等任意事件传输方式，并支持较宽松的事件格式匹配，以提升不同智能体与应用之间的互操作性；同时提供参考 HTTP 实现和默认连接器，方便团队快速接入。</p>
-
-<p><strong>主要能力：</strong>支持流式智能体聊天、双向状态同步、生成式 UI 与结构化消息、实时上下文增强、前端工具集成，以及人在回路（human-in-the-loop）协作。这些能力面向将智能体嵌入实际产品界面的场景，而不只是后端自动化。</p>
-
-<p><strong>协议栈定位：</strong>AG-UI 与其他智能体协议互补——模型上下文协议（MCP）为智能体提供工具，A2A（Agent-to-Agent）让智能体彼此通信，AG-UI 则负责把智能体带入用户界面。</p>
-
-<p><strong>生态与集成：</strong></p>
-<ul>
-<li>框架方面，已支持 <a href="https://www.langchain.com/langgraph">LangChain</a>、<a href="https://crewai.com/">CrewAI</a>、Microsoft Agent Framework、Google ADK、Google Antigravity、AWS Strands Agents、Mastra、Pydantic AI、Agno、LlamaIndex、AG2 等；AWS Bedrock Agents 仍在推进中。</li>
-<li>社区集成覆盖 Claude Agent SDK、Claude Managed Agents SDK、Langroid、Omnara、Cloudflare Agents 等；OpenAI Agents SDK 仍在推进中。</li>
-<li>客户端包括 <a href="https://github.com/CopilotKit/CopilotKit">CopilotKit</a>、终端智能体、Slack 与 Microsoft Teams、React Native、OpenBot；社区还提供 Kotlin、Go、Dart、Java、Rust、Ruby、C++、.NET 等 SDK。</li>
-<li><a href="https://dojo.ag-ui.com/">AG-UI Dojo</a> 通过 50 至 200 行的精简示例展示协议的核心构建块，并提供各框架集成的可运行演示。</li>
-</ul>
-
-<p>从仓库热度和大量框架、SDK 与客户端集成来看，AG-UI 正试图成为智能体前端交互层的通用接口，降低不同后端框架与用户界面之间的适配成本。</p>]]>
-      </description>
-      <guid isPermaLink="false">https://github.com/ag-ui-protocol/ag-ui</guid>
-      <pubDate>Sat, 14 Nov 2026 13:25:25 GMT</pubDate>
     </item>
   </channel>
 </rss>
