@@ -3,7 +3,40 @@
   <channel>
     <title>GitHub 软件版本更新</title>
     <description>基于个人兴趣筛选的 github-releases 内容</description>
-    <lastBuildDate>Mon, 14 Dec 2026 00:47:06 GMT</lastBuildDate>
+    <lastBuildDate>Mon, 14 Dec 2026 15:33:38 GMT</lastBuildDate>
+    <item>
+      <title>fzf 0.76.0 发布：新增 toggle-zoom 全屏切换与可自定义 spinner</title>
+      <link>https://github.com/junegunn/fzf/releases/tag/v0.76.0</link>
+      <description>
+        <![CDATA[<p><small style="opacity: 0.7;">[unknown] 未分级</small></p><p>命令行模糊查找工具 <a href="https://github.com/junegunn/fzf">fzf</a> 发布 0.76.0 版本，带来两个新的交互特性，以及大量终端渲染与 shell 集成的修复。</p>
+
+<h3>重要改动</h3>
+<ul>
+  <li>新增 <code>toggle-zoom</code> 动作（<a href="https://github.com/junegunn/fzf/pull/4983">#4983</a>），在 <code>--height</code> 区域与全屏之间切换，默认绑定 <code>alt-z</code>。它使用备用屏幕（alternate screen），因此不会破坏原屏幕内容；在浮动面板（tmux 3.7+ 的 <code>--popup</code> 或 Zellij）中会把面板放大到整个窗口，其他场景下则不做任何事。</li>
+  <li>新增 <code>--spinner=CHARS</code> 自定义加载动画字符，以及 <code>--no-spinner</code> 隐藏动画并释放其占用空间（<a href="https://github.com/junegunn/fzf/pull/4977">#4977</a>）。动画字符可设为空格以仅隐藏动画但保留占位。</li>
+  <li>查询词中的预组合字符（如 <code>ü</code> 或韩文音节）现在也能匹配其分解形式（NFD），反之亦然（<a href="https://github.com/junegunn/fzf/issues/3212">#3212</a>）。作者提示：匹配文本中混用两种形式的候选项可能无法匹配，NFC 与 NFD 候选之间的排序也可能不一致；使用 <code>--literal</code> 可关闭该行为。</li>
+</ul>
+
+<h3>其他改动</h3>
+<p><strong>渲染与交互修复：</strong></p>
+<ul>
+  <li>修复 <code>--info inline-right:PREFIX</code> 在信息变短时残留上一次输出的问题（<a href="https://github.com/junegunn/fzf/pull/4953">#4953</a>）；修复单行选择器覆盖上一行的问题，如 <code>--height=~50%</code> 加内联信息且输入为空时（<a href="https://github.com/junegunn/fzf/pull/4958">#4958</a>）。</li>
+  <li>修复终端启动后首次重绘延迟时 Windows 下 vim 弹窗被裁剪（<a href="https://github.com/junegunn/fzf/pull/4957">#4957</a>）；修复 fzf 启动时 Terminal.app 中光标处字符被擦除（<a href="https://github.com/junegunn/fzf/pull/4963">#4963</a>）。</li>
+  <li>修复 <code>--height</code> 模式下终端尺寸变化后鼠标点击选中错误条目、CTRL-Z 后鼠标输入失效（<a href="https://github.com/junegunn/fzf/pull/4956">#4956</a>）；修复从 CTRL-Z 恢复后输入被终端回显而非被 fzf 读取、按键需等下一个按键才生效、长时间 <code>execute-silent</code> 或 <code>--info-command</code> 后鼠标失效等问题。</li>
+  <li>修复 <code>--preview-window follow</code> 在新预览命令迟迟未输出首行时不滚动到底部的问题。</li>
+  <li>修复 Kitty 图像预览在 tmux 弹窗中（图像命令被 tmux 包装时）无显示（<a href="https://github.com/junegunn/fzf/pull/4972">#4972</a>）。</li>
+</ul>
+<p><strong>Shell 集成：</strong></p>
+<ul>
+  <li>fish 的 CTRL-R 大幅改进并修复多个已知问题（<a href="https://github.com/junegunn/fzf/pull/4982">#4982</a> 等）：启动时不再自动合并历史，各 shell 会话维持独立历史；按终端尺寸自动选择/变换命令列表前缀；修复部分系统上预览与重载列表语法高亮颜色错误、<code>$fish_color_comment</code> 以 <code>#</code> 开头时报错、多行命令首行按 CTRL-R 报错、已删除历史项残留在内存等问题。</li>
+  <li>fish 下修复 SHIFT-TAB 补全覆盖名为 <code>list</code> 的全局变量、带引号参数含 <code> -- </code> 时丢弃选项前缀、补全错误切分当前 token 前的引号参数；并改进 ALT-C：切换目录后重绘提示符、失败时保留含根搜索路径的最后一个参数、自定义命令在活动 shell 而非子 shell 中执行。</li>
+  <li>bash 下修复 CTRL-R 显示最旧历史条目且多出空行、未将其作为重复项移除的问题（<a href="https://github.com/junegunn/fzf/pull/4962">#4962</a>）。</li>
+</ul>
+<p><strong>安全修复：</strong>对多个注入面做了加固，包括 fzf-tmux 仅在 <code>LINES</code>/<code>COLUMNS</code> 为数值时使用、<code>install</code> 在私有临时 <code>GOPATH</code> 中构建、<code>--tmux</code> 代理模式不再按 NUL 字符拆分 <code>become</code> 命令、忽略含控制字符的超链接与预览图像序列、<code>fzf-preview.sh</code> 不再把以 <code>-</code> 开头的文件名当作选项、<code>--tmux</code> 与 fzf-tmux 转义传给 tmux 的当前目录（避免经 tmux 格式展开执行命令）、以及在 Nushell 为子 shell 时对占位符正确加引号。</p>]]>
+      </description>
+      <guid isPermaLink="false">https://github.com/junegunn/fzf/releases/tag/v0.76.0</guid>
+      <pubDate>Mon, 14 Dec 2026 13:05:08 GMT</pubDate>
+    </item>
     <item>
       <title>OpenAI Codex 0.177.3：GPT-6.3 Astra 成为默认模型，并登陆 Bedrock 与 Vertex AI</title>
       <link>https://github.com/openai/codex/releases/tag/rust-v0.177.3</link>
@@ -1977,23 +2010,6 @@
       </description>
       <guid isPermaLink="false">https://github.com/anthropics/claude-code/releases/tag/v2.1.327</guid>
       <pubDate>Tue, 17 Nov 2026 23:17:45 GMT</pubDate>
-    </item>
-    <item>
-      <title>Neovim 发布稳定版 v0.12.6</title>
-      <link>https://github.com/neovim/neovim/releases/tag/stable</link>
-      <description>
-        <![CDATA[<p><small style="opacity: 0.7;">[unknown] 未分级</small></p><p>Neovim 发布了稳定版 <strong>v0.12.6</strong>。本次发布为 Release 构建，内置 LuaJIT 2.1.1774638290。该发布说明页面未列出逐项改动，具体修复与特性请参见 <a href="https://github.com/neovim/neovim/commit/779c36969e31080503be2dfccbcc3f999e289606">Changelog（提交记录）</a> 以及随源码附带的 <a href="https://github.com/neovim/neovim/blob/master/runtime/doc/news.txt">news.txt</a>（可在 Nvim 中通过 <code>:help news</code> 查看）。</p>
-
-<h3>下载与安装</h3>
-<ul>
-<li><strong>Windows</strong>：提供 <code>nvim-win64.zip</code> / <code>nvim-win-arm64.zip</code> 压缩包，或 <code>nvim-win64.msi</code> / <code>nvim-win-arm64.msi</code> 安装包；在 Windows Server 上可能需额外安装 <code>vcruntime*.dll</code>。</li>
-<li><strong>macOS</strong>：提供 x86_64 与 arm64 两个 <code>.tar.gz</code> 包，解压前需执行 <code>xattr -c</code> 以规避「未知开发者」警告。</li>
-<li><strong>Linux</strong>：x86_64 与 arm64 均提供 AppImage 与 tar.gz；若系统缺少所需 glibc 版本，可使用面向旧版 glibc 的非官方构建；无 FUSE 的系统可先 <code>--appimage-extract</code> 后运行。</li>
-<li>此外也可通过各发行版包管理器安装。</li>
-</ul>]]>
-      </description>
-      <guid isPermaLink="false">https://github.com/neovim/neovim/releases/tag/stable</guid>
-      <pubDate>Fri, 09 Oct 2026 15:43:20 GMT</pubDate>
     </item>
   </channel>
 </rss>

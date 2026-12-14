@@ -3,7 +3,119 @@
   <channel>
     <title>Phoronix</title>
     <description>基于个人兴趣筛选的 phoronix 内容</description>
-    <lastBuildDate>Mon, 14 Dec 2026 00:47:27 GMT</lastBuildDate>
+    <lastBuildDate>Mon, 14 Dec 2026 15:34:07 GMT</lastBuildDate>
+    <item>
+      <title>Linux 内核拟引入 NANA / waitid_batch()：一次系统调用最多回收 128 个子进程</title>
+      <link>https://www.phoronix.com/news/Linux-NANA-waitid-batch</link>
+      <description>
+        <![CDATA[<p><small style="opacity: 0.7;">[optional] Linux 内核新增系统调用批处理接口的性能优化提案，属底层内核开发；配置中未明确涉及内核/系统调用效率主题，兴趣不明确，列为可选</small></p><p>Linux 开发者 Bradley Morgan 在 12 月 11 日（周五）向内核邮件列表提交了名为「嵌套活动通知聚合器」（NANA，Notification Aggregator for Nested Activity）的方案，核心是新增 <code>waitid_batch()</code> 系统调用，作为现有 <code>waitid()</code> 的高效替代品，可把系统调用次数最多降低 128 倍。</p>
+
+<p><code>waitid()</code> 用于等待子进程状态发生变化，但每次调用只能处理一个子进程。Morgan 在补丁说明中指出，对于构建系统、init 进程或容器运行时这类会派生成千上万个短命子进程的场景，每回收一个子进程都要付出一次系统调用入口、一次等待队列往返以及一次从头扫描子进程链表的代价——回收本身很便宜，真正耗时的是这些往返。而 <code>waitid_batch()</code> 一次调用即可返回最多 128 个子进程，并为每个子进程提供 pid、uid、status、cause 以及各自的 rusage（资源使用统计）。</p>
+
+<p>在接口兼容性方面，新调用沿用 <code>waitid()</code> 的 which/upid 选择方式（P_ALL、P_PID、P_PGID、P_PIDFD）与全部选项（WEXITED、WSTOPPED、WCONTINUED、WNOWAIT、WNOHANG、__WALL、__WCLONE、__WNOTHREAD），没有做任何裁剪。语义上，它不会等到批次凑满才返回：只要至少有一个匹配事件就会醒来，然后把已就绪的事件全部取走；若无 WNOHANG 且无事件则阻塞睡眠。带 WNOHANG 且无事件时立即返回 0；对以 O_NONBLOCK 打开的 pidfd 且无事件时返回 EAGAIN；没有子进程时返回 ECHILD，与 <code>waitid()</code> 一致。</p>
+
+<img src="//www.phoronix.net/image.php?id=2026&image=nana_med" alt="NANA diagram" />
+
+<p>性能方面，Morgan 实测在 10,000 个子进程的场景下回收时间下降 21%，在 100,000 个子进程时实际耗时（wall time）节省 29%。他总结说，这相当于把 <code>waitid()</code> 批量化的做法，消除的正是每个子进程一次的入口、往返和链表扫描开销。</p>
+
+<p>NANA / <code>waitid_batch()</code> 目前正在内核邮件列表上接受评审（该报道仅有 1 条评论）。</p>]]>
+      </description>
+      <guid isPermaLink="false">https://www.phoronix.com/news/Linux-NANA-waitid-batch</guid>
+      <pubDate>Mon, 14 Dec 2026 14:05:12 GMT</pubDate>
+    </item>
+    <item>
+      <title>⭐ Haiku OS 禁止 AI 生成代码，却仍被 LLM 发现的缺陷报告淹没</title>
+      <link>https://www.phoronix.com/news/Haiku-OS-November-2026</link>
+      <description>
+        <![CDATA[<p><small style="opacity: 0.7;">[recommended] 开源操作系统项目应对大量 LLM 生成的 bug 报告，涉及 AI 代码与开源社区实践，属开源项目与新软件项目兴趣范围</small></p><p>受 BeOS 启发的开源操作系统项目 Haiku 发布了覆盖 2026 年 11 月的月度状态报告。报告显示，尽管 Haiku 源码树中禁止任何 AI/LLM 生成的代码，项目依然被大量由 AI 代理（AI/LLM agents）发现并提交的缺陷报告所淹没。</p>
+
+<p>由于 Haiku 不允许代码库中出现 LLM 生成的代码，项目已衍生出多个分叉（fork），例如由 AI 驱动的 <a href="https://www.phoronix.com/news/RenkuOS-AI-Haiku-Vulkan">RenkuOS</a>。这些分叉中修复（或「修复」）的问题会被反向关注，并在 Haiku 主线上提交缺陷报告。开发团队因此专门澄清了对 LLM 的立场：问题无论以何种方式被发现都算问题，这类修复属于「公平竞争」（fair game）；但 LLM 生成的测试只有作为工单附件时才可被容忍，而 LLM 生成的文字（prose）则不被允许出现在缺陷报告或论坛帖子中。团队呼吁用户用自己的话描述实际遇到的问题，若无法复述、且没有证据表明这是真实存在的实际问题，请不要提交工单。</p>
+
+<p><img src="//www.phoronix.net/image.php?id=2026&image=haiku_r1_beta6" alt="Haiku" /></p>
+
+<p>报告中的其他进展包括：</p>
+<ul>
+<li>终端（Terminal）事件处理改进，鼠标事件支持增强；</li>
+<li>XFS 文件系统属性读取修复，以及其它文件系统修复；</li>
+<li>HDA 音频驱动、PS/2 驱动、USB 驱动等多个驱动程序中的逻辑错误与竞态条件（race condition）修复；</li>
+<li>在更多场景下避免缓冲区拷贝，提升了 UDP 性能。</li>
+</ul>
+
+<p>开发者表示，由于 LLM 发现的问题数量众多，12 月的工作量与缺陷报告可能还会进一步增加，团队目前已开始有些跟不上节奏。不过开发者整体上并不担忧：任何一行代码中的缺陷总量都是有限的，这波提交潮最终会平息；有些缺陷较小可快速解决，有些则较大、需要仔细分析与测试。对于担心「被落下」或「变得无关紧要」的声音，开发者回应称 Haiku 的定位是「个人计算」，把开发工作——哪怕是细微的补丁和修复——让渡给机器是相当「非个人化」（impersonal）的做法；代码也可以是人类的艺术形式。只要还有认同这种理念的人，就会给那些严格限制 LLM（或任何「AI」技术）参与其开发的软件项目留出空间，让项目保持「由人类完成、为人类服务」。</p>
+
+<p>更多细节见 <a href="https://www.haiku-os.org/">Haiku-OS.org</a> 的 2026 年 11 月报告（原文有 14 条评论）。</p>]]>
+      </description>
+      <guid isPermaLink="false">https://www.phoronix.com/news/Haiku-OS-November-2026</guid>
+      <pubDate>Mon, 14 Dec 2026 11:20:52 GMT</pubDate>
+    </item>
+    <item>
+      <title>逆向工程版 Broadcom BCM47622 802.11ax 驱动 BRCMAX 提交至内核邮件列表</title>
+      <link>https://www.phoronix.com/news/Linux-BRCMAX-RFC-Driver</link>
+      <description>
+        <![CDATA[<p><small style="opacity: 0.7;">[optional] 面向逆向工程的 Broadcom 802.11ax 无线网卡的新开源驱动项目；既是新软件项目，又属非主流硬件驱动范畴，兴趣相互抵消，列为可选</small></p>    <p>本周末，内核邮件列表上出现了一个新的开源 Linux 网络驱动 <strong>BRCMAX</strong>，它是通过逆向工程闭源驱动得到的新一代 Broadcom（博通）驱动。BRCMAX 属于 SoftMAC 驱动，用于支持 Broadcom BCM47622 系列芯片中的 802.11ax D11 核心。BCM47622 系列 802.11ax 芯片组广泛用于中小企业（SMB）与企业级无线接入点（AP）和路由器。</p>
+
+    <img src="//www.phoronix.net/image.php?id=2026&image=asus_router_med" alt="ASUS 802.11ax router" />
+
+    <p>该驱动的作者 Wadim Mueller 是在华硕 ASUS RT-AX56U 路由器上、配合 OpenWrt 进行开发时完成的这项工作。他是在逆向分析 Broadcom 的闭源内核模块后写出驱动，并在征求评论（RFC）补丁系列中做了说明：驱动针对 BCM47622 家族内部的两个 802.11ax D11 核心（rev 130），他实际使用的是 ASUS RT-AX56U 中的 BCM6755：slice 0 为 2x2 的 2.4 GHz 核心，slice 1 为 2x2 的 5 GHz 核心；两者均配备 ACPHY rev 51 与 20704 射频，挂载在片上 bcma 总线上。</p>
+
+    <p>与 brcmsmac 类似，这套方案没有固件 CPU，MAC 由主机（host）来运行。厂商在闭源方案中使用的是 wl.ko，Mueller 的驱动则完全来自对该厂商 wl.ko 的反汇编分析，以及在同一块板子上运行厂商驱动时抓取的寄存器数据，未使用任何厂商源代码。</p>
+
+    <p>目前两个 slice 上已经可用的功能包括：</p>
+    <ul>
+        <li>AP 模式（含硬件 beacon）与站点（station）模式（每个 slice 一个接口）</li>
+        <li>配合 minstrel_ht 使用 HT、VHT 与 HE-SU（仅 AP）速率，5 GHz 支持 80 MHz 带宽</li>
+        <li>TX 方向 A-MPDU、RX 方向的 block ack，每个访问类别（AC）一个 TX FIFO</li>
+        <li>硬件 CCMP 密钥、DTIM beacon 之后的组播收发</li>
+        <li>同一频段内的信道切换</li>
+        <li>基于 mac80211 功率限制的硬件 TX 功率控制</li>
+        <li>带逐帧信号强度（signal per frame）的 monitor 模式</li>
+    </ul>
+
+    <p>尚未实现的部分：作为站点使用时的 HE 与省电（power save）、MU-MIMO、OFDMA、波束成形（beamforming）、雷达检测，以及对另一个频段的扫描（每个 slice 的频段固定）。</p>
+
+    <p>关注在基于 BCM47622 的 802.11ax AP／路由器上运行开源 Linux 的读者，可以在内核邮件列表中找到 BRCMAX 的初始补丁。原文附有 2 条评论。</p>
+
+    <h3>你知道吗？</h3>
+    <p>无线网卡的驱动实现通常分为两类：SoftMAC（如 brcmsmac、mac80211 系驱动）把 802.11 协议管理逻辑交给 Linux 的 mac80211 协议栈，硬件只负责底层收发与加密等加速；FullMAC 则把整套协议栈下放到网卡的固件或专用 CPU 中，主机端只做简单收发。本驱动选择 SoftMAC 路线，也正因为该芯片没有独立的固件 CPU，只能由主机来运行 MAC。此外，bcma 是 Linux 中对 Broadcom 旧式片上互连总线（BCM47xx/BCM53xx 系列芯片内部总线）的抽象，常见于该类路由器的片上外设枚举。</p>]]>
+      </description>
+      <guid isPermaLink="false">https://www.phoronix.com/news/Linux-BRCMAX-RFC-Driver</guid>
+      <pubDate>Mon, 14 Dec 2026 11:11:22 GMT</pubDate>
+    </item>
+    <item>
+      <title>⭐ Etnavk：面向 Vivante GPU 的新 Mesa Vulkan 驱动正在开发中</title>
+      <link>https://www.phoronix.com/news/Etnavk-Vivante-Vulkan-Driver</link>
+      <description>
+        <![CDATA[<p><small style="opacity: 0.7;">[recommended] 新的 Mesa Vulkan 驱动项目，属新软件项目与开源项目，符合高感兴趣类别；虽硬件为小众 GPU，但主体是软件项目发布</small></p>Etnaviv 多年来一直是 Mesa 中为 Vivante 图形 IP 提供 OpenGL 支持的 Gallium3D 驱动，后来又增加了 Vivante NPU 支持。如今，一个新的 Vulkan 驱动 Etnavk 正在开发中。
+
+该项目由长期主导 Etnaviv 工作的 Christian Gmeiner 负责。他在一个申请新 Vulkan 驱动 ID 的合并请求中说明了驱动的规划：
+
+- 代码将位于 Mesa 的 `src/etnaviv` 目录下；
+- 目标是在 Vivante GC7000 r6214（见于 i.MX8MQ）上支持 Vulkan 1.3；
+- 当前代码仍在开发中，尚未进入上游 Mesa，因此他希望提前预留驱动 ID；
+- 驱动尚未提交 Khronos 一致性认证。
+
+GC7000 GPU 最早于 2014 年发布，当时主要宣传其 OpenGL ES 3.1 与 OpenCL 1.2 支持能力。经过多年后，开源 Vulkan 驱动支持正在逐步落地，Etnavk 在 2027 年的进展值得关注。]]>
+      </description>
+      <guid isPermaLink="false">https://www.phoronix.com/news/Etnavk-Vivante-Vulkan-Driver</guid>
+      <pubDate>Mon, 14 Dec 2026 11:00:15 GMT</pubDate>
+    </item>
+    <item>
+      <title>⭐ PureDarwin 2026.12 发布：中断八年后首个新版本，基于苹果开源 Darwin 代码构建</title>
+      <link>https://www.phoronix.com/news/PureDarwin-2026.12</link>
+      <description>
+        <![CDATA[<p><small style="opacity: 0.7;">[recommended] 基于苹果开源代码的 PureDarwin 新版本发布，隔 8 年首次更新，同时贴合新发行版、新软件项目与开源项目兴趣</small></p><p>社区项目 <a href="https://www.puredarwin.org">PureDarwin</a> 出乎意料地发布了新版本 2026.12。该项目基于苹果开源的 Darwin 发行版构建，其 XNU 内核与 Unix 组件最终构成了 macOS 的基础。这个已有二十年历史的项目在中断八年之后重新发布了新版本。</p>
+
+<p>PureDarwin 2026.12 基于 Darwin 25.5 构建，对应驱动 macOS 26.5 的开源内核与用户态组件。该版本已在 x86_64 硬件以及 QEMU 上测试；ARM 方面为搭载 Snapdragon 8cx Gen 3 的 Lenovo ThinkPad X13s 提供了镜像，另外还支持 NVIDIA Jetson TX1 和 Orange Pi Zero 3/4 等部分 ARM 设备，但此版本尚不支持 Apple Silicon。</p>
+
+<img src="//www.phoronix.net/image.php?id=2026&image=puredarwin" alt="PureDarwin 2026.12" />
+
+<p>图形方面，PureDarwin 通过 neuswc 提供基于 Wayland 的桌面环境，并采用从 Linux 移植的 AMDGPU、i915 和 Nouveau 驱动，NVIDIA R580 驱动也可在 PureDarwin 上运行。WiFi 及其他现代硬件的支持则是 Linux 与 FreeBSD 移植驱动的混合：新的 FreeBSD 驱动兼容层建立在 Haiku 的 FreeBSD 网络兼容代码之上，而对 Linux 驱动的支持则依赖 FreeBSD 的 LinuxKPI。</p>
+
+<p>在应用兼容性上，部分未经修改的 macOS 程序（例如 Mozilla Firefox）可以直接在 PureDarwin 2026.12 上运行，同时编译 PureDarwin 也不再需要苹果 SDK。更多详情参见 PureDarwin.org，感兴趣的读者可以在 GitHub 上获取压缩镜像。作者在实验室的多台 AMD 机器上尝试启动该版本，但 UEFI 引导均未成功。该消息引发 19 条评论。</p>]]>
+      </description>
+      <guid isPermaLink="false">https://www.phoronix.com/news/PureDarwin-2026.12</guid>
+      <pubDate>Mon, 14 Dec 2026 01:41:55 GMT</pubDate>
+    </item>
     <item>
       <title>⭐ Linux 7.4-rc7 发布：Torvalds 建议假期「直接忽略那些 LLM 噪音」</title>
       <link>https://www.phoronix.com/news/Linux-7.4-rc7-Released</link>
@@ -777,109 +889,6 @@
       </description>
       <guid isPermaLink="false">https://www.phoronix.com/news/Ath10k-One-Line-Torvalds-Fix</guid>
       <pubDate>Mon, 07 Dec 2026 16:27:25 GMT</pubDate>
-    </item>
-    <item>
-      <title>⭐ CachyOS 新一轮 PGO 优化见效：Bash 提速 18%，Valkey 提升 26%</title>
-      <link>https://www.phoronix.com/news/CachyOS-More-PGO-EOY2026</link>
-      <description>
-        <![CDATA[<p><small style="opacity: 0.7;">[recommended] 主题是 CachyOS 发行版通过 PGO 优化取得成效，属于发行版/Linux 桌面技术，来源配置高兴趣</small></p><p>基于 Arch Linux 的发行版 CachyOS 的开发团队近期重新审视了自家软件包的编译方式，围绕基于编译器的「配置文件引导优化（PGO, Profile Guided Optimization）」做了一轮全面梳理：一批软件包修复了原有的优化问题，另一些则首次接入 PGO。</p>
-
-<p>PGO 对提升生成软件包的运行性能相当有效，Phoronix 过去的基准测试以及 Intel 已停止维护的 Clear Linux 都曾证实这一点。其前提是编译器要能读到准确的运行时配置文件，从而做出更有依据的优化决策。</p>
-
-<p><img src="//www.phoronix.net/image.php?id=pop-os-2604-cachyos&amp;image=cachyos_thelio_prime_med" alt="CachyOS" /></p>
-
-<p>在本轮新增 PGO 优化的软件包中，团队在 X 上公布的成绩为：Fish shell 快 16.7%、Git 快 3~6%、Gzip 快 3~8%、Bash 最高快 18%。PostgreSQL 与 MariaDB 也同时启用了 PGO 与 ThinLTO 优化，但未给出具体性能数字。</p>
-
-<p><img src="//www.phoronix.net/image.php?id=2026&amp;image=cachyos_pgo_1_med" alt="CachyOS PGO optimizations" /></p>
-
-<p>此外，此前已启用 PGO 的部分软件包也得到改进：Valkey 现在快 26%、Nginx 快 16%、SQLite 快 8%。</p>
-
-<p><img src="//www.phoronix.net/image.php?id=2026&amp;image=cachyos_pgo_2_med" alt="CachyOS PGO optimization updates" /></p>
-
-<p>文章作者评论称，PGO 在真实应用上持续带来回报，而 CachyOS 也在不断推高「开箱即用」的 Linux 发行版性能上限。该文获得 7 条评论。</p>]]>
-      </description>
-      <guid isPermaLink="false">https://www.phoronix.com/news/CachyOS-More-PGO-EOY2026</guid>
-      <pubDate>Mon, 07 Dec 2026 11:31:14 GMT</pubDate>
-    </item>
-    <item>
-      <title>Linux 7.4-rc6 发布：AI 辅助修复持续涌入，稳定版预计圣诞前推出</title>
-      <link>https://www.phoronix.com/news/Linux-7.4-rc6</link>
-      <description>
-        <![CDATA[<p><small style="opacity: 0.7;">[optional] Linux 内核 RC 版本发布公告，提及大量 AI 相关修复，既非新发行版也非桌面技术，主题兴趣不明确，故为可选</small></p><p>Linux 7.4 的第六个候选版本（rc6）已发布。尽管进入 rc6 后内核开发周期本应逐渐降温，但在 AI/LLM 热潮下，补丁提交依然十分活跃。Linux 7.4 仍计划在 12 月底前发布稳定版。</p>
-
-<p>本周的更新包含大量缺陷与回归修复，其中不少由 AI 开发或协助完成。具体包括许多小的图形/显示驱动修复、多项 NVMe 修复与特殊问题处理，以及遍布庞大代码库的其他零散修复。</p>
-
-<img src="//www.phoronix.net/image.php?id=2026&image=linux_74_rc6" alt="Linux 7.4-rc6 Git tag" />
-
-<p>Linus Torvalds 在发布公告中表示，rc 版本终于开始缓慢缩小，但 rc6 的体积仍远高于历史水平，绝不算小。他预计如果一切正常，7.4 将在圣诞节前发布。他还提前说明，假期期间不会积极合并代码，但明确要求各维护者不要拖延：7.5 的合并窗口拉取请求应在圣诞节前准备好并提交，之后便可安心休假；如果来不及完成，也不必强行赶进 7.5，因为新的一年还会有不含假期的发布周期。</p>
-
-<p>就当前 rc6 而言，Linus 认为没有特别异常之处：驱动、网络和自测（selftest）更新占主导，同时核心 VFS、部分文件系统（SMB、Btrfs、XFS）以及体系结构相关代码（x86、arm64、parisc）也有各种修复。整体特点是修复数量多但大多较小，分布广泛；虽然体积依然庞大，但至少比 rc5 小。</p>
-
-<p>如果进展顺利，Linux 7.4 稳定版将在两周后发布；若需要额外增加一个候选版本，则可能推迟到三周后。无论哪种情况，它都将成为 Linux 爱好者的一份不错的年终礼物。</p>]]>
-      </description>
-      <guid isPermaLink="false">https://www.phoronix.com/news/Linux-7.4-rc6</guid>
-      <pubDate>Sun, 06 Dec 2026 23:19:44 GMT</pubDate>
-    </item>
-    <item>
-      <title>Linux 7.5 终于更新内核中使用近三十年的 Zlib DEFLATE 代码</title>
-      <link>https://www.phoronix.com/news/Linux-7.5-Zlib-Update</link>
-      <description>
-        <![CDATA[<p><small style="opacity: 0.7;">[optional] 讲的是 Linux 内核里 zlib DEFLATE 压缩代码的现代化更新，属内核底层细节而非桌面体验或新软件项目，兴趣不明确，可选</small></p><p>Linux 内核树内的 Zlib DEFLATE 代码长期停留在 Zlib 1.1.3 版本——该版本发布于 1998 年 7 月。这部分 <code>lib/zlib_deflate</code> 代码被 Btrfs、F2FS 等文件系统用于压缩，也服务于 Crypto API（加密接口）以及崩溃/panic 诊断信息的压缩等场景。在 Linux 7.5 中，这段代码终于与上游最新的 Zlib 同步。</p>
-
-<img src="//www.phoronix.net/image.php?id=2026&image=zlib_old_1_med" alt="Zlib code out of date" />
-
-<p>推动此事的是 Greg Kroah-Hartman：他将自己列为内核内 Zlib 的维护者，并着手更新代码。他在把自己加入维护者名单的补丁中解释称，自己并不算真正「维护」这段代码，只是会负责把内核版本与上游 Zlib 的改动同步，因为此前「很长很长时间里似乎没有人关注过上游发生了什么」。</p>
-
-<img src="//www.phoronix.net/image.php?id=2026&image=zlib_old_2_med" alt="Zlib 1.1.3" />
-
-<p>在提交维护者条目之后，他依次将内核代码升级到 zlib 1.1.4、zlib 1.2.0 等版本，最终抵达 Zlib 1.2.3（2005 年发布）。这些升级以逐个版本、独立补丁的形式完成，目的在于一旦升级引入回归问题，可以方便地通过二分查找（bisect）定位问题来源。</p>
-
-<img src="//www.phoronix.net/image.php?id=2026&image=zlib_old_3_med" alt="Linux kernel Zlib DEFLATE code updated" />
-
-<p>更新后的 Zlib 代码已进入 char/misc 子系统的 char-misc-next 分支，预计在 12 月下旬 Linux 7.5 合并窗口开启后正式合并。该报道获得 13 条评论。</p>
-
-<h2>你知道吗？</h2>
-<p>本次同步的终点 Zlib 1.2.3 发布于 2005 年，本身也已是相当老旧的版本；上游 Zlib 在此后仍有多个版本发布（较新的稳定分支为 1.3.x），也就是说即便完成这次「补课」，内核内的 Zlib 代码与上游最新版本之间仍存在一定距离，后续同步工作大概率会持续进行。</p>]]>
-      </description>
-      <guid isPermaLink="false">https://www.phoronix.com/news/Linux-7.5-Zlib-Update</guid>
-      <pubDate>Sun, 06 Dec 2026 12:37:16 GMT</pubDate>
-    </item>
-    <item>
-      <title>⭐ Android NDK r31 终于支持 ARM64 Linux 开发主机</title>
-      <link>https://www.phoronix.com/news/Android-NDK-ARM64-Linux-Host</link>
-      <description>
-        <![CDATA[<p><small style="opacity: 0.7;">[recommended] Android NDK 工具链开始支持 ARM64 Linux 主机，属于编程工具/开发工具链的进展，与全局对编程工具的很高兴趣相符，但范围较窄，故为推荐</small></p><p>即将发布的 Android 原生开发工具包（NDK）r31 版终于开始支持 ARM64 Linux 主机环境，与 x86_64 并列。尽管 Android 移动设备绝大多数基于 ARM64，但 NDK 此前一直未官方支持在 ARM64 Linux 上进行开发，这一缺失已持续多年。</p>
-<p>目前公开的 NDK r31 Beta 版本中，针对 Linux ARM64 主机的支持仍被定位为「早期（alpha）版本」，工具链、系统根目录（sysroot）及其他 NDK 工具均可在 Linux ARM64 上运行。为完成这一移植，官方不得不移除了部分无法在 64 位 ARM 上运行的 NDK 工具，包括 shaderc（着色器编译器工具）与 yasm 汇编器。</p>
-<img src="//www.phoronix.net/image.php?id=2026&image=ndk_arm64_linux" alt="NDK for ARM64 Linux" />
-<p>开发者多年来一直呼吁支持 ARM64 Linux 主机，应用场景包括在 AWS Graviton 云实例上开发，以及在 Apple Silicon（苹果自研芯片）设备上进行 Android 应用开发。2022 年时 Google 方面还表示「没有计划」支持该平台，到 2026 年底这一局面终于改变。</p>
-<p>Google 的 Sharjeel Khan 本周在相关工单中宣布：NDK r31 Beta 1 已发布并支持 Linux Arm64 主机，同时因此移除了 shaderc/shader-tools 与 yasm。他表示在 Beta 期间 Linux Arm64 主机被视为早期（alpha）版本，待 r31 转为稳定版后将升级为正式支持；该功能请求工单会保持开启直至 r31 稳定，相关进展将在工单和更新日志中同步。他还建议开发者遇到问题时新建 GitHub issue，并在 Host OS 中选择「Linux (arm64)」，而不是在工单中跟帖。</p>
-<p>目前 r31 Beta 已收到少量缺陷报告，涉及库文件缺失、残留的 x86_64 组件，以及在 16KB 内核页大小环境下的使用问题。</p>]]>
-      </description>
-      <guid isPermaLink="false">https://www.phoronix.com/news/Android-NDK-ARM64-Linux-Host</guid>
-      <pubDate>Sun, 06 Dec 2026 11:44:41 GMT</pubDate>
-    </item>
-    <item>
-      <title>⭐⭐ 面向 GNOME 桌面的本地 AI 应用 Moose 发布 1.0 版本</title>
-      <link>https://www.phoronix.com/news/GNOME-Moose-1.0</link>
-      <description>
-        <![CDATA[<p><small style="opacity: 0.7;">[critical] 面向GNOME桌面环境的本地AI应用发布1.0版本，属于来源配置中「很感兴趣」的新软件项目，且切合Linux桌面技术兴趣及AI软件进展，命中多项高权重兴趣，列为必看。</small></p><p>面向 GNOME 桌面的第三方本地 AI 应用 Moose 发布 1.0 版本。该项目基于 GTK/libadwaita 构建，底层借助 Ollama 完成模型推理等繁重计算工作，目标是为 GNOME 用户提供本地化的 AI 体验。</p>
-
-<img src="//www.phoronix.net/image.php?id=2026&image=moose_10_1" alt="Moose 1.0" />
-
-<p>Moose 1.0 主要新增功能包括：</p>
-<ul>
-<li>支持通过提示词（prompt）生成图片；</li>
-<li>图片编辑与图像超分辨率放大；</li>
-<li>从照片或 PDF 文档中提取/生成文本；</li>
-<li>新增聊天文件夹（chat folders）等界面与体验方面的改进。</li>
-</ul>
-
-<img src="//www.phoronix.net/image.php?id=2026&image=moose_10_2" alt="Moose 1.0 image generation" />
-
-<p>Moose 1.0 已在 Flathub 上架，可直接安装。更多关于 Moose 1.0 以及本周 GNOME 技术栈其他改进的信息，可参见 <a href="https://thisweek.gnome.org/">This Week in GNOME</a>。</p>]]>
-      </description>
-      <guid isPermaLink="false">https://www.phoronix.com/news/GNOME-Moose-1.0</guid>
-      <pubDate>Sun, 06 Dec 2026 11:05:53 GMT</pubDate>
     </item>
   </channel>
 </rss>
