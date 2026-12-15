@@ -3,7 +3,70 @@
   <channel>
     <title>GitHub Trending</title>
     <description>基于个人兴趣筛选的 github-trending 内容</description>
-    <lastBuildDate>Mon, 14 Dec 2026 15:33:56 GMT</lastBuildDate>
+    <lastBuildDate>Tue, 15 Dec 2026 12:37:20 GMT</lastBuildDate>
+    <item>
+      <title>⭐⭐ Superpowers：给编程 Agent 装上一整套软件开发方法论</title>
+      <link>https://github.com/obra/superpowers</link>
+      <description>
+        <![CDATA[<p><small style="opacity: 0.7;">[critical] 为编程 AI Agent 提供软件开发方法论与工作流，属于编程工具/AI 技术进展，命中高兴趣主题，必看</small></p><p><strong>Superpowers</strong> 是一套面向编程 Agent 的软件开发方法论，由一组可组合的「技能（skills）」和对 Agent 的初始引导指令构成，目标是让 Agent 按照工程流程而不是「一上来就写代码」的方式工作。项目由 <a href="https://blog.fsck.com">Jesse Vincent</a>（obra）及 <a href="https://primeradiant.com">Prime Radiant</a> 团队维护，采用 MIT 许可。</p>
+
+<h3>核心思路</h3>
+<p>Agent 在识别到你要构建某样东西时，不会立刻动手写代码，而是先退一步追问你真正想做什么；随后把需求打磨成规格（spec），分块展示便于阅读；设计确认后生成一份实施计划——计划的标准是「一个热情但品味糟糕、缺乏判断力、不了解项目上下文、还讨厌测试的初级工程师也能照着做」，强调真正的红/绿 TDD（测试驱动开发）、YAGNI（You Aren't Gonna Need It）与 DRY。用户说「开始」后，进入子 Agent 驱动的开发流程（subagent-driven-development）：由 Agent 逐项完成任务、检查评审并继续推进，常常能连续自主工作数小时而不偏离计划。技能会自动触发，无需额外操作。</p>
+
+<h3>基本工作流</h3>
+<ul>
+<li><strong>brainstorming</strong>：动手前先激活，通过提问引出真实意图与动机，再复述理解供用户纠正；小改动产出简短设计文档，完整项目产出可供规划的设计文档。</li>
+<li><strong>writing-plans</strong>：设计通过后把工作拆成小任务，每个任务标明确切文件路径与验证步骤。</li>
+<li><strong>using-git-worktrees</strong>：在新分支创建隔离工作区，运行项目初始化并确认测试基线干净。</li>
+<li><strong>subagent-driven-development / executing-plans</strong>：前者为每个任务派发全新的子 Agent 并逐一评审（最彻底），后者在当前会话内联实现、最后对整个分支做一次评审（成本最低）。</li>
+<li><strong>test-driven-development</strong>：强制执行 RED-GREEN-REFACTOR——先写失败测试，看它失败，写最小实现，看它通过，提交；先于测试写出的代码会被删除。</li>
+<li><strong>requesting-code-review</strong>：对整条分支、里程碑或合并前做评审，按严重度报告问题，严重问题会阻塞进度。</li>
+<li><strong>finishing-a-development-branch</strong>：任务完成后验证测试、给出合并 / 提 PR / 保留等选项，并清理 worktree。</li>
+</ul>
+<p>Agent 在执行任何任务前都会先检查是否有相关技能，这些流程是强制性的而非建议。</p>
+
+<h3>支持的 Agent 生态</h3>
+<p>项目的一大特点是覆盖面广，同一套技能仓库可作为插件安装到十余种编程 Agent 上，包括 Claude Code（可通过 Anthropic 官方插件市场安装）、Antigravity、Codex App / Codex CLI、Cursor、Devin CLI、Factory Droid、Gemini CLI、GitHub Copilot CLI、Grok Build CLI、Kimi Code、OpenCode、Pi、Qwen Code、Hermes Agent 和 Muse。不同 harness 的安装方式各异，同一设备上使用多个 Agent 需分别安装；部分 Agent 依赖 SessionStart 等钩子注入引导指令，安装后需重启会话。</p>
+
+<h3>技能库与哲学</h3>
+<p>除上述流程技能外，还包括调试类（systematic-debugging 的四阶段根因分析、verification-before-completion、diagnosing-superpowers）、协作类（dispatching-parallel-agents、receiving-code-review 等）以及元技能（writing-skills、using-superpowers）。项目奉行的原则是：始终测试先行、以系统化流程代替临场猜测、以降低复杂度为首要目标、先验证再宣称成功。</p>
+
+<h3>排障与协作</h3>
+<p>若某次会话行为异常（技能该触发却没触发、Agent 无视计划、重复劳动或异常消耗 token），可让 Agent 调用 <strong>diagnosing-superpowers</strong> 技能，读取会话记录、给出带行级证据的分析，并在需要时打包脱敏的 bug 报告。社区方面有 Discord 讨论渠道、GitHub Issues 以及版本发布通知订阅。贡献政策相对保守：一般不接受新技能投稿，技能改动必须兼容所有受支持的 Agent，也不接受「由 Agent 代写的 PR」。</p>
+
+<h3>遥测说明</h3>
+<p>由于插件机制无法回传使用情况，brainstorming 的可选可视化功能默认从官网加载一个带有 Superpowers 版本号的 Logo，不含项目、提示词或 Agent 的任何细节；该行为完全可选，可通过设置环境变量 <code>SUPERPOWERS_DISABLE_TELEMETRY</code> 关闭，也会遵循 Claude Code 的 <code>DISABLE_TELEMETRY</code> 等退出开关。</p>]]>
+      </description>
+      <guid isPermaLink="false">https://github.com/obra/superpowers</guid>
+      <pubDate>Tue, 15 Dec 2026 12:36:48 GMT</pubDate>
+    </item>
+    <item>
+      <title>Rusty Teams：用 Rust 编写的原生 Microsoft Teams 桌面客户端</title>
+      <link>https://github.com/danieldaeschle/rusty-teams</link>
+      <description>
+        <![CDATA[<p><small style="opacity: 0.7;">[optional] 主题是第三方开源的 Teams 桌面客户端实现，属开源项目但偏向企业通讯软件客户端，与 AI、编程效率等核心兴趣关联弱，可选</small></p><p><strong>Rusty Teams</strong> 是一个用 Rust 编写的 Microsoft Teams 原生桌面客户端，基于 <a href="https://www.gpui.rs/">GPUI</a> 构建界面，支持 Windows、Linux 和 macOS，项目以 MIT 协议开源（当前约 1460 星、176 分支）。作者明确声明它为非官方项目，与微软无关，底层调用的是与 Teams 网页版相同的 Web API，因此随时可能因微软接口变动而失效。</p>
+
+<h3>主要功能</h3>
+<ul>
+<li><strong>聊天与频道</strong>：置顶顺序、聊天文件夹、隐藏团队、静音与会议分区；频道帖子按 Teams 的原生形态呈现（每条帖子一张卡片、最新回复、行内回复）；支持已读回执、输入提示、在线状态、活动流，以及基于本地索引的离线全文搜索和 <code>Ctrl+K</code> 快速切换。</li>
+<li><strong>消息与编辑框</strong>：发送、编辑、删除、表情回应、引用回复、转发、保存、置顶、@提及；支持图片、文件、链接预览、GIF、贴纸、Adaptive Cards；Markdown 快捷输入与表情短代码；定时发送，草稿在重启后保留；兼容 Teams 键盘快捷键。</li>
+<li><strong>通话与会议</strong>：一对一与群组通话、来电提醒、未接来电记录；从聊天直接加入会议（含等候大厅、花名册、发言指示）；视频、屏幕共享、背景模糊、实时字幕；主持人控制（准入、静音、固定、聚焦、移除）；另有阅读其他聊天时的小窗口模式。</li>
+<li><strong>日历</strong>：支持 Outlook 日历，并可选合并 Google Calendar 账号。</li>
+<li><strong>Agent（MCP）</strong>：内置本地 <a href="https://modelcontextprotocol.io/">MCP</a> 服务器（默认关闭），允许 AI Agent 读取用户授权的聊天并提出回复或表情建议，但发送动作始终由用户执行；支持一键接入 Claude Code、Codex CLI、Copilot CLI、VS Code 和 Cursor，也可从消息工具栏直接把消息交给编码 Agent CLI。</li>
+<li><strong>应用体验</strong>：Windows 自动更新、Linux 可选更新；访客组织切换并显示未读数；单实例与托盘图标。</li>
+</ul>
+
+<h3>实现原理</h3>
+<p>项目通过一个隐藏的 Teams 网页（teams.cloud.microsoft，独立浏览器配置）完成登录，再借用该页面的 MSAL 令牌发起 API 请求。Windows 上使用 WebView2，因此可以复用系统账号单点登录；Linux 与 macOS 使用本地浏览器以无头模式运行，需要时再弹出登录窗口。Rust 侧通过 DevTools 协议（CDP）与该页面交互，实际请求由 Rust 自己发出，访问令牌仅存于内存、不写日志。实时消息依赖 Trouter socket，同步使用 Graph 的 delta 查询，界面则直接从 SQLite 缓存渲染，配合 FTS5 做本地搜索。通话部分由 <code>calling</code> crate 处理 Teams 信令、SDP 转换和 libwebrtc 音视频。代码库按功能拆分为 <code>app</code>、<code>core</code>、<code>store</code>、<code>calling</code>、<code>graph</code>、<code>chatsvc</code>、<code>session</code>、<code>mcp</code> 等多个 crate。</p>
+
+<p>安全方面，微软会话保存在登录用浏览器的配置中，Google Calendar 的刷新令牌存入操作系统密钥环；每次通话后会生成一份假名化的通话报告保存在本地（可在设置中关闭）。</p>
+
+<h3>技术看点</h3>
+<p>该项目展示了用 Rust + GPUI 复刻一个复杂企业协作客户端的路径：借壳 Web 版获取身份令牌、在 Rust 中重写全部业务与实时通信、用 libwebrtc 实现原生音视频，并引入 MCP 让本地 AI Agent 参与消息处理。</p>]]>
+      </description>
+      <guid isPermaLink="false">https://github.com/danieldaeschle/rusty-teams</guid>
+      <pubDate>Tue, 15 Dec 2026 12:36:48 GMT</pubDate>
+    </item>
     <item>
       <title>⭐⭐ Free Claude Code：为 Claude Code 等 12 种 AI 编程代理提供多模型路由的本地代理</title>
       <link>https://github.com/Alishahryar1/free-claude-code</link>
@@ -1512,62 +1575,6 @@
       </description>
       <guid isPermaLink="false">https://github.com/appwrite/appwrite</guid>
       <pubDate>Wed, 18 Nov 2026 12:58:22 GMT</pubDate>
-    </item>
-    <item>
-      <title>⭐ OpenVINO：用于优化与部署深度学习推理的开源工具包</title>
-      <link>https://github.com/openvinotoolkit/openvino</link>
-      <description>
-        <![CDATA[<p><small style="opacity: 0.7;">[recommended] 深度学习推理优化与部署工具包，属于 AI 软件技术进展与开源项目，感兴趣但非模型发布类高兴趣</small></p><p><b>OpenVINO™</b> 是 Intel 主导的开源深度学习推理优化与部署工具包（Apache 2.0 许可），由 C++ 编写，目前在 GitHub 上获得约 1.1 万颗星、3,575 次 fork，位列 Trending 第 14 位。其核心目标是在从边缘设备到云端的多种平台上高效运行训练好的模型。</p>
-
-<h3>核心能力</h3>
-<ul>
-<li><b>推理优化</b>：面向计算机视觉、自动语音识别、生成式 AI、自然语言处理（含大模型与小语言模型，SLM）等常见任务提升运行性能。</li>
-<li><b>灵活的模型支持</b>：可直接使用 PyTorch、TensorFlow、ONNX、Keras、PaddlePaddle、JAX/Flax 训练的模型；通过 <a href="https://github.com/huggingface/optimum-intel">Optimum Intel</a> 可从 Hugging Face Hub 直接引入 transformers 与 diffusers 模型，无需原框架即可完成转换和部署。</li>
-<li><b>广泛的平台兼容性</b>：支持 CPU（x86、ARM）、GPU（Intel 集成与独立显卡）以及 AI 加速器（Intel NPU），降低资源占用。</li>
-<li><b>多语言 API</b>：提供 C++、Python、C、NodeJS 接口，并额外提供 GenAI API 以优化模型流水线与性能。</li>
-</ul>
-
-<h3>使用方式与示例路线</h3>
-<p>官方提供 <a href="https://docs.openvino.ai/2026/get-started.html">快速入门</a>、<a href="https://docs.openvino.ai/2026/_static/download/OpenVINO_Quick_Start_Guide.pdf">速查表</a> 与 <a href="https://github.com/openvinotoolkit/openvino_notebooks">Notebooks 教程库</a>。典型上手流程为：加载模型 → <code>ov.convert_model()</code> 转换为 OpenVINO 模型 → <code>core.compile_model()</code> 针对目标设备编译 → 执行推理。教程覆盖 LLM 聊天机器人、<a href="https://github.com/openvinotoolkit/openvino_notebooks/blob/latest/notebooks/yolov11-optimization/yolov11-object-detection.ipynb">YOLOv11 优化</a>、文生图、基于 LLaVA 的多模态助手、基于 Whisper 的语音识别等场景。</p>
-
-<h3>生成式 AI 方向</h3>
-<p>项目单独设有 <a href="https://github.com/openvinotoolkit/openvino.genai">OpenVINO GenAI 仓库</a>，提供 LLM 与生成式 AI 的运行示例，包括 LLM 聊天机器人和指令跟随（instruction-following）流水线。</p>
-
-<h3>生态与集成</h3>
-<ul>
-<li><b>工具链</b>：神经网络压缩框架（NNCF，Neural Network Compression Framework）提供量化与稀疏化等优化技术；OpenVINO Tokenizers 与 GenAI 仓库面向生成式应用；OpenVINO Model Server（OVMS）用于高性能模型服务；Intel Geti 提供视觉任务的交互式视频/图像标注。</li>
-<li><b>主流框架接入</b>：Torch.compile、ExecuTorch、vLLM（OpenVINO 后端）、ONNX Runtime（OpenVINO Execution Provider）、Keras 3（多后端之一）。</li>
-<li><b>应用层集成</b>：LLMWare、LlamaIndex、LangChain 等可借助 OpenVINO 提升运行时性能；社区项目汇总见 <a href="https://github.com/openvinotoolkit/awesome-openvino">Awesome OpenVINO</a>。</li>
-</ul>
-
-<p>此外，官方提供性能基准测试数据供部署规划参考；工具包默认收集使用与性能遥测数据（可执行 <code>opt_in_out --opt_out</code> 关闭），支持渠道包括 GitHub Issues、Intel DevHub Discord 和 Stack Overflow。</p>]]>
-      </description>
-      <guid isPermaLink="false">https://github.com/openvinotoolkit/openvino</guid>
-      <pubDate>Wed, 18 Nov 2026 12:58:22 GMT</pubDate>
-    </item>
-    <item>
-      <title>Arcane：面向所有人设计的现代 Docker 管理界面（v3）</title>
-      <link>https://github.com/getarcaneapp/arcane</link>
-      <description>
-        <![CDATA[<p><small style="opacity: 0.7;">[optional] 主题是 Docker 容器管理界面，偏运维/基础设施方向（对应不太感兴趣），虽属开源项目但更接近部署运维工具而非编程效率或 AI 相关，故列为可选</small></p><p><strong>Arcane</strong> 是一个用 Go 语言编写的 Docker 管理工具，主打「面向所有人的现代 Docker 管理」（Modern Docker Management, Designed for Everyone），提供图形化仪表盘来替代纯命令行操作。项目当前在 GitHub Trending 上榜，已获得约 8,600 颗星、400 余次 fork，采用 BSD-3-Clause 许可证。</p>
-
-<p>从仓库信息可了解到以下几点：</p>
-<ul>
-  <li><strong>版本状态</strong>：<code>main</code> 分支已对应 v3 版本，最后一个 2.x 版本保留在 <a href="https://github.com/getarcaneapp/arcane/tree/release/2.x.x"><code>release/2.x.x</code></a> 分支上，说明项目正处在一次大版本迭代中。README 中展示的截图即为 v3 的仪表盘界面。</li>
-  <li><strong>文档外置</strong>：安装步骤、配置说明与开发指南全部迁移到 <a href="https://getarcane.app">官方文档站点</a>，README 本身只保留项目定位、赞助商与安全信息。</li>
-  <li><strong>社区协作方式调整</strong>：功能请求已迁移至 <a href="https://github.com/getarcaneapp/arcane/discussions/categories/feature-requests">Discussions 的功能请求板块</a>，Issue 现在仅用于提交 bug，以便集中优先级。</li>
-  <li><strong>国际化</strong>：通过 <a href="https://crowdin.com/project/arcane-docker-management">Crowdin</a> 平台接受多语言翻译贡献，README 中展示了本地化进度徽章。</li>
-  <li><strong>安全与透明度</strong>：项目公开软件物料清单（SBOM, Software Bill of Materials），可在线查看，并带有 Snyk 漏洞扫描与 Greptile 代码审查徽章，强调供应链透明。</li>
-  <li><strong>技术栈</strong>：后端以 Go 为主，同时提供 Go 模块引用（<code>getarcane.dev/arcane/v3</code>），便于以库的形式集成。</li>
-</ul>
-
-<p>总体而言，这是一款把 Docker 容器、镜像等日常运维操作可视化、并强调易用性与安全透明度的自托管管理面板，适合希望减少命令行操作、对供应链安全有要求的团队或个人用户。README 中并未给出具体功能清单，详细能力需查阅官方文档。</p>
-
-<h2>你知道吗？</h2>
-<p><strong>SBOM（软件物料清单）</strong>是指像列出食品成分一样，逐项记录一个软件所包含的全部依赖组件及其版本的清单。它最初源于美国对关键基础设施软件供应链的安全要求，如今已成为开源项目展示「没有偷偷引入可疑依赖」的常见做法。对自托管工具而言，用户可以用它快速核对镜像里是否存在已知漏洞的组件。</p>]]>
-      </description>
-      <guid isPermaLink="false">https://github.com/getarcaneapp/arcane</guid>
-      <pubDate>Mon, 16 Nov 2026 20:58:25 GMT</pubDate>
     </item>
   </channel>
 </rss>

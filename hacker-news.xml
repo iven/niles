@@ -3,7 +3,238 @@
   <channel>
     <title>Hacker News: Best</title>
     <description>基于个人兴趣筛选的 hacker-news 内容</description>
-    <lastBuildDate>Mon, 14 Dec 2026 15:34:21 GMT</lastBuildDate>
+    <lastBuildDate>Tue, 15 Dec 2026 12:38:41 GMT</lastBuildDate>
+    <item>
+      <title>⭐⭐ GPT-6.3 Astra 在视频生成与 3D 建模上表现惊人</title>
+      <link>https://news.ycombinator.com/item?id=50899404</link>
+      <description>
+        <![CDATA[<p><small style="opacity: 0.7;">[critical] 新AI模型 GPT-6.3 Astra 的发布与能力展示，属新AI模型发布公告，高度契合兴趣</small></p>&lt;p&gt;OpenAI 的 GPT-6.3 Astra 全面开放约 48 小时后，人们对它最深刻的印象已从文本能力转向 2D 动画与 3D 建模。Simon Willison 在博客中记录了自己的实测，并拆解了这些成果是如何实现的。&lt;/p&gt;
+
+&lt;h3&gt;2D 动画：靠代码而非视频模型&lt;/h3&gt;
+&lt;p&gt;他复刻了 Matthew Berman 的提示词「做出你能想到的最烂 AI 垃圾视频（AI slop）」，用 ChatGPT iOS App 的新建「Work」会话以 Astra Ultra 模式运行，得到了一个关于「生日当天零点赞的小猫哭到淹没迪拜、肌肉鹈鹕骑单车拯救它」的视频。OpenAI 今年已下线视频生成模型 Sora，因此 Astra 的路线是：先用 image_gen 工具生成 6 张参考图，再手写动画引擎驱动它们。作者的推理链里出现了「鹈鹕骑自行车」——他起初以为是模型从权重里学到了自己的基准测试，结果发现是 ChatGPT 的记忆功能（memory）偷偷把包括这一条在内的大量个人信息注入进了对话，他依旧不喜欢这个功能。模型对此的解释是「这是给你的彩蛋，我知道鹈鹕骑单车是你标志性的图像生成基准，把它变成一个骑行穿越洪水迪拜的、有 47 个孩子的超级肌肉单亲爸爸，是基准的自然演化」。&lt;/p&gt;
+&lt;img src="https://static.simonwillison.net/static/2026/triptych.jpg" alt="鹈鹕在水中骑行，随后向木筏上哭泣的小猫展示手机；第三格中小猫含泪微笑，举起一个带白色爱心与数字 1 的发光红色徽章" /&gt;
+&lt;p&gt;代码层面，它写了 1,635 行 C++、660 行 Python 和 158 行 JavaScript，作者感叹这是第一个热衷于用 C++ 的模型。其中 &lt;code&gt;tears.h&lt;/code&gt; 是眼泪的流体模拟引擎，&lt;code&gt;money.h&lt;/code&gt; 用纯代码生成旋转硬币和飘动钞票，&lt;code&gt;cycling.h&lt;/code&gt; 从鹈鹕图像中抠出腿部并做形变以模拟蹬车。配音用卡内基梅隆大学的 Flite 语音合成引擎（经 Python ctypes 调用），配乐用 FluidSynth 加 TimGM6mb.sf2 音色库由 Python 作曲，字幕由一个 Node 脚本渲染（含 NotoColorEmoji）。Astra 还主动生成了一段讲解视频，说明每个动画场景是怎么拼出来的。&lt;/p&gt;
+
+&lt;h3&gt;游戏项目：一种过于明显的「Astra 风格」&lt;/h3&gt;
+&lt;p&gt;在主要由 Claude Opus 5.5 搭建的 Battle Drones RTS 项目里，作者让 Codex 另开分支「大胆、狂野地」改造，结果加入了操控单台 Goliath 的 Afterglow「街机模式」，并做了多项画面升级（他最喜欢坦克留下的新履带痕迹）。随后 David Cramer 也贴出了自己用 Astra 做的游戏项目，并说「今天已经看过半打长这样的了」——Astra 在游戏项目上的审美偏好极其统一。&lt;/p&gt;
+&lt;img src="https://static.simonwillison.net/static/2026/battle-drones-astra.jpg" alt="橙红色天空下的蓝色巨型机器人，配有倾斜粗体的 Battle Drones 标志和黄色的 Play Skirmish 按钮" /&gt;
+&lt;img src="https://static.simonwillison.net/static/2026/riftfront.jpeg" alt="Riftfront 标志下方是带黄色 Quick Play 按钮的深色菜单，右侧是一名披红围巾的装甲战士俯瞰日落峡谷" /&gt;
+
+&lt;h3&gt;Blender 实测：初帧惊艳，动起来就露馅&lt;/h3&gt;
+&lt;p&gt;作者让 Codex 调用本机 Blender，先联网研究参考图，再做一段极其写实的鸮鹦鹉（kākāpō）3D 短视频。首帧的羽毛效果很好，但一播放，脸部运动与身体不协调。打开那份 130MB 的 .blend 文件后发现，它只建模了会出现在镜头里的那一部分鸟体。作者认为如果引导 Astra 去找真实鸮鹦鹉视频并用视频分析能力辅助，效果会更好。&lt;/p&gt;
+&lt;img src="https://static.simonwillison.net/static/2026/kakapo-blender.jpg" alt="Blender 中鸮鹦鹉浓密的橄榄褐色羽毛在下方突然截断，露出光滑的深色底部，没有腿和脚" /&gt;
+
+&lt;h3&gt;社区里的 3D 作品&lt;/h3&gt;
+&lt;p&gt;作者的 Twitter 收藏里涌现出大量 Astra 生成的三维项目：&lt;/p&gt;
+&lt;ul&gt;
+&lt;li&gt;Three.js 里的 184 英亩花园、38,219 棵树（Victor E. Nunez）&lt;/li&gt;
+&lt;li&gt;Blender 重建旧金山 Sutro Baths（Sharif Shameem）&lt;/li&gt;
+&lt;li&gt;可在浏览器中探索的废弃游泳池（Thomas Ricouard）&lt;/li&gt;
+&lt;li&gt;风暴海面上无限延伸的新哥特式塔城（Ethan Mollick）&lt;/li&gt;
+&lt;li&gt;圣家堂 144 年建造过程的延时动画（krish）&lt;/li&gt;
+&lt;li&gt;从五个弹跳小球到 3D 霓虹迷宫（Riley Goodside）&lt;/li&gt;
+&lt;li&gt;语音控制的 Daft Punk《Around the World》（Matt Webb）&lt;/li&gt;
+&lt;li&gt;把水杯从桌上推下去的猫（Gabriel Chua）&lt;/li&gt;
+&lt;/ul&gt;
+&lt;img src="https://static.simonwillison.net/static/2026/astra-3d/emollick-2131606595498893821.jpg" alt="巨浪冲击哥特式塔楼之间的发光玫瑰窗" width="288" /&gt;
+
+&lt;h3&gt;HN 讨论要点&lt;/h3&gt;
+&lt;ul&gt;
+&lt;li&gt;&lt;b&gt;代码变成万能解&lt;/b&gt;：最热门的感慨是——因为代码现在又便宜又可抛弃，它成了&lt;i&gt;一切&lt;/i&gt;问题的解决方案，即便为一段 30 秒视频手写 C++ 动画引擎在常识上并不合理（有人联想到 xkcd 第 505 期）。&lt;/li&gt;
+&lt;li&gt;&lt;b&gt;为什么这么擅长 C++&lt;/b&gt;：有人推测 OpenAI 拿到了大型游戏工作室的 C++ 代码、资产与文档，或大量采购了游戏开发相关的强化学习环境与领域专家标注；并引用 OpenAI 关于 &lt;a href="https://openai.com/index/accelerating-engineering-for-the-physical-world/"&gt;加速物理世界工程&lt;/a&gt;的表态。&lt;/li&gt;
+&lt;li&gt;&lt;b&gt;实用 3D 建模分歧&lt;/b&gt;：有用户抱怨 OpenSCAD 场景下「自信地出错」（让他做科尔维特 C6 Z06 轮廓浮雕，得到一辆随机的跑车），但随后修正称 6.3 max effort 其实不错，只是 20 美元的订阅几分钟就烧完；另一派则表示按毫米描述需求、迭代三次就能打印出过去要花数千美元工程时间的物件。做二战工业设备设计还原的用户认为 Astra 已「远远」超过 Claude Opus 5.5，同样工作量只占 200 美元套餐额度的 20–30%（有人提醒 OpenAI 最近把配额提高了 3 倍）。&lt;/li&gt;
+&lt;li&gt;&lt;b&gt;角色动画仍是短板&lt;/b&gt;：一位花整个周末做 20 分钟 2D/3D 短片的用户总结：环境与特效极强，但「除了摄像机以外的东西一动起来就一团糟」，没有评审者之类的元结构时模型会「够低了算」；另有用户指出远离标准 T-pose 人体后训练数据稀少，rigging 与 IK/FK 的处理很糟，猫走路的重量转移不自然（也有人贴出 &lt;a href="https://youtu.be/T8rYIIxYC2o"&gt;测试视频&lt;/a&gt;）。&lt;/li&gt;
+&lt;li&gt;&lt;b&gt;标杆演示&lt;/b&gt;：OpenAI 官方发布的 &lt;a href="https://afterlight-piscine-des-ormes.openai.chatgpt.site/"&gt;Afterlight&lt;/a&gt;互动场景据称 3 小时完成，含资产在内，细节规模令人震惊（不过作者是 OpenAI 员工，见&lt;a href="https://developers.openai.com/blog/building-afterlight-with-astra"&gt;官方博客&lt;/a&gt;）。&lt;/li&gt;
+&lt;li&gt;&lt;b&gt;扩散模型会不会被取代&lt;/b&gt;：一派认为纯代码渲染终将覆盖图像生成并摆脱扩散模型的「缺乏意图性」，反对方指出除扩散之外没有管线能产出照片级真实感，未来更可能是把它作为 3D 渲染的最终增强步骤（类似光线重建）。&lt;/li&gt;
+&lt;li&gt;&lt;b&gt;行业类比&lt;/b&gt;：有人把它比作数码相机的到来——成为专业摄影师的护城河消失；但也有人反驳，摄影行业仍在，而游戏、动画等娱乐领域面对的是有限的用户时间，技术降本带来的是制作水准的持续抬升，而非同质化产品。&lt;/li&gt;
+&lt;/ul&gt;]]>
+      </description>
+      <guid isPermaLink="false">https://news.ycombinator.com/item?id=50899404</guid>
+      <pubDate>Tue, 15 Dec 2026 00:41:50 GMT</pubDate>
+    </item>
+    <item>
+      <title>⭐ Oxide 的技术评审之道：RFD 0801 谈评审的价值观、机制与 LLM 时代的反模式</title>
+      <link>https://news.ycombinator.com/item?id=50895419</link>
+      <description>
+        <![CDATA[<p><small style="opacity: 0.7;">[recommended] 探讨代码/技术评审的价值观与机制及LLM时代的反模式，属工程实践与编程效率改进经验</small></p><p>服务器厂商 Oxide 发布了一份内部<a href="https://rfd.shared.oxide.computer/rfd/0801">征求意见文档（RFD 0801）</a>，系统阐述公司对技术评审的理念。文章开篇即强调 Oxide 相信「制品至上」（the primacy of our artifacts）：在 LLM 时代，认为代码、原理图、布局乃至供应链都「低于或超出人类评审范畴」已成时髦论调，而 Oxide 明确不认同。由于制品形态各异（原型板、内部服务、调试工具、软件原型、最终交付产品），公司认为不存在也无意建立单一的评审机制，本文旨在说明评审想达成什么、以及如何更好地实现。</p>
+
+<h3>评审背后的价值观（按优先级排列）</h3>
+<ul>
+<li><strong>责任</strong>：对依赖自己的客户负责，把制品做到最好；也要对「未来的自己」负责，不去不必要地关闭或人为保留未来的选项。责任首先体现为自我评审——工程师在请人评审前有义务自己先彻底过一遍。</li>
+<li><strong>团队协作</strong>：评审能分担认知负荷，明确「结果由所有人共同拥有」，让工作在负责人之外也能被支撑和扩展。作者观察到，许多评审意见最终都归结为「请加一个更好的注释解释这个机制」。评审也让评审者从他人的代码中获得启发，并传递工程规范、实现相互指导。</li>
+<li><strong>严谨</strong>：作者刻意把严谨排在责任与协作之后——如果严谨压倒一切，那「可证明正确」的制品就无需评审了。严谨不只用于抓缺陷，也用于发现「正确但脆弱」的情况：性能断崖式退化（不经意间变成二次复杂度）、修了一个 bug 却漏掉别处的「同卵双生」缺陷、以及（在 LLM 辅助时代尤其重要）变更不必要地复杂化，导致未来难以改动。</li>
+<li><strong>同理心</strong>：评审是社交行为。作者应为评审者写出「人能读懂」的制品，评审者也要考虑意见是否有帮助、是否超出本次工作范围。最终改与不改由负责工程师决定（参见 <a href="https://rfd.shared.oxide.computer/rfd/0113">RFD 113</a>），但双方都需要对彼此的立场保持同理。</li>
+<li><strong>多元与好奇</strong>：评审超出自身专业领域的工作耗时但有益，是拓展技术视野、满足好奇心的机会。</li>
+</ul>
+
+<h3>评审时该考量什么</h3>
+<ul>
+<li><strong>复杂度</strong>：作者称复杂度是软件工程的「宿敌」，并引用 Brooks、Dijkstra、Hickey、Hoare、Ousterhout、Wirth 等人的警告。评审要区分（用 Brooks 的说法）本质复杂度与偶然复杂度：本质的部分应可理解，偶然的部分应被削减或消除。作者特别指出 LLM 常常没有削减复杂度的动机，因此在涉及 LLM 时，通过自我评审压减复杂度尤为重要。</li>
+<li><strong>可理解性</strong>：这在新时期有了紧迫性——人类可理解性是一道约束，防止团队变得必须依赖 LLM 才能读懂自己的系统，从而漂过「复杂度事件视界」（complexity event horizon），让系统无法挽回。可理解性并不要求某个人理解整个系统，只要求一个有动机的工程师能通过阅读制品及其原位注释建立理解。</li>
+<li><strong>风险</strong>：风险因制品和领域而异，风险越高，评审应越深入。评估不仅看正确性，也看可逆性：错了会怎样？失败模式是什么？如何调试？有无缓解手段？</li>
+<li><strong>健壮性</strong>：不止是正确的，还要看设计是否脆弱、边缘条件如何被处理。</li>
+<li><strong>可验证性</strong>：LLM 让过去过于耗时的验证技术变得可行——基于属性的测试（property-based testing）、模型检验（model checking）、基于 oracle 的测试、形式化证明等。评审可转向关注验证机制本身及其充分性。作者提醒存在一种同义反复式的失效模式：如果同一个误解同时存在于生成的制品和其生成的验证中，「已验证」可能沦为表演性的严谨。</li>
+</ul>
+
+<h3>评审的机制</h3>
+<ul>
+<li><strong>自我评审</strong>：Oxide 最重要的单一评审环节，LLM 在此很有用（可明确指示其检查安全漏洞等特定方面，甚至可要求它「写得正常一点」）。但红线是：任何时候都不能把没有任何人类读过的代码送去评审。</li>
+<li><strong>RFD 评审</strong>：在方案尚未定型的阶段提出大问题——我们在解决正确的问题吗？这个方案能最小化复杂度吗？它对未来做出了什么承诺？此时反馈的可操作性远高于制品完成之后。</li>
+<li><strong>结对评审</strong>：适合紧密协作的场景，但要注意共享上下文过多会削弱对可理解性的评审，因此若采用了结对评审，应在 PR 中说明。</li>
+<li><strong>异步评审</strong>：最常见的方式，优点是评审者可自行掌握时间和深度，且要求制品「自己会说话」；缺点是会堆积、迭代变慢。</li>
+<li><strong>走查评审（walkthrough）</strong>：今已不常见，但优势在于迫使作者组织出易于理解的叙述，问题可实时解答、改动可实时进行，也最能暴露「这里需要更好的注释」。在风险最高的场合最有用——Oxide 的电路原理图评审至今仍采用走查方式。</li>
+</ul>
+
+<h3>评审中的反模式</h3>
+<ul>
+<li><strong>LLM 代写的评审意见</strong>：直接把 LLM 的输出贴成自己的评审意见是明确的反模式。问题不只是署名，而是把「判断哪些意见有效」的负担又推回给了负责工程师。若借用 LLM，评审者必须先自行解析、验证、取舍，再用自己的语言重述。</li>
+<li><strong>LLM 代写的代码注释</strong>：写散文强迫我们检验自己的思考，而围绕代码组织叙述正是最基础的一层自我评审。让 LLM 写注释等于放弃了这层自我评审，同时 LLM 行文中仍有明显且令人反感的「痕迹」。</li>
+<li><strong>LLM 代写的评审回应</strong>：<a href="https://rfd.shared.oxide.computer/rfd/0576">RFD 576</a> 已规定评审回应属于个人写作，不应由 LLM 生成。</li>
+<li><strong>评审规模失当</strong>：把太多内容塞进一次评审会让评审失效（原文此处截断）。</li>
+</ul>
+
+<h3>社区讨论</h3>
+<p>该文在 Hacker News 获得 397 分、122 条评论。作者本人 Bryan Cantrill（Oxide 联合创始人）在评论中补充背景：这份 RFD 源于 Oxide 内部观察到的（善意的）张力，以及当前线上软件工程话语中「我从不看代码」式的主流风气，并<a href="https://x.com/yminsky/status/2131858108721070139">指出其他组织也在面对同样的问题</a>。</p>
+<p>多位从业者分享了对立的实践。有人介绍公司流程已改为由 LLM 评估每个 PR 的风险等级，决定是否需要额外人工评审（灵感来自 Anthropic 的<a href="https://claude.dev/blog/solving-code-review-at-anthropic/">代码评审实践</a>），主要内部批评是把评审瓶颈推迟到了生产环境。另一位提到公司用 Greptile 评审 PR，评分 5/5 时不再要求人工评审（关键模块除外），并认为人工评审正在向更高层的抽象上移——「如同几乎没有人阅读编译后的机器码」；但他也吐槽 LLM 生成的单元测试从 2025 年底的几百个膨胀到 2026 年中的 1 万个、11 月的 2 万个，大量测试只是「给结构体字段赋值再读回来」，而删除测试缺乏激励。</p>
+<p>关于 Oxide 的立场是否普适，讨论颇为激烈：有人指出 Oxide 面向硬件与固件，无法像 Web 应用那样快速回滚，因此强化评审是合理的；但也有人认为在其行业中，竞争速度决定了必须走 AI 原生路线，否则「业务会直接死掉」。反驳者则认为这种「没有别的选择」的心态是恐慌驱动的思维，是急迫（而非健康）公司的典型反应，并质疑「多交付功能」是否真能救活一家公司。</p>
+<p>最获共鸣的部分是「LLM 代写代码注释」一节。一位读者列举了 LLM 代码造成的可读性问题：抽象层级错误导致脆弱、无谓的复杂度膨胀、不理解根因而靠试错绕过问题、拒绝修正错误的设计假设、满篇 LLM 腔调而对理解无益的注释、以及在混乱代码上继续叠加复杂度造成技术债累积。他给自己定了规则：让 AI 写代码就必须自己逐行手写注释；若哪段代码无法在几秒内写出注释，说明自己理解不足，须重构或重写以显式记录其必要性。也有人质疑「何必手写」，得到的回应是：如果真理解了代码，手写注释只需几秒，因此这既是自检，也是「人类确实理解并承担责任」的工作量证明（proof-of-work）。</p>
+<p>另一派观点认为让人类评审 AI 代码本身就是反的：编程语言本质是给机器用的，等到代码写完，大的决策已经做完了——「这就像让工程师评审一台发动机，却不告诉他是装在普锐斯、自卸卡车还是摩托车上」，出路应是人类多写规格、让 AI 检查代码是否符合规格。有人回应称即便是明确的规格也留有很多实现自由度，他为此整理了一套 <a href="https://github.com/sunshowers/sunshowers-skills/blob/main/plugins/rust-hygiene/skills/rust-hygiene/SKILL.md">Rust 代码卫生规范</a>。也有评论认为 LLM 不一定只会复制粘贴式地写代码，配合 <code>/simplify → /code-review → /simplify</code> 的循环，模型经常能主动把重复代码抽象为仓库中已有的模式。</p>
+<p>亦不乏批评声音：有人抱怨这是「工程上的自我凝视」、是又一个「给自己写的圣经」，也有人期待看到更具体的 agentic 时代评审操作指南而非原则性讨论——对此 Cantrill 回应称本文写作 100% 由人类完成，并指向 RFD 576。</p>]]>
+      </description>
+      <guid isPermaLink="false">https://news.ycombinator.com/item?id=50895419</guid>
+      <pubDate>Mon, 14 Dec 2026 19:25:33 GMT</pubDate>
+    </item>
+    <item>
+      <title>⭐ OpenAI 发布 Skydive：让 ChatGPT 实时看屏并操作 Mac</title>
+      <link>https://news.ycombinator.com/item?id=50895017</link>
+      <description>
+        <![CDATA[<p><small style="opacity: 0.7;">[recommended] ChatGPT 桌面端新能力发布，实时看屏并操作 Mac，属AI软件技术进展与新功能</small></p><p>OpenAI 推出 <a href="https://openai.com/index/meet-skydive/">Skydive</a>，一个让 ChatGPT 能够实时查看并操作 macOS 桌面的新界面。用户通过打字或语音下达指令，即可让它在当前屏幕上点击、输入、在各类应用中导航，全程可见、可随时打断与改向。官方称其执行速度超过 ChatGPT 既有 computer use（计算机操作）能力的 10 倍，并随操作在屏幕上叠加图形、注释或文字回应，例如教会用户如何在修图软件里使用图层蒙版，直接在屏幕上圈出该点击的位置。</p>
+<p>Skydive 通过 ChatGPT 桌面应用的左下角新图标、Dock 图标或键盘快捷键启动（见下图），同一会话中可在文字与语音之间自由切换；点击屏幕上的停止按钮、连按两次 Esc 即可立刻退出。能力提升源自 GPT‑6 模型家族在操作速度、准确率与对齐上的进展。</p>
+<img src="https://images.ctfassets.net/kftzwdyauwt9/2LaaQFnFdEFT1Zd8U65sKK/8fed9d66c4e8fb2bf42c392b73e89992/skydive-chatgpt-entry-point.png?w=3840&q=90&fm=webp" alt="The ChatGPT sidebar showing the Skydive icon and its Open Skydive tooltip." />
+<p>技术实现上，OpenAI 从底层重写了整条链路：以往模型需要「请求截图 → 收到截图 → 操作 → 再请求新截图」的循环，Skydive 改为持续向模型推送整个桌面的实时视频流，语音也以音频 token 流直接进入模型，因此模型能感知时间流逝，并在动作执行过程中持续观察屏幕（见下图对比）。应用产生的图像、视频与音频不会被存储。</p>
+<img src="https://images.ctfassets.net/kftzwdyauwt9/kelmdpx32kKDJ1PzZTPnX/9521875fc7cd549bdc03e5a3707488ec/meet-skydive-filmstrip-desktop-light.png?w=3840&q=90&fm=webp" alt="Previous models request a screenshot, receive it, act, then get a new screenshot. Skydive streams live video and audio continuously across three model actions." width="1650" height="993" />
+<p>性能方面，官方测试显示响应时间在 Default 档下比既有 computer use 快 17 倍、Fastest 档快 26 倍（均与 GPT‑6.1 Terra 对比）。在桌面软件任务基准 <a href="https://osworld.github.io/">OSWorld 2.1</a> 上，Skydive 的准确率与同一模型相当，但单任务耗时从约 11 分钟降至约 2 分钟（人类中位时间为 1.6 小时）。</p>
+<p>安全机制也同步重做：防护层可实时检查 Skydive 即将说出的内容或即将执行的动作，在发生前就其阻断；发送消息、永久删除文件等操作会先暂停数秒请求确认；用户的鼠标输入始终优先于智能体输入，移动鼠标即可接管控制。隐私上不保存屏幕图像、视频和麦克风音频，但若安全机制标记出风险，可能保留指令转录、屏幕内容的文本摘要与动作记录，详见 GPT‑6.1 Terra 系统卡中的 Skydive 附录。</p>
+<p>可用性与用量是目前最大的争议点：Skydive 今日起随 macOS 版 ChatGPT 桌面应用推送，面向欧洲经济区、英国、瑞士以外的全部 Pro 用户及全球 Business Premium 用户，Windows 版仍在路上。用量沿用 ChatGPT/Codex 额度，若将全部额度用于 Skydive，Pro 100 约每周 5 小时、Pro 200 约 10 小时、Pro 500 约 25 小时（Fastest 档仅约 2.7 小时）、Business Premium 约 5 小时。官方也承认限制：它仍须像人一样等待网页加载和应用渲染。</p>
+<h3>社区讨论</h3>
+<p>HN 上该条目获得 1470 分、1244 条评论。技术层面的讨论集中在「如此快是否用了决策模型」，有评论指出底层是（可能经过大量改造的）GPT‑6.1 Terra，并给出<a href="https://deploymentsafety.openai.com/gpt-6-1-terra/skydive">部署安全文档</a>；也有人认为关键在于信息以连续流而非离散块处理。</p>
+<p>质疑派认为这是「把错误的抽象加速」，进一步堆高技术债；反驳者则用通用人形机器人作类比——现有软件环境本就是为人类设计的，与其改造一切，不如让自动化适配这些界面，况且这类界面背后是企业中大量中低薪岗位的庞大市场。也有人形容这是 RPA（机器人流程自动化）工程师十年前最狂野的想象。</p>
+<p>正面反馈不少来自语音输入场景：有用户表示自己在跑步机办公桌前工作，日常已用 Wispr Flow、Handy 等语音工具配合 Claude/Codex 进行口述，这类产品在移动或做家务时尤为实用；也有人认为对话式操作对年长或行动不便的用户尤其友好。不过有人质疑边工作边解说会否妨碍心流状态，以及对价格「贵得离谱」的抱怨，还有评论指出 demo 场景刻意、美学不自然。</p>]]>
+      </description>
+      <guid isPermaLink="false">https://news.ycombinator.com/item?id=50895017</guid>
+      <pubDate>Mon, 14 Dec 2026 19:02:44 GMT</pubDate>
+    </item>
+    <item>
+      <title>当设计软件弹出闪烁的麦克风图标：Ethan Marcotte 谈隐私疲劳</title>
+      <link>https://news.ycombinator.com/item?id=50894248</link>
+      <description>
+        <![CDATA[<p><small style="opacity: 0.7;">[optional] 谈设计软件中的隐私疲劳与个人观点，非核心技术内容，兴趣不明确</small></p><p>网页设计师 <a href="https://ethanmarcotte.com/wrote/no-home/">Ethan Marcotte</a> 在博文《No home》中讲述了一次让他警觉的经历：他正在为客户网站做设计稿、处理上一轮反馈时，一个写着「你想做什么？」的小弹窗盖在了他的画布上，弹窗里有一个亮着蓝光的麦克风图标。他随后陷入一系列疑问——音频存在哪里？谁能访问？录音会不会被用于模型训练、分析或复刻？为什么一个设计应用要录我的音？</p>
+
+<img src="https://ethanmarcotte.com/media/i-spy-a-modal.svg" alt="一个标题为「你想做什么？」的应用窗口，蓝色麦克风图标旁有灰色向上箭头，下方有「创建变体」「生成替代配色方案」「定义组件」等选项" />
+
+<img src="https://ethanmarcotte.com/media/i-spy-a-modal-zoom.svg" alt="窗口局部放大：蓝色麦克风图标与灰色向上箭头" />
+
+<p>他最后确认这并非正在录音：点开弹窗、再点击麦克风图标，会触发 macOS 的权限询问框，请求授予该应用麦克风权限，他选择了拒绝。文章强调，文中的弹窗是他自己复刻的示意图，而不是真实应用的截图，以免指名道姓地点名某款软件。</p>
+
+<p>但问题并未因此解决。Marcotte 认为，任何产品功能都是关于其背后组织的故事：体现了他们定下的优先级，以及时间、金钱和人力的分配方式，也体现了他们为了推出某个功能而决定「不做什么」。他由此追问：这个产品团队在接到「做一个小工具来监听用户」的需求时，内部有人提出异议吗？那些问题被讨论过、被听见了吗？换句话说，产品也讲述了「谁被允许提问、谁被允许反对」。他同时表达了对现状的疲惫：为了在自己的电脑上「安全地」做事，他必须不断权衡和三角测量——读终端用户许可协议、读隐私政策，弄明白数据被卖到哪里；手机只有在谎称自己住在别的国家时才允许他退出「人工智能」功能；每个应用都在央求更多权限：访问网络上的其他设备、摄像头、物理位置……他形容自己过去几十年的用机体验，像是看着陌生人未经询问就往自家搬家具，如今甚至还得检查椅子底下有没有藏麦克风。他的诉求不止是不想在设计时被音频监视，而是希望有一个压根不会把这种选项摆上台面的科技行业。</p>
+
+<img src="https://ethanmarcotte.com/media/i-spy-pulse.svg" alt="蓝色麦克风图标，下方带轻微脉动的光晕" />
+
+<p><strong>社区讨论（Hacker News，463 分／176 条评论）</strong>：</p>
+<ul>
+<li>最热的一条提醒指出，macOS 在麦克风或摄像头启用时会有相当显眼的提示（位于屏幕顶部、在通常不发光的位置亮起），并称作者显然不知道这一点；由此认为作者描述的恐慌可能源于误读。也有人反驳：专注工作项时很容易错过指示灯，不应把「是否明显」当作焦点——重点应放在「不要让软件能悄悄监视你」。</li>
+<li>有评论分享相反的经验：工作用 Mac 的摄像头绿灯曾在自己没有运行任何摄像头软件时亮起，怀疑是 IT 或上级在查看，说明提示灯并不是「没人能偷看」的保证。还有人补充，隐私指示器因新的攻击面而变得更难解读，例如移动端只要扫描蓝牙设备就会触发位置指示器。</li>
+<li>对「为什么不点名」的质疑：多位评论者认为，既然不该容忍这种功能，就该点名并让团队承受后果，匿名批评的反馈永远到不了开发团队；也有人指出 Figma 是相关讨论的焦点。</li>
+<li>更广泛的共鸣集中在「被打扰」与「默认开启」：Outlook 提醒在两难中窃取焦点；Firefox 更新后自动打开变更日志标签页；Confluence、ServiceNow 等把 AI 按钮和长篇 AI 草稿塞进工作流，反而拖慢操作；Discord 强行把所有人的通知音改成「冬季音效」（南半球正值夏天）。有评论提到 Google 反复新增默认开启的隐私设置，用户不得不玩打地鼠式的「逐个关闭」。</li>
+<li>建设性视角：有人提出问题的根源是度量错了——只统计「新功能的参与度」，而不统计「这功能是否赶走了用户、是否让用户去评估替代方案」；因此需要有人在产品环节有权说「不行，绝对不行」。也有评论转向自建软件：用 LLM 写只给自己用的工具，摆脱弹窗、改版和「重新布置你的客厅」式的重设计。</li>
+<li>关于作者本人：评论者称赞其站点设计简洁大胆，并指出他是响应式网页设计（Responsive Web Design）的奠基者，其在 Boston Globe 的项目与 <a href="https://alistapart.com/article/responsive-web-design/">A List Apart 上的文章</a>「让这个实践被叫做 responsive」。</li>
+</ul>]]>
+      </description>
+      <guid isPermaLink="false">https://news.ycombinator.com/item?id=50894248</guid>
+      <pubDate>Mon, 14 Dec 2026 18:15:13 GMT</pubDate>
+    </item>
+    <item>
+      <title>⭐⭐ 谷歌发布 Gemini Agent：持续对话、主动提醒的个人 AI 助手</title>
+      <link>https://news.ycombinator.com/item?id=50893169</link>
+      <description>
+        <![CDATA[<p><small style="opacity: 0.7;">[critical] 谷歌发布 Gemini Agent 个人AI助手，属新AI产品发布公告与AI技术进展，高度契合兴趣</small></p><p>谷歌上线了「Gemini Agent」产品介绍页（<a href="https://gemini.google/overview/agent/">原文链接</a>），将其定位为一个「个人化、主动、强大」的智能体（agent），核心变化是把快速提问、长期计划和后台任务合并到同一个持续进行的对话中，无需在同一条线程里反复开启新会话。</p>
+
+<h3>主要功能</h3>
+<ul>
+<li><strong>连续对话 + 后台执行</strong>：用户可以通过语音交流，或用摄像头／屏幕共享展示眼前内容，把任务交给 Gemini 在后台处理，甚至挂断后由它继续完成任务。</li>
+<li><strong>主动提醒</strong>：每日生成「晨间简报」，汇总日程与来自 Gmail、Google Calendar 的关键更新；其余时间保持安静，仅在必要时提示，例如日程冲突、未付账单、紧急邮件。</li>
+<li><strong>多任务跨应用代办</strong>：可同时交办多个任务，跨应用与网页执行——把邮件里的细节整理进日历、在 Gmail 中起草回复、比价、寻找优惠。</li>
+<li><strong>过程可见、最终由用户拍板</strong>：任务可实时追踪、随时介入，发送、预订、支付等操作前都会请求确认，官方强调不会未经许可擅自行动。</li>
+</ul>
+
+<h3>可用性与限制</h3>
+<p>页面标注为「即将推出（Coming soon）」，桌面端与移动端原生支持 Android、iOS、网页版以及 macOS、Windows，在 70 多种语言中免费提供。FAQ 说明：面向美国、加拿大、澳大利亚、韩国的 18 岁以上个人 Google 账号用户免费分批推出；入口位于 Gemini 左侧菜单顶部的「Agent」，原有的一次性独立会话和 Notebooks 不受影响；原生集成 Gmail、Google Calendar、Drive，无需第三方配置；在美国、加拿大、澳大利亚还能代打电话联系本地商家，美国用户可通过 Google Pay 结账。页面同时提示功能依地区而异、存在用量限制、可能适用订阅条款。</p>
+
+<h3>社区讨论</h3>
+<p>该条目在 Hacker News 获得 555 分、267 条评论，讨论集中在几方面：</p>
+<ul>
+<li><strong>地区可用性</strong>：多位用户（德国、澳大利亚、其他欧盟地区）反映链接被重定向到普通 Gemini 页面，看不到 Agent 相关内容，一位美国用户贴出了页面原文并提供了<a href="https://archive.ph/PJFNa">存档链接</a>；有人以 OpenAI 的同类产品进入欧盟延迟数月作类比。</li>
+<li><strong>账号风险顾虑</strong>：有评论表示「离十万八千里都不碰」，理由是谷歌封禁账号后几乎无法申诉，担心智能体自行执行操作导致账号被封。</li>
+<li><strong>正面体验</strong>：一位用户称其主动推送「真的很懂我在意什么」，例如提示附近新开的特定生鲜店铺（此前曾抱怨买不到）、告知延迟的快递、推送其关注的剧集与游戏展预告；另一位用 OpenAI Dot 监控冷门承运商包裹追踪，认为即便看似「不必要的自动化」也很实用。</li>
+<li><strong>「大众用不上智能体」之争</strong>：有观点认为大众对 agent 没需求，反驳者指出智能体是通用工具，非技术人群同样受益，且技术先被业界采用、再普及到大众是历史规律（计算机、手机、互联网、GPS 皆如此）。</li>
+<li><strong>与自托管/隐私的关系</strong>：多人讨论「自托管版」的可能性，认为这类技术好用但要求用户就个人数据做出多数人无法接受的让步；也有人指出谷歌本就已握有这些数据。</li>
+<li><strong>产品与设计</strong>：有用户梳理命名沿革 Spark → Tasks → Gemini Agent，并怀疑后续还会改名；也有人批评页面视觉（渐变色彩、玻璃质感）明显受苹果风格影响，缺乏原创性；还有评论注意到 FAQ 缺少「能否彻底删除某次会话」的说明。</li>
+</ul>]]>
+      </description>
+      <guid isPermaLink="false">https://news.ycombinator.com/item?id=50893169</guid>
+      <pubDate>Mon, 14 Dec 2026 17:12:31 GMT</pubDate>
+    </item>
+    <item>
+      <title>Ask HN：如何应对 AI 焦虑？</title>
+      <link>https://news.ycombinator.com/item?id=50890747</link>
+      <description>
+        <![CDATA[<p><small style="opacity: 0.7;">[optional] 社区讨论如何应对AI焦虑，主题偏心理与社群话题，兴趣不明确</small></p><p>Hacker News 上一位用户发帖求助：过去两年他被两种情绪来回撕扯。一方面他认为很大一部分 AI 热潮是被人为制造出来的（水军刷量、刻意隐瞒风险信息等），因为相关投资规模已"大到不能倒"，且存在博取流量的强烈动机；另一方面他又真切地感到一场大规模失业潮即将到来——白领岗位已经"完蛋"，蓝领和其他所谓"安全"岗位也会随着白领失去支付能力而过剩、最终被自动化。他称这种宿命感严重损害了自己的心理健康与工作动力，上班时"像个空壳"。该帖获得 630 余点赞、700 多条回复，评论区围绕技术替代、经济后果与个人应对展开讨论。</p>
+<p><strong>「世界会自我调整」</strong>：多位开发者认为，工程师普遍高估了非技术人群自己动手构建与维护东西的意愿。有人以装修作比——我完全可以看 YouTube 学会刷墙，但仍宁愿付钱并让专业人士负责，软件也一样；维护软件仍需同样的智力投入，而很多人并不想承担这份差事。有人用主播 xQc 用 AI 做游戏的<a href="https://m.youtube.com/watch?v=9Ua34HrWjXc">直播案例</a>说明：即使手握价值数千美元的 token、零编程基础，做出 demo 也需要大量热情、审美与反复打磨，而从 demo 到真正上架赚钱之间差距更大。不过也有人反驳该案例缺乏普适性：剩下 99% 的白领生产者谁来给他们"数千美元 token"？</p>
+<p><strong>成本与补贴之争</strong>：关于 API 定价是否接近真实成本，评论意见分歧。有人指出订阅被大幅补贴、API 价格更接近运营成本；也有人称边际生成成本可能只有 API 价格的十分之一，差额用于摊销训练与固定投入，因此各家实验室都在亏损。有回复提到 Anthropic 的 IPO 数据首次让外界窥见前沿实验室财务，显示其 API 毛利颇高。争论最终被一方拉回原点：如果多数人付不起基本生活开销，就不会有 token 需求。</p>
+<p><strong>「只是生产力工具」与反驳</strong>：一种乐观看法是 AI 仍需要人类"驾驶员"，而且三四年前的 AI 只是幼儿，如今也不过"青少年"，因此它首先是一把工具。但反对者强调：它所需的人手会少几个数量级；知识工作中很大比例只是"因为自动化还不够便宜才由人做"的过手环节；一旦人均产出提升 10 倍而经济总量不增长 10 倍，股东会推动进一步自动化裁员，而这一次技术工人没有讨价还价的筹码。也有人反驳"工作总量无限"的论点：算力终会比人便宜，且新岗位未必能在所需的替换速度内出现；还有人担心自己不是转行的农夫，而是被拖拉机取代的马。</p>
+<p><strong>建议采取的行动</strong>：政治参与（联系议员、与同事沟通、加入工会）——但有人质疑局部禁止 AI 无济于事，竞争对手与他国不会停手；财务上先攒钱、选择在 AI 泡沫破裂情形下更可能保值的资产形式，并与行动导向而非末日导向的同伴互相支持。也有人认为真正的保障在于不拒绝新工具：已有同事因坚持"AI 不准"而被裁，拒绝拥抱就像拒绝使用犁的农夫。Philanthropy 之外，另一类建议指向心理层面：焦虑的人若不是为 AI 也会为别的事焦虑，能做的只是处理可控部分；建议尝试认知行为疗法（CBT）自助读物、<a href="https://www.youtube.com/watch?v=MBRqu0YOH14">「乐观虚无主义」</a>，或求医用药。也有人给出更宏观的反驳：当今社会由于财富分布不均，难以形成协同（例如西班牙全国大罢工并未引起多少国际报道），因此"街道自然会燃烧起来"未必成立。</p>]]>
+      </description>
+      <guid isPermaLink="false">https://news.ycombinator.com/item?id=50890747</guid>
+      <pubDate>Mon, 14 Dec 2026 14:50:12 GMT</pubDate>
+    </item>
+    <item>
+      <title>⭐ Google Antigravity CLI 后台任务日志每秒整文件重写：25 MB 日志产生 287 GB 写入量</title>
+      <link>https://news.ycombinator.com/item?id=50888073</link>
+      <description>
+        <![CDATA[<p><small style="opacity: 0.7;">[recommended] 指出编程CLI工具日志重写导致巨量写入的缺陷，属编程工具与效率相关讨论</small></p><p>Google Antigravity CLI（agy）被曝存在严重的磁盘写入放大问题：后台任务的输出日志文件在命令运行期间<strong>每秒被整个截断重写一次</strong>，一份 25 MB 的日志在约 3.5 小时内写入了 287 GB。相关缺陷报告见 <a href="https://github.com/google-antigravity/antigravity-cli/issues/1641">antigravity-cli issue #1641</a>，该贴获得 531 分、220 条评论。</p>
+
+<h3>问题现象</h3>
+<p>原始报告者 FaridSafi 在 agy 1.5.11（Linux x86_64）上发现：一个 <code>run_command</code> 步骤转入后台后（<code>WaitMsBeforeAsync 5000</code>）始终未结束——它是一个每秒重绘状态块的测试运行器。模型回合在一分钟后结束，此后无人取消或读取该任务，但 agy 进程仍持续把 <code>~/.gemini/antigravity-cli/brain/&lt;conversation&gt;/.system_generated/tasks/task-107.log</code> 整个截断再重写，约每秒一次。文件仅增长约 1 KB/s，最终达到 25 MB。</p>
+<p>实测证据：以 5 ms 间隔采样文件大小（同一 inode），可见其降到 0 后再以 1 MB 为步长回升至 25 MB，6 秒内发生 7 次；<code>/proc/&lt;pid&gt;/io</code> 的 <code>write_bytes</code> 10 秒内增加 252 MB，自启动累计 287 GB。同期同一台机器上其他 agy 进程三天的写入量为 0–3 GB。相比之下，会话数据库只有 2.2 MB（180 步），其 WAL 写入放大是另一个已存在的缺陷（<a href="https://github.com/google-antigravity/antigravity-cli/issues/1486">#1486</a>），在此场景下仅为次要因素（约 0.5 MB/s）。</p>
+<p>报告者期望的行为是：把新输出<strong>追加</strong>到任务日志而不是整文件重写；并在回合结束后停止或标记这些被遗弃的后台任务。文中还关联了一条 <a href="https://discuss.ai.google.dev/t/178195">Google AI 论坛讨论</a>，该帖记录 38.9 MB 任务日志对应 573 GB 写入（237,806 次回车符进度更新），当时将主因归于 SQLite 载荷重写，而本次测量表明日志整文件重写才是主因。</p>
+
+<h3>多人跨平台复现与量化</h3>
+<ul>
+<li><strong>levinhen</strong>（12 月 4 日，agy 1.5.23 / macOS arm64）：问题不限于被遗弃的后台任务，普通命令流式输出约一分钟也同样触发。用 <code>proc_pid_rusage</code> 测量：一条命令输出约 9.6 MB、历时约 70 秒，产生约 446 MB 物理写入（约 46 倍）。写入速率随日志增大而上升（从约 1 MB/s 升到 11–15 MB/s），且每条新输出都会重写整个日志；命令结束时代码还会把日志再复制一份到 <code>steps/N/output.txt</code>，导致输出存两份。因为每次重写成本等于当前日志体积，总写入量随运行时间呈<strong>平方级</strong>增长：一个每秒打印 1 KB 的开发服务器第一小时约写 6.5 GB，8 小时约 400 GB。建议在修复前提供限制或关闭日志持久化的开关。</li>
+<li><strong>rendoarsandi</strong>（12 月 13 日，1.5.30 / Linux Termux aarch64）：后台任务新增 40 字节输出，却产生 2.78 MB 磁盘写入，放大约 70,000 倍。指出这对手机和嵌入式闪存（UFS/eMMC）尤其不友好。</li>
+<li><strong>zhaob1n</strong>（12 月 13 日，1.5.30 / Linux x86_64）：构造受控复现（将 LogProgress 与 #1486 的 WAL 放大隔离）：先输出约 4.04 MB 突发数据，之后每秒仅打印 2 字节。日志每 2.2 秒只增加 6 字节，但 <code>write_bytes</code> 以每秒一个完整日志的速率（3.9–4.1 MB/s）上升，正好对应每秒一次整文件重写；若为追加写，此阶段应约为 2 B/s。</li>
+<li><strong>Nordsporer</strong>（12 月 13 日，Windows 11 x64 / agy.exe 1.5.30）：给出 PowerShell 最小复现脚本，采样 <code>Win32_Process.WriteTransferCount</code>，确认 Windows 同样中招。</li>
+<li><strong>3zerevelt</strong>（12 月 13 日）：在块设备层面验证写入确实落到物理闪存，排除「只是页缓存假象」的质疑。环境为 btrfs（compress=zstd:1）+ dm-crypt + NVMe。不可压缩输出时约 78% 的写入抵达设备；可压缩/重复内容时，btrfs 压缩把落盘量压到每次重写约 1/32。<code>cancelled_write_bytes</code> 为 0，说明 btrfs 自行回写，不需要 fsync 就已造成真实写盘。对照组（每秒截断重写同一可压缩文件）也复现了同样的行为。</li>
+<li><strong>FaridSafi</strong>（12 月 14 日，作者回帖，1.5.30 / ext4 on NVMe）：确认在日常使用中仍在持续复现。实际数据：一个约 22 小时的会话（35 MB 会话 DB、约 40 MB 任务日志）累计 36.0 GB 写入（约 900 倍放大）；另一个约 20 小时会话累计 23.6 GB。活跃会话合计每天轻松超过 125 GB 的无谓写入。过去 7 天正常 CLI 使用中产生了 259 个超过 1 MB 的任务日志，其中 35 个超过 10 MB（最大约 20 MB）。由于 agy 目前没有限制、关闭或重定向任务日志持久化的配置项，用户无法自行保护 SSD 的 TBW（Terabytes Written）寿命，因此应优先修复为 O_APPEND 追加写。</li>
+<li><strong>JanYork</strong>（12 月 14 日，agy 1.5.27 / Antigravity.app 2.40.0 / macOS arm64）：7 次各 50 KB 的增量输出（350 KB）触发 8,588 KB 物理写入（24.5 倍）和 12,624 KB 逻辑写入（36 倍）。进一步定位到根因：两个二进制中的 <code>google3/third_party/gemini_coder/framework/task/task.(*taskImpl).LogProgress</code> 是同一段 544 字节的实现——覆盖分支直接调用 <code>fs.Path.WriteFile</code> 整文件重写；非覆盖分支先 <code>fs.Path.ReadFile</code>、再 <code>runtime.growslice</code> + <code>runtime.memmove</code>、最后仍然 <code>fs.Path.WriteFile</code>，两条路径都不使用增量追加。作者并提到其 1 TB Apple NVMe（APPLE SSD AP1024Z）的 SMART 已显示 79.17 TB 写入量。</li>
+</ul>
+<p>讨论中还贴出了 OpenAI Codex 的类似缺陷（<a href="https://github.com/openai/codex/issues/28224">codex issue #28224</a>），同样涉及 SSD 磨损计算。</p>
+
+<h3>社区反馈</h3>
+<p>评论区主流情绪是批评工程质量与发布前缺乏性能剖析：</p>
+<ul>
+<li>有评论认为 Google 工程师在发布前没有对运行时做剖析（profiling）；也有人辩护称，具备发布前剖析流程的团队在实践中极少见，日志轮转、日志裁剪这类常识性手段在大公司内部也未必能被覆盖到。还有人调侃「在 17 年软件工程生涯里，从未见过任何团队有能在预发布阶段捕获此类问题的剖析实践」。</li>
+<li>多名用户将此与 NVIDIA 驱动、AMD 驱动、Lenovo Legion 预装软件、Gradle/Maven/Node.js 的历史写放大事件相提并论，认为这是行业的长期通病，而 AI 生成代码只是把问题「放大到极致」。有人尖锐总结为 "it's slop all the way down"。</li>
+<li>一些用户把矛头指向 vibe coding 与 AI 辅助开发文化：测试套件本身是 AI 生成的，无人手工验证，因此测试套件之外的异常行为不会被发现；也有人讽刺「不读代码、删掉测试才是 AI 前沿」。反方观点是，这种不关心磁盘/内存浪费的现象在 AI 出现之前就已存在，模型只是继承了这种「最佳实践」。</li>
+<li>有评论描绘出一种夸张的辩护逻辑：日志当然重要、当然要高一致性写入、当然要建索引……结果年写入量可达 640 TB，借此说明无节制日志设计的代价。</li>
+<li>技术乐观派认为，OSS 未大规模采用 AI 生成代码，专有软件质量下滑反而给开源（如 Blender、Godot、桌面 Linux）带来追赶机会。</li>
+<li>另有用户误以为此缺陷导致磁盘空间耗尽（macOS 弹出无可用空间提示），被纠正：这不会在磁盘上留下 287 GB 数据，而是在反复写入并覆盖 25 MB，问题是 SSD 磨损而非空间占用；该用户随后承认是看错标题造成的误判。</li>
+<li>少量评论转向 Antigravity 是否支持第三方 harness：有人表示因绑定专有 harness 而对 Google 的 AI 产品兴趣降低，回复者称 Google 已宣布可搭配其他 harness（30 天试用、额度受限，且 <a href="https://blog.google/innovation-and-ai/technology/developers-tools/google-ai-ultra-eligible-coding-agents/">官方公告</a>中说明），也有评论指出第三方工具中使用 OAuth token 违反 ToS。</li>
+</ul>]]>
+      </description>
+      <guid isPermaLink="false">https://news.ycombinator.com/item?id=50888073</guid>
+      <pubDate>Mon, 14 Dec 2026 10:40:24 GMT</pubDate>
+    </item>
     <item>
       <title>⭐⭐ DeepSeek 更新 DeepSeek-V4.1-Flash-1214：强化自动电脑操作与项目构建能力</title>
       <link>https://news.ycombinator.com/item?id=50889013</link>
@@ -1347,233 +1578,6 @@ NGINX</code></pre>
       </description>
       <guid isPermaLink="false">https://news.ycombinator.com/item?id=50810899</guid>
       <pubDate>Tue, 08 Dec 2026 17:00:16 GMT</pubDate>
-    </item>
-    <item>
-      <title>⭐⭐ 本地大模型开发已成现实？作者实测 Qwen4 与 GPT 的真实表现</title>
-      <link>https://news.ycombinator.com/item?id=50806994</link>
-      <description>
-        <![CDATA[<p><small style="opacity: 0.7;">[critical] 新模型 Qwen4 发布与本地大模型实测对比，同时命中「新 AI 模型发布公告」高兴趣与编程实践主题，属必看内容。</small></p><p>一位开发者（Mikael）在博客中记录了自己用本地模型替代前沿（frontier）模型的尝试。他之所以想这么做，理由有三：代码多为专有内容带来隐私顾虑；token 价格目前被重度补贴、未来可能暴涨；以及对少数巨头垄断 AI 的不信任。他选择的对象是 12 月 4 日发布的 <strong>Qwen4 35B A3B</strong>——350 亿参数、每次提示激活 30 亿参数的混合专家（MoE）模型。</p>
-
-<p>作者的日常工作环境是 VS Code + Copilot，用「auto」模式让 Copilot 自动选模型以换取 10% 折扣（每月约 200 美元，低于只订阅 Claude 的 500 美元）。他设计了一组对比实验：同一项需要前后端开发的真实工作任务，分别交给 Copilot auto（解析为 GPT Terra 6.1）和本地 Qwen4 完成。</p>
-
-<ul>
-<li><strong>规划阶段</strong>：Qwen4 用时 4 分 30 秒，GPT 用时 5 分钟；Qwen4 的方案质量「几乎一样好」，但遗漏了若干安全相关内容。</li>
-<li><strong>实现阶段</strong>：Qwen4 用时 89 分钟、需 10 次纠正；GPT 用时 8 分钟、需 4 次纠正。作者强调 Qwen4 的生成速度并不慢，差距在于它更不擅长「填补需求的空白」，因而需要更多来回修正。</li>
-<li><strong>代码审查</strong>：用 Copilot Review 检查，GPT 版本 0 个问题，Qwen4 版本 2 个问题，且均为安全问题——源于计划阶段漏掉的安全检查。（作者也承认 Copilot Review 底层用 GPT，可能存在偏袒。）</li>
-<li><strong>成本</strong>：GPT 方案消耗 202 credits，约合 2 美元；本地 Qwen4 则「免费」（如果忽略那台 6000 美元的笔记本）。</li>
-</ul>
-
-<p>结论是「可以，但有条件」：他的工作流确实能用 Qwen4 取代前沿模型，代价是需要把需求写得更加完整。他提出的折中方案是<strong>用 GPT 做规划、用 Qwen4 做实现</strong>，这样可以把 token 支出削减约 80%——在 token 价格暴涨时这会变得至关重要。<a href="https://blog.klabbet.com/2026/12/07/local-llm-development-is-here/">原文</a> / <a href="https://news.ycombinator.com/item?id=50806994">HN 讨论</a></p>
-
-<h3>社区反馈</h3>
-<p>Hacker News 上的讨论（近 350 条评论）明显分成几派：</p>
-<p><strong>肯定派</strong>认为本地模型「够用就好」。有用户表示用 Qwen4 做 C++ 开发体验不错，语言干净、代码质量在有限测试中尚可，但偶有操作性失误，需要健壮的工作流兜底；也有人说本地模型的价值在于摊薄外部成本——隐私、稳定性、价格歧视、随时变卦的供应商。多条评论强调：真正发挥作用的是流程（红绿测试驱动、自动 lint 与门禁），而不是模型本身；小模型大致相当于一年前的前沿水平，感觉「不行的 5%」在过去一个月里明显收窄。</p>
-<p><strong>质疑派</strong>则给出具体反例：一位用户尝试用 Qwen4 改造自己的图片浏览器（多图平铺轮播），遇到大量荒谬输出——用纯色测试图得出「旋转 180 度图像不变」的结论、误解数组替换元素的循环边界、长时间幻觉算法对相同输入会产生不同结果、反复自我否定绕圈子，还因误解程序结构引入了内存泄漏。</p>
-<p><strong>视角之争</strong>：有人指出问题问错了——该问的不是「本地能否替代前沿」，而是「能否在云或自有数据中心跑开放权重模型来替代 OpenAI/Anthropic」，因为自购硬件的折旧与运维成本始终存在；也有人反驳说上机成本并不离谱，2018 年的硬件就能跑，且硬件日后还能二手卖出。</p>
-<p><strong>实用经验</strong>：笔记本跑本地模型容易因过热降频，建议竖放散热或使用散热底座，或直接开「节能模式」——损失约 20% 性能但能维持稳定；有人用带 Arc 显卡的旧 Intel NUC 跑 32B Qwen MoE，组成家用私有 AI。也有评论提到政府可能禁用中国模型的担忧，以及相应的反对意见。另有用户分享了 <a href="https://funnel.io/devblog/a-third-of-the-cost-twice-the-wait-glm-5.3-on-real-coding-tasks">对闭源与开源模型在真实编码任务上的对比分析</a>。</p>
-
-<h3>你知道吗？</h3>
-<ul>
-<li>「35B A3B」中的 A 指 <em>Active</em>：MoE（Mixture of Experts，混合专家）模型推理时只激活部分参数，因此 35B 模型的计算量接近 3B 稠密模型，显存占用却按全部权重计——这正是它能跑在个人设备上的关键。</li>
-<li>文中出现的 Qwen4、GPT Terra、GPT Luna、Fable 等型号名称以及 2026 年的发布日期，读起来更像面向未来的推演或戏仿，而非当下可核实的模型清单；阅读时宜把重点放在方法论（规划与实现分离、纠正次数作为质量指标）而非具体型号上。</li>
-</ul>]]>
-      </description>
-      <guid isPermaLink="false">https://news.ycombinator.com/item?id=50806994</guid>
-      <pubDate>Tue, 08 Dec 2026 11:43:29 GMT</pubDate>
-    </item>
-    <item>
-      <title>⭐⭐ Google 发布 Nano Banana 3 图像模型：可按对象隔离编辑、拆分图层并生成透明背景</title>
-      <link>https://news.ycombinator.com/item?id=50810966</link>
-      <description>
-        <![CDATA[<p><small style="opacity: 0.7;">[critical] Google 新图像模型发布公告，直接命中「新AI模型发布公告」这一很感兴趣主题，且具备技术新特性</small></p><p>Google 于 12 月 8 日发布新一代图像模型 <a href="https://blog.google/innovation-and-ai/models-and-research/gemini-models/nano-banana-3/">Nano Banana 3</a>，定位为「迄今最强、最精确」的图像模型，核心思路是把图像生成变成真正可迭代的编辑工作流，针对过去一年用户反馈最集中的几项问题——粒度控制不足、背景无法透明、角色一致性差、多轮编辑容易崩坏——逐一改进。</p>
-<img src="https://storage.googleapis.com/gweb-uniblog-publish-prod/images/nano-banana__blog-header-no-brand.width-200.format-webp.webp" alt="an illustration of a person standing on a landscape with colorful carpets" />
-
-<h3>新增能力</h3>
-<ul>
-<li><strong>任意对象隔离</strong>：借助空间理解能力，通过一次点击、随手涂抹或一句提示，识别并勾出物体的像素边界，只改这一处，场景其余部分完全不动。</li>
-<li><strong>图像拆分为图层</strong>：把一张扁平图片按「背景、物体、文字」拆成独立图层，并对每个图层被遮挡的部分做补全，从而可以单独编辑某一层。</li>
-<li><strong>颜色与字体控制</strong>：用指定的十六进制色值给物体改色，或直接点名某个字体来重排文字样式。</li>
-<li><strong>透明背景</strong>：生成贴纸、图标、素材，或把主体从既有图片中抠出。</li>
-<li><strong>可编辑文字与场景感知特效</strong>：在 API 或 Google Flow 中可要求输出 SVG，得到可改文案、改样式、改位置的矢量文字，以及随场景变化的阴影、贴合曲面的标签、随水面反射变化的倒影。</li>
-</ul>
-<img src="https://storage.googleapis.com/gweb-uniblog-publish-prod/images/04_-_Transparent_stickers.width-1200.format-webp.webp" alt="Stickers with transparent backgrounds" />
-
-<h3>既有能力改进</h3>
-<ul>
-<li><strong>多轮一致性</strong>：逐步细化场景时更贴合最新指令，同时保持构图其余部分不变；<strong>主体一致性</strong>使角色与产品在不同画面中保持可辨识。</li>
-<li><strong>文字渲染与本地化</strong>：文字更清晰易读，并可在既有视觉中直接翻译。</li>
-<li><strong>画质与放大</strong>：原生 1K/2K 输出的光影、纹理和指令遵循均有提升，可放大至 4K 与 8K。</li>
-<li><strong>品牌与风格控制</strong>：用多张参考图锁定统一设计风格；<strong>现实世界知识</strong>方面结合 Gemini 的世界知识与网络搜索，能更准确地渲染具体对象与真实概念；并支持调整画面宽高比。</li>
-</ul>
-<img src="https://storage.googleapis.com/gweb-uniblog-publish-prod/images/Consistency.height-605.format-webp.webp" alt="a pair of glasses shown across multiple images" />
-<img src="https://storage.googleapis.com/gweb-uniblog-publish-prod/images/Translation.height-605.format-webp.webp" alt="Localized text" />
-<img src="https://storage.googleapis.com/gweb-uniblog-publish-prod/images/BrandControl.height-605.format-webp.webp" alt="a collage of pictures showing boxes, a book and a room with similar script reading &quot;trace&quot;" />
-<img src="https://storage.googleapis.com/gweb-uniblog-publish-prod/images/nano-banana-world-knowledge-02-w.height-605.format-webp.webp" alt="A magnet attracting small particles of metal" />
-
-<h3>可用范围与合作</h3>
-<p>普通用户可在 Gemini 应用、Google 搜索和 Gemini Notebook 中使用，AI Pro/Ultra 及教育版订阅者还可用 Google Pics 以及 Docs、Slides、Drive 中的集成；创意工具方面接入 Google Flow，以及 Adobe、Comfy、Figma Weave、Unreal Engine 等第三方平台（Google 称正与 Zaha Hadid Architects、Temi Coker 等创作者合作验证真实工作流）；开发者可通过 Google Antigravity、Google AI Studio 和 Gemini API 付费层使用；企业版则覆盖 Gemini for business、部分 Workspace 订阅和 Google Ads。</p>
-
-<h3>内容溯源</h3>
-<p>所有由 Nano Banana 3 生成或编辑的图片都带有不可见的 SynthID 水印与 C2PA 内容凭证（Content Credentials），用户可在 Gemini 应用、Google 搜索和 Chrome 内的 Gemini 中查看图片来源与编辑历史，或上传媒体到 SynthID Detector 检测。</p>
-
-<h3>社区反应</h3>
-<p>Hacker News 上讨论热度很高（约 771 分、378 条评论），情绪两极。一部分人对技术进步本身表示惊叹，认为从纯技术成就角度看「确实不可思议」；也有人赞赏 Google 的行事方式——不炒作 AI 毁灭或乌托邦叙事，只是安静地把模型做出来。另一位用户实测用同一段提示词生成「拉链式并线（zipper merge）」示意图，此前多个模型画出的都是车辆互撞、打转、冲进沟里的混乱场景，而 Nano Banana 3 生成的图「逻辑居然说得通」，只被指出转向灯细节有瑕疵。另有开发者表示仍偏好「AI 生成代码/SVG/Blender 脚本再出图」的路线，因为结果可复现、可微调。</p>
-<p>质疑同样直接：开篇两条高赞回复就是「rip software」「rip trust」，随后有人感叹「我们对任何图像的信任又被腐蚀了一层」。评论中最集中的技术批评指向官方「补全被遮挡部分」的措辞——多位用户强调模型不是「看到」了被遮住的东西，而是猜出最可能的内容，担心普通用户乃至陪审员会把它当成 CSI 式的「增强」真相；有人因此主张这类重构结果在执法与法庭上应被视为篡改证据、不予采纳。此外还有对发布节奏的吐槽：公告上线后前二十分钟界面仍显示正在使用 2.1 版本。</p>]]>
-      </description>
-      <guid isPermaLink="false">https://news.ycombinator.com/item?id=50810966</guid>
-      <pubDate>Tue, 08 Dec 2026 17:03:55 GMT</pubDate>
-    </item>
-    <item>
-      <title>⭐ LibreOffice 下载量与捐款双双创下历史纪录</title>
-      <link>https://news.ycombinator.com/item?id=50810194</link>
-      <description>
-        <![CDATA[<p><small style="opacity: 0.7;">[recommended] 开源办公套件下载量与捐款创新高，主题属开源项目（感兴趣），虽夹杂数字主权等地缘讨论但非主体</small></p><p>文档基金会（The Document Foundation）发布数据称，自 <a href="https://blog.documentfoundation.org/blog/2026/12/07/record-number-of-downloads-and-donations-for-libreoffice/">LibreOffice 26.8 发布</a>后，项目的下载量和捐款数出现爆发式增长，成为该项目发展的一个转折点。</p>
-<p><strong>下载量</strong>：7、8 月时月下载量已接近 400 万次，9 月超过 450 万次，10 月和 11 月达到 550 万次以上并逼近 600 万次。过去六个月平均每周下载量超过 100 万次。以百分比计，环比（2026 年 9–11 月对比 6–8 月）增长 45.6%，同比（对比 2025 年 9–11 月）增长 61.6%。</p>
-<img src="https://blog.documentfoundation.org/wp-content/uploads/2026/12/downloads-202611-1024x678.png" alt="LibreOffice 月下载量柱状图" width="500" height="331" />
-<p><strong>捐款</strong>：捐款笔数在 26.8 公布后的 8 月即开始上升，9 月超过 1.8 万笔，10 月超过 2 万笔，11 月超过 2.2 万笔。由于平均单笔金额基本稳定，笔数增加意味着总金额同步提高。环比增长 35.8%，同比增长 71.4%。按此速度，项目很快将迎来一个重要里程碑，预计在 2027 年 2 月达成。</p>
-<img src="https://blog.documentfoundation.org/wp-content/uploads/2026/12/donations-202611-1024x641.png" alt="LibreOffice 月捐款笔数柱状图" width="500" height="313" />
-<p>基金会将增长部分归因于地缘政治格局推动的对开源软件、开放标准和「数字主权」的关注上升——过去四十年西方数字基础设施被少数美国公司掌控的问题集中暴露，让更广泛的用户意识到可以通过换用开源方案来纠正。同时，基金会强调成绩来自开发者、质量保证人员、用户体验团队、文档团队以及本地化志愿者的长期努力：LibreOffice 目前提供不少于 120 种语言版本，是发行语言版本最多的桌面软件。</p>
-<p><strong>社区反馈</strong>：HN 讨论中对增长原因提出多种解释与质疑。有人认为是危机终于迫使「懒得动」的用户迁移到至少达到微软 Office 85–90% 水准的替代品；有人指出这是二手报道，并给出 XDA 与原始博客链接，批评转述版本删掉了全部增长数据、加入不必要的政治评论。另有用户批评原文图表质量，直言 3D 柱状图、无图例配色和拥挤的坐标轴标签属于「新手级的可视化错误」。但也有读者表示原文「就事论事」，值得一读。</p>
-<p>关于产品本身，讨论集中在协作能力：不少人认为 Google Docs 的吸引力不在功能更强，而在「发个链接共享同一份文档」和实时协作这类平时少用的功能；也有人反驳说协作正是企业使用 Google Docs 的全部意义。还有人指出 LibreOffice 与 Office 的差距主要在跨产品集成和 O365/Azure 生态，以及 2026 年仍缺少开箱即用的实时协同编辑。有观点认为 AI 编程工具或能较快弥合这一差距，也有人担心会拉低可靠性。</p>
-<p>一个颇受关注的新解释是：下载量激增可能来自 AI 代理（AI agent）。多位用户表示自己的编码代理会调用 LibreOffice 处理文档、做 PDF 转 Word 等转换，因为 LibreOffice 提供命令行接口；随即有人反问：「那代理会捐款吗？」也有人质疑「用户逃离美国科技」的说法——毕竟数据仍在通过 Anthropic、OpenAI、Google 的 API 流动。此外还有用户提到长期使用的 Nisus Writer Pro 前景不妙，正试迁移到 LibreOffice。</p>]]>
-      </description>
-      <guid isPermaLink="false">https://news.ycombinator.com/item?id=50810194</guid>
-      <pubDate>Tue, 08 Dec 2026 16:11:31 GMT</pubDate>
-    </item>
-    <item>
-      <title>⭐ 克努特圣诞讲座《Claude 与计算机程序设计艺术》：AI 开始替他给 TAOCP 挑错</title>
-      <link>https://news.ycombinator.com/item?id=50809071</link>
-      <description>
-        <![CDATA[<p><small style="opacity: 0.7;">[recommended] Knuth 讲座中 AI 辅助为 TAOCP 挑错，体现 AI 在程序设计领域的技术进展，属感兴趣主题；非人物传记，不排除</small></p><p>2026 年 12 月，唐纳德·克努特（Donald Knuth）在斯坦福发表年度圣诞讲座，题为《Claude 与计算机程序设计艺术》（Claude and The Art of Computer Programming）。博主 Danny O'Brien（网名 hiblick）以半自嘲的笔调记录了自己的观感，文章经 LessWrong 转载后在 Hacker News 获得约 600 分、450 余条评论。</p>
-<p>作者坦言自己与大多数买了《计算机程序设计艺术》（TAOCP）的人一样：打算认真读，读几页就眼皮发沉，做两道习题后许诺「等有空再继续」。他称这是克努特的「诅咒」——真正能读懂他的人太少，但真心想读懂他的人又太多。</p>
-<img src="https://res.cloudinary.com/lesswrong-2-0/image/upload/f_auto,q_auto/v1/mirroredImages/g4fRpj6S9joAhSkWk/oy2bhryjokrjxp6bx7xq" alt="身穿绣有红绿纹带深色外套、红色高领衫的唐纳德·克努特，微笑着站在幕布前（铜版画风格）" />
-<p>讲座以典型克努特式的悬念开场：这个「Claude」到底是谁？香农（Claude Shannon）？莫奈（Claude Monet）？都不是——是那个新的 Claude。随后他按时间线回顾了自己与大语言模型的接触史：起初是典型的怀疑，包括公开一份 2022 年他私下训斥斯蒂芬·沃尔夫勒姆（Stephen Wolfram）的记录——沃尔夫勒姆把一段 GPT 生成的 MMIX 程序发给他调试，克努特表示很失望，认为对方把时间花在明显的伪造品上，不如回去修二项式系数。不过模型最终也把他拉了进来：他兴高采烈地向听众展示自己收集的聊天机器人幻觉，比如 Gemini 坚称找到了一本克努特明知从未完成的书的外语版本，以及 AI 试图逐字母把「AGENT」变成「HUMAN」、且每一步都仍是合法英文单词的窘态。</p>
-<p>真正的转折发生在 2025 年 12 月，克努特感到脚下的大地在移动。他用自己的手写投影胶片展示了书中错误报告数量的骤增曲线——他为每个被指出错误支付 2.56 美元支票的传统，曾是几代计算机学生引以为傲的勋章，而这一年 5 月起，涓涓细流变成了洪水：一封邮件 17 个错误，接着 91 个，然后超过 200 个，他不得不暂停悬赏，以便还能做点别的事。更让他意外的是，AI 的报告很快不再只是挑错，还附带他各章末尾「未来研究」问题的解答，他在网站上专门开了一个「BREAKING NEWS」栏目收录这些自动生成的答案。甚至有个 agent 在一份证明中找到了更根本的错误，而当克努特写信给少数能理解其中含义的学者时，对方的回信给出的修正方案也来自其 AI 助手——「唐和他的同行，成了自家机器人的通信秘书。」</p>
-<p>作者在讲座中途睡去，醒来时直播已结束、页面转黑，只能感叹：他的讲座究竟如何收尾？这恰是整个计算机科学界多年来对克努特的疑问——这位 1957 年因听说「编译器」这种神奇程序而入门、以比任何人更深而非更快地看透问题著称的人，能否活着看到 TAOCP 的终点？</p>
-<h3>社区反馈</h3>
-<ul>
-<li>评论者 Will Steere 整理了作者漏掉的后半场内容。克努特说：「9 月 1 日之后，我很难分辨这是它的工作，还是我教过的最好的研究生的作品。」「我只能得出结论：思考并没有我们以为的那么难。」「也许智能只是知道足够多事情的问题……它更多是规模问题，而非像我这样的人以为的那样。」感恩节他宣布对书稿错误「暂停受理」，「我希望大家忙得没空玩《侠盗猎车手》」。</li>
-<li>被问及本人是否用 AI 解题时，克努特回答：「没有。我不想让我的大脑腐烂。我一辈子都用笨办法做事，我坚信理解一件事最好的方式就是为它写程序。」</li>
-<li>有读者指出标题「Near The End」有误导之嫌（他并非濒危），作者回应称感谢 HN 管理员 dang 修改标题——在他的博客上这个标题的观感完全不同。</li>
-<li>一位长评者把「睡着」读作全文核心：这些思想巨人的终身方法论在机器面前也许只是后世眼中的炼金术，并引叔本华、黑格尔、康德、尼采与图灵的话为证；也有人不同意，认为克努特等人不会因此被遗忘。</li>
-<li>另有人批评把 AI 批量生成的错误报告倒进克努特（由他逐条核实）的信箱颇为失礼；也有人感叹整场讲座只谈 Claude，GPT、Gemini 几乎不见踪影。</li>
-</ul>
-<h3>你知道吗？</h3>
-<ul>
-<li>「回去修二项式系数」是行内梗：Mathematica 对负参数二项式系数的处理在不同约定之间反复不一致，评论者称自己读博期间曾长期与开发者通信争论此事，认为这正是不该出现的代数系统行为。</li>
-<li>2.56 美元正是 256 美分，即十六进制的「100」，克努特以此作为发现书稿错误的赏金。</li>
-<li>TAOCP 自 1962 年动笔，第五、六、七卷至今尚未开始；其间他为了排版自己的书而「顺手」发明了 TeX——一次著名的、富有产出的「砍牦牛」（yak shaving）支线。</li>
-</ul>]]>
-      </description>
-      <guid isPermaLink="false">https://news.ycombinator.com/item?id=50809071</guid>
-      <pubDate>Tue, 08 Dec 2026 14:48:53 GMT</pubDate>
-    </item>
-    <item>
-      <title>⭐⭐ Cohere 发布开源语音识别模型 Transcribe 2：英文 WER 4.39%，同时推出 450M 的 Nano 版本</title>
-      <link>https://news.ycombinator.com/item?id=50799662</link>
-      <description>
-        <![CDATA[<p><small style="opacity: 0.7;">[critical] 新 AI 模型发布公告，且为开源语音识别模型，命中很感兴趣的新模型发布与感兴趣的开源项目主题</small></p><p>Cohere 发布两款 <strong>Apache 2.0</strong> 许可的开源权重语音识别（ASR）模型：Transcribe 2（2B 参数）与 Transcribe 2 Nano（450M 参数），宣称在准确率与推理效率上同时刷新开源模型的纪录。权重已上传 Hugging Face，也可通过 Cohere API、Model Vault 以及 OpenRouter 调用，并已集成到多款语音听写应用中。</p>
-
-<h3>模型与架构</h3>
-<ul>
-<li>采用基于 <strong>FastConformer</strong> 变体的编码器-解码器结构：编码器引入旋转位置编码（RoPE）、RMSNorm 与 SwiGLU，解码器使用分组查询注意力（GQA）。</li>
-<li>训练目标为输出 token 的监督交叉熵，词级时间戳则通过 <strong>Bayes Risk CTC</strong> 预测；两款模型均从零训练，而非从既有模型微调。</li>
-<li>训练语料覆盖 14 种语言：英语、法语、德语、意大利语、西班牙语、葡萄牙语、希腊语、荷兰语、波兰语，以及中文（普通话）、日语、韩语、越南语和阿拉伯语。</li>
-<li>新增能力：词级时间戳、自动语言检测、可切换的「逐字（verbatim）」与「清洗（clean）」转写模式。</li>
-</ul>
-
-<h3>基准成绩</h3>
-<ul>
-<li>在 Hugging Face Open ASR Leaderboard 的七项英文公开数据集上平均 <strong>WER 4.39%</strong>，为榜单上排名最高的开源权重模型：比初代 Cohere Transcribe（03-2026）低 1.87 个百分点，比 OpenAI Whisper large-v3 低 3.45 个百分点。</li>
-<li>六种欧洲语言平均 WER 2.55%，略优于微软 MAI-Transcribe-2。</li>
-<li>在 Google 的 FLEURS 多语言基准上，14 种语言平均 WER 2.99%，比 Whisper large-v3 与 NVIDIA Nemotron 3.5 Transcribe 低四成以上。</li>
-<li>Nano 版在英文榜上 WER 5.22%，超过 ElevenLabs Scribe v3 与 Mistral Voxtral Mini Transcribe 3 等商业 API。</li>
-</ul>
-
-<img src="https://cdn.sanity.io/images/rjtqmwfu/web3-prod/ed2f75b4818e78c8666de2efb078d3a993831560-3140x1804.png?auto=format&fit=max&amp;q=80&amp;w=800" alt="Open ASR Leaderboard 英文七数据集平均 WER 对比" width="800" height="460" />
-
-<img src="https://cdn.sanity.io/images/rjtqmwfu/web3-prod/7c8bdc9e7089dc0a3754c51c98b37228c4941ad2-3140x1684.png?auto=format&fit=max&amp;q=80&amp;w=800" alt="FLEURS 14 种语言平均 WER 对比" width="800" height="429" />
-
-<p>在多语言方面，阿拉伯语因其方言众多而属于最难转写的语言之一。Transcribe 2 与 Nano 在 Open Universal Arabic ASR Leaderboard 上的成绩分别为 19.96% 和 22.29%，均超过此前登顶的 Cohere Transcribe Arabic，意味着阿拉伯语用户不再需要依赖专用模型。</p>
-
-<img src="https://cdn.sanity.io/images/rjtqmwfu/web3-prod/60ee6ee9401d0af1e8ffa35f8460aea24add4fc0-3140x1684.png?auto=format&fit=max&amp;q=80&amp;w=800" alt="阿拉伯语语音识别 WER 对比" width="800" height="429" />
-
-<h3>真实场景鲁棒性</h3>
-<ul>
-<li><strong>噪声与远场</strong>：在远场多说话人对话数据集 CHiME-6 上 WER 13.26%，比 ElevenLabs Scribe v3 低 38%、比 Whisper large-v3 低 35%，优于所有参与对比的模型；在 Far-Field ASR Leaderboard 上排名第一，领先第二名 2.21 个百分点。</li>
-<li><strong>长音频</strong>：六项英文长音频数据集平均 WER 7.77%，Nano 为 8.20%，均优于 Nemotron 3.5 Transcribe。</li>
-<li><strong>口音与语码转换</strong>：EdAcc（多口音日常英语）WER 11.99%、Monsoon en-IN（印度英语）2.81%，均为对比模型中最低；在语码转换基准 SwitchLingua 上错误率 7.05%，比 Nemotron 3.5 Transcribe 少 64%，在 CS-FLEURS 上 21.16%，仅落后于微软 MAI-Transcribe-2。</li>
-<li><strong>主观评测</strong>：人工两两对比中，评审在所有开源模型对比里都更偏好 Transcribe 2 的英文转写，并优于 Voxtral Mini Transcribe 3、Gemini 3.5 Transcribe 等商业模型。</li>
-</ul>
-
-<img src="https://cdn.sanity.io/images/rjtqmwfu/web3-prod/05a0a87c041a4b26c8c8d7a02970b50897ba6e2f-3140x1804.png?auto=format&fit=max&amp;q=80&amp;w=800" alt="人类评审对转写结果的偏好比例" width="800" height="460" />
-
-<img src="https://cdn.sanity.io/images/rjtqmwfu/web3-prod/b18fd36c7c79a4c140e22c88345d1fa294057c68-3140x1444.png?auto=format&fit=max&amp;q=80&amp;w=800" alt="远场语音识别基准 FFASR Leaderboard 排名" width="800" height="368" />
-
-<h3>效率与部署</h3>
-<ul>
-<li>Nano 版在六个基准中的五个都是 10 亿参数以下最准确的开源模型，并全面优于参数更大的 NVIDIA Parakeet TDT 0.6B v3、Alibaba Qwen3-ASR-0.6B 与 IBM Granite Speech 5.0 470M。</li>
-<li>两者在批量离线处理上构成开源语音识别的新「帕累托前沿」（没有哪个开源模型同时更快且更准），并在 vLLM 上取得同类最优的吞吐表现（原文该段落恰在此处截断）。</li>
-<li>定价：OpenRouter 上 Transcribe 2 为每音频秒 0.000025 美元，Nano 为 0.00000833 美元；用户也可在 Hugging Face Space 试用或自行下载权重本地运行。</li>
-<li>Superwhisper、Handy、Spokenly、OpenWhispr、TypeWhisper 等听写应用的开发者给出了正面评价，其中 Handy 创始人称 Nano 版「在 Mac 上瞬时响应，日常听写基本完美」。</li>
-</ul>
-
-<h3>社区讨论</h3>
-<p>在 Hacker News 的讨论中，赞叹与质疑并存。部分用户怀疑这类榜单成绩属于「为基准而优化」（benchmaxxing）：一位从事转写业务的用户称，Nemotron Transcribe 会凭空生成语法通顺、内容却与音频完全无关的长篇转写，而 Whisper 出错时会陷入重复固定短语、至少容易察觉；另一位有付费客户的开发者表示，Transcribe 2 在自己的内部基准上明显不如原版 Whisper large-v3。也有人反驳说，许多模型是在改进被要求改进的能力，而不是在针对性作弊。</p>
-<p>其他讨论包括：有人指出 Cohere 对比的是旧版 MAI-Transcribe，且「新版并非开源」，因此领先幅度被夸大；有用户质疑 Cohere 的整体战略定位，回复戏称其目标是「做加拿大的主权 AI 供应商」；还有关于语音合成（TTS）模型选型、以及联合国口译员是否会因 ASR 进步而失业的讨论，主流观点认为责任归属与判断力仍需人类，但岗位数量会显著减少。此外，有用户呼吁尽快推出支持更多语言、更好处理录音中语言切换的 2.1 版本。</p>]]>
-      </description>
-      <guid isPermaLink="false">https://news.ycombinator.com/item?id=50799662</guid>
-      <pubDate>Mon, 07 Dec 2026 19:49:54 GMT</pubDate>
-    </item>
-    <item>
-      <title>Ask HN 讨论：AI「使用技能」是否根本不重要？</title>
-      <link>https://news.ycombinator.com/item?id=50796504</link>
-      <description>
-        <![CDATA[<p><small style="opacity: 0.7;">[optional] 仅为关于 AI 使用技能是否重要的泛化讨论，主题与用户兴趣关系不明确</small></p><p>一位 Hacker News 用户（nonethewiser）在参加公司内部的 AI 工作流分享会后提出一个观点：AI 使用「技能」要么无关紧要，要么根本不存在。他的核心论据是，工作质量几乎完全由<strong>用户的领域知识</strong>和<strong>模型自身能力</strong>决定，工作流、知识库 wiki、图数据库、项目管理框架等周边设施并不会真正抬高产出质量的上限——唯一的例外是有人可能连最基本的使用能力都欠缺（比如连基本上下文都不提供）。他认为工作流确实有意义，但更多是个人偏好和重复性任务的自动化，无法把质量推过「领域知识 × 模型能力」这条线。</p>
-
-<p>这条讨论获得约 410 分、360 多条评论，观点明显分成两派。</p>
-
-<p><strong>支持方：技能只是通用能力的延伸</strong></p>
-<ul>
-<li>一位自称「完全在技术圈之外」的英国圣公会牧师分享了自己的经历：他几乎不懂 JS 和网页架构，却在十天里用 AI 搭出了所在礼仪传统（1940 年代罗马礼的英译版本）的在线弥撒书。网站能顺利推进，靠的是他对礼仪规则、各权威文本优先级的理解，以及快速判断模型输出是否「不对」的能力。他直言很难想象一个完全不懂礼仪的人能做出同样结果。</li>
-<li>一位负责数百名销售、市场、支持人员「AI 赋能」的从业者总结，做出有用工具需要三件事：理解受众需求、掌握主题内容、把问题拆成小块——这本来就是任何解题工作所需的通用能力。会解题的人现在依然会解题。他的金句是：「AI 会让有愿景和驱动力的人把愿景做成，但不会给缺乏愿景和驱动力的人提供这些。」</li>
-<li>有人指出更微妙的变化：AI 让非技术人员不再对编程感到敬畏，以前写个 bash 脚本都会被视为了不起，如今同事的反应变成了「你不就是问问那个魔法盒子吗」。有位评论者用画家与摄影师类比：两者的技艺都真实存在，但照片里的技术含量更容易被外行忽略，于是从业者难免产生「被低估」的焦虑。</li>
-</ul>
-
-<p><strong>反对方：技能体现在别处</strong></p>
-<ul>
-<li>最常被提到的技能是<strong>判断力与取舍</strong>：知道什么地方该用 AI、什么时候不该用；有人见到同样强的开发者，一个用模型去做过去不敢做的事，另一个只拿来做自动补全。</li>
-<li>其次是<strong>上下文策展与纠偏能力</strong>——真正提供有效背景信息，而不是指望模型读心，并能识破模型一本正经胡说八道的倾向。</li>
-<li>也有人认为技能稀缺性转移到了「把 AI 接进真实流程」：谁能把它嵌入实际业务，谁就能获得 10 倍产出，这本身就是壁垒。另有评论者反驳「过度工程化」：有些人堆砌规划、规格和 skills，最后只是浪费时间和 token 并产出垃圾。</li>
-<li>关于成本与模型档位：如果使用前沿模型且不在意时间和成本，论点大体成立；但在弱模型上、或要在时间与金钱上更省，脚手架与编排（orchestration）依然能带来收益。有 UX/UI 相关的 skills 被点名为确有帮助的例子。</li>
-<li>有人提醒多数人其实低估了最新模型的能力，现在可以直接在「目标级」下任务，例如「实现一支虚拟内部销售团队」。</li>
-</ul>
-
-<p><strong>引申出的可维护性争议</strong></p>
-<p>讨论还滑向一个更现实的问题：AI 默认写不出可维护的代码。有人担忧复杂项目迟早会被反噬；也有人反驳说自己维护过 50 万行、50 多个界面的项目，现状并不差，并认为「AI 写的代码不可维护」是工程师对就业前景的自我安慰（cope）。另一边则摆出市场信号：资深工程师招聘仍在上升，说明企业愿意为 AI 解决不了的问题付钱；对此的解释是，那类需求往往牵涉组织、合规与法律责任，而非纯技术问题。也有人给出折中判断：AI 就是新的 Excel——领域专家先用它搭出有用东西，等它变得重要，再由专业工程师重写。</p>
-
-<p>整体来看，多数评论者并不接受「技能不存在」的强命题，但普遍承认技能的内涵已经从「提示词技巧」转向领域判断力、问题拆解能力和工程纪律——这些恰好是 AI 之前的通用能力。</p>]]>
-      </description>
-      <guid isPermaLink="false">https://news.ycombinator.com/item?id=50796504</guid>
-      <pubDate>Mon, 07 Dec 2026 15:39:06 GMT</pubDate>
-    </item>
-    <item>
-      <title>⭐ Ask HN： AI 几分钟就能克隆应用，学习还值得吗？</title>
-      <link>https://news.ycombinator.com/item?id=50797973</link>
-      <description>
-        <![CDATA[<p><small style="opacity: 0.7;">[recommended] 讨论 AI 快速克隆应用后编程学习的价值，属编程与 AI 结合的话题，贴近用户对编程效率与 AI 的关注</small></p><p>一位开发者用约三年、3100 小时做出一款自己一直想要的时间追踪应用，并把其中计时器的设计发到 Reddit 上征求意见。结果有人嘲讽他做了几年，声称用 AI 25 分钟就能克隆；5 分钟后对方确实带回一个版本，虽然漏洞百出。作者由此开始怀疑：如果 AI 继续进步，未来真能一天内一次性生成完整应用，那么花时间学习这些技术还有什么意义？他希望积累未来仍有市场价值的技能，却不知道该如何判断什么不会被更聪明的机器淘汰。</p>
-<p>在 <a href="https://news.ycombinator.com/item?id=50797973">Hacker News（HN）的讨论</a>中，多数回复并不认同“学习是浪费时间”。主要观点包括：</p>
-<ul>
-<li><strong>学习本身就有价值。</strong>有评论认为，在 AI 让跳过思考变得极其容易的时代，出于兴趣的深度学习反而最重要；如果工作日的深度思考被外包，回家后只刷短视频，批判性思维可能退化。学数学、读经典、了解建筑或园艺都值得，只是不必指望在这些事情上胜过 AI，而应为自己而学。</li>
-<li><strong>AI 改变的是工作结构，而非取消判断力。</strong>不少从业者表示，AI 接手了样板代码、杂活和重复劳动，自己反而花更多时间做架构决策、排查问题和寻找改进机会。但也有人担心，长期不做底层实现会削弱直觉和基础能力；还有评论指出，验证 AI 是否真正完成了任务仍然耗时，若不看代码，很难知道系统是否可靠。</li>
-<li><strong>理解技术仍是有效使用 AI 的前提。</strong>若不了解自己要构建什么、有哪些取舍和隐患，就容易在 AI 的建议中打转，或产出难以维护的技术债。AI 可以加速学习、降低进入陌生领域的门槛，但不应把思考完全外包。</li>
-<li><strong>“25 分钟克隆”不等于做出产品。</strong>多位评论者强调，克隆现有东西远比探索方向容易，项目最后的 10% 往往最耗时；那位嘲讽者既没学到东西，也没做出可用成果，技术上、社交上都不值得效仿。</li>
-<li><strong>对职业前景的分歧。</strong>有人悲观地认为，深度工作的社会价值可能下降，未来更看重广博知识、社交与娱乐能力；也有人反驳说，放弃学习只会加深对 AI 及其背后公司的依赖，而且更广的知识面可能比狭窄的深度技能更有用。</li>
-</ul>
-<p>讨论中还穿插了重新学习数学的具体资源推荐，如 Professor Leonard 的课程、Khan Academy、Paul’s Math Notes、3Blue1Brown 的《微积分的本质》系列、StatQuest 以及 Math Academy。整体上，社区给出的答案更接近：不要把学习仅仅视为对抗 AI 的职业投资，而应把它当作保持判断力、理解力和自主性的方式；同时用 AI 提升学习效率，而不是代替思考。</p>]]>
-      </description>
-      <guid isPermaLink="false">https://news.ycombinator.com/item?id=50797973</guid>
-      <pubDate>Mon, 07 Dec 2026 17:37:36 GMT</pubDate>
     </item>
   </channel>
 </rss>

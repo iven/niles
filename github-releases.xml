@@ -3,7 +3,94 @@
   <channel>
     <title>GitHub 软件版本更新</title>
     <description>基于个人兴趣筛选的 github-releases 内容</description>
-    <lastBuildDate>Mon, 14 Dec 2026 15:33:38 GMT</lastBuildDate>
+    <lastBuildDate>Tue, 15 Dec 2026 12:37:44 GMT</lastBuildDate>
+    <item>
+      <title>Claude Code v2.1.347：新增 /eval-builder、/desktop 命令，MCP 技能与长任务支持</title>
+      <link>https://github.com/anthropics/claude-code/releases/tag/v2.1.347</link>
+      <description>
+        <![CDATA[<p><small style="opacity: 0.7;">[unknown] 未分级</small></p><h3>主要新功能</h3>
+<ul>
+<li>新增 <code>/eval-builder</code>（付费套餐 beta），可在历史 PR 上测试 <code>/code-review</code> 效果，并验证修改 <code>REVIEW.md</code> 是否有帮助。</li>
+<li>自动模式（auto mode）拦截某个操作后，当 Claude 因此停止时会提示该被拦截的操作：在终端中按 <code>ctrl+x y</code> 永久允许，按 <code>ctrl+x o</code> 仅本次允许。</li>
+<li>新增 <code>/desktop</code> 命令与 <code>claude --desktop</code> 参数，面向使用 API 密钥或 Console 账号登录的用户；<code>/desktop</code> 在把会话复制到 Claude Desktop 前会先确认。</li>
+<li>VS Code 与后台会话中，若对话要在与其开始不同的账号或组织下继续，会先给出提示（逐步推出）。</li>
+<li>企业可配置设备管理登录：在托管设置中设置 <code>inferenceIdpOidc</code> 与 <code>ANTHROPIC_BASE_URL</code>，用户即可直接通过身份提供方登录，无需 <code>apiKeyHelper</code> 脚本。</li>
+<li>MCP 任务（长时间运行的工具调用）扩展到 fork、VS Code 与 Claude Desktop 中的子代理，以及 Bedrock、Vertex、Foundry 平台；可用 <code>CLAUDE_CODE_DISABLE_MCP_TASKS=1</code> 关闭。</li>
+<li>来自 MCP 服务器的技能（skills）进入 beta，支持 Bedrock、Vertex、Foundry 等云平台（<code>claude -p</code> 模式除外），需管理员在托管设置中将 <code>disableDirectMcpSkills</code> 设为 <code>false</code>。</li>
+<li>Artifact 工具新增搜索功能，可按标题查找历史产物。</li>
+<li>企业 Admin Console 登录到期前 7 天开始提醒：启动时提示、<code>claude -p</code> 通过 stderr 输出、<code>claude auth status</code> 显示到期日期。</li>
+<li>OpenTelemetry 导出在 HTTP 采集器不可达时增加重试，端点支持 IPv6 与 <code>user:password@</code> 形式。</li>
+<li>删除插件市场或执行 <code>claude plugin prune</code> 无法清除插件的已存配置／密钥时会给出警告；<code>/logout</code> 与 <code>claude auth logout</code> 会列出未能撤销登录的 MCP 服务器。</li>
+</ul>
+
+<h3>重要行为变更</h3>
+<ul>
+<li>破坏性变更：设置 <code>CLAUDE_CONFIG_DIR</code> 后，<code>~/.claude</code> 下的指令不再加载；如需保留，应在它的 <code>CLAUDE.md</code> 中加入 <code>@~/.claude/CLAUDE.md</code>，并把 <code>rules</code> 链接到 <code>~/.claude/rules</code>。</li>
+<li>技能与命令中的变量语法调整：<code>$20</code> 这类价格不再被参数覆盖，<code>$N</code> 只取一位数字，第 10 个及之后的参数需写 <code>$ARGUMENTS[10]</code>；一两个大写字母后的 <code>$N</code>（如 <code>ID$1</code>）保持原样。</li>
+<li><code>/code-review</code> 不带目标时只审查 Graphite 或 git-town 栈中的当前分支；如需全部审查，使用 <code>/code-review origin/main...HEAD plus uncommitted changes</code>。审查结论中安全与 <code>REVIEW.md</code> 相关问题会被标注，取消「Important」标签（无标签即为重要）。</li>
+<li><code>/remote-control &lt;message&gt;</code> 现在会开启远程控制并把消息发给 Claude，命名会话需用 <code>/rename</code>；<code>/remote-control off</code> 用于关闭。</li>
+<li>计划模式（plan mode）在意图不明确时更频繁地先向用户确认。</li>
+<li>自托管运行器的破坏性变更：开启 <code>--nested-model-access</code> 与服务器托管设置的会话，会拒绝在其中启动旧版 Claude Code。</li>
+<li>网关失败恢复：出现无法解释的 400 错误（网关、Bedrock、Vertex、Foundry）时重试一次，随后关闭可选 API 特性直至 <code>/clear</code>；自定义 base URL 与各平台的首次响应等待上限统一为 5 分钟，可通过 <code>CLAUDE_STREAM_IDLE_TIMEOUT_MS</code> 调高。</li>
+<li>由连接器与网页保存的文件，在已登录 Claude 的情况下：macOS 与 Linux 仅本人可读，macOS 与 Windows 会标记为「已下载」。</li>
+<li>OpenTelemetry <code>claude_code.llm_request</code> span 调整：<code>gen_ai.request.model</code> 去掉 <code>[1m]</code> 标记，<code>gen_ai.response.id</code> 改为消息 ID。</li>
+</ul>
+
+<h3>改进</h3>
+<ul>
+<li><code>/effort</code> 与 <code>ultrathink</code> 在 Bedrock、Google Cloud 及 Claude 应用网关上表现更好：新模型下切换 effort 可保留 prompt cache，<code>ultrathink</code> 以 xhigh 运行当前轮次。</li>
+<li>Bedrock、Vertex、Foundry 及关闭遥测时，文件读取能力增强：可打开 @ 提及的短 PDF、长 PDF 读取前 10 页、一次最多发现 500 个文件；压缩（compaction）时会告知 Claude 哪些技能被截断，便于重新加载。</li>
+<li>全屏模式下鼠标操作更顺手：滚动条、面板关闭按钮、滑块箭头更易点击。</li>
+<li>屏幕阅读器模式增强：标题与引用会播报类型，<code>/</code> 与 <code>@</code> 会播报建议数量，macOS 终端下的 VoiceOver 会在回复结束时整体朗读一次。</li>
+<li>自托管运行器：支持从 <code>--environment-secret-file</code> 轮换密钥而无需重启，Linux 低内存时输出警告日志并新增两个 <code>/metrics</code> 指标，<code>GET /healthz</code> 增加 <code>connected</code> 与 <code>last_error</code> 便于排障。</li>
+</ul>
+
+<h3>问题修复（重点）</h3>
+<ul>
+<li>修复 <code>/compact</code> 之后（或压缩发生在新提示之前）Claude 被要求继续上一个任务且不再询问用户的问题。</li>
+<li>修复自动模式忽略用户表态的问题：涉及运行中的子代理、终端中拒绝提示或计划、以及经网关回答 Claude 提问时。</li>
+<li>修复 <code>WebFetch</code> 允许规则未覆盖 Claude 通过子代理读取的页面（导致逐页审查，或因 <code>Agent</code> 的 ask 规则而反复询问／在 <code>claude -p</code> 中失败）。</li>
+<li>修复被防火墙、代理或组织策略拒绝请求（403）时，Claude Code 错误提示用户 <code>/login</code> 或重新登录。</li>
+<li>修复 <code>/mcp</code> 中「重新认证」会把用户从其他服务器登出的问题（需先选择 Clear authentication 以撤销旧令牌）。</li>
+<li>修复 HTTP 服务器首次工具列表被截断、或工具在加载期间变更时，整个会话中 MCP 工具缺失或过时。</li>
+<li>修复 <code>--channels</code> 消息在终端中丢失；修复 worktree 下 <code>claude --continue</code> 打开 Claude Desktop 旧对话副本、<code>/resume</code> 重复列出已停止的后台会话或提供旧 <code>CLAUDE.md</code>。</li>
+<li>修复 <code>/rewind</code> 未停止已移除消息所启动的代理，且不提示文件无可用备份；<code>--rewind-files</code> 若未恢复任何文件现在以状态码 1 退出。</li>
+<li>修复 Claude 覆盖未读取的已存记忆，或覆盖其他会话添加到 <code>MEMORY.md</code> 的内容；修复在无 ID 的 Jupyter 单元格中删除／覆盖错误单元格。</li>
+<li>修复子代理被停止后因迟到消息重启、「Send now」有时会把子代理停掉而非转后台；修复子代理无法写入以 report、summary、findings、analysis 开头的 <code>.md</code> 文件。</li>
+<li>修复子代理与工具无法打开用户在工作期间发送的图片。</li>
+<li>修复插件加载问题：本机尚未安装的 <code>enabledPlugins</code> 插件不加载、短 <code>claude -p</code> 运行中 claude.ai 插件始终不加载；修复管理员移除 <code>disableSideloadFlags</code> 后，使用 <code>--plugin-dir</code>、<code>--mcp-config</code> 或 <code>--agents</code> 的会话仍被拒绝。</li>
+<li>修复 <code>SessionStart</code> 钩子在每次恢复与压缩时重复追加 <code>CLAUDE_ENV_FILE</code> 内容，可能导致所有 Bash 命令失败。</li>
+<li>修复钩子 <code>watchPaths</code> 指向超大目录或键位文件很大时输入卡顿数秒；修复启动时按 Enter 发送消息却误触「试用全屏」并丢失消息。</li>
+<li>修复 <code>/effort</code> 或压缩之后每一轮都失败（网关丢弃／重写 effort 设置）、LiteLLM 回退到旧模型时轮次失败；修复 <code>/ultrareview</code> 启动时按 Esc 显示已取消但审查仍执行并计费。</li>
+<li>修复 <code>/cost</code> 与状态栏误报 prompt cache miss；修复「Auto-update failed」红字在更新成功后仍常驻。</li>
+<li>修复 <code>claude -p</code> 中计划模式为寻找不存在的工具浪费轮次；修复 <code>claude purge</code> 声称删除实际保留的记忆（如 worktree 的记忆）。</li>
+<li>修复仓库 <code>core.hooksPath</code> 以 <code>~</code> 开头时，创建 worktree 后 git 钩子不再执行。</li>
+<li>修复 tmux / iTerm2 面板中的队友在按 <code>←</code> 或执行 <code>/background</code>、<code>/tui</code>、<code>/setup-bedrock</code>、<code>/setup-vertex</code> 后脱离团队。</li>
+<li>修复路径列表（如 <code>@./</code>）的 Enter／Tab 行为异常、全屏模式下复制文本夹带额外行或缺失词语、窄窗口截断 <code>/memory</code> 与 <code>/model</code> 内容、<code>/design-sync</code> 遗漏部分字体／组件／文档。</li>
+<li>修复屏幕阅读器模式下后台会话提示只能用 Esc、VoiceOver 跳过 macOS 终端新文本。</li>
+<li>修复磁盘未报告可用 inode 时把命令失败归因于 inode 不足；修复公司证书限制 IP 覆盖范围时出现的连接失败；修复远程控制中在 Claude 开始前按停止但消息仍被执行、以及自动模式等待确认时会话显示为空闲。</li>
+<li>macOS：修复设置通配符 <code>Read</code> 拒绝规则后，沙箱命令在网络与云盘上启动需数分钟（2.1.346 回归）。Linux：修复 seccomp 配置阻止 <code>personality</code> 系统调用时启动崩溃。</li>
+</ul>
+
+<h3>VS Code 扩展</h3>
+<ul>
+<li>新增「Show older messages」按钮，可在重开的已压缩会话与超长会话中取回更早的消息。</li>
+<li>新增 <code>claudeCode.transcriptWidth</code> 设置（narrow／medium／wide），新版界面默认更充分使用宽标签页空间。</li>
+<li>新版界面新增会话历史中的删除按钮，并显示 prompt cache 剩余分钟数。</li>
+<li>性能提升：打开与切换长会话、Find、以及 <code>@</code> 后的文件列表（现在随输入实时更新）都更快。</li>
+<li>修复：<code>@</code> 提及的文件中未保存改动被忽略；回退代码时误删未保存的输入；编辑建议 diff 在立即保存或接受前文件变动时丢失、保存时格式化过慢导致 Claude 下一次编辑丢失；未回答提问／权限提示后重开会话缺失后续轮次；终端中的轮次在面板查看时消失；<code>/model</code> 显示与实际不一致；fork 或 rewind 后子代理丢失早期记录；无法使用 <code>@browser</code> 打开的 Chrome 标签（<code>/clear</code> 会关闭该标签，除非用户指定页面）；<code>search.followSymlinks</code> 关闭与超大目录下的 @ 建议缺失或排序异常；行首粘贴代码丢失首行缩进；改名会话被旧名覆盖；麦克风按钮提前显示就绪导致漏词；关闭遥测设置后仍在发送使用事件；新版界面第五行起文本消失、Cursor 侧边栏缺少会话历史与新建会话项；计划链接在计划标签已打开时无响应。</li>
+</ul>
+
+<h3>Claude Code on the web / Remote Control</h3>
+<ul>
+<li>Web 版新增 Owner 设置（Team 与 Enterprise），可关闭个人云环境，成员只能在组织共享的环境中新建会话；云端会话中 Claude 一次发送多个文件时新增「Download all」按钮。</li>
+<li>Web 版修复：MCP 服务器的表单或链接请求在自托管运行器会话中不显示导致 Claude 等到超时；部分云会话提供无法保存的环境设置编辑；计划任务在 Claude 以提问结束运行时误标为已完成。</li>
+<li>远程控制修复：断开的终端会话在发送消息后看似 Claude 正在回复，现在改为提示消息将在重连后发送。</li>
+</ul>]]>
+      </description>
+      <guid isPermaLink="false">https://github.com/anthropics/claude-code/releases/tag/v2.1.347</guid>
+      <pubDate>Mon, 14 Dec 2026 19:55:28 GMT</pubDate>
+    </item>
     <item>
       <title>fzf 0.76.0 发布：新增 toggle-zoom 全屏切换与可自定义 spinner</title>
       <link>https://github.com/junegunn/fzf/releases/tag/v0.76.0</link>
@@ -1961,55 +2048,6 @@
       </description>
       <guid isPermaLink="false">https://github.com/openai/codex/releases/tag/rust-v0.170.0</guid>
       <pubDate>Wed, 18 Nov 2026 03:40:48 GMT</pubDate>
-    </item>
-    <item>
-      <title>Claude Code v2.1.327：/status 新增配置诊断清单，终端渲染与后台代理修复大批问题</title>
-      <link>https://github.com/anthropics/claude-code/releases/tag/v2.1.327</link>
-      <description>
-        <![CDATA[<p><small style="opacity: 0.7;">[unknown] 未分级</small></p><p>Claude Code 发布 v2.1.327，整体以修复与打磨为主：新增 <code>/status</code> 配置与文件诊断、<code>/config</code> 覆盖提示、<code>/install-github-app</code> 变更确认等交互改进，并集中修复终端渲染错乱、后台子代理状态误报、MCP 断线重连、会话恢复丢消息等一系列问题。</p>
-
-<h3>重要改动</h3>
-<ul>
-  <li><strong>新增诊断视图</strong>：<code>/status</code> 现在会列出损坏的 agent、skill、command 与 output style 文件，键位绑定错误，不可用的沙箱，被忽略的权限设置，以及永远不会匹配的 hook matcher，便于排查配置问题。</li>
-  <li><strong>设置覆盖提示</strong>：<code>/config</code> 中若某行被其他设置覆盖，会给出说明；此前从 <code>/config</code> 等处修改设置保存失败时无任何提示，现在会在输入框下方提示。</li>
-  <li><strong>MCP 管理</strong>：新增 <code>claude mcp add-json &lt;name&gt; -</code>，可从标准输入读取服务器 JSON，避免 token 出现在命令行（该命令在 Claude Code 会话内不可用）；<code>/mcp</code> 页面统一了本地、远程和 agent 服务器布局，菜单以 Back 收尾，非屏幕阅读器模式下不再编号；新增服务器后 <code>/mcp</code> 不再误报"未配置服务器"。</li>
-  <li><strong>远程 MCP 重连</strong>：长时间断网（如 VPN 断开）后，远程 MCP 服务器会保持断开；现在对大多数通过主机名 + https 访问的远端服务器会在后台重试约一天。</li>
-  <li><strong>终端渲染修复</strong>：修复 Ghostty 调整窗口大小时大部分回滚缓冲区乱序、旧版 tmux 与 VTE 0.50.0 下链接地址被隐藏、16 色模式下无选中高亮，以及 kitty/Ghostty/iTerm2 中开启 <code>allow-passthrough</code> 的 tmux 出现乱码行等问题。</li>
-  <li><strong>窄终端适配</strong>：<code>/status</code>、表单与详情页在窄终端下布局更好，<code>/model</code> 与 <code>/effort</code> 可在约 40 列宽度下正常显示，按键提示（如 <code>←/→ to adjust</code>）不再丢失。</li>
-  <li><strong>Remote Control / worktree</strong>：修复在 worktree 模式下停止服务器时删除运行中会话的 git 忽略文件（如 <code>.env</code>）；<code>ExitWorktree</code> 删除可能含未保存工作的 worktree 前会先询问。</li>
-  <li><strong>后台子代理与任务状态</strong>：修复后台 agent 在桌面应用、Web 与 SDK 中等待权限提示 30 秒以上却被报告为"仍在运行"、桌面应用/Web/VS Code 把原始任务通知当成子代理提示显示、以及子代理结束后主对话未被通知等问题。</li>
-  <li><strong>子代理模型与上下文</strong>：修复进程内 agent 队友沿用主代理的上下文上限与模型（现使用各自的模型与限额，并按该模型计费）、已完成的子代理被兄弟代理"带跑"模型与努力程度、以及无指定模型的子代理恢复后模型漂移等问题。</li>
-  <li><strong>会话恢复可靠性</strong>：修复空回复或命令被终止后恢复会话丢失回答、<code>/clear</code> 后新建任务丢失而旧任务复现、以及超长会话的 transcript 读取提前结束（现在会重试一次）等问题。</li>
-  <li><strong>WebFetch 与解析健壮性</strong>：超过 2000 字符的 URL 会在任何权限提示前直接被拒绝；对数千个未闭合标签的压缩回复、超长 WebFetch URL 造成的卡顿已修复。</li>
-  <li><strong>性能</strong>：会话首条 Bash 命令提速，但代价是 shell 启动文件可能在命令获批前执行（可用 <code>CLAUDE_CODE_DISABLE_SHELL_HEAD_START=1</code> 关闭）；大 PNG 图片读取更快且替代发送的 JPEG 质量更好；transcript 搜索现在能命中编辑内容与写入文件；深层嵌套缺失路径的 Bash 权限检查更快。</li>
-</ul>
-
-<h3>其他改动</h3>
-<ul>
-  <li><code>/tui classic</code> 成为非全屏渲染器的新名称，<code>/tui default</code> 仍然可用。</li>
-  <li><code>/export</code> 不再静默覆盖已有文件：现在会弹出确认，<code>/export &lt;name&gt;</code> 会保留原文件并提示改用 <code>/export</code>。</li>
-  <li>修复 <code>claude mcp add/remove</code> 在 project 范围下删掉 <code>.mcp.json</code> 中其他顶层键（如 <code>$schema</code>）的问题；当 <code>.mcp.json</code> 未使用 <code>mcpServers</code> 键时，配置写入会停止而不是覆盖文件。</li>
-  <li><code>/install-github-app</code> 会在变更仓库前先确认；仓库、secret 与 API key 步骤改用标准列表交互，文案更短且有加载动画。</li>
-  <li>权限提示交互统一：方向键在 No 处停止而不再绕回，输入超出范围的编号会落到 No；刚出现的权限提示不再忽略 Esc。</li>
-  <li>修复 <code>/plugin</code> 中点击后按 Enter 误装或禁用插件、搜索框连续按键导致崩溃、删除 marketplace 前的提示未说明会删除插件设置与数据等问题。</li>
-  <li>修复焦点视图在 Stop hook 运行时隐藏已完成回复、hook 失败却显示"已报告问题"、<code>/hooks</code> 遗漏 <code>--settings</code> 提供的 hook。</li>
-  <li>修复 <code>/rewind</code> 在部分文件无法恢复时无声关闭、<code>/teleport</code> 在失败时不显示消息、<code>/autofix-pr</code> 按 Esc 后仍占用键盘等问题。</li>
-  <li>修复粘贴的图片在以文件路径（如 <code>/tmp/a.txt</code>）开头时被丢弃、<code>--agents</code> 传入的 agent 在插件加载后丢失、从 <code>--resume</code> 选择器恢复时插件 agent 被丢弃。</li>
-  <li>修复 <code>https_proxy</code> 为裸 <code>host:port</code> 且输入输出均非终端（桌面应用、SDK、cron）时 Claude Code 拒绝启动的问题。</li>
-  <li>修复 <code>claude -p</code> 在获取模型设置卡住时于首个请求前挂起，现在会在 10 秒后放弃等待继续执行。</li>
-  <li>修复工具细节：Grep 分页（<code>head_limit</code>/<code>offset</code>）重复或跳过结果、Read 在超大文件时报告 512KB 而非真实大小、NotebookEdit 删除末尾换行、Edit 在压缩后误报"文件尚未读取"。</li>
-  <li>修复终端搜索与光标：transcript 搜索中 n/N 跳过匹配、取消搜索后位置跳跃、上下移动时丢失列位置、shell 模式下 Tab 在 <code>&amp;&amp;</code>/<code>;</code>/<code>|</code> 后补全文件名。</li>
-  <li>调整：<code>--worktree</code> 搭配相对 <code>--add-dir</code> 时，Bash 沙箱获得的目录范围更明确；<code>blockReadsOutsideWorkingDirectories</code> 在 bypass/auto 模式下会询问更多 Bash 命令。</li>
-  <li>调整：auto 模式忽略更多"可运行任意包"的允许规则（如 <code>Bash(pnpm dlx *)</code>）及路径/版本形式规则，交由安全检查判定；关于回退到计费分类器请求的提示现已说明未来版本将移除该回退。</li>
-  <li>调整：MCP 服务器日志只记录 elicitation 与 hook 响应的模式、动作和字段名，不再记录完整内容。</li>
-  <li>调整：Artifact 工具在设置关闭 Artifacts 后拒绝调用（包括运行中的会话），发布提示在子代理与后台任务结果后不再提供"不再询问"。</li>
-  <li>[VSCode] 资源管理器右键菜单新增 "Claude Code: Add to Chat"，可将选中的文件与文件夹 @ 提及到对话中；修复权限提示不显示 <a href="https://github.com/anthropics/claude-code/issues/85950">PreToolUse hook 给出的原因</a>、长工具名被截断、Esc 关闭弹窗时误停 Claude 回复等问题。</li>
-  <li>[VSCode] 连续编辑时多笔排队编辑共享一次问题检测，@ 提及文件搜索在大型工作区（<code>rg</code> 在 PATH 中）显著提速，首次打开的文件夹中模型选择器立即可用。</li>
-  <li>其他大量细节修复与稳定性改进。</li>
-</ul>]]>
-      </description>
-      <guid isPermaLink="false">https://github.com/anthropics/claude-code/releases/tag/v2.1.327</guid>
-      <pubDate>Tue, 17 Nov 2026 23:17:45 GMT</pubDate>
     </item>
   </channel>
 </rss>
