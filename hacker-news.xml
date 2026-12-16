@@ -3,7 +3,111 @@
   <channel>
     <title>Hacker News: Best</title>
     <description>基于个人兴趣筛选的 hacker-news 内容</description>
-    <lastBuildDate>Wed, 16 Dec 2026 06:32:10 GMT</lastBuildDate>
+    <lastBuildDate>Wed, 16 Dec 2026 17:56:36 GMT</lastBuildDate>
+    <item>
+      <title>⭐ 十年后回看「别培训放射科医生」：AI 写完整 CT 报告 81%–93% 出现重大错误</title>
+      <link>https://news.ycombinator.com/item?id=50917761</link>
+      <description>
+        <![CDATA[<p><small style="opacity: 0.7;">[recommended] 主题为前沿 AI 模型在医学影像/报告生成上的能力与局限评估，属于 AI 技术进展，符合感兴趣范围；非 AI 新模型发布或编程工具，故非必看。</small></p><p>在 Geoffrey Hinton 那句著名的「现在就该停止培训放射科医生」流传十年之后，一位临床工具开发者搭建了独立盲测基准 <a href="https://radaibench.org/articles/why-impressive-radiology-ai-scores-fall-apart-on-real-ct-reports/">RadAIBench</a>，用 8 个前沿与医疗专用 AI 模型测试 356 例 X 光、CT、MRI 影像以及真实放射科医生口述文本。结论是：模型在窄任务上成绩亮眼，但在需要产出完整临床报告时表现崩塌。</p>
+
+<h3>窄任务很强，整份报告不行</h3>
+<p>在肢体 X 光骨折任务上，顶级模型能检出约 90% 的骨折；在胸腹部 CT 的 6 项清单打分上，模型对胸腔积液、心脏增大等明显高对比度征象表现良好。但当研究者要求模型为 70 例真实胸腹部 CT（30 例非增强胸部 CT + 40 例急诊腹部 CT）撰写完整临床报告，且完全不给原始报告作参考时，结果急剧下滑。输入为 48 层轴位切片拼成的 12 张 contact sheet（高推理档位），专用模型 NV-Reason-CT 则直接读取完整 3D 体数据；随后由自动临床评审（Claude Opus 5.5）对照原始放射科报告，统计漏诊可操作发现、虚构异常和定位错误。</p>
+<ul>
+<li><strong>GPT-6.3 Astra</strong>：70 份中仅 13 份无重大临床错误（81.4% 有错）</li>
+<li><strong>Claude Fable 5.2</strong>：8/70（88.6%）</li>
+<li><strong>GPT-6.2 Astra</strong>：7/70（90.0%）</li>
+<li><strong>Gemini 4 Neon</strong>：5/70（92.9%）</li>
+<li><strong>NV-Reason-CT（5B 原生 3D）</strong>：3/70（95.7%），其中外部腹部 CT 为 0/40</li>
+</ul>
+<p>五个模型平均每份报告漏掉 1.4–1.9 个清单之外的可操作发现，同时凭空多出 0.9–2.1 个不存在的异常。把推理档位从 Low 提到 High 几乎没有改善：GPT-6.3 Astra 从 11 份干净报告升到 13 份，其余三个前沿模型完全没变。</p>
+<p>文章强调，这并非「2D 拼接切片」的锅。2026 年 11 月 Lo 等人在《American Journal of Roentgenology》发表的独立审计（PMID 43084268）检查了斯坦福原生 3D 腹部 CT 基础模型 Merlin 的完整报告，仍在 62%（31/50）的报告中发现重大可操作错误，包括漏诊转移瘤和肠穿孔。</p>
+
+<h3>窄清单内部同样参差不齐</h3>
+<p>GPT-6.3 Astra 在 6 个影像赛道的综合得分为 0.867，Google 的开源权重模型 MedGemma 2 为 0.660。但在 30 例胸部 CT 的肺气肿识别上，各模型 AUC 仅在 0.515–0.665 之间，勉强高于随机（0.50）——作者称这是放射科一年级住院医立刻就能看出的基本征象。</p>
+
+<h3>语音转录：真实口述下错误率飙升 10–20 倍</h3>
+<p>研究还用 7 个语音识别引擎测试放射科口述，不只看通用词错误率（WER），还统计左右侧混淆、否定词翻转、脊柱节段错误、测量数值错误等临床安全类错误。在 120 份干净的合成口述上，头部引擎近乎完美；换成 42 份真实去标识化肌骨放射科口述（含自然停顿与自我纠正）后，所有引擎的临床错误率都涨了 10–20 倍，最好的 Gemini 4 Neon (Audio) 也从每 100 临床 token 0.61 个错误升至 13.54 个。</p>
+
+<h3>作者观点与局限</h3>
+<p>作者的判断是：文本密集型医疗任务（病史整理、起草病历、根据医生描述给出鉴别诊断）上，前沿模型已非常出色且实用；而真正的影像判读虽然进步很快、可用于窄场景分诊和工作流辅助，但距离安全独立出报告仍很远。文中也坦承局限：48 层拼接切片不等于在 PACS 中滚动完整 3D 体积并参考既往影像和临床病史，层间距可能解释部分小病灶漏诊（但无法解释虚构发现）；自动评审并不完美；各赛道样本量为 30–120 例，规模有限。</p>
+<img src="/specialty-quadrant.png" alt="Medical specialties AI exposure vs income quadrant compared with RadAIBench reality" />
+
+<h3>社区反馈</h3>
+<p>评论区争议集中在「测的到底是不是临床在用的东西」上：多位读者指出，放射学 AI 通常指专门训练的专用模型，拿未经微调的通用 LLM 来考影像读片意义有限，而且基准里既没有人类放射科医生的错误率作为对照，也没有比较实际部署的临床系统；也有人反驳说，即便专用模型 Merlin 的原生 3D 报告也有 62% 的重大错误。有从业者表示 AI 从来不是要取代放射科医生，真实压力是需求暴增——一位放射科医生提到自己一个 6 小时急诊班要读 87 例 CT，十年前带教老师一天只读 10–20 例 MRI。另有读者从激励机制分析，认为大实验室没有动力为放射科专门训练，只能靠通用能力提升带动影像水平；也有人用「停止培训汽修工，因为电脑更懂车」的类比讽刺 Hinton 式的预言。</p>]]>
+      </description>
+      <guid isPermaLink="false">https://news.ycombinator.com/item?id=50917761</guid>
+      <pubDate>Wed, 16 Dec 2026 11:02:32 GMT</pubDate>
+    </item>
+    <item>
+      <title>浏览器实时体积云：用 WebGL 2 渲染可穿越的程序化云层</title>
+      <link>https://news.ycombinator.com/item?id=50917360</link>
+      <description>
+        <![CDATA[<p><small style="opacity: 0.7;">[optional] 内容为 WebGL 2 体积云渲染的技术演示，属图形渲染小众技术分享，用户兴趣中未明确涵盖该方向，可选。</small></p><p>一个名为 <a href="https://cloud-lab-lovis.vercel.app">Cloud Lab</a> 的网页演示，在浏览器中用 WebGL 2 实时渲染体积云（volumetric clouds）。用户可以飞入程序化生成的云层内部，调整风向、移动太阳位置，并通过内置的 inspect（检视）控件观察体积渲染的具体实现过程。该条目在 Hacker News 获得 359 分、73 条评论。作者已在 GitHub 开源代码：<a href="https://github.com/lovisdotio/cloud-lab">lovisdotio/cloud-lab</a>。</p>
+<p>社区普遍对画面质量给予高度评价，不少人称这是自己见过的最佳云渲染效果，且难以相信它跑在网页端；评论还特别称赞了光照与散射表现以及检视控件。也有人认为，把云渲染和地形生成器或浮岛生成器结合，可以做出很棒的艺术装置甚至 VR 飞行体验。</p>
+<p>讨论中提到了几个技术点与疑问：有评论者指出 WebGL 缺少计算着色器（compute shaders），使得这类效果实现起来并不容易，在 WebGPU 上会简单一些；随即有人回应称，WebGL 之所以能用到 OpenGL ES 的计算着色器，是 Intel 而非 Google 的功劳，并引发关于 Apple、Mozilla、Microsoft 是否愿意继续推进 OpenGL 的争论。有做过云渲染玩具项目的开发者追问云是否为完全动态生成、是否使用了经典的 Perlin-Worley 噪声方案，并希望看到作者的实现拆解。还有人对实现路径提出疑问，问它是体素（voxel）还是 NeRF 方案。</p>
+<p>另有一项发现：HTML 源码中引用了 <a href="https://cloud-lab-lovis.vercel.app/CloudEngine.zip">CloudEngine.zip</a>，推测即渲染引擎。有评论者根据仓库中的 GLSL 代码认为这个项目基本是「凭感觉/AI 生成」（vibe-coded）完成的，也有人回应只要点击「inspect」按钮就能看出这一点。一位较有经验的评论者指出，云渲染目前并没有公认的定式，各种技术互不兼容，部分路线在特定需求下是死路；入门可参考 Bouthors、Hillaire、Schneider 等人的论文与演讲，而当前的前沿模型确实能在很少干预下产出不错的结果，但缺乏可扩展性——从网页 demo 到真正的实时渲染器还有很长的路。</p>
+<p>另有评论从开发者视角感慨：过去会好奇这类技术演示背后的代码，现在更好奇的是背后的提示词。</p>
+<h3>你知道吗？</h3>
+<p>评论中被提及的几位研究者构成了现代实时云渲染的主要技术来源：Sébastien Hillaire 在 Frostbite 引擎中提出的体积云光照与散射方案、Andrew Schneider 为《Horizon Zero Dawn》设计的实时体积云系统，以及 Antoine Bouthors 关于云的物理真实光照的研究。业界常见的做法是用 Perlin-Worley 组合噪声生成云的形状与细节，再沿视线步进（raymarching）累积散射光，这也是 WebGL 2 这类缺少计算着色器的环境中实现云层的主要思路。</p>]]>
+      </description>
+      <guid isPermaLink="false">https://news.ycombinator.com/item?id=50917360</guid>
+      <pubDate>Wed, 16 Dec 2026 10:14:21 GMT</pubDate>
+    </item>
+    <item>
+      <title>⭐ ZRuby：用 Zig 编写的 Ruby 实现</title>
+      <link>https://news.ycombinator.com/item?id=50906148</link>
+      <description>
+        <![CDATA[<p><small style="opacity: 0.7;">[recommended] 用 Zig 实现 Ruby 的开源项目分享，属于开源项目与编程语言实现，符合感兴趣范围。</small></p><p>Ruby 核心开发者 Aaron Patterson（tenderlove）公开了他的业余项目 <a href="https://github.com/tenderlove/zruby">ZRuby</a>——一个用 Zig 语言实现的 Ruby 解释器/编译器。它基于 <a href="https://github.com/ruby/prism">Prism 解析器</a> 和 <a href="https://github.com/mmtk/mmtk-core">MMTk 垃圾回收器</a>，目标是 Ruby master（当前 4.1），对象模型与内部结构与 CRuby 高度相似。</p>
+
+<h3>设计取向：为速度牺牲部分语言特性</h3>
+<p>ZRuby 并非追求 100% 兼容 CRuby，而是「对常用代码和惯用法非常兼容，对罕用特性不兼容」。作者明确表示希望 ZRuby 相当于 Ruby 语言的一个「温和分叉」（fork），通过移除语言中的历史包袱来换取更高的运行速度。目前 ZRuby 仍比 CRuby 慢，目标是先在大型 Ruby 应用上实现高性能：把大编译单元的前端编译（AOT）与面向动态代码的推测式 JIT 结合起来。</p>
+
+<h3>当前实现</h3>
+<ul>
+<li><strong>编译器与虚拟机</strong>：Prism AST → 带类型格（type lattice）的 SSA 高层中间表示（HIR）、常量折叠、带生命周期空洞的线性扫描寄存器分配、LIR，以及寄存器式字节码解释器（19 个寄存器，指令定长 64 位）。</li>
+<li><strong>内存与并发</strong>：两套可移动 GC（Zig 半空间收集器用于测试、MMTk 用于正式运行）、带非阻塞 IO（kqueue/epoll）的绿色线程，以及实现真正 CPU 并行的 Ractor。</li>
+<li><strong>静态保证</strong>：强制校验 RBS 类型注释（方法、实例变量、泛型 Array/Hash）、封闭的内建方法，以及方法/类上的 <code># @frozen</code>、<code># @final</code> 指令。</li>
+<li><strong>工具链</strong>：实验性 C 扩展支持（自有 ruby.h + mkmf）、内置格式化器 <code>zruby fmt</code>（支持 Standard / Rails / 「Seattle style」规则），以及可导出 Firefox Profiler 格式的采样分析器 <code>zruby profile</code>。</li>
+<li><strong>测试覆盖</strong>：CRuby 的 bootstrap 测试（btest）仅有 7 个已知失败；约 3790 个 ruby/spec 文件中有约 2970 个在 CI 中运行。</li>
+</ul>
+
+<h3>与 CRuby 的主要不兼容点</h3>
+<p>这些取舍都是为性能或安全服务的，作者称其影响范围「小到不影响正常代码」：</p>
+<ul>
+<li>不允许调用 <code>eval</code> / <code>binding</code> 的别名（因此编译器能静态判断是否使用了 eval，从而做局部变量优化）；</li>
+<li>字符串只允许 binary 或 UTF-8 编码，<code>force_encoding</code> 不再接受 Shift_JIS 等其他编码，需改用 <code>encode</code> 转码；</li>
+<li>字符串字面量默认冻结；Time 对象不可变（<code>utc</code>/<code>gmtime</code>/<code>localtime</code> 返回新对象）；</li>
+<li>移除过时特性：不支持 <code>ruby2_keywords</code>（可调用但无效）、<code>set_trace_func</code>、<code>trace_var</code>；</li>
+<li>RBS 注释会在编译期或运行期被真正校验，失败是致命且无法 rescue 的错误；</li>
+<li>大多数核心方法禁止 monkey patch，以便编译器基于假设做常量折叠等优化；</li>
+<li>C 扩展必须针对 ZRuby 的 ruby.h 编译；zlib 基于 Zig 的 deflate 实现，输出字节与 C zlib 不同但完全互通。</li>
+</ul>
+
+<h3>路线图</h3>
+<ol>
+<li><strong>兼容性</strong>：消化剩余 ruby/spec 失败项、接入 CRuby 的 test-all 框架、实现模式匹配、补齐默认 gem（json、psych、strscan、io-console、io-wait）以及 ObjectSpace、TracePoint 等运行时缺口。</li>
+<li><strong>优化编译器</strong>：方法/块内联、全局值编号（GVN）、更精细的类型信息（精确类事实、惰性绑定的 @final 调用、基于 shape 的实例变量类型追踪）、避免循环中的闭包变量逃逸到堆环境，以及 IR/LIR 基础设施改进。</li>
+<li><strong>大编译单元、AOT 与推测式 JIT</strong>：将整个 gem 或应用作为单一编译单元做跨文件内联与去虚化；对闭世界、静态已知且带类型的代码直接编译为本地机器码；对动态代码用 profiling 反馈做推测式 JIT；配套 ISeq 编译缓存与独立二进制分发。</li>
+<li><strong>生态与运行时打磨</strong>：编译器可感知的原生 FFI（ZRuby::FFI）、运行期类型内省 <code>ZRuby::Types.of</code>，以及长正则匹配的非阻塞化，避免拖垮同一 Ractor 中的其他绿色线程。</li>
+</ol>
+
+<p>构建需要 Zig master（跟随开发分支）、Ruby（构建期生成 Prism 模板）、以及可选的 Rust/cargo（用于 MMTk）。开发主要在 macOS arm64，CI 也跑 x86_64 Linux，其他平台可能尚不可用。</p>
+
+<h3>社区讨论</h3>
+<p>帖子获得 289 分、46 条评论，讨论集中在几个方面：</p>
+<ul>
+<li><strong>与 ZJIT 的关系</strong>：有评论者问 ZRuby 是否会取代 ZJIT。tenderlove 回应说两者是不同项目——ZJIT 是构建在 CRuby 内的 JIT，而他打算在 ZRuby 里建一个以 ZJIT 为蓝本的 JIT，并复用为解释器编译器搭好的基础设施（解释器编译器的设计本身就参照了 ZJIT 编译 Ruby 的方式）。</li>
+<li><strong>是否会「分叉」Ruby 语言</strong>：tenderlove 明确表示这是他的意图，但不是剧烈的分叉。他举例说明禁止 alias eval 就是为换取静态可判定性；他还认为在 AI 时代，向后兼容的重要性已远不如五年前。</li>
+<li><strong>MMTk 使用体验</strong>：作者说体验不错，需要写一层 C shim，但不算麻烦。他建议另外实现一个调试用 GC，因为 MMTk 无法强制对象移动，CI 中难以保证正确性（会偶发失败）。他在 ZRuby 中使用 sticky immix，并参照一篇博客实现了极简的半空间收集器，在 CI 里有「每次分配都强制全体对象移动」的构建来捕捉句柄使用错误。</li>
+<li><strong>迁移策略</strong>：有评论者提出一套路径——支持 95–99% 的 Ruby 特性并剔除最慢的部分、为被剔除特性提供更快的替代方案与迁移说明、仿照 JS 生态的 patch-package 提供补丁机制、再用 AI 代理批量移植代码库。tenderlove 回复「基本就是这个计划」。</li>
+<li><strong>社区既有实现的比较</strong>：有评论者提到 Prism 解析器的出现是更关键的因素，并疑惑为何还需要 Zig，因为已有 JRuby、TruffleRuby、Natalie 等实现；也有人指出「Zig 实现 + C 解析器 + Rust GC」的技术混搭很有意思，并分享了自己用 Rust 写的 mruby/edge 与配套编译器。</li>
+<li><strong>关于 AI 贡献</strong>：仓库贡献者列表中出现 Claude 的 logo，一度让评论区疑心（有人以为作者不是本人），随后确认是 Ruby 圈传奇人物 tenderlove 本人后态度完全转变。有人由此延伸讨论 AI 自动生成代码是否会降低项目对新人的吸引力。</li>
+<li>另有评论者注意到仓库里的 <code>.github/VOUCHED.td</code> 文件，这是 Mitchell Hashimoto 为 Ghostty 项目贡献管理而创建的机制，用来筛选/担保社区贡献者（含 AI 贡献）。</li>
+</ul>]]>
+      </description>
+      <guid isPermaLink="false">https://news.ycombinator.com/item?id=50906148</guid>
+      <pubDate>Tue, 15 Dec 2026 15:31:05 GMT</pubDate>
+    </item>
     <item>
       <title>⭐ 公开信呼吁美国国会保护开源与开放权重 AI，反对 TRACE 法案</title>
       <link>https://news.ycombinator.com/item?id=50913048</link>
@@ -1471,105 +1575,6 @@ NGINX</code></pre>
       </description>
       <guid isPermaLink="false">https://news.ycombinator.com/item?id=50832741</guid>
       <pubDate>Thu, 10 Dec 2026 02:39:35 GMT</pubDate>
-    </item>
-    <item>
-      <title>⭐ Olo：一个向 BeOS 致敬的 Linux 桌面——自研 Wayland 窗口服务器 + 24 个 Rust 原生应用</title>
-      <link>https://news.ycombinator.com/item?id=50829167</link>
-      <description>
-        <![CDATA[<p><small style="opacity: 0.7;">[recommended] 基于 Rust 与 Wayland 自研的开源 Linux 桌面及原生应用套件，属开源项目与软件新功能，感兴趣但非直接编程工具</small></p><p>作者发布了一个名为 <a href="https://olo-desktop.com/">Olo</a> 的 Linux 桌面环境，设计上致敬 BeOS。它由自研的 Wayland 窗口服务器和 24 个用 Rust 编写的原生应用构成，这些应用共享同一套工具包（kit），因此控件、快捷键和主题完全一致。</p>
-
-<img src="assets/img/desktop-1920.webp" alt="Olo 桌面总览：编码代理及其子任务泳道、Tracker 文件窗口、日历月视图，右上角是 Deskbar" width="1920" height="1080" />
-
-<h3>交互模型：沿用 BeOS 的窗口哲学</h3>
-<p>每个窗口标题都放在左上角的标签（tab）里，激活时变黄；按下 <code>⌃⌘/</code>（Fan Out）可以把所有标签并排铺开，避免被遮挡。像 BeOS 一样，每个窗口自带菜单栏而不是统一挂到屏幕顶部。桌面由 Tracker 管理，显示磁盘、Home 目录和桌面文件；Deskbar 则容纳 Olo 菜单、带日程的时钟、托盘和实时监控表。每个工作区支持七种平铺布局（Main、Stack、Halves、Columns、Rows、Grid、Spiral、Scrolling 等）或自由浮动窗口，应用可自适应到屏幕的 1/2、1/3、1/4。命令面板（<code>⌘Space</code>）可搜索应用、当前窗口的菜单命令、单项设置、已开窗口、代理泳道、密码、日历事件与算式，并用一个在本地按用户习惯训练的小模型排序。</p>
-
-<h3>面向 AI 代理的"双读者"设计</h3>
-<p>项目最核心的卖点：<strong>凡是能被你看到的东西，代理也能读到</strong>。每个 Olo 窗口都暴露一棵带名称的控件树及其屏幕坐标，代理通过 CLI 按名字检查并操作，不需要动用户的鼠标或靠像素猜位置——例如 <code>olo-screen tree</code> 能列出计算器的每个按键，<code>olo-screen click agent --name "="</code> 按名点击，且每次操作都返回更新后的界面状态，避免在过期 UI 上行动。控件树覆盖 Olo 自身的控件、网页文本与表单，以及 GTK 和 Qt 窗口。</p>
-<p>每个代理可拥有独立的 Agent Screen：一块 120Hz 桌面、独立的会话总线（session bus）和 Chrome 配置，可实时观看、回放历史、导出 MP4，或用 <code>⌘K</code> 接管输入。远端代理运行软件渲染的屏幕，无需 GPU 或 root 权限，空闲时几乎不耗 CPU。</p>
-<p>配套的 Agent Armada 在本地或远程 Linux 主机上运行持久的 Claude Code、Codex、Antigravity 和 Pi 代理树，走 CNSA 2.0 标准的 QUIC 连接；每次恢复对话都会先校验活动会话 ID，共享项目 Vault（可导入 1Password 的 <code>op://</code> 密钥），并通过 Token Pool 把 Claude 与 ChatGPT 订阅配额按最早过期优先分配。终端 Shell 运行在独立守护进程（olo-termd）中，重载与升级不会杀掉会话。</p>
-
-<img src="assets/img/agent-armada-1to1-1x.webp" alt="Olo Agent Armada：左侧是代理树与状态标记，右侧是"舰队"式状态看板，需要你关注的代理被琥珀色圈出" width="688" height="431" />
-
-<h3>为性能做的实测工作</h3>
-<p>Olo 强调"静止时不做无用功"：避免后台轮询，界面无变化就不绘帧。文章列出了带提交号的具体数字：日历视图空闲帧从每 10 秒 4–10 帧降到 0 帧、CPU 0.0%、唤醒 0 次/秒；Agent Screen 空闲 CPU 从 1.9% 降到 0.1%，唤醒从 90/s 降到 8/s；完全相同的图表跳过重绘，CPU 从 8.60% 降到 0.90%；5K 全屏窗口失焦 30 秒后显存从 244 MiB 缩到 44 MiB，切回时 1.4–3.1 ms 恢复；监控 36,873 个文件夹的命令面板空闲 CPU 从 3.9% 降到接近 0。作者强调这些数据是对照硬件预算（120Hz 下每帧 8.3 ms）衡量的，而不是与其他工具包横向比较。</p>
-
-<h3>应用与外观</h3>
-<p>24 个原生应用全部在 Rust 进程内实现，包括终端、Tracker、StyledEdit、Viewer（图像/PDF/PPTX/音视频）、DeskCalc、日历、待办、密码（XChaCha20-Poly1305 本地加密）、原生蓝牙手机协议（MAP/PBAP/ANCS/HFP）、纯 Rust 的 Telegram MTProto 客户端、天气、截图录屏、活动监视器、Olo Doctor、系统更新（直连 DNF5 daemon）、日志查看器、分区工具、磁盘用量、DiskBackup（FastCDC + zstd）、测速和 Rust 编译缓存 Kache；另有 29 个偏好设置面板和通知中心。外观提供五种经典风格（Classic/BeOS、Platinum/Mac OS 9、BeOS R5、AmigaOS Workbench 3、Aqua）与 23 种配色，在 1×–2× 缩放间都做到像素精确。安装方式是在 Fedora 44/45 Workstation 上运行安装器，与 GNOME 并存，登录时二选一。</p>
-
-<img src="assets/img/look-classic-1to1-1x.webp" alt="Olo 的 Classic 外观：Tracker 窗口、标签页、菜单栏与文件列表" width="688" height="303" />
-
-<h3>社区讨论</h3>
-<p>HN 上的讨论（562 分、282 条评论）大体分为两条线。赞叹的一方认为界面漂亮、真正不同于熟悉的桌面隐喻，有人特别看好 Agent Screen 与密码应用之间"一次传一个密码"的集成，希望它成为新桌面环境的标准功能；页面上截图自动切换深色模式的处理也被称赞。多条评论借机怀念 90 年代统一而克制的 UI，并讨论窗口内菜单栏与 macOS 全局菜单栏的取舍。</p>
-<p>对 BeOS 血脉的追问也很多：有人推荐仍在活跃开发的 <a href="https://www.haiku-os.org/" rel="nofollow">Haiku</a>，指出它缺少桌面合成（最近才发布合成应用服务器 RC1 征求测试）、无线支持实验性；也有人提到早些年的 BeOS 风格 Linux 发行版 <a href="https://archiveos.org/blueeyedos/" rel="nofollow">BlueEyedOS</a>、<a href="https://v-os.dev/" rel="nofollow">V/OS</a>、Cosmoe，以及正在做 NeXTSTEP 风格桌面的 <a href="https://github.com/felixding/nextspace" rel="nofollow">NextSpace 分支</a>。批评则集中在文案：多条评论认为页面上的宣传语是明显的 AI 生成"slop"（"The same picture is never a frame"之类无法理解的句子），与精心制作的站点和截图形成强烈反差，也有人因此对这样一个"vibe coding"产物能否长期维护持观望态度。</p>
-
-<h3>你知道吗？</h3>
-<ul>
-<li>BeOS 的窗口标签是桌面界面的经典设计：一个窗口内可以堆叠多个文档标签，Tracker 的文件夹则"空间化"打开，每个文件夹记住自己的视图——Olo 明确复刻了这两点，连 StyledEdit 把样式存进文件属性（正文保持纯文本）的做法也沿袭自 BeOS。</li>
-<li>Be 公司 2001 年被 Palm 收购后停止 BeOS 开发，社区随后以 Haiku 之名重写兼容系统；因此"BeOS 式的 Linux 桌面"并不是新想法，Olo 的差异在于它站在 Wayland 与 Rust 生态上，并把代理可读性当成一等设计目标。</li>
-<li>文中那个反复出现的 8.3 毫秒不是随便选的数字：它是 120Hz 刷新率下每帧的时间预算（1000 ÷ 120），Olo 用它当作一切性能指标的参照系。</li>
-</ul>]]>
-      </description>
-      <guid isPermaLink="false">https://news.ycombinator.com/item?id=50829167</guid>
-      <pubDate>Wed, 09 Dec 2026 21:29:44 GMT</pubDate>
-    </item>
-    <item>
-      <title>OpenAI 公布 ChatGPT 单次查询的耗水、耗电与碳排放估算</title>
-      <link>https://news.ycombinator.com/item?id=50828791</link>
-      <description>
-        <![CDATA[<p><small style="opacity: 0.7;">[optional] 内容为 ChatGPT 单次查询的能耗与水耗数据披露，偏向公司声明与基础设施能耗话题，技术进展成分有限</small></p><p>OpenAI 发布了一份研究，基于 2026 年 7 月真实的请求记录与承载这些请求的数据中心数据，估算回答一次 ChatGPT 或 Codex 查询到底消耗多少电、多少水、产生多少碳排放。OpenAI 称这是业界首个同时报告"数据中心直接耗水"与"发电所需耗水"的研究。</p>
-<p>此前流传的数字差异极大：一说生成一封 100 词的邮件相当于一瓶水，一说一段 5 秒的 AI 视频耗电超过微波炉运行一小时，也有公司说一次典型提示只消耗五滴水。OpenAI 解释说，差异源于各家测量的对象不同——有的只算直接消耗（运行与冷却数据中心），有的还算间接消耗（发电厂为发电消耗的水），而且假设、地点、能源结构各不相同。</p>
-<h3>核心数字</h3>
-<p>作者强调，一次查询指一次请求及回答它所需的全部计算（多步推理、联网搜索、图片、音频）加上冷却与冗余设备。由于中位数、平均值、90 分位是同一组数据的不同切面，不能相加。</p>
-<ul>
-<li><strong>电力</strong>：中位数 0.33 瓦时（约相当于电视播放 15 秒）；平均值 2.9 瓦时（约 2 分钟电视）；90 分位 2.7 瓦时。</li>
-<li><strong>数据中心耗水</strong>：中位数 0.002 毫升（芝麻大小的一滴）；平均 0.97 毫升；90 分位 1.0 毫升（均约五分之一茶匙）。</li>
-<li><strong>发电耗水（仅美国站点）</strong>：中位数 0.91 毫升；平均约 11 毫升；90 分位约 11 毫升。</li>
-<li><strong>排放（仅美国站点）</strong>：中位数 0.15 克 CO₂ 当量（约汽油车行驶两英尺）；平均与 90 分位均为 1.5 克（约 20 英尺）。</li>
-</ul>
-<p>平均值远高于中位数，是因为极少数超长任务（例如让 Codex 依据实验数据筛选候选药物）耗电远超普通查询，把平均值拉高，甚至高于 90 分位。耗水的波动更大，部分原因是所研究的数据中心采用不同冷却方式：闭环冷却循环用水、持续耗水极少，蒸发冷却耗水但省电。</p>
-<h3>换算成直观场景</h3>
-<p>按体积算、不含发电耗水：半升瓶装水约等于 25 万次中位查询；一次淋浴（约 60 升）约等于 3000 万次；普通美国人一天的家庭用水（约 310 升）约等于 1.55 亿次。电力方面，微波炉运行一分钟约等于 51 次中位查询，冲一壶咖啡约 364 次，用烘干机烘一桶衣服约 9700 次。假设有 10 亿次查询、构成与本研究相同，耗电不到美国家庭电视日均用电量的 3%。</p>
-<h3>研究的局限</h3>
-<ul>
-<li><strong>只是抽样</strong>：数据覆盖略超四分之一的推理算力，虽在所检查指标上与整体机队一致，但其他地方可能存在差异。</li>
-<li><strong>电网数据仅限美国</strong>：其他国家缺乏可比的电网数据；排放按当地电网计算，未计入清洁能源采购（若计入，Google 站点的排放会下降 89%）。</li>
-<li><strong>只是快照</strong>：仅为单月数据，模型、芯片和使用方式都在变化。</li>
-<li><strong>并不完整</strong>：不含训练（某近期旗舰模型的预训练折算下来约每次查询 2.43 瓦时，且随服务查询数增加而摊薄）、API 流量、数据中心建设与芯片制造；也不代表总足迹或对具体社区的影响，因为算力多为租用。</li>
-</ul>
-<h3>改进与承诺</h3>
-<p>2026 年 3 月至 7 月，尽管单次平均查询消耗的 token 更多，单次平均耗电下降 27%、数据中心平均耗水下降 49%，主要来自软件优化；但用户与用量增长仍可能推高总量。OpenAI 表示每个自建数据中心都会依据当地条件设计水方案（在合适处采用闭环或低水冷却），并支付项目所需的电网升级费用以免成本转嫁给当地用户。按其"全国社区契约"（National Community Compact），未来每个自有并运营的数据中心都将有定制用水计划并公开实际用水量；得州 Milam County 与威斯康星州 Port Washington 的 Project Lighthouse 等园区计划在运营五年内实现"水正效益"。</p>
-<h3>社区讨论</h3>
-<p>Hacker News 上的讨论围绕方法与边界展开：</p>
-<ul>
-<li><strong>平均值 vs. 边际归因</strong>：有评论（自称 OpenAI 员工、与该研究无关）指出，如果按边际口径计算——即新增负载并不导致新的水电建设——间接耗水会从每查询 11 毫升降到 5.7 毫升，因为其中一半来自水电站水库蒸发；但也有人认为边际分析假设更脆弱、更易被操纵。</li>
-<li><strong>电价争论</strong>：有人断言新增用电者必然推高电价，随即被反驳——多项研究显示数据中心与电价的相关性很弱，甚至略有下降；也有人指出水系统在未触及瓶颈前，增加用户反而摊薄固定成本。</li>
-<li><strong>口径质疑</strong>：评论认为统计合并了所有用户（以免费套餐、廉价模型为主），却没有按付费用户或按模型分别披露；也有人指出代理式（agent）工作流反复调用工具带来的"间接耗电"被忽略。</li>
-<li><strong>是否包含训练</strong>：多人批评摘要" buried"了不含训练的说明，但亦有评论指出完整技术报告其实已把预训练按截至分析时点悲观摊销，误差应在两倍以内。</li>
-<li><strong>数字自相矛盾</strong>：有人注意到平均值（2.9 瓦时）竟高于 90 分位（2.7 瓦时），并调侃"OpenAI 现在没人校对"；随后有人解释这正是长尾分布的体现。</li>
-<li><strong>框架之争</strong>：一部分人认为按次查询的数字已足以说明 AI 的资源消耗"微不足道"，另一部分人认为脱离总量、缺少与其他活动（如流媒体）可比的强度指标，这类比较意义有限。</li>
-</ul>
-<p>原文与完整技术报告：<a href="https://openai.com/index/how-much-water-and-electricity-does-ai-use/">OpenAI 博客</a>、<a href="https://cdn.openai.com/pdf/inference-energy-and-water-use.pdf">技术报告 PDF</a>。</p>]]>
-      </description>
-      <guid isPermaLink="false">https://news.ycombinator.com/item?id=50828791</guid>
-      <pubDate>Wed, 09 Dec 2026 21:02:22 GMT</pubDate>
-    </item>
-    <item>
-      <title>⭐⭐ GPUI 独立建库：Zed 的 Rust UI 框架以 Apache 2.0 开源并发布到 crates.io</title>
-      <link>https://news.ycombinator.com/item?id=50827147</link>
-      <description>
-        <![CDATA[<p><small style="opacity: 0.7;">[critical] Zed 的 GPUI Rust UI 框架独立开源并发布到 crates.io，属编程工具发布与开源项目，高度契合很感兴趣主题</small></p><p>Zed 联合创始人 Nathan Sobo 宣布，支撑 Zed 编辑器的 Rust UI 框架 <strong>GPUI</strong> 正式从 Zed 主仓库迁出，成立<a href="https://zed.dev/blog/gpui-own-repository">独立仓库</a>，采用 Apache 2.0 许可证，并在 crates.io 发布新版本。同时上线了新文档与站点 <a href="https://gpui.rs">gpui.rs</a>，其中包含用 GPUI 构建的应用展示。</p>
-<p><strong>背景动机</strong>：作者曾参与创建 Electron（在开发 Atom 时），认可它让小团队用熟悉技术跨三平台发布桌面应用，但也认为它为应用体验设下了天花板。构建 Zed 时团队希望编辑器能在一帧内响应每次按键，而当时现存的 Rust UI 框架都太新，难以确认能否达到标准，于是他自学图形编程，与联合创始人 Antonio 从零实现 GPUI。GPUI 以类似游戏引擎的方式组织应用——围绕向 GPU 着色器喂数据——Zed 的每个像素自始至终都由它绘制。此前 GPUI 一直寄居在 Zed 仓库内，按 Zed 的需求和节奏演进。</p>
-<p><strong>第二个应用与 Web 支持</strong>：构建 Delta（Zed 的继任产品）时团队没有犹豫技术选型，但 Delta 对框架要求更高：由于线程通过链接分享，接收方不应需要安装任何东西，因此他们把 GPUI 移植到 Web——同一套 Rust 代码现在可编译为 WebAssembly，在浏览器标签页中渲染 Delta。</p>
-<p><strong>为何此时独立</strong>：越来越多团队选择 Rust，看中原生性能与能在运行前排除整类错误的编译器，但学习曲线一直是成本。作者称编码代理（agent）擅长写 Rust 的转折点是 Opus 4.5，此后新模型进一步加速了这一趋势，代理大多能一次写对。这一变化既让团队有能力构建 Delta，也让原本默认选择 Web 技术的团队开始考虑原生应用，其中不少人找到了 GPUI，并反复要求给它独立仓库，以便采用、跟踪和贡献。</p>
-<p><strong>治理方式</strong>：Zed 继续维护 GPUI 核心并保留合并权，因为 Zed 与 Delta 每天依赖它，出现回归时最先感受到。贡献始终欢迎：缺陷修复、文档、示例和带基准的性能改进可随时提交；新核心特性需先发起讨论，避免在达成一致前投入大量工作。构建于 GPUI 之上的库（组件套件、图表、主题等）无需放进核心仓库，作者可在自己仓库发布，并由 gpui.rs 展示。作者表示不希望 Zed 永远是唯一的管理者，正与采用 GPUI 的公司商讨分担责任。仓库还包含 <code>AGENTS.md</code> 和一组面向编码代理的技能说明。</p>
-<p><strong>社区讨论</strong>（94 条评论）：有开发者询问在 macOS 上何时该选 GPUI 而非 Swift + 原生组件，讨论集中在无障碍支持——有人指出 GPUI 新文档提供了到 macOS 无障碍的 AccessKit 桥接，并附<a href="https://gpui.rs/docs/app/accessibility/">可运行的示例</a>，但自定义渲染的组件作者仍需处理焦点与键盘行为；也有人推荐用 <a href="https://redbadger.github.io/crux">Crux</a> 等方式将业务逻辑写在 Rust、UI 交给原生。另一些评论认为，GPU 渲染 UI 的真正难点不是帧率，而是输入法（CJK 组合输入）、系统文件面板、快捷键一致性等系统集成细节，以及驱动带来的内存占用。还有人质疑 Delta 的定位（究竟是 AI 开发环境还是代码托管平台）及其“不丢失历史”的卖点。此外有用户提到 GitHub 会提示仓库中存在其已屏蔽的贡献者，引发了一段关于开源项目成员品行的争论；也有用户抱怨 Linux 下的字体问题和无法完全关闭自动换行。评论中亦有人指出此前已有<a href="https://news.ycombinator.com/item?id=50619103">相关讨论</a>。</p>
-<h3>你知道吗？</h3>
-<ul>
-<li>AccessKit 是用 Rust 编写的跨平台无障碍树（accessibility tree）库，负责把自绘 UI 的控件语义暴露给 VoiceOver、Narrator 等系统读屏工具。由于 GPUI 不使用系统原生控件，这类桥接是获得无障碍支持的关键路径。</li>
-</ul>]]>
-      </description>
-      <guid isPermaLink="false">https://news.ycombinator.com/item?id=50827147</guid>
-      <pubDate>Wed, 09 Dec 2026 19:05:35 GMT</pubDate>
     </item>
   </channel>
 </rss>

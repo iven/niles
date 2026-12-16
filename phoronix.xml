@@ -3,7 +3,114 @@
   <channel>
     <title>Phoronix</title>
     <description>基于个人兴趣筛选的 phoronix 内容</description>
-    <lastBuildDate>Wed, 16 Dec 2026 06:31:03 GMT</lastBuildDate>
+    <lastBuildDate>Wed, 16 Dec 2026 17:56:17 GMT</lastBuildDate>
+    <item>
+      <title>⭐ X.Org Server 26.1 发布：五年来首个大版本更新，全面转向 Meson 构建</title>
+      <link>https://www.phoronix.com/news/X.Org-Server-26.1</link>
+      <description>
+        <![CDATA[<p><small style="opacity: 0.7;">[recommended] X.Org Server 时隔五年发布新大版本，属于开源项目新软件发布与软件新功能，符合兴趣范围，推荐阅读</small></p><p>在 XWayland 26.1 同日发布之后，X.Org Server 26.1 正式推出，这是 xorg-server 五年来首个大版本。该版本由 Oracle 负责 Solaris 平台上 X11 栈及组件的 Alan Coopersmith 主导推进，前期清理了现有 Git 分支并合入大量修复，26.1 的候选版本（release candidate）自 8 月起陆续发布，最终稳定版赶在年末假期前登场。此次发布也与近期多个 X.Org 组件维护版本的密集更新相呼应。</p>
+<img src="//www.phoronix.net/image.php?id=2026&image=xorg_server_261" alt="X.Org Server 26.1" />
+<p>主要变化包括：</p>
+<ul>
+<li><strong>构建系统</strong>：全面切换至 Meson，正式移除旧有的 Autoconf/Automake 构建支持。</li>
+<li><strong>安全与清理</strong>：移除字节交换客户端（byte-swapped clients）等旧功能，并加入其他安全加固措施。</li>
+<li><strong>新特性</strong>：支持 DPMS 1.2 规范中的 DPMSInfoNotify 事件；为 BSD 平台新增 DRM platform 支持。</li>
+<li><strong>日志路径</strong>：非 root 用户的默认日志文件位置改为 <code>$XDG_STATE_HOME/xorg</code>。</li>
+<li><strong>Xvfb</strong>：支持多个 CRTC，鼠标按键支持上限提升至 13 个。</li>
+<li><strong>测试</strong>：X.Org Server 的测试覆盖得到改善。</li>
+</ul>
+<p>简短的发布公告已发送至 X.Org 邮件列表。</p>]]>
+      </description>
+      <guid isPermaLink="false">https://www.phoronix.com/news/X.Org-Server-26.1</guid>
+      <pubDate>Wed, 16 Dec 2026 17:52:24 GMT</pubDate>
+    </item>
+    <item>
+      <title>Linux 7.5 加密库将借 AES-NI、AVX2 与 AVX-512 提升 AES-GCM 性能</title>
+      <link>https://www.phoronix.com/news/Linux-7.5-AVX2-AVX512-Crypto</link>
+      <description>
+        <![CDATA[<p><small style="opacity: 0.7;">[optional] 内核加密库的性能优化（AES-NI/AVX2/AVX-512），偏内核性能细节，既非明确兴趣也不完全冲突，故为可选</small></p>Google 工程师 Eric Biggers 持续为 Linux 内核加密代码做性能优化，针对现代 Intel 和 AMD 处理器。在已经排入即将到来的 Linux 7.5 内核的其他优化之外，他又为 libcrypto 库代码带来了面向支持 AES-NI、AVX2 和/或 AVX-512 的 CPU 的 AES-GCM 性能改进。
+
+此次的做法是将已有的手写汇编实现移植进 <code>lib/crypto</code>（即内核的 libcrypto）。相比内核传统的 Crypto API（加密接口），libcrypto 定位为更快速、更简洁的替代方案；同时这套优化代码仍可通过 Crypto API 使用。针对 AES-NI、AVX2 和 AVX-512 的手工调优 x86 AES-GCM 代码均已适配 libcrypto，使这一较新的内核加密 API 也能获得同样的加速。
+
+Phoronix 给出的基准测试显示三条路径都有收益：
+
+- AVX-512：在 AMD Ryzen 9 9950X 上，libcrypto 的 AES-GCM 使用场景改善尤为明显。
+<img src="https://www.phoronix.net/image.php?id=2026&image=libcrypto_aesgcm_avx512" alt="AVX-512 benchmark" />
+- AVX2：VAES+AVX2 优化代码路径同样带来显著提升。
+<img src="https://www.phoronix.net/image.php?id=2026&image=libcrypto_aesgcm_avx2" alt="AVX2 benchmark" />
+- AES-NI：即便只走 AES-NI 路径，转换到 libcrypto 后也有不错的性能提升。
+<img src="https://www.phoronix.net/image.php?id=2026&image=libcrypto_aesgcm_aesni" alt="AES-NI benchmark" />
+
+这些补丁目前已在 <code>libcrypto-next</code> 分支中排队，预计随 Linux 7.5 合并窗口进入主线。]]>
+      </description>
+      <guid isPermaLink="false">https://www.phoronix.com/news/Linux-7.5-AVX2-AVX512-Crypto</guid>
+      <pubDate>Wed, 16 Dec 2026 17:32:33 GMT</pubDate>
+    </item>
+    <item>
+      <title>⭐ XWayland 26.1 发布：带来两年的改进积累</title>
+      <link>https://www.phoronix.com/news/XWayland-26.1-Released</link>
+      <description>
+        <![CDATA[<p><small style="opacity: 0.7;">[recommended] XWayland 新版本发布，属 Linux 桌面技术方向的软件新版本与新功能，符合兴趣</small></p><p>在假期前夕，<a href="https://www.phoronix.com/news/XWayland-26.1-Released">XWayland 26.1 正式发布</a>，它是自两年前 XWayland 24.1 亮相以来的首个功能版本，版本号延续「26.x」的命名方式。该版本由 Olivier Fourdan 宣布。</p>
+<img src="//www.phoronix.net/image.php?id=2026&image=xwayland_261" alt="XWayland 26.1" />
+
+<p><strong>相较候选版本的变化</strong></p>
+<ul>
+<li>合入了更多修复，并更新了安全披露相关的规范与文档；</li>
+<li>更新了部分测试用例及若干维护性改动。</li>
+</ul>
+
+<p><strong>安全策略调整</strong></p>
+<p>XWayland 现在不再把纯粹的服务器崩溃视为安全问题，也不再将拒绝服务（DoS）类 Bug 或不符合规范的硬件列入安全缺陷范畴。</p>
+
+<p><strong>主要功能改进</strong></p>
+<ul>
+<li><strong>Rootful 模式</strong>：为 rootful 实现新增剪贴板／主选区（primary selection）桥接，使 rootful XWayland 与 Wayland 桌面其余部分之间可以互相复制粘贴。</li>
+<li><strong>X Resize and Rotate（RandR）</strong>：改进实现，优先采用不超过物理分辨率的原生模式，同时把模拟模式纳入考虑。</li>
+<li><strong>多席位（multi-seat）支持</strong>：通过 X Input 2（Xi2）实现，Wayland 席位及其对应设备会被镜像到 X Input 2 层级中。</li>
+<li>支持 Wayland 的 <code>wl_fixes</code> 协议以及 <code>xdg-system-bell</code>，另有若干小改动。</li>
+<li><strong>移除 EGLStream 支持</strong>——NVIDIA 已不再走这条路线。</li>
+</ul>
+
+<p>XWayland 26.1 可从 FreeDesktop.org GitLab 下载。接下来要看 X.Org Server 26.1 稳定版是否会跟随其候选版本也在 2026 年内发布。</p>]]>
+      </description>
+      <guid isPermaLink="false">https://www.phoronix.com/news/XWayland-26.1-Released</guid>
+      <pubDate>Wed, 16 Dec 2026 14:17:48 GMT</pubDate>
+    </item>
+    <item>
+      <title>Linux DRM 驱动提议通用「gpu_type」sysfs 属性，用于区分核显与独显</title>
+      <link>https://www.phoronix.com/news/Linux-GPU-Type-Proposal</link>
+      <description>
+        <![CDATA[<p><small style="opacity: 0.7;">[optional] Linux DRM 驱动新增 gpu_type 属性的内核提案，偏底层驱动基础设施，兴趣不明确</small></p><p>Linux 内核图形子系统迎来一项新的通用接口提案：为直接渲染管理器（DRM，Direct Rendering Manager）核心引入名为 <code>gpu_type</code> 的 sysfs 属性，用来指示某个图形设备是集成显卡（iGPU）还是独立显卡（dGPU）。</p>
+<img src="//www.phoronix.net/image.php?id=nvamd-may-2018&image=may_2018_gpus2_med" alt="graphics cards" />
+<p>该提案源于更早的一项 AMDGPU 专属补丁，原本计划添加一个 <code>apu</code> 属性，仅用于判断 AMD 显卡是否为 APU 集成图形。经过演进，这一思路被推及整个 DRM 子系统，并改名为更通用的 <code>gpu_type</code>，同时覆盖其他主流开源内核图形驱动。</p>
+<p>AMD 的 Linux 工程师 Mario Limonciello 上周提交了这套多驱动补丁系列，内容包括：为 DRM 核心新增 <code>gpu_type</code> sysfs 文件，并在 Intel i915、Intel Xe、AMD Radeon、AMDGPU 以及 Nouveau 驱动中完成接入。这意味着当前最主流的开源内核图形驱动均可支持查询设备类型。</p>
+<p>该属性会直接输出「integrated」或「discrete」字符串，便于 bash 脚本和其他用户空间软件以极其简单的方式判断 iGPU 与 dGPU 设备。</p>]]>
+      </description>
+      <guid isPermaLink="false">https://www.phoronix.com/news/Linux-GPU-Type-Proposal</guid>
+      <pubDate>Wed, 16 Dec 2026 12:19:11 GMT</pubDate>
+    </item>
+    <item>
+      <title>批量释放条目补丁显著提升 Linux Zswap 性能</title>
+      <link>https://www.phoronix.com/news/Zswap-Batch-Entry-Freeing</link>
+      <description>
+        <![CDATA[<p><small style="opacity: 0.7;">[optional] Zswap 内存回收性能优化，属内核性能/基础设施细节，主题与兴趣关联不强，故为可选</small></p>Linux 内核开发者 Yosry Ahmed 向内核邮件列表提交了一组 RFC（Request for Comments，征求反馈）补丁，为 Zswap 引入批量条目释放（batch entry freeing）机制。对于在磁盘交换区之前使用 Zswap 作为压缩内存缓存的用户而言，这些补丁带来了可观的性能提升。
+
+<h3>主要改动</h3>
+<ul>
+<li>将多次操作合并批处理，以加速 Zswap 条目的释放，覆盖 Zswap 与 zsmalloc 两侧。</li>
+<li>批处理涉及的环节包括：条目释放（entry freeing）、LRU（最近最少使用，Least Recently Used）链表删除、zsmalloc 中的对象释放等。</li>
+</ul>
+
+<h3>性能表现</h3>
+<p>Ahmed 公布的基准测试数据显示，这一批量处理方式取得了非常不错的改进效果：</p>
+<img src="//www.phoronix.net/image.php?id=2026&image=zswap_batch" alt="Zswap batch freeing performance benchmark results" />
+
+<h3>后续</h3>
+<p>该系列目前仍处于 RFC 阶段，感兴趣的开发者可在内核邮件列表上查阅完整补丁。文章发布时共有 7 条评论。</p>]]>
+      </description>
+      <guid isPermaLink="false">https://www.phoronix.com/news/Zswap-Batch-Entry-Freeing</guid>
+      <pubDate>Wed, 16 Dec 2026 11:15:47 GMT</pubDate>
+    </item>
     <item>
       <title>⭐ Fedora 46 拟默认使用 DRM_Log 显示启动信息，进一步淘汰 FBDEV 模拟</title>
       <link>https://www.phoronix.com/news/Fedora-46-DRM-Log</link>
@@ -810,91 +917,6 @@ GC7000 GPU 最早于 2014 年发布，当时主要宣传其 OpenGL ES 3.1 与 Op
       </description>
       <guid isPermaLink="false">https://www.phoronix.com/news/TrueNAS-27-Released</guid>
       <pubDate>Tue, 08 Dec 2026 18:43:55 GMT</pubDate>
-    </item>
-    <item>
-      <title>⭐ LLVM 修正并增强 AMD Zen 4 调度模型</title>
-      <link>https://www.phoronix.com/news/LLVM-2026-Znver4-Sched-Fixes</link>
-      <description>
-        <![CDATA[<p><small style="opacity: 0.7;">[recommended] LLVM 针对 Zen 4 调度模型的编译器改进，属编程工具/编译器优化类技术进展，符合编程兴趣</small></p><p>AMD 近年在新 CPU 目标的编译器支持上比以往更早，GCC 与 LLVM/Clang 都能较快加入新 Zen 架构目标，但调度模型（scheduling model）的精确优化仍是 AMD 与 Intel 共同的短板。本周 LLVM Git 中除了 Intel Arrow Lake、Panther Lake / Wildcat Lake 的调度模型变动外，AMD Zen 4 的调度模型也迎来了调整。</p>
-
-<p><img src="//www.phoronix.net/image.php?id=amd-ryzen-7-7800x3d-linux&image=amd_7800x3d_1_med" alt="AMD Ryzen 7000 series Zen 4 CPUs" /></p>
-
-<p>虽然 Znver4 目标自 2022 年起就已存在于开源编译器中，但仍有不少改进空间。两周前一份针对 Zen 4 的缺陷报告指出，LLVM 的 Znver4 调度模型中延迟（latency）与吞吐量（throughput）条目的数值与实际硬件表现不符。来自 Google 波兰的编译器工程师 Przemysław Leśniak 在 Ryzen 7 7800X3D 上做了实测，发现模型与真实硬件之间存在偏差。</p>
-
-<p>他使用 LLVM 的机器指令基准测试工具 llvm-exegesis 对指令逐条测量，但全量扫描产生的差异项超过 3000 条、难以处理，于是借助 AI 帮助筛选噪声，并手工复核了若干指令，结果与实测相符。相关差异现已通过新的拉取请求逐步修正。</p>
-
-<p>目前已合入的修复涉及 VFMSUB231SSZrkz_Int 以及标量 WriteFMA 资源的吞吐量。仍待处理的问题包括 VALIGND/Q、VDPBF16PS、VEXPANDPD/PS 以及 512 位加载/存储等条目。作者希望借助 llvm-exegesis 与 AI，这些调度模型缺陷能尽快补齐；长期来看，也期待 Intel 和 AMD 在开源编译器中投入更多精力优化各自的 CPU 调度模型。作为对照，LLVM 目前的 AMD Znver5 与 Znver6 目标仍直接沿用 Zen 4 的调度模型，尚无专属模型。</p>]]>
-      </description>
-      <guid isPermaLink="false">https://www.phoronix.com/news/LLVM-2026-Znver4-Sched-Fixes</guid>
-      <pubDate>Tue, 08 Dec 2026 14:24:48 GMT</pubDate>
-    </item>
-    <item>
-      <title>Linux 内核 2026 年安全修复量暴增 500%，维护者承压</title>
-      <link>https://www.phoronix.com/news/Linux-500p-Security-Fixes</link>
-      <description>
-        <![CDATA[<p><small style="opacity: 0.7;">[optional] 主题是 Linux 内核安全修复数量大增，属内核安全维护而非桌面技术或新软件项目，兴趣不明确，可做备选</small></p><p>在东京举行的开源峰会日本站（Open-Source Summit Japan）主题演讲前，Linux 稳定版首席维护者、Linux 二号人物 Greg Kroah-Hartman 公布了一组统计数据，用以量化 AI/LLM 活动对 Linux 内核开发的影响：2026 年内核<b>变更合入量增长约 40%</b>，<b>缺陷修复增长 200%</b>，而<b>安全修复增幅高达 500%</b>。</p>
-<img src="//www.phoronix.net/image.php?id=2026&image=500p_security" alt="+500% security fixes" />
-<p>Kroah-Hartman 在其社交账号（social.kernel.org）上分享了这些数据，并称 2026 年对内核维护者而言是「艰难的一年」，维护者们正「承受着压力」。对于一直关注 2026 年内核开发中 AI/LLM 动向的人来说，这些数字或许并不意外，但它为「影响到底有多大」提供了可量化的参考。</p>
-<p>他将于周三发表题为《Linux in the Land of LLMs》（LLM 世界中的 Linux）的演讲，预计还会披露更多细节。</p>]]>
-      </description>
-      <guid isPermaLink="false">https://www.phoronix.com/news/Linux-500p-Security-Fixes</guid>
-      <pubDate>Tue, 08 Dec 2026 11:24:45 GMT</pubDate>
-    </item>
-    <item>
-      <title>Linux 修复 HFS/HFS+ 时间戳问题，将支持 2040 年之后的日期</title>
-      <link>https://www.phoronix.com/news/HFS-File-Systems-Year-2040</link>
-      <description>
-        <![CDATA[<p><small style="opacity: 0.7;">[optional] 讲的是 Linux 对 HFS/HFS+ 文件系统时间戳的兼容修复，属小众文件系统维护，未命中明确兴趣点，可选</small></p><p>Linux 内核中的 Apple HFS 与 HFS+ 文件系统驱动，自去年险遭移除之后，一直有维护者接手并持续提交修复和小幅改进。即将到来的 Linux 7.5 内核又带来一批新改动，其中一项是解决早在 2025 年初测试中就被发现的<strong>时间戳回绕（timestamp wrapping）问题</strong>。</p>
-<p>该问题同时影响 HFS+ 和 HFS 驱动，导致可表示的时间范围被限制在 1904 年 1 月 1 日至 2040 年 2 月 6 日之间。修复回绕问题后，驱动进一步扩展了时间戳能力：</p>
-<ul>
-<li><strong>HFS+</strong>：2040 年 2 月之后的时间戳将被存入扩展属性（xattr）。磁盘上的 32 位字段写入允许的最大值，真实值则以大端序 64 位整数形式保存在目录记录（catalog record）的 xattr 中。</li>
-<li><strong>HFS</strong>：2040 年 2 月之后的时间戳则写入目录记录中的空闲字段，处理方式与 HFS+ 类似。</li>
-</ul>
-<p>文章指出，Apple 已于 macOS 10.15 中移除对 HFS 标准的支持，HFS+ 也将在 macOS 27 中被弃用，因此上游实现并不处理 2040 年 2 月 6 日回绕之后的时间戳。相关补丁已排入 hfs.git 的 “for-next” 分支，将在 Linux 7.5 中合入。作者最后留下一个悬念：HFS/HFS+ 能否在 2040 年之后继续留在 Linux 主线内核中。</p>
-<h2>你知道吗？</h2>
-<p>HFS/HFS+ 的时间戳采用自 1904 年 1 月 1 日（经典 Mac OS 纪元的起点）起算的秒数，并以 32 位无符号整数存储。2<sup>32</sup> 秒约等于 136 年，因此上限正好落在 2040 年 2 月 6 日——这也解释了为何会在 2040 年前后出现回绕。</p>]]>
-      </description>
-      <guid isPermaLink="false">https://www.phoronix.com/news/HFS-File-Systems-Year-2040</guid>
-      <pubDate>Tue, 08 Dec 2026 11:09:26 GMT</pubDate>
-    </item>
-    <item>
-      <title>⭐⭐ Firefox 162 发布：GNOME 用户迎来实用的会话恢复窗口定位</title>
-      <link>https://www.phoronix.com/news/Firefox-162-Released</link>
-      <description>
-        <![CDATA[<p><small style="opacity: 0.7;">[critical] Firefox 新版本发布，来源配置中 Firefox 为很感兴趣，并涉及新软件版本与软件新功能，属必看内容</small></p><p>Firefox 162.0 作为这款开源浏览器的双周更新版本正式发布。对 GNOME 用户而言这一版尤其实用：在 GNOME 51 或更新版本上（Wayland 环境），当 Firefox 设置为恢复上次会话时，窗口终于能回到各自保存的位置——这一会话恢复行为在 GNOME/Wayland 下长期缺失，如今得到解决。</p>
-<img src="//www.phoronix.net/image.php?id=2026&image=firefox_162_med" alt="Firefox 162" />
-<p>其他面向用户的变化包括：新增 <code>--start-maximized</code> 命令行参数，可直接以最大化状态启动浏览器；通过标签页地址栏快捷方式复制链接时，可方便地剥离跟踪参数；支持从 Arc 浏览器导入数据；以及一系列错误修复。</p>
-<p>开发者方面，Firefox 162 在所有正式发布渠道默认启用 CSS Typed Object Model API；JavaScript 新增对正则表达式缓冲区边界断言（buffer boundary assertions）的支持；HTTP 流式请求体（streaming request bodies）在所有渠道默认启用；此外还引入实验性的新 CSS 函数等多项开发特性。</p>
-<p>Firefox 162 可从 ftp.mozilla.org 下载。原文作者 Michael Larabel 发布于 Phoronix，并称窗口位置恢复在 Wayland 上「终于奏效」值得高兴。</p>]]>
-      </description>
-      <guid isPermaLink="false">https://www.phoronix.com/news/Firefox-162-Released</guid>
-      <pubDate>Tue, 08 Dec 2026 10:52:55 GMT</pubDate>
-    </item>
-    <item>
-      <title>⭐ OpenShot 4.3 视频编辑器发布：全面引入 Vulkan 视频管线</title>
-      <link>https://www.phoronix.com/news/OpenShot-4.3</link>
-      <description>
-        <![CDATA[<p><small style="opacity: 0.7;">[recommended] 开源视频编辑器 OpenShot 新版本发布并引入 Vulkan 视频管线，属开源项目与软件新功能进展，符合感兴趣范围</small></p><p>OpenShot 4.3 于本周一正式发布，面向 Linux、macOS 和 Windows 平台，为寻求现代自由软件视频编辑方案的用户提供更新。本次最受关注的改动是引入完整的 Vulkan 加速视频管线。</p>
-
-<p>据 Phoronix 报道，OpenShot 4.3 的全部 35 种视频特效和 24 种片段混合模式（blend mode）均已迁移至 Vulkan 管线。官方数据显示，与原有的 CPU 管线相比，新管线的性能最高可提升至 71.4 倍。</p>
-
-<img src="//www.phoronix.net/image.php?id=2026&image=openshot_43_1_med" alt="OpenShot 4.3 Vulkan performance" />
-
-<p>除 Vulkan 管线外，4.3 版本还带来多项改进：</p>
-<ul>
-<li>新增 GPU 检查器（GPU inspector），便于查看与诊断显卡相关状态；</li>
-<li>导出时支持 GPU 编码；</li>
-<li>集成屏幕录制与摄像头录制功能；</li>
-<li>HDR 支持得到增强；</li>
-<li>以及其他多项改进与优化。</li>
-</ul>
-
-<img src="//www.phoronix.net/image.php?id=2026&image=openshot_43_2_med" alt="OpenShot 4.3" />
-
-<p>下载地址与更多更新细节可参见 <a href="https://www.openshot.org/">OpenShot.org</a>。该文发布后共有 4 条评论。</p>]]>
-      </description>
-      <guid isPermaLink="false">https://www.phoronix.com/news/OpenShot-4.3</guid>
-      <pubDate>Tue, 08 Dec 2026 10:41:07 GMT</pubDate>
     </item>
   </channel>
 </rss>
