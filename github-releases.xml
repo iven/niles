@@ -3,7 +3,153 @@
   <channel>
     <title>GitHub 软件版本更新</title>
     <description>基于个人兴趣筛选的 github-releases 内容</description>
-    <lastBuildDate>Tue, 15 Dec 2026 12:37:44 GMT</lastBuildDate>
+    <lastBuildDate>Wed, 16 Dec 2026 06:31:37 GMT</lastBuildDate>
+    <item>
+      <title>Codex CLI 0.178.0：默认启用 GPT-6.3 Astra、Persistent 持久模式与费用监控</title>
+      <link>https://github.com/openai/codex/releases/tag/rust-v0.178.0</link>
+      <description>
+        <![CDATA[<p><small style="opacity: 0.7;">[unknown] 未分级</small></p><p>OpenAI 发布 Codex CLI 0.178.0。此版本围绕模型默认策略、长时任务的「持久模式（Persistent mode）」、状态栏与费用可观测性做了较大更新，同时修复了会话权限、工作区与云端重连方面的一系列问题。</p>
+
+<h3>重要改动</h3>
+<ul>
+<li><strong>新对话默认使用 GPT-6.3 Astra</strong>：符合条件的个人与企业账号在未配置模型时，新对话会默认采用 GPT-6.3 Astra；若不想改动已保存的默认设置，可在对话内选择「Try in this thread」临时试用该模型。</li>
+<li><strong>Persistent 模式与 <code>/goal</code></strong>：在受支持的对话中，先单独执行 <code>/goal</code>，再提交任务即可进入持久模式；<code>/persistent</code> 用于开关该模式，<code>Tab</code> 可在当前轮次休眠（sleep）期间仍将新指令引导到该轮次。</li>
+<li><strong>云对话（Cloud chats）扩展</strong>：Windows 用户可通过实验性的 <code>/agents</code> 集成打开 Cloud 对话；在 Cloud 对话中输入 <code>$</code> 可选择上传的技能（skill）、内置 ChatGPT 技能或已安装插件提供的技能。同时补上了 Cloud 会话的重连体验：断线重连会补回遗漏的回复、草稿保持可编辑，无法确认消息是否送达时会先挂起待确认。</li>
+<li><strong>自定义 MCP 状态栏</strong>：本地对话可在 <code>/statusline</code> 中选择自定义 MCP footer，无需开启实验性开关，也不必重启 Codex。</li>
+<li><strong>用量与花费监控</strong>：<code>/status</code> 可显示受支持的提供商与网关的月度花费，并在达到额度 70% 和 85% 时给出警告；网关返回的额度超限错误也会附带可操作的建议。</li>
+<li><strong><code>codex exec --json</code> 输出更完整</strong>：补充了此前缺失的工具调用、hook 提示和子代理活动记录，并对警告做了标记，便于脚本区分警告与错误。</li>
+</ul>
+
+<h3>其他修复与调整</h3>
+<ul>
+<li><strong>会话状态隔离</strong>：切换、恢复（resume）或分叉（fork）对话时，会保留各自的权限设置与工作区目录；重连后若无法确认权限变更，Codex 会暂存排队中的提示词。TUI 的权限、各线程根目录与子代理导航状态也改为绑定到对应线程。</li>
+<li><strong>命令行工具</strong>：<code>codex exec resume</code> 与 <code>codex exec fork</code> 会沿用已保存的模型、提供商与推理强度（除非显式覆盖），并把管道输入追加到显式提示词后；<code>codex exec</code> 会等待活跃 goal 的后续轮次完成后再返回最终结果。</li>
+<li><strong>沙箱与进程清理</strong>：Linux 与 macOS 沙箱在可写目录重叠时仍保持受保护的工作区元数据只读；Unix 下会在退出或启动失败时清理本地 MCP 服务器遗留的子进程。</li>
+<li><strong>构建与执行服务</strong>：Linux x86-64 musl 构建现已兼容缺少 AVX/BMI2 的旧 CPU；exec server 默认单连接支持最多 32 个并发请求，文件变更与标准输入写入仍保持顺序执行。</li>
+<li><strong>文档</strong>：自定义状态栏指南说明了如何查询客户端支持哪些 UI 元素及兼容旧客户端；app-server 参考文档补充了读取对话历史时按需加载图片与工具输出的方式。</li>
+</ul>
+
+<p>完整变更列表：<a href="https://github.com/openai/codex/compare/rust-v0.177.0...rust-v0.178.0">rust-v0.177.0...rust-v0.178.0</a></p>]]>
+      </description>
+      <guid isPermaLink="false">https://github.com/openai/codex/releases/tag/rust-v0.178.0</guid>
+      <pubDate>Tue, 15 Dec 2026 22:13:51 GMT</pubDate>
+    </item>
+    <item>
+      <title>Claude Code v2.1.348：UserPromptSubmit 钩子支持附件，全屏文本选择与链接打开，大量 auto mode / 会话恢复修复</title>
+      <link>https://github.com/anthropics/claude-code/releases/tag/v2.1.348</link>
+      <description>
+        <![CDATA[<p><small style="opacity: 0.7;">[unknown] 未分级</small></p><p>Claude Code 发布 v2.1.348，以修复 2.1.346–2.1.347 引入的多处回归问题和 auto mode（自动模式）相关缺陷为主，同时补充了钩子附件支持、全屏模式下的文本选择与链接打开、屏幕阅读器无障碍改进，以及 `/code-review`、自动记忆（auto memory）等行为调整。</p>
+
+<h3>新功能与新选项</h3>
+<ul>
+<li><code>UserPromptSubmit</code> 钩子的输入新增 <code>attachments</code> 字段：包含随提示一起发送的图片和文档，每张图片附有文件路径。</li>
+<li>全屏模式新增两个按键：在空提示符处按 <code>Shift+Left</code> 会显示光标以选择文本，<code>Ctrl+]</code> 可打开光标下方的链接。</li>
+<li>新增 <code>CLAUDE_CODE_RESTORE_CONFIG_FROM_BACKUP</code>：设置后 <code>claude -p</code> 会从最新的可用备份恢复损坏的 <code>~/.claude.json</code>，而不是直接退出。</li>
+<li>当 <code>claude -p</code> 在托管的钩子无法运行、超时或返回非法 JSON 的情况下继续执行时，会在 stderr 给出警告。</li>
+<li>屏幕阅读器模式下，权限提示新增 note 字段（选定选项后按 Tab）。</li>
+<li>VS Code：在 auto 或 bypass 权限模式下，Claude 通过 Bash 命令修改的文件也会出现在 Review Session Changes 中（仅 Git 仓库）。</li>
+<li>Claude Code on the web：部分云端与 Remote Control 会话新增「Copy conversation」按钮（长对话复制遗漏消息时提供）；部分云端会话支持 <code>/memory</code>，用于查看会话加载的 <code>CLAUDE.md</code>。</li>
+<li>无障碍：设置 <code>CLAUDE_CODE_ACCESSIBILITY=1</code> 时，屏幕放大镜会跟随 <code>/diff</code> 及其他插件面板中的选中行。</li>
+</ul>
+
+<h3>行为变更</h3>
+<ul>
+<li><code>/code-review</code> 在 Opus 5.5 与 Fable 且低于 max effort 时，改为专注查找遗漏的 bug 并隐藏次要发现，可用 <code>--include-nits</code> 或 <code>--include-pre-existing</code> 显示。</li>
+<li>自动记忆调整：<code>MEMORY.md</code> 不再以「必须严格遵守的指令」形式呈现给 Claude，严格规则应写入 <code>CLAUDE.md</code>。</li>
+<li>VS Code 与 <code>claude -p</code> 在 Claude 计划的对话将切换到 Console API key 继续时会停下，可用 <code>/fork</code>、<code>--fork-session</code> 或 <code>--allow-account-switch</code> 继续。</li>
+<li>OpenTelemetry 的成本、token 与 API 请求数据在登录 Claude 时会带上第三方插件及其 skill 名称，设置 <code>OTEL_LOG_TOOL_DETAILS=0</code> 可排除这些名称。</li>
+<li><code>claude -p</code> 与管道运行中，skills 和 commands 里带管道参数的 <code>!</code> shell 行（超过一个普通词）改为留给 Claude 执行。</li>
+<li>沙箱、云端与 Remote Control 会话的 diff 视图，对会被仓库自身 git filter 改变内容的文件（如 <code>nbstripout</code> 处理的 notebook）不再显示内容。</li>
+<li>Artifact 工具的上传上限提高到 23 MiB（页面与文本文件原为 16 MiB，其他为 15 MiB）。</li>
+<li>auto mode 拦截命令后的提示改进：含管道或 <code>&amp;&amp;</code> 的命令可以直接对本次会话允许，而非只允许一次。</li>
+<li><code>claude -p</code> 与 <code>dontAsk</code> 模式改进：当权限规则允许某程序但不允许经由 <code>xargs</code> 调用时，Claude 会直接运行该程序而不是放弃。</li>
+<li>改进包含大量插件 skill 的会话启动速度（慢磁盘上提升最明显）。</li>
+<li>提升灰色文字以及浅色主题中彩色文字的对比度。</li>
+<li>Remote Control 与云端会话现在会显示分支落后基准的进度，以及其 Pull Request 是否有待拉取的新提交。</li>
+<li>Mods：<code>ui.offer</code> 也会在生成提示建议之前触发，便于 mod 拒绝该建议；匹配 <code>place: "toast"</code> 可只听 toast。</li>
+</ul>
+
+<h3>核心功能修复</h3>
+<ul>
+<li>修复部分 HTTP MCP 服务器在短时断网后丢失工具（2.1.347 回归）。</li>
+<li>修复网关或云代理以 403 拒绝新的 beta header 时每条消息都失败（2.1.347 回归）。</li>
+<li>修复应用重启或重开会话后，Claude 会重新启动已被你停止的后台命令、agent、monitor 或 MCP 调用。</li>
+<li>修复后台命令、定时任务、teammate 等通知在达到用量上限时反复唤醒 Claude 并重复提示限额。</li>
+<li>修复在 <code>/compact</code> 或 <code>!</code> 命令执行期间输入的消息被拆成多条独立轮次发送。</li>
+<li>修复在 2.1.341–2.1.346 期间开始的会话中，Claude 会把用户要求记住的密码和验证码从自动记忆中删除。</li>
+<li>修复 auto mode 阻止刚刚在终端、VS Code 或 Claude Desktop 的 Code 标签页中批准的计划步骤。</li>
+<li>修复 auto mode 仅因 <code>PreToolUse</code> / <code>PermissionRequest</code> 钩子提到某文件，就拒绝 Claude 对 <code>package.json</code> 等常见项目文件的首次编辑（2.1.346 回归）。</li>
+<li>修复 auto mode 把并不删除任何内容的 Bash 命令判定为危险删除。</li>
+<li>修复在「等后台子 agent 完成后继续」指示下 Claude 无限等待的问题。</li>
+<li>修复网关返回不明 400 或 422 时，消息在一次会话后期被重发多达 13 次（2.1.347 回归）。</li>
+<li>修复较慢的 commit 或 push 因子 agent 回报而被转入后台，导致失败的 commit 钩子可能抹掉 Claude 后续编辑。</li>
+<li>修复非 auto mode 下恢复的会话在使用网关后的非 Claude 模型（需要上下文中的 thinking）时每条消息都 400（2.1.347 回归）。</li>
+<li>修复压缩后立刻恢复的会话覆盖此前的文件备份，导致回滚代码时恢复出错误文本。</li>
+<li>修复云与 <code>claude remote-control</code> 会话的回滚问题：回滚到 <code>/compact</code> 之前的操作在会话重启后失效，部分回滚被报告为已完成但服务器并未保存。</li>
+<li>修复在 Claude 读取文件时将其停止后，它能覆盖未曾见过的 notebook（以及在旧模型上覆盖任意文件）。</li>
+<li>修复因中断正在续期的 <code>gh</code> 调用而导致 Claude Code 把用户从 GitHub CLI（<code>gh</code> 2.103+）登出的问题，建议配合 <code>CLAUDE_CODE_SUBPROCESS_ENV_SCRUB</code> 升级到 <code>gh</code> 2.104+。</li>
+<li>修复会话重命名或自动标题偶尔退回旧名称，以及后台会话在首轮后被改名。</li>
+<li>修复全屏模式下鼠标移动会打断 Claude，或在提示符中键入 <code>35;61;29M</code> 之类的乱码（慢连接或繁忙容器）。</li>
+<li>修复流式输出中列宽变化时，高表格在非全屏 scrollback 中丢失或重复文字。</li>
+<li>修复撤销（<code>Ctrl+_</code>）会把粘贴、补全或历史选择之外的手动输入一并删除、以及在弹窗后失效；现在还能恢复被召回并发送的提示所替换的草稿。</li>
+<li>修复按 <code>↑</code> 后再打开弹窗或 <code>Ctrl+O</code> 丢失未写完的提示，以及 <code>↑</code> 恢复已停止的提示时丢失图片。</li>
+<li>修复暂存的 <code>!</code> 或 <code>/</code> 命令自行返回提示符并随下一行输入执行，现在会等待 <code>Ctrl+S</code>。</li>
+<li>修复粘贴图片后换行会多出一个空格（anthropics/claude-code#91929）。</li>
+<li>修复插件市场更新会删除用户自己在市场目录中尚未推送的改动，现改为移入 <code>~/.claude/plugins/.trash</code> 暂存；修复自动插件更新会用 npm 包无法安装的版本替换可用插件；修复 macOS 上私有仓库 <code>git-subdir</code> 插件因 Apple git 把 HTTPS 登录信息存在钥匙串而安装失败。</li>
+<li>修复 <code>~/.claude</code> 中自定义 agent、命令与输出样式在重载超过 3 秒时从运行中的会话里消失。</li>
+<li>修复 <code>/branch</code> 或跨账号复制会话后 Claude 给更早的子 agent 发消息时出现「No transcript found for agent ID」；修复部分工作流立即失败并报 <code>parallel() expects an array of functions, not promises</code>。</li>
+<li>修复 <code>/cd</code> 后子 agent 未加载新目录的 <code>CLAUDE.md</code>、<code>InstructionsLoaded</code> 钩子不触发；修复 <code>.bash_profile</code> 等 shell 启动文件切换目录时 Bash 命令在错误目录运行。</li>
+<li>修复 macOS 与 Linux 上被符号链接的 <code>.git/hooks</code> 或设置文件在沙箱命令后有时被删除（现改为重命名并告知用户）；修复停止状态行、钩子或 shell 命令时可能误杀同 PID 的无关进程。</li>
+<li>修复 connector 服务器拒绝 setup 消息时没有工具可用；修复未登录的同地址插件 MCP 服务器会把 claude.ai connector 在交互式会话中隐藏；修复 MCP 服务器表单在登录或重连后被取消、首个表单在服务器取消后仍保持打开、以及表单打开期间 HTTP 工具调用 60 秒超时等问题。</li>
+<li>修复带日期的模型 ID（如 <code>claude-haiku-4-5-20251001</code>）在 Microsoft Foundry 部署使用默认名称时失败；修复 <code>anthropic-user-profile-id</code> 自定义 header 在 Amazon Bedrock（含 <code>claude gateway</code>）无效，现改为置于请求体；修复 OpenTelemetry 经 gRPC + TLS 向按 IP 指定的 collector 导出失败。</li>
+<li>修复 <code>CLAUDE_CODE_MAX_TOOL_USE_CONCURRENCY</code> 未能限制单条回复中并发执行的工具调用数；修复 Read 工具对许多无字节序标记（BOM）的 UTF-16 文件显示乱码。</li>
+<li>修复新版 GitHub CLI 下云端会话中 <code>/code-review &lt;number&gt;</code> 审的是当前检出分支而非该 PR；修复 <code>/permissions</code> 与 <code>/config</code> 在设置文件无法写入时仍提示修改成功；修复 <code>claude purge</code> 静默遗留项目目录外 git worktree 的对话记录（现会提示）。</li>
+<li>修复 macOS 27 上 Claude in Chrome 设置无限等待、<code>/chrome</code> 显示已安装扩展未被检测；修复未安装 <code>gettext</code> 的 Fedora 上未知命令不断启动 shell 直至内存耗尽（anthropics/claude-code#115140）。</li>
+<li>无障碍修复：屏幕阅读器模式下回复中的链接不显示地址、文件夹信任提示在屏幕阅读器与 Terminal.app 下不显示安全指南地址、<code>/tasks</code> 中 shell 与 agent 页面的计时器每秒重绘、菜单文本框里 <code>Ctrl+Backspace</code> / Option+Delete / <code>Ctrl+W</code> 无法删词。</li>
+<li>Linux：修复 <code>pkill -f</code> 结束运行它的 Bash 命令、<code>pgrep -f</code> 找到命令自身的 shell；修复 <code>~/.claude.json</code> 文件可写但所在目录只读（如沙箱中）时配置未保存、首次设置反复出现。</li>
+<li>Remote Control：修复每次启动都重新打开已归档会话、管理员允许后仍拒绝运行；修复删除后台会话时若登录已过期会导致登出（2.1.347 回归）。</li>
+<li>VS Code：修复权限提示被误答（在消息框键入数字、点击聊天后输入回车、或在 Find 中回车，anthropics/claude-code#116867）；修复会话忽略从状态栏选择的 Python 环境；修复 Windows 映射盘或 <code>subst</code> 盘上编辑丢失与回滚删除未保存文本；修复提议编辑中关闭 diff 保存丢改动、按键发到被 diff 覆盖的聊天（diff 现打开在聊天之后）；修复关闭并重开 VS Code 时未发送的提示丢失；修复移动进子目录后文件链接打开另一目录的同名文件及 Remote Control 下子目录链接打不开；修复选中代码被部分编辑后仍被当作当前选区、已从消息框移除的选区在接受/拒绝编辑后回归；修复会话被浏览器自动化标题命名；登出时同时关闭已打开聊天中的 Remote Control（<code>/remote-control</code> 可重新开启）；新的外观调整：用户消息变为右侧气泡，选中的代码、终端输出与浏览器标签以 chip 形式内嵌其中。</li>
+<li>Claude Code on the web：修复自托管环境中 runner 停止响应后会话在管理员详情中仍显示 Active（现显示「Runner not responding」），并改进管理员详情，提示排队但无 runner 连接的会话或启动失败后等待重试的会话。</li>
+<li>Remote Control：修复在桌面端读完 Claude 的回复后手机上仍标记为未读。</li>
+<li>Claude Tag：修复 Claude 代表某人在其他 Slack 线程或频道发帖时通知该用户的问题（帖子改为链接到其资料），以及由机器人发起的 Slack 线程中 PR 描述常常没有写明标记 Claude 的人。</li>
+</ul>
+
+<h3>其他改动（自托管 runner）</h3>
+<ul>
+<li>新增编排器指标，可反映所有 <code>spawn-runner</code> 钩子槽位是否占满，以及无法上报给 Anthropic 的失败；修复失败的仓库下载滞留在磁盘上占满空间；修复 Gerrit 或较旧 git 服务器准备大型仓库时 <code>git fetch</code> 两分钟被截断（现等待最长十分钟）；修复网关以 403 响应安全检查时 auto mode 轮次报认证错误。</li>
+<li>破坏性变更：<code>--nested-model-access</code> 恢复为 2.1.346 的行为（服务器托管设置或 Anthropic 管理的 git 下不支持嵌套模型访问）；无工作区信任的 git 读取会跳过克隆上的大部分过滤器（不含普通 Git LFS），diff 可能失败或显示虚假改动，部分克隆可能需要完整 fetch；对符号链接的 <code>.git/index</code> 或 <code>.git/objects</code> 条目会直接失败，<code>git ls-remote</code> 在 <code>timeout</code> 等前缀之后也会先询问；自定义 git 包装脚本需允许 <code>--exec-path</code>、<code>rev-parse</code>、<code>config</code> 并传递 <code>PATH</code> 与 <code>GIT_*</code> 变量。</li>
+</ul>]]>
+      </description>
+      <guid isPermaLink="false">https://github.com/anthropics/claude-code/releases/tag/v2.1.348</guid>
+      <pubDate>Tue, 15 Dec 2026 20:07:02 GMT</pubDate>
+    </item>
+    <item>
+      <title>Devbox 0.23.1 发布：新增 devbox skill 命令并修正多项 Nix 与插件问题</title>
+      <link>https://github.com/jetify-com/devbox/releases/tag/0.23.1</link>
+      <description>
+        <![CDATA[<p><small style="opacity: 0.7;">[unknown] 未分级</small></p><h2>重要改动</h2>
+<ul>
+<li><strong>新增 <code>devbox skill</code> 命令</strong>：在 <code>devbox init</code> 时也会主动提供该选项，便于将 Devbox 使用指引（skill）交给编码代理使用（<a href="https://github.com/jetify-com/devbox/pull/3139">#3139</a>）。</li>
+<li><strong>skill 内容版本化</strong>：对 devbox skill 进行版本管理，并保持已安装副本同步更新，避免本地文档与当前版本行为不符（<a href="https://github.com/jetify-com/devbox/pull/3152">#3152</a>）。</li>
+<li><strong>shellgen 修正</strong>：用 <code>builtins.appendContext</code> 替换 <code>builtins.fetchClosure</code>，跟进 Nix 侧的接口变更（<a href="https://github.com/jetify-com/devbox/pull/3160">#3160</a>）。</li>
+<li><strong>数组形式配置删除包时的版本匹配修复</strong>：从 array 配置中移除包时，现在会正确按版本匹配，避免删错或删不掉（<a href="https://github.com/jetify-com/devbox/pull/3159">#3159</a>）。</li>
+</ul>
+
+<h2>其他改动</h2>
+<ul>
+<li><strong>稳定性修复</strong>：Nix store path 为空或被截断时不再 panic（<a href="https://github.com/jetify-com/devbox/pull/3147">#3147</a>）；<code>devbox.Open</code> 中正确保存默认的 stderr 写入器（<a href="https://github.com/jetify-com/devbox/pull/3150">#3150</a>）；midcobra 的 <code>DebugMiddleware</code> 不再重复记录 <code>exec.ExitError</code>（<a href="https://github.com/jetify-com/devbox/pull/3149">#3149</a>）；<code>TraceMiddleware</code> 增加针对 Middleware 接口的编译期检查（<a href="https://github.com/jetify-com/devbox/pull/3148">#3148</a>）。</li>
+<li><strong>插件与运行时</strong>：MariaDB 插件改用 <code>mariadb-install-db</code> 以消除弃用警告（<a href="https://github.com/jetify-com/devbox/pull/2911">#2911</a>）；process-compose 的内部日志重定向至 <code>.devbox/process-compose.log</code>，减少终端噪音（<a href="https://github.com/jetify-com/devbox/pull/2914">#2914</a>）。</li>
+<li><strong>版本校验</strong>：设置了 <code>devbox_version</code> 时不再提示有新版 Devbox（<a href="https://github.com/jetify-com/devbox/pull/3175">#3175</a>）。</li>
+<li><strong>VS Code 集成</strong>：boxcli 中保持 VS Code 调试日志为非致命错误，不再中断流程（<a href="https://github.com/jetify-com/devbox/pull/3163">#3163</a>）。</li>
+<li><strong>文档</strong>：修复失效的文档链接、统一文档基础 URL 并指向 <code>/docs/devbox</code>（<a href="https://github.com/jetify-com/devbox/pull/3153">#3153</a>、<a href="https://github.com/jetify-com/devbox/pull/3181">#3181</a>）；修复 Discord 邀请链接（<a href="https://github.com/jetify-com/devbox/pull/3182">#3182</a>）；更新 <code>devbox global</code> 的激活说明（<a href="https://github.com/jetify-com/devbox/pull/2953">#2953</a>）。</li>
+<li><strong>CI 与依赖</strong>：为 devbox 镜像添加 OCI 标签（<a href="https://github.com/jetify-com/devbox/pull/3151">#3151</a>）；Greptile 在每次 push/rebase 后重新审查 PR（<a href="https://github.com/jetify-com/devbox/pull/3166">#3166</a>）；Dependabot 的 Go PR 自动更新 vendor-hash（<a href="https://github.com/jetify-com/devbox/pull/3177">#3177</a>）；Dependabot PR 跳过 Claude Code Review（<a href="https://github.com/jetify-com/devbox/pull/3180">#3180</a>）；以及多项 Go 模块与示例依赖升级（cross-spawn、filelock、websocket-extensions、go-pretty 等）。</li>
+</ul>
+
+<p>本次共有 8 位首次贡献者参与，完整变更见 <a href="https://github.com/jetify-com/devbox/compare/0.23.0...0.23.1">0.23.0...0.23.1 对比</a>。</p>]]>
+      </description>
+      <guid isPermaLink="false">https://github.com/jetify-com/devbox/releases/tag/0.23.1</guid>
+      <pubDate>Tue, 15 Dec 2026 17:23:56 GMT</pubDate>
+    </item>
     <item>
       <title>Claude Code v2.1.347：新增 /eval-builder、/desktop 命令，MCP 技能与长任务支持</title>
       <link>https://github.com/anthropics/claude-code/releases/tag/v2.1.347</link>
@@ -1948,106 +2094,6 @@
       </description>
       <guid isPermaLink="false">https://github.com/dandavison/delta/releases/tag/0.21.1</guid>
       <pubDate>Thu, 19 Nov 2026 02:13:51 GMT</pubDate>
-    </item>
-    <item>
-      <title>kitty 终端模拟器发布 v0.51.0</title>
-      <link>https://github.com/kovidgoyal/kitty/releases/tag/v0.51.0</link>
-      <description>
-        <![CDATA[<p><small style="opacity: 0.7;">[unknown] 未分级</small></p>    <p>跨平台 GPU 加速终端模拟器 kitty 发布 0.51.0 版本。此次发布说明较为简短，未在发布页直接列出改动条目，完整的详细变更请参见 <a href="https://sw.kovidgoyal.net/kitty/changelog/#detailed-list-of-changes">官方 changelog</a>。</p>
-    <p>发布说明中另一项与分发相关的信息是：用于签名源码 tarball 的 GPG 公钥位于 <a href="https://calibre-ebook.com/signatures/kovid.gpg">calibre-ebook.com/signatures/kovid.gpg</a>，需要校验下载包完整性与来源的用户可据此验证签名。</p>
-    <p>由于该条目仅包含版本号、changelog 链接与签名公钥地址，具体的功能新增、行为调整与缺陷修复内容需以官方 changelog 为准。</p>]]>
-      </description>
-      <guid isPermaLink="false">https://github.com/kovidgoyal/kitty/releases/tag/v0.51.0</guid>
-      <pubDate>Wed, 18 Nov 2026 15:49:40 GMT</pubDate>
-    </item>
-    <item>
-      <title>hapi v0.36.5：支持 ACP 斜杠命令与原生 /swarm，新增 fork/rewind 边界预览和 GitHub PR 感知</title>
-      <link>https://github.com/tiann/hapi/releases/tag/v0.36.5</link>
-      <description>
-        <![CDATA[<p><small style="opacity: 0.7;">[unknown] 未分级</small></p><h3>hapi v0.36.5</h3>
-<p>本次版本以功能新增为主，同时集中做了一批性能优化，重点是事件流与静态资源的压缩、Web 端窗口内存回收，以及会话渲染的准确度改进。</p>
-
-<h4>重要改动</h4>
-<ul>
-  <li><strong>ACP 斜杠命令协商与原生 /swarm</strong>：<a href="https://github.com/tiann/hapi/pull/2454">#2454</a> 让 agy 与代理协商 ACP（Agent Client Protocol）斜杠命令，并支持原生 <code>/swarm</code>，代理端命令可直接在界面中调用。</li>
-  <li><strong>fork 与 rewind 边界预览</strong>：<a href="https://github.com/tiann/hapi/pull/2421">#2421</a> 在预览分支（fork）与回退（rewind）时，会展示实际将要使用的分界点，避免执行后才发现切错了位置。</li>
-  <li><strong>GitHub PR 感知</strong>：<a href="https://github.com/tiann/hapi/pull/1163">#1163</a> 为会话加入可选的 GitHub PR 感知能力，并支持显式附加（attach）关联的拉取请求。</li>
-  <li><strong>按工作范围判定活跃状态</strong>：<a href="https://github.com/tiann/hapi/pull/2470">#2470</a> 从进行中的工具调用推导「工作中」状态，使自主运行的轮次不再被误显示为「等待中」，会话状态展示更贴近真实。</li>
-  <li><strong>切换会话时保持聊天贴底</strong>：<a href="https://github.com/tiann/hapi/pull/2456">#2456</a> 修复切换会话后聊天视图跳到顶部的问题，仍固定在消息末尾。</li>
-  <li><strong>低刷新率指示动画</strong>：<a href="https://github.com/tiann/hapi/pull/2457">#2457</a> 新增可选设置，为低频更新的指示器提供更平滑的动画。</li>
-  <li><strong>重新进入缓存会话时提示加载</strong>：<a href="https://github.com/tiann/hapi/pull/2474">#2474</a> 进入已有缓存的会话时显示「获取最新内容」提示条，明确后台正在同步。</li>
-  <li><strong>Stop 行为与官方代理 TUI 对齐</strong>：<a href="https://github.com/tiann/hapi/pull/1992">#1992</a> 统一停止（Stop）操作的行为，与官方代理终端界面的处理方式保持一致。</li>
-</ul>
-
-<h4>其他改动（性能优化与修复）</h4>
-<ul>
-  <li>性能：<a href="https://github.com/tiann/hapi/pull/2480">#2480</a> 优化 SSE（Server-Sent Events）广播扇出、对事件流启用 gzip 压缩，并改进 SQLite 实时追加读取。</li>
-  <li>性能：<a href="https://github.com/tiann/hapi/pull/2479">#2479</a> 限制保留的非活跃窗口数量，并做重载安全的存储清理，抑制内存持续增长。</li>
-  <li>性能：<a href="https://github.com/tiann/hapi/pull/2477">#2477</a> 压缩 CLI 与 hub 之间的大体积载荷，并合并保活心跳请求。</li>
-  <li>修复：<a href="https://github.com/tiann/hapi/pull/2473">#2473</a> 压缩 Web 静态资源，并在认证服务短暂不可用时保持可用。</li>
-  <li>修复：<a href="https://github.com/tiann/hapi/pull/2481">#2481</a> 隐藏并上报「近似匹配」的 AGENT_NOTIFY_SUMMARY 页脚，减少误显示。</li>
-  <li>修复：<a href="https://github.com/tiann/hapi/pull/2455">#2455</a> 在浏览器 CI 测试环境中保留 passkey 回调片段（fragment）。</li>
-  <li>修复：<a href="https://github.com/tiann/hapi/pull/2472">#2472</a> 避免 Windows 上的心跳因进程探测而阻塞。</li>
-</ul>
-
-<h4>你知道吗？</h4>
-<p>ACP（Agent Client Protocol）是一套让客户端与编码代理互相协商可用命令与能力的协议接口；「协商斜杠命令」意味着客户端不再硬编码 <code>/xxx</code> 列表，而是运行时向代理询问，因此代理新增命令后界面可自动跟进。<code>/swarm</code> 则是该协议下由代理原生实现的命令，而非客户端模拟的快捷操作。</p>]]>
-      </description>
-      <guid isPermaLink="false">https://github.com/tiann/hapi/releases/tag/v0.36.5</guid>
-      <pubDate>Wed, 18 Nov 2026 05:24:20 GMT</pubDate>
-    </item>
-    <item>
-      <title>OpenAI Codex CLI 0.170.0：TUI 支持通过 WebRTC 进行实时语音通话</title>
-      <link>https://github.com/openai/codex/releases/tag/rust-v0.170.0</link>
-      <description>
-        <![CDATA[<p><small style="opacity: 0.7;">[unknown] 未分级</small></p><h3>新功能</h3>
-<ul>
-<li><strong>TUI 实时语音通话</strong>：终端界面（TUI）新增 WebRTC 协商支持，可在终端内发起实时语音会话。（#61172）</li>
-<li><strong>可自动刷新的认证头</strong>：为 OpenTelemetry HTTP 导出器（OTLP/HTTP exporter）加入自动刷新的认证头，避免长时运行会话中令牌过期导致上报失败。（#61028）</li>
-<li><strong>跨环境同名 MCP 服务器</strong>：新增实验性支持，允许不同环境下存在同名的 MCP（Model Context Protocol）服务器而互不冲突。（#60905）</li>
-</ul>
-
-<h3>界面与交互改进</h3>
-<ul>
-<li>重构 TUI 侧边栏布局与焦点处理，改为围绕「面板（panel）」组织。（#61167）</li>
-<li>未获得焦点的聊天窗格现在能保留多行状态栏内容，不再被截断。（#61141）</li>
-<li>会话标题生成失败时，TUI 线程标题会优雅降级，不再影响正常使用。（#60842）</li>
-<li>模型状态行中的服务层级名称统一为小写显示。（#60972）</li>
-<li>重构快捷键浮层（shortcut overlay）的绑定构建方式。（#60962）</li>
-</ul>
-
-<h3>检索与对话可靠性</h3>
-<ul>
-<li>修复重叠搜索根目录导致的重复文件搜索结果。（#60845）</li>
-<li>修复包含空白字符的查询在会话/线程搜索中摘要片段显示异常的问题。（#60846）</li>
-<li>改进 Cloud 对话的自动重连：空闲会话在流意外中断后会重新连接，并在客户端重连时保留正在进行的恢复回合。（#60969、#61014）</li>
-<li>超大 WebSocket 请求现在会立即回退到 HTTP，并遵循服务端公布的 WebSocket 消息大小上限，避免无谓重试。（#60840、#60841）</li>
-<li>修复 MCP OAuth 凭据在取消、登录和登出过程中的竞态问题，并使响应式刷新具备取消安全性。（#60849、#60981）</li>
-</ul>
-
-<h3>沙箱与权限</h3>
-<ul>
-<li>沙箱文档更新，说明权限配置（permission profiles）与文件系统规则。（#61133）</li>
-<li>在 TUI 权限转换中保留旧版沙箱模板，并在会话设置入口统一规范化权限更新，防止子线程丢失既有沙箱限制。（#60936、#61134、#61136）</li>
-<li>移除 <code>Config</code> 中遗留的沙箱策略设置接口，集中化文件系统助手类的沙箱准备工作。（#61144、#61138）</li>
-</ul>
-
-<h3>其他改动</h3>
-<ul>
-<li>历史与笔记工具 schema 改为从强类型请求派生，并在保存的历史中保留面向模型的 ID 分配与已分配的响应条目 ID。（#60770、#60771、#60977、#60942）</li>
-<li>修复 rollout 回放时保留助手修订内容的问题，并记录推理回放移除的指标。（#60839、#61017）</li>
-<li>Guardian 审查相关整理：集中同步审查者选择、为 Code Mode 执行结果预留上下文预算、直接审查复用审查历史。（#60784、#60914、#61163）</li>
-<li>GCP 默认启用增量工具声明；简化非精选插件的缓存刷新。（#60848、#61129）</li>
-<li>问题标签建议改用 Responses API，并在请求前校验 API Key。（#60897、#60964）</li>
-<li>修复代理返回 HTTP 503 时 code-mode 会话准入的重试问题。（#61153）</li>
-<li>在 DNSSEC 关闭期间忽略 Hickory DNSSEC 相关告警。（#61156）</li>
-<li>其它稳定性与杂项调整：等待进程内初始化握手完成、修复取消计时的追踪稳定性、在用户验证响应中上报生物识别类型等。（#60871、#60882、#60948）</li>
-</ul>
-
-<p>完整变更列表见 <a href="https://github.com/openai/codex/compare/rust-v0.169.0...rust-v0.170.0">变更对比</a>。</p>]]>
-      </description>
-      <guid isPermaLink="false">https://github.com/openai/codex/releases/tag/rust-v0.170.0</guid>
-      <pubDate>Wed, 18 Nov 2026 03:40:48 GMT</pubDate>
     </item>
   </channel>
 </rss>

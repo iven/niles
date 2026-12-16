@@ -3,7 +3,59 @@
   <channel>
     <title>Phoronix</title>
     <description>基于个人兴趣筛选的 phoronix 内容</description>
-    <lastBuildDate>Tue, 15 Dec 2026 12:37:27 GMT</lastBuildDate>
+    <lastBuildDate>Wed, 16 Dec 2026 06:31:03 GMT</lastBuildDate>
+    <item>
+      <title>⭐ Fedora 46 拟默认使用 DRM_Log 显示启动信息，进一步淘汰 FBDEV 模拟</title>
+      <link>https://www.phoronix.com/news/Fedora-46-DRM-Log</link>
+      <description>
+        <![CDATA[<p><small style="opacity: 0.7;">[recommended] Fedora 46 发行版默认配置调整（启动日志改用 DRM_Log），属来源配置中很感兴趣的新发行版话题，但偏内核启动细节，故为推荐阅读</small></p>在 Fedora 45 用 <a href="https://www.phoronix.com/news/Fedora-46-DRM-Log">KMSCON 取代传统虚拟终端（VT）的帧缓冲控制台（FBCON）</a>之后，Fedora 46 计划改用 DRM Log（DRM_Log）来显示内核日志，而不再需要启用 FBDEV 模拟。
+
+DRM Log 用于在未使用 Plymouth 等启动画面时显示内核消息（例如开机过程中的日志）。随着 KMSCON 已在 Fedora Linux 上良好替代 FBCON，切换到 DRM_Log 被视为淘汰遗留帧缓冲相关代码的下一步。
+
+变更提案中解释道，Linux 内核提供两种 DRM 客户端：fbdev 模拟（供 fbcon 使用）和 drm_log——后者只显示内核日志，不处理输入或终端功能。既然 fbcon 的所有用途都已被 kmscon 替代，内核便可以将 drm_log 设为默认。该改动可通过内核命令行回退（reversible）。
+
+具体实现上，当前 Fedora 内核已内置 fbdev 模拟与 drm_log，但默认启用 fbdev 模拟。要改为默认使用 drm_log，只需将内核配置由 <code>CONFIG_DRM_CLIENT_DEFAULT="fbdev"</code> 改为 <code>"log"</code>，并在内核命令行添加 <code>console=drm_log</code>。需要注意的是，由于 tty0 这一 fbcon 专用控制台在内核中被硬编码，无法轻易改为 drm_log。
+
+报道认为 DRM Log 更现代、更轻量，直接使用 Direct Rendering Manager 接口，避免了在早期启动日志阶段依赖 FBDEV 模拟和帧缓冲控制台。
+
+该提案仍需 Fedora 工程指导委员会（FESCo）投票通过，但由于它只是一项直接的内核配置调整，且对用户基本不可见，预计将在明年春季随 Fedora 46 落地。]]>
+      </description>
+      <guid isPermaLink="false">https://www.phoronix.com/news/Fedora-46-DRM-Log</guid>
+      <pubDate>Wed, 16 Dec 2026 01:32:42 GMT</pubDate>
+    </item>
+    <item>
+      <title>⭐ chipStar 1.4 引入实验性 Vulkan 后端，可在 Vulkan 上运行 AMD HIP 程序</title>
+      <link>https://www.phoronix.com/news/chipStar-1.4</link>
+      <description>
+        <![CDATA[<p><small style="opacity: 0.7;">[recommended] 开源项目 chipStar 发布新版本并新增 Vulkan 后端，符合很感兴趣的新软件项目，故推荐</small></p><p>开源项目 <a href="https://www.phoronix.com/news/chipStar-1.4">chipStar</a> 发布了 1.4 版本。该项目此前主要将 AMD HIP 和 NVIDIA CUDA 程序编译到 SPIR-V，再通过 OpenCL 与 Level Zero 接口执行，如今新增了一条实验性的 Vulkan 后端路径，AMD HIP 程序已可在该路径上运行。</p>
+
+<p>此次版本的头条特性就是这个实验性 Vulkan 后端。按官方说法，它"让 chipStar 能够面向所有厂商的 GPU"——除了 AMD、Intel 和 NVIDIA，借助 Mesa 的 KosmicKrisp 驱动还能支持 Apple Silicon。理论上甚至可以形成一条层层嵌套的链路：HIP 程序 → chipStar → Vulkan → Mesa KosmicKrisp → Apple Metal 驱动，从而在 macOS 上运行 HIP 程序。</p>
+
+<p>该后端目前仍属实验性质，默认不编译启用，依赖于尚未合入 LLVM 上游的 SPIR-V 改动，同时需要底层驱动支持 Vulkan 1.3 以及 libclc 支持。已测试的硬件包括 Apple M4、AMD Radeon W6400、Intel Arc B570 和 NVIDIA GeForce GTX 1650。当前完成度足以在所有这些 GPU 上跑通 HIP 单元测试套件，也能运行 HeCBench 等 HIP 基准测试，但仍存在已知的性能差距与缺陷。更多细节见 chipStar 1.4 在 GitHub 上的发布公告。</p>
+
+<h2>你知道吗？</h2>
+<p>KosmicKrisp 是 Mesa 社区开发的 Vulkan 驱动，其作用是把 Vulkan API 调用翻译到 Apple Metal，因此任何已经支持 Vulkan 的上层软件都能在 Apple 硬件上运行。类似地，chipStar 本身也扮演"翻译层"角色：它不修改 HIP 程序源码，而是把 HIP 的 API 调用映射到底层的 OpenCL、Level Zero 或 Vulkan 等开放接口，以此实现跨厂商、跨平台的可移植性。</p>]]>
+      </description>
+      <guid isPermaLink="false">https://www.phoronix.com/news/chipStar-1.4</guid>
+      <pubDate>Tue, 15 Dec 2026 18:50:26 GMT</pubDate>
+    </item>
+    <item>
+      <title>⭐ Nouveau 新补丁系列：避免多 GPU 笔记本频繁唤醒 NVIDIA 独显</title>
+      <link>https://www.phoronix.com/news/Nouveau-Reduce-Multi-GPU-Wake</link>
+      <description>
+        <![CDATA[<p><small style="opacity: 0.7;">[recommended] 开源 NVIDIA 驱动 Nouveau 的功耗管理补丁，属 Linux 桌面技术与开源项目话题，符合感兴趣范围</small></p>&lt;p&gt;在 NVIDIA、Red Hat 等各方共同推进新一代开源内核显卡驱动 &lt;a href="https://www.phoronix.com/news/Nouveau-Reduce-Multi-GPU-Wake"&gt;Nova&lt;/a&gt; 的同时，现有的开源内核驱动 Nouveau 仍在持续获得改进。Red Hat 的 David Airlie 提交了一组新的补丁系列，旨在减少对 NVIDIA GPU 的频繁唤醒，主要针对 NVIDIA 显卡作为第二块 GPU 的多显卡笔记本。&lt;/p&gt;
+
+&lt;p&gt;问题场景：在使用 GTK4 工具包搭配 Vulkan 后端等软件时，作为副卡的 NVIDIA GPU 可能处于电源管理睡眠状态甚至已断电，但仅仅是枚举（enumerate）系统中的 Vulkan 设备，就会把该 GPU 唤醒——即便最终并不会选它，并且还会连带拖慢软件的启动速度。&lt;/p&gt;
+
+&lt;img src="//www.phoronix.net/image.php?id=razer-blade-18-linux&amp;image=razer_blade_18_1_med" alt="Razer Blade 18 with NVIDIA GPU on Ubuntu Linux" /&gt;
+
+&lt;p&gt;Airlie 对 Nouveau 驱动做了多处改动，以避免在仅仅枚举 Vulkan 设备时就唤醒 NVIDIA GPU。他在 Nouveau 邮件列表中解释称：「目前 GTK 启动一个应用时，即便用的是主显卡 Intel GPU、NVIDIA 只是副卡，也仍必须唤醒 NVIDIA GPU，而这可能需要数秒。这组补丁的目的是为部分对象引入延迟实例化（lazy instantiation），并提供一个新的 API，让用户态的 Vulkan 探测可以在不唤醒 GPU 的情况下完成。」具体做法是把设备唤醒从 &lt;code&gt;open&lt;/code&gt; 和若干 ioctl 中移除，并新增一个 uAPI（用户态 API）扩展，用于在不唤醒 GPU 的前提下探测所支持的设备类别。除邮件列表外，Airlie 还就此撰写了&lt;a href="https://www.phoronix.com/news/Nouveau-Reduce-Multi-GPU-Wake"&gt;博客文章&lt;/a&gt;介绍这项工作。&lt;/p&gt;
+
+&lt;p&gt;从时间点看，这些补丁已经赶不上即将到来的 Linux v7.5 合并窗口，能否顺利进入新年的 v7.6 则取决于后续测试与评审结果。&lt;/p&gt;]]>
+      </description>
+      <guid isPermaLink="false">https://www.phoronix.com/news/Nouveau-Reduce-Multi-GPU-Wake</guid>
+      <pubDate>Tue, 15 Dec 2026 14:58:35 GMT</pubDate>
+    </item>
     <item>
       <title>⭐ Debian 14 计划更早发布，公布初步冻结时间表</title>
       <link>https://www.phoronix.com/news/Debian-14-Freeze-Dates</link>
@@ -843,47 +895,6 @@ GC7000 GPU 最早于 2014 年发布，当时主要宣传其 OpenGL ES 3.1 与 Op
       </description>
       <guid isPermaLink="false">https://www.phoronix.com/news/OpenShot-4.3</guid>
       <pubDate>Tue, 08 Dec 2026 10:41:07 GMT</pubDate>
-    </item>
-    <item>
-      <title>AMD Ryzen AI NPU 推理运行时 FastFlowLM 现已「完全开源」</title>
-      <link>https://www.phoronix.com/news/FastFlowLM-Fully-Open-Source</link>
-      <description>
-        <![CDATA[<p><small style="opacity: 0.7;">[optional] 开源 AI 推理后端发布，与开源项目/AI 技术沾边，但核心是 AMD Ryzen AI NPU 专用硬件相关，兴趣不明确</small></p><p>FastFlowLM（FLM）是为 NPU 打造的本地 AI 推理运行时，源自大学研究成果并以开源形式发布，聚焦 AMD Ryzen AI NPU 支持，其开发团队已于今年夏天加入 AMD。自今年年初起，正是 FastFlowLM 让 Ryzen AI NPU 在 Linux 下真正可用；8 月起它还被整合进 ROCm 生态，并被 Lemonade AI 服务器和较新的 Unsloth Desktop 等项目采用。</p>
-
-<img src="//www.phoronix.net/image.php?id=2026&image=flm_med" alt="FLM logo" />
-
-<p>本次发布的 FastFlowLM 1.0.15 新增了对 NPU 上 qwen4:35b-a3b 35B MoE 视觉模型的支持，并包含多项性能优化、新的服务器 API、GPU 后端改进等。官方发布公告并未提及的是，作者在查看新版本时发现 FLM 的 NPU 后端设计已悄然转为「完全开源」：引擎库、NPU 内核（.xclbin）与权重转换器均已放入 <code>flm-dev-kit/</code> 目录，并附有各部分构建说明。</p>
-
-<p>此前 FastFlowLM 虽被视作开源项目，实际仍包含预编译的 NPU 内核、引擎库和权重转换器，而这些限制并未在以往的沟通中透明告知。作者对此表示肯定，认为「完全开源」有望促使更多 Linux 发行版打包该软件，从而在不依赖二进制固件模块（NPU 固件本身除外，其属于 linux-firmware.git）的情况下获得更广泛的开源/Linux 生态支持。想构建或查看这些新开放组件的用户可在 <code>flm-dev-kit</code> 目录中找到。</p>
-
-<img src="//www.phoronix.net/image.php?id=2026&image=flm_fully_open_med" alt="FastFlowLM now fully open-source" />
-
-<h2>你知道吗？</h2>
-<p>.xclbin 是 AMD/Xilinx 平台的二进制容器格式，用于存放编译后的硬件加速内核（bitstream）及元数据，通常在运行时由驱动加载到可编程逻辑或 NPU 上执行。这类二进制文件过去常被视为闭源障碍，因为它们以预编译形式发布、难以审计与针对不同平台重新构建。</p>]]>
-      </description>
-      <guid isPermaLink="false">https://www.phoronix.com/news/FastFlowLM-Fully-Open-Source</guid>
-      <pubDate>Tue, 08 Dec 2026 01:30:05 GMT</pubDate>
-    </item>
-    <item>
-      <title>Linux 内核提交数十个严重漏洞修复补丁，均由 Sashiko AI 审查发现</title>
-      <link>https://www.phoronix.com/news/Dozens-Critical-Linux-Patches</link>
-      <description>
-        <![CDATA[<p><small style="opacity: 0.7;">[optional] 大量内核高危漏洞补丁，属于系统底层安全修复，与 Linux 桌面技术稍有关系但不是核心兴趣，无明确倾向</small></p><p>Linux 内核开发者在同一天提交了数十个补丁，用于修复被评为“严重”和“高危”的安全漏洞。这些补丁覆盖多个子系统，全部由 Google 开发的 Sashiko AI 代码与补丁审查工具发现；长期参与内核开发的 Google 工程师 Lee Jones 于当天完成了相应修复。</p><p><img src="//www.phoronix.net/image.php?id=2026&image=sashiko_critical" alt="Sashiko critical" /></p><p>补丁按子系统分为多组，主要包括：</p><ul><li><strong>NAND 驱动</strong>：10 个严重和高危问题，涉及 Ingenic、Qualcomm、QPIC、Renesas FLCTL、FSMC 与 Nuvoton MA35D1 驱动，修复内容包括 ECC 寄存器偏移、返回码、缓冲区边界、原始读取与坏块错误处理、命令描述符校验、DMA 完成与取消映射路径，以及按芯片分配子页缓冲区等。</li><li><strong>蓝牙</strong>：10 个严重和高危问题，影响 6LoWPAN、btintel_pcie、btmtkuart、hci_bcm 和 hci_qca，涉及 skb 头部线性检查、6LoWPAN 模块引用与设备拆除串行化、Intel PCIe 环形索引与空 hdev 校验、MediaTek skb 释放后使用、Broadcom 设备查找安全性，以及 Qualcomm memdump 工作取消等。</li><li><strong>错误检测与纠正（EDAC）</strong>：14 个严重和高危问题，涉及 GHES、EDAC PCI 核心、ThunderX、Altera、Versal NET、i82875p、i10nm 和 AMD64，修复内容包括 CPER 位置缓冲区边界、EDAC PCI kobject 生命周期与私有数据释放、ThunderX 字符串边界与 IRQ 拆除、Versal NET RPMsg 校验、地址解码、日志与拆除流程、PCI 引用计数，以及 AMD64 ECC 状态恢复等。</li><li><strong>x86 平台驱动</strong>：10 个严重和高危问题，涉及 amd-pmc、hp-bioscfg、lenovo-yogabook 和 x86-android-tablets，修复内容包括 devres 拆除顺序、SMU 命令错误检查、BIOS 属性错误传播、整数溢出、sysfs kobject 生命周期、ACPI 缓冲区对齐、IRQ 申请与释放顺序，以及平板设备错误路径中的引用泄漏。</li><li><strong>串口驱动</strong>：10 个严重和高危问题，涉及 ma35d1、8250、fsl_lpuart 和 arc_uart，修复内容包括别名边界、时钟校验、IRQ 锁与 sysrq 处理、console section 不匹配、IRQ 哈希锁、GPIO 与 DMA 指针拆除、端口数组清理，以及 ARC UART 移除与错误路径等。</li></ul><p>除当前正在进行的 Linux 7.4 开发周期外，这些补丁还被标记为需要回移到受支持的 Linux 稳定内核版本。文章认为，随着 AI/LLM 持续发现安全缺陷，内核开发空间可能迎来又一个繁忙的开发周。</p>]]>
-      </description>
-      <guid isPermaLink="false">https://www.phoronix.com/news/Dozens-Critical-Linux-Patches</guid>
-      <pubDate>Mon, 07 Dec 2026 22:00:10 GMT</pubDate>
-    </item>
-    <item>
-      <title>⭐ LLVM 开始合并 Intel GPU 可移植指令集 PISA，对标 NVIDIA PTX</title>
-      <link>https://www.phoronix.com/news/LLVM-Begins-Landing-Intel-PISA</link>
-      <description>
-        <![CDATA[<p><small style="opacity: 0.7;">[recommended] LLVM 编译器引入新的可移植 GPU ISA 技术，属编译器/编程工具技术进展，符合编程工具与 AI 软件技术兴趣</small></p>LLVM 主线仓库已开始接收 Intel GPU 可移植指令集 PISA（Portable ISA）的初期实现，此前 Intel 已在面向 Windows 与 Linux 的 Intel Compute Runtime 中做过相关工作。PISA 是面向通用并行编程的编程模型与指令集，目标是在不同 GPU 型号与家族之间保持可移植性的同时，提供「贴近硬件（close to the metal）」的性能，定位类似 NVIDIA 的 PTX 中间表示/指令集。<img src="//www.phoronix.net/image.php?id=2026&image=pisa_sml" alt="Intel PISA" />
-<p>最近进入 LLVM Git 的提交包括：PISA 目标注册与后端桩代码、PISA IR intrinsics（中间表示内建函数）、PISA 寄存器文件、指令集与 MC 层、PISA 的 GlobalISel lowering、指令选择器、代码生成流水线与 lowering passes，以及 PISA 汇编打印器。这些内容合起来构成了一条完整的代码生成流水线，可实现 Intel PISA 的端到端代码输出。</p>
-<img src="//www.phoronix.net/image.php?id=2026&image=pisa_goals" alt="Intel PISA design goals" />
-<p>目前还有大量 PISA 相关 pull request 等待合入 LLVM Git。这批工作预计将出现在 2 月底前后发布的 LLVM 24.1 编译器版本中。文章提到 PISA 规范已在 GitHub 上公开。</p>]]>
-      </description>
-      <guid isPermaLink="false">https://www.phoronix.com/news/LLVM-Begins-Landing-Intel-PISA</guid>
-      <pubDate>Mon, 07 Dec 2026 21:35:04 GMT</pubDate>
     </item>
   </channel>
 </rss>
