@@ -3,7 +3,47 @@
   <channel>
     <title>Hacker News: Best</title>
     <description>基于个人兴趣筛选的 hacker-news 内容</description>
-    <lastBuildDate>Thu, 17 Dec 2026 18:22:53 GMT</lastBuildDate>
+    <lastBuildDate>Thu, 17 Dec 2026 22:46:56 GMT</lastBuildDate>
+    <item>
+      <title>⭐⭐ Mistral 发布 Mistral 5 Nano 与 Flash（NemoChonks）预览版：以更小体量开源模型冲击前沿智能</title>
+      <link>https://news.ycombinator.com/item?id=50940325</link>
+      <description>
+        <![CDATA[<p><small style="opacity: 0.7;">[critical] Mistral 新模型（Nano/Flash）发布预览，属新 AI 模型发布公告且为开源模型，直接命中很感兴趣主题</small></p><p>Mistral AI 发布 <a href="https://mistral.ai/news/mistral-5/">Mistral 5 系列</a>预览版，内部代号「NemoChonks」，包含 <b>Mistral 5 Nano</b>（95B 总参数 / 7B 激活参数）和 <b>Mistral 5 Flash</b>（422B / 24B 激活）两款混合专家（MoE）开放权重模型，均支持多模态、智能体（agentic）、推理与编码。模型与 NVIDIA 及 Nemotron Coalition 合作，在 NVIDIA DSX AI Factory 平台上完成预训练（预训练由 Mistral 与 NVIDIA Nemotron 团队联合进行，后训练由 Mistral 完成）。</p>
+
+<p>官方定位是：Nano 以约前沿模型 1/10 的体量提供前沿水平智能，可跑在单张 NVIDIA Hopper GPU 上或经 API 调用；Flash 在 Artificial Analysis 智能指数（Intelligence Index）上得分 40.4（Nano 为 35.7），两款模型占据开放权重模型前五中的两席。Flash 以明显更小的参数量对标 DeepSeek、GLM、Qwen 等最新模型，并与 763B 级对手互有胜负。定价：Flash 输入 $0.21 / 缓存输入 $0.025 / 输出 $0.60 每百万 token；Nano 为 $0.105 / $0.0125 / $0.30。权重可从 Hugging Face 下载，也可通过 OpenRouter 或 Mistral 平台使用，初期为预览版。</p>
+
+<p>许可为「Mistral Ecosystem Open-Weight 5」，即修改版 MIT：基本免费使用，但从中大规模获利的模型托管商或大企业除外；测试与基准评测不受限制。</p>
+
+<h3>自研真实任务评测：编码与智能体</h3>
+<p>Mistral 指出公开基准很快饱和，因此把自己单体仓库（monorepo）中 200 个已合并、未进入训练的 PR 转成可验证的编码任务，构建了无污染的真实评测。过去 12 个月，模型从 Devstral 2 解决 6%、到 10 月的 Mistral Large 4 达到 60%、再到 Mistral 5 Flash 达到 77%；95B 的 Nano 超过 Mistral Large 4 且速度快 15 倍以上。随着模型可用性提升，该仓库每周贡献量在 11 月单月增长逾 5 倍，也使 Mistral 5 得以在 Large 4 之后仅十周就发布。</p>
+<img src="/_astro/can-our-models-land-our-own-prs%201-1_Z1BsNcn.webp?dpl=6b2456e57eadbd7ed4e5ee07" alt="Mistral 内部 monorepo PR 任务通过率对比" width="830" height="602" />
+
+<p>在 301 个多轮知识工作/编码场景任务构成的内部严格评分基准上，Flash 比 Large 4 高出 45 个百分点，超过 DeepSeek 与 Kimi 的最新模型；Nano 接近 Flash，并以小得多的尺寸优于 DeepSeek。第三方 Surge AI 盲测中，Flash 对 Kimi K3.1 胜率 68%、对 DeepSeek V4.1 Flash 1214 为 64%；FrontierCode 2.0 上与开放权重同侪相当。在 100 个覆盖 12 种语言的前端任务中，Flash 超过 Kimi K3.1 Pro 与 Claude Haiku 5.5，距更大的 DeepSeek V4.1 Flash 1012 约 2 分；Nano 则以远低成本接近 Claude Haiku 5.5。两款模型还展示了从简单提示生成完整 3D 场景与交互体验的能力（模型可检查自身渲染结果迭代改进）。</p>
+
+<h3>知识工作、科学与工程</h3>
+<p>知识工作方面，Flash 在 AA-Briefcase 上可与 Gemini 4 Neon 相比，在 GDP.pdf 上对标 Claude Fable 5.2，内部表格基准处于开放权重前沿、接近 GPT 6.1-Sol。科学领域，物理研究级推理基准 CritPt v2 困难子集上，Flash 是最强开放模型，甚至高于 Claude Fable 5.1。工业场景方面，NVIDIA CVDP 芯片 RTL 设计/验证基准上 Flash 超过 DeepSeek V4.1、落后更大的 Kimi K3.1 约 2 分，与前沿闭源模型（Gemini 4 Neon、Opus 5.5）差距约 5 分；内部 Agentic CAD-QA 中，Nano 与 Flash 均优于 DeepSeek V4.1、Kimi K3.1 及闭源 Opus 5.5，距 Gemini 4 Neon 仅约 2 分。</p>
+<img src="/_astro/cvdp-limited-context-oss-split(2)_ZqoEDG.webp?dpl=6b2456e57eadbd7ed4e5ee07" alt="NVIDIA CVDP 芯片设计基准得分对比" width="1660" height="1036" />
+
+<h3>网络防御与安全</h3>
+<p>Mistral 强调前沿网络防御能力目前多依赖托管 API，可能被涨价、限流或停服，因此希望让防御方在自有基础设施上运行同等能力的模型。Artificial Analysis Cyber Index 防御任务上，Nano 与一个 28 倍于其体量的开放模型并列开放权重最高分，且单卡即可运行，而同等水平需要 GPU 集群。两款模型在 CyberSecEval 4、StrongREJECT、JailbreakBench 等外部基准上对恶意请求的拒绝率均居开放权重模型领先水平。合法的攻击性安全（红队、渗透测试）需求将通过需 KYC 审核的 Cyber Program 向受审核伙伴开放。</p>
+<img src="/_astro/cyberseceval-4-refusal-rate(1)%201-1_Z18OHn7.webp?dpl=6b2456e57eadbd7ed4e5ee07" alt="CyberSecEval 4 拒绝率对比" width="830" height="518" />
+
+<h3>社区讨论</h3>
+<p>HN 上（683 赞、196 条评论）讨论集中在几个方向：</p>
+<ul>
+<li><b>命名</b>：有人调侃「Flash」已是第四家 LLM 厂商在用的名字，但也有人认同这类命名比随意的宏大名更直观——「一看就知道拿到的是小模型」。也有用户吐槽 Gemini 自己都搞不清模型名字（flash / flash-lite / hydrogen 混淆）。</li>
+<li><b>权重先行</b>：发布初期社区抱怨只有 torrent/权重链接、缺少博客和公开基准；很快 Hugging Face 仓库上线（<a href="https://huggingface.co/mistralai/NemoChonk-Nano-95B-A7B-Preview">Nano</a>、<a href="https://huggingface.co/mistralai/NemoChonk-Flash-422B-A24B-Preview">Flash</a>），基准表随之披露，评价转向正面：「不算碾压，但能与其它实验室同级或稍大的模型互有往来，对 Mistral 团队是好成绩」。</li>
+<li><b>架构</b>：有用户从模型卡读出 Gated DeltaNet 注意力、DeepSeek Sparse Attention、hyper connections、多 token 预测，以及仅 1 个 KV head（便于本地长上下文部署），并认为 95B/7B 激活的 Nano「在消费级硬件上应该可行，类似 Qwen 3.8 next」；也有评论称其架构上「几乎追平 Qwen4（少了 Engram）」，但担忧训练方法是否跟得上。</li>
+<li><b>数据核对</b>：有人贴出 Nano / Flash / DeepSeek 1214 的对照表，指出两者在多项指标上接近但 Terminal-Bench、编码智能体指数仍落后；另有评论纠正 DeepSeek V4.1 Flash 共 763B 参数（其中 196B Engram 记忆参数被省略），MoE 激活、非幻觉率方面 Nano 反而更优（82.4 vs 35.8）。</li>
+<li><b>其它</b>：有 Reddit 用户用 Flash 生成了写实 3D「烤肉串」，有人在小基准上测得 Flash 优于 Claude Fable 5.2；也有人期待出现 30B 级别的「Pico」型号。少数评论把欧、美与中国的差距归因于数据集获取方式，属争议性观点。</li>
+</ul>
+
+<h3>你知道吗？</h3>
+<p>评论区里被「省略」的 Engram 指的是部分国产模型在常规 MoE 之外额外配备的<b>记忆型参数</b>：它不参与每 token 的常规前向计算，而是作为可查表的知识/记忆容量存在，因此推理时激活参数与总参数量差距很大。这也解释了为什么单看「总参数」比较开放模型容易失真——真正影响本地部署成本的是激活参数、KV 缓存大小（如仅 1 个 KV head）与上下文长度，而非参数总量。</p>]]>
+      </description>
+      <guid isPermaLink="false">https://news.ycombinator.com/item?id=50940325</guid>
+      <pubDate>Thu, 17 Dec 2026 18:33:57 GMT</pubDate>
+    </item>
     <item>
       <title>⭐⭐ OpenCode 桌面端弃用 Electron 改用 Rust（Rune）：速度提升最高 100 倍，内存低至 40 MB</title>
       <link>https://news.ycombinator.com/item?id=50936753</link>
@@ -1504,38 +1544,6 @@
       </description>
       <guid isPermaLink="false">https://news.ycombinator.com/item?id=50852427</guid>
       <pubDate>Fri, 11 Dec 2026 13:13:34 GMT</pubDate>
-    </item>
-    <item>
-      <title>调查称 Anthropic 与 TRACE 法案发起人存在资金与政策往来，开源权重模型面临「地理封锁」风险</title>
-      <link>https://news.ycombinator.com/item?id=50852005</link>
-      <description>
-        <![CDATA[<p><small style="opacity: 0.7;">[optional] 主体是AI公司的资金与政策往来调查（属行业公司/人物，不太感兴趣），仅附带开源权重模型受限这一兴趣点，故为可选</small></p><p>2026 年 12 月 9 日，美国众议员 Josh Gottheimer（新泽西州民主党）与 John Moolenaar（密歇根州共和党）宣布提出 <strong>TRACE Act</strong>。新闻稿将其定位为对中国黑客滥用 AI 的回应，并要求 Hugging Face、GitHub 等平台对「受覆盖模型与工具」的用户进行登记（KYC）。作者 Artem 通过公开记录梳理出一条从政治捐款、宣传广告到国会作证的链条，认为这项立法的实际效果可能是把中国开源权重模型及其衍生品逐出美国生态，而这对 Anthropic 等闭源托管服务商有利。此文在 Hacker News 上获得约 1847 分、897 条评论。</p>
-
-<h3>开源生态的分量</h3>
-<p>Hugging Face 在 11 月 30 日的报告中指出，中国实验室贡献了 Hub 上「最受欢迎开源模型」的多数，其中 Qwen 的衍生模型已超过 18 万个；Qwen、DeepSeek、Kimi 系列是开发者日常构建的基础。其夏季报告还记录 Qwen 的 GGUF 格式月下载量为 3960 万次，远高于 Gemma（2080 万）与 Llama（750 万）。因此，任何按地域限制中国模型的措施，都会波及大量在本地硬件上运行模型的普通用户与独立开发者。</p>
-
-<h3>资金链条</h3>
-<p>作者查阅美国联邦选举委员会（FEC）文件，统计出以 Anthropic 为雇主身份的捐赠者向两位议员的主要竞选委员会捐款至少 45,750 美元：Gottheimer 方面 14,000 美元（Steven Bills、Todor Markov 各 7,000 美元）；Moolenaar 方面 31,750 美元（Daniel Ziegler、Tao Lin、Trenton Bricken、Peter Lofgren 各 7,000 美元，Collin Burns 3,500 美元，Sihao Huang 250 美元）。</p>
-<p>机构层面则通过两党倡议组织 Public First Action（501(c)(4)）运作：Anthropic 于 2026 年 2 月 12 日和 7 月 21 日各捐 2,000 万美元，累计 4,000 万美元。该组织曾被 ABC 新闻报道证实投放广告感谢 Gottheimer 的 AI 立场，并留有带资助声明的广告文本存档；7 月 17 日该组织公布 1,500 万美元的「Conservative Consensus Project」，点名 Moolenaar 为计划在广告中推介的议员之一。</p>
-
-<h3>更早的政策互动</h3>
-<p>2025 年 6 月 25 日，Anthropic 联合创始人、政策负责人 Jack Clark 在 Moolenaar 主持的众议院中共问题特别委员会作证，主张加强对算力资源的管制，并「对特定模型权重实施适当的出口限制」，同时表达继续在芯片限制议题上合作的意愿。Gottheimer 方面，其办公室于 2026 年 5 月 18 日公开称赞 Anthropic 放宽 Project Glasswing 网络安全发现的分享限制，并称这是在他致信 CEO Dario Amodei 之后做出的调整。</p>
-
-<h3>法案覆盖范围的宽窄</h3>
-<p>按已公布草案，「受关注外国实体（foreign entity of concern）」的定义包括受特定国家司法管辖的实体——中国在列，因此并不需要把某家公司认定为黑客组织即可纳入。合格的基础模型可经商务部设定的参数阈值或直接指定而进入管辖，无需存在黑客用途或犯罪行为。衍生模型明确包括微调、蒸馏、模型合并与量化：把中国模型量化成 GGUF 或在海外微调，并不能切断与原模型的关联。最终波及范围取决于阈值与指定清单，但用于合法工作的普通中国模型也可能被覆盖。</p>
-
-<h3>作者的诉求</h3>
-<p>文章认为，围绕 Qwen、DeepSeek、Kimi 及其衍生品增加的摩擦，会让部分用户转向专有托管服务，而这正是 Anthropic 等厂商的商业利益所在。作者要求两位议员公开 TRACE 法案的咨询记录：谁提供了法案文本、征询过哪些公司与倡议组织（包括 Anthropic 与 Public First Action 的提交材料），以及用户登记制度如何设计；同时说明把登记制度与所称攻击联系起来的证据。</p>
-
-<h3>社区反应</h3>
-<p>HN 讨论呈现出几条主线。其一是质疑证据强度：有评论认为用 45,750 美元个人政治捐款去论证一场针对万亿级产业的操控「相当可笑」；反驳者则指出这正是华盛顿的常规运作方式——合法、公开、无需阴谋，且游说投入的回报率极高（有评论引用「塔洛克悖论」）。其二是企业用户的信任流失：多家公司表示原本因「价值观」选择 Anthropic，如今正加速多元化，改用模型路由器（如 Pi）以降低对单一供应商的依赖，或直接取消订阅。其三是成本论：有用户指出 Anthropic 模型的运行成本是中国开源模型的十倍以上，经济上并不占优，因此更倾向于用监管而非技术竞争取胜。其四是对执行力的怀疑：这类限制能否作用于欧盟的推理服务商、能否真正管住用户自己服务器上跑什么，仍是问号；也有人担心美国会以「国家安全」为由向欧洲施压，并对法国维护 Mistral 的意愿抱有期待。此外还有大量评论围绕 Anthropic「从伦理实验室到最差名声之一」的形象转变展开，并引述 Dario Amodei 的个人背景资料作为调侃素材。相关讨论另见<a href="https://news.ycombinator.com/item?id=50847856">此前一条帖子</a>。</p>
-
-<h3>你知道吗？</h3>
-<p><strong>塔洛克悖论（Tullock paradox）</strong>：公共选择理论中的一个观察——利益集团为获取巨额政策租金所付出的游说成本往往低得不成比例。它常被用来解释为何小额政治捐款能撬动巨大产业利益。</p>
-<p><strong>GGUF 与量化</strong>：GGUF 是 llama.cpp 生态常用的模型文件格式，配合量化可把权重压缩到消费级显卡甚至 CPU 上运行。正因量化与蒸馏本质上仍源自原模型权重，法案把衍生品一并纳入管辖，才会让「本地跑模型」的社区感受到直接冲击。</p>]]>
-      </description>
-      <guid isPermaLink="false">https://news.ycombinator.com/item?id=50852005</guid>
-      <pubDate>Fri, 11 Dec 2026 12:28:05 GMT</pubDate>
     </item>
   </channel>
 </rss>

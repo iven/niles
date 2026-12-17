@@ -3,7 +3,69 @@
   <channel>
     <title>GitHub 软件版本更新</title>
     <description>基于个人兴趣筛选的 github-releases 内容</description>
-    <lastBuildDate>Thu, 17 Dec 2026 18:21:48 GMT</lastBuildDate>
+    <lastBuildDate>Thu, 17 Dec 2026 22:46:35 GMT</lastBuildDate>
+    <item>
+      <title>Claude Code v2.1.352：/code-review 支持按栈分支分组审查，/diff 增加多仓库标签页</title>
+      <link>https://github.com/anthropics/claude-code/releases/tag/v2.1.352</link>
+      <description>
+        <![CDATA[<p><small style="opacity: 0.7;">[unknown] 未分级</small></p><p>Claude Code 发布 v2.1.352，新增堆叠分支代码审查、MCP 工具参数级权限规则、管理端插件重定向等能力，并集中修复了会话恢复、模型回退、Plan 模式与插件加载方面的一批问题。</p>
+
+<h3>重要改动</h3>
+<ul>
+  <li><b>代码审查增强</b>：<code>/code-review --stack</code> 可一次审查当前分支及其堆叠的上层分支，结果按分支分组；配合 <code>--comment</code> 时每条发现会写到各自分支的 PR 上。在 <code>claude -p</code> 与 VS Code 中，Opus 5.5 及 Fable（非最高 effort）下的审查转为侧重查找遗漏的 bug 并隐藏次要问题，可用 <code>--include-nits</code> 或 <code>--include-pre-existing</code> 显示。</li>
+  <li><b>MCP 工具参数级权限规则</b>：设置文件中的 deny / ask 规则现可限定到 MCP 工具的单个参数，例如 <code>mcp__github__create_pull_request(repo:acme*)</code>。</li>
+  <li><b>管理端插件重定向</b>：新增 <code>pluginRedirects</code> 受管设置，企业可将用户从某个插件迁移到自有市场上经过审核的副本，并保留启用状态与非敏感配置项。</li>
+  <li><b><code>/diff</code> 多仓库支持</b>：为当前会话涉及的仓库（例如通过 <code>/add-dir</code> 添加的）增加标签页，并支持从包含多个仓库的文件夹启动的会话。</li>
+  <li><b>沙箱本地端口</b>：新增 <code>sandbox.network.allowLocalPorts</code>，允许 macOS 沙箱内的命令连接指定的 localhost 端口。Node 的 <code>fetch</code>/<code>https</code> 在无法访问白名单主机时，会提示改用 <code>NODE_USE_ENV_PROXY=1</code> 重试，沙箱自动放行该项。</li>
+  <li><b>Google Cloud 快速模式</b>：Anthropic 托管的 Google Cloud 上的 Claude 模型支持 <code>/fast</code>（Claude Desktop 除外），适用于 Opus 5.5 与最新的 Fable，被拒绝时回退到标准速度。</li>
+  <li><b>可观测性与技能</b>：新增 <code>OTEL_LOG_TOOL_NAMES</code>，在 OpenTelemetry 的 tool、<code>skill_activated</code>、<code>plugin_loaded</code> 事件中记录 MCP、技能与插件名称（不含工具输入）。<code>/claude-api</code> 技能补充 Rust 支持，Rust 项目中将使用 Anthropic 官方 Rust SDK 而非建议 cURL。</li>
+  <li><b>诊断提示</b>：<code>CLAUDE_CONFIG_DIR</code> 以 <code>~</code> 开头时启动会告警（该路径不会被展开，导致每个项目各自生成配置目录）；<code>/doctor</code> 与 <code>claude doctor</code> 会在 macOS 文件监听服务占用内存过高或 shell 启动缓慢时给出警告。</li>
+</ul>
+
+<h3>其他改动</h3>
+<h4>修复</h4>
+<ul>
+  <li>修复 2.1.349 引入的回归：<code>/compact</code> 后请求查看其他网站时，Chrome 中的 Claude 更频繁地替换正在填写的页面；家目录本身是 git 仓库时每次执行 git 命令都要确认。</li>
+  <li>修复 <code>claude -p</code> 结果只保留答案最后一部分、或以思考内容结尾时结果为空的问题（#117290、#117229）。</li>
+  <li>修复长会话转录文件因每次压缩都重复保存全部工具调用而膨胀到数 GB、恢复缓慢。</li>
+  <li>修复超长消息导致后续所有消息在 Bedrock、Vertex、Foundry 与网关上报 "Prompt is too long"。</li>
+  <li>修复移除 worktree 时误删挂载在其内的磁盘或文件夹内容（Linux / WSL），以及 <code>claude purge</code> 误删路径相近的其他项目会话。</li>
+  <li>修复无头、SDK 与云端会话恢复时丢失早期对话，以及后台子代理在命令或 Monitor 结束后不恢复的问题。</li>
+  <li>修复按 Esc 后 Claude 被告知命令/编辑被拒绝（可能导致重复执行），以及会话被中断后子代理拒绝继续、队友仍执行排队工具调用等问题。</li>
+  <li>修复 Claude Desktop 会话覆盖 <code>~/.claude.json</code> 中已登录账号，可能把同机终端或 VS Code 会话切换到其他账号/组织；修复多账号环境下同步技能与插件丢失、claude.ai 连接器认证状态不同步、登录续期期间的掉线问题。</li>
+  <li>修复网关场景：默认 / <code>opus</code> / <code>sonnet</code> 模型在新模型被拒时每轮都失败（现会回退到上一个版本）、<code>claude --agent</code> 指定的模型族不可用时报错、网关一次性传入全部输入时工具调用缺参数等问题；<code>/model</code> 现会显示网关实际提供的版本。</li>
+  <li>修复 Plan 模式要求批准空白计划、批准 "clear context" 后缺少工作目录/模型/工具等上下文、<code>/goal</code> 不遵守轮次上限等问题。</li>
+  <li>修复经典渲染器中 <code>/compact</code> 与自动压缩清空屏幕消息（现保留在回滚缓冲中）；修复全屏下 spinner 与计时冻结；修复 <code>/</code> 菜单在输入带重音、日文、中文、韩文或西里尔字母时关闭。</li>
+  <li>修复 macOS 上在线存储文件导致 Grep 重复搜索或丢失匹配；修复 <code>source ~/.zshrc</code>（配置了 mise）后未知命令错误循环刷屏；修复 <code>Grep</code> 等代理相关问题。</li>
+  <li>修复 <code>PreToolUse</code> 钩子返回含多余字段的 <code>updatedInput</code> 导致内置工具被拒；修复 <code>/reload-plugins</code> 不重启失败的本地 MCP 服务、插件输入框鼠标点击不移动光标（#116701）；修复 <code>/sandbox exclude</code> 在 <code>--settings</code> 启用沙箱时被拒（#98592）。</li>
+  <li>修复 <code>CLAUDE_CODE_EXTRA_BODY</code>、自动记忆、连接器动作重复执行、<code>claude setup-token</code> 在窄终端换行导致令牌失效等问题。</li>
+  <li>[VS Code] 登录过期前 3 天提示重新登录；修复 2.1.349 中修改含方向标记文本的提议编辑后报 "string not found"、会话模式被重置、提议编辑标签页中手写代码丢失、重载时提示丢失，以及与其他扩展冲突导致 "toUpperCase is not a function"（#116393）等问题。</li>
+  <li>[Claude Code on the web] 云端会话选择 GitHub 仓库时若账号可能无权访问/推送会给出提示；为部分 Team 与 Enterprise 成员增加 "Skip for now" 以跳过 GitHub 连接；修复空闲后编辑消息/Rewind/侧聊失败、仓库遗漏、MCP 表单消失、侧边栏状态显示不准等问题。</li>
+  <li>[Code Review] 修复部分新 PR 因未收到开启通知而始终未被审查的问题。</li>
+</ul>
+
+<h4>改进与调整</h4>
+<ul>
+  <li>改进近期 macOS 版本上粘贴文本可能导致系统终止会话的可靠性问题。</li>
+  <li><code>/mcp</code> 现列出项目 <code>.mcp.json</code> 中待批准或被拒绝的服务器及处理建议；<code>/model</code> 在 Claude apps 网关下显示可用版本；网关默认策略更新，需固定旧版 Opus / Sonnet 时设置 <code>ANTHROPIC_DEFAULT_OPUS_MODEL</code> / <code>ANTHROPIC_DEFAULT_SONNET_MODEL</code>。</li>
+  <li>Claude apps 网关会话默认模型改为网关提供的最新 Opus 与 Sonnet，而非固定的 Opus 4.7 / Sonnet 4.6。</li>
+  <li>改进 Bedrock、Vertex、Foundry 与网关上的 auto mode：子代理动作的安全检查会参考最近的用户消息。</li>
+  <li>auto mode 现会拦截被安全检查判定的递归删除（即使有 ask 规则覆盖），允许后可重试并弹出规则提示。</li>
+  <li>fullscreen 滚动加速在 Terminal.app、Ghostty、Rex 中默认关闭，可用 <code>wheelScrollAccelerationEnabled</code> 重新开启。</li>
+  <li>超过一分钟的命令在子代理有消息时会转入后台（Bedrock、Vertex、Foundry 或关闭遥测时；<code>claude -p</code> 与自托管 runner 除外），此时 <code>PostToolUse</code> 钩子会看到空输出成功。</li>
+  <li>付费订阅（自定义证书或 TLS 设置）的部分模型请求将使用 <code>/v1/messages/</code> 下的路径，代理规则应匹配 <code>/v1/messages</code> 前缀；该变更将于 2027 年 1 月 5 日起对全部经代理或自定义 CA 的付费订阅生效。</li>
+  <li>Remote Control、VS Code 与 Claude Desktop 会话中的 MCP 事件订阅不再在 30 分钟后结束；Artifact 工具可发布的页面与文件上限由 23 MiB 提升至 32 MiB；Claude Desktop 的 Claude 标签页在第三方提供商下 Sonnet 5.5 / Haiku 5.5 的自动压缩窗口改为 500K。</li>
+  <li><code>claude remote-control</code> 与 <code>claude ultrareview</code> 的文件夹信任询问改为默认停在 "No" 的菜单。</li>
+  <li><code>claude plugin list --json</code> 对插件的 <code>.mcpb</code> / <code>.dxt</code> 服务器也显示 <code>${user_config.*}</code> 占位符。</li>
+  <li>移除实验性的 <code>CLAUDE_CODE_ENABLE_XAA</code> MCP 登录方式（<code>claude mcp xaa</code>、<code>--xaa</code>、<code>oauth.xaa</code>、<code>xaaIdp</code>），改用 <code>/mcp</code> 中的常规 OAuth。</li>
+  <li>自托管 runner：为损坏的 <code>managed-mcp.json</code>、无效受管设置、<code>settings.json</code> 中的 <code>mcpServers</code> 以及失败的 MCP 服务器新增日志告警；<code>EnterWorktree</code> 在启用工作区信任时拒绝子模块或非会话初始仓库（破坏性变更）。</li>
+  <li>[Claude Tag] Slack 中可通过 <code>!effort</code> 指定工作强度（如 <code>!effort xhigh</code>）；访问包允许域名可配置路径模式。</li>
+  <li>[Claude Code on the web] 计划任务的模型被组织禁用时，改为使用允许范围内最新的同级模型（如 Sonnet），而非切换到 Opus。</li>
+</ul>]]>
+      </description>
+      <guid isPermaLink="false">https://github.com/anthropics/claude-code/releases/tag/v2.1.352</guid>
+      <pubDate>Thu, 17 Dec 2026 18:35:15 GMT</pubDate>
+    </item>
     <item>
       <title>delta 0.24.0 发布：TUI 成为本地代码审阅工具，支持评论线程与编码智能体协作</title>
       <link>https://github.com/dandavison/delta/releases/tag/0.24.0</link>
@@ -2135,26 +2197,6 @@
       </description>
       <guid isPermaLink="false">https://github.com/anthropics/claude-code/releases/tag/v2.1.329</guid>
       <pubDate>Thu, 19 Nov 2026 22:14:41 GMT</pubDate>
-    </item>
-    <item>
-      <title>delta 0.21.2 发布：修复 TUI 无法在 vim / emacs -nw 中启动的问题，改进子模块显示</title>
-      <link>https://github.com/dandavison/delta/releases/tag/0.21.2</link>
-      <description>
-        <![CDATA[<p><small style="opacity: 0.7;">[unknown] 未分级</small></p><p><strong>delta 0.21.2</strong> 是一个以 bug 修复为主的版本，核心改动是让 TUI（文本用户界面）能够在 <code>vim</code>、<code>emacs -nw</code> 这类终端内运行的编辑器中正常使用，相关修复见 <a href="https://github.com/dandavison/gitu/pull/7">gitu PR #7</a>。此外该版本还改进了子模块的显示效果。</p>
-<h3>重要改动</h3>
-<ul>
-<li><strong>TUI 与终端编辑器兼容性修复</strong>：解决了在编辑器内部调用 TUI 时的显示/交互问题，使 delta 的 TUI 可直接在 <code>vim</code>、<code>emacs -nw</code> 等终端编辑器中运行。</li>
-<li><strong>子模块状态标识</strong>：<a href="https://github.com/dandavison/delta/pull/2349">PR #2349</a> 由新贡献者 @Tegrask 提交，现在会在输出中指示子模块的「脏（dirty）」状态，即子模块存在未提交改动时能够直观看到。</li>
-<li><strong>文档补充</strong>：<a href="https://github.com/dandavison/delta/pull/2335">PR #2335</a> 在 README 中新增了 TUI 的配置/使用说明。</li>
-</ul>
-<h3>其他改动</h3>
-<ul>
-<li>新增首位贡献者 @Tegrask（子模块脏状态功能）。</li>
-<li>完整变更对比见 <a href="https://github.com/dandavison/delta/compare/0.21.1...0.21.2">0.21.1…0.21.2</a>。</li>
-</ul>]]>
-      </description>
-      <guid isPermaLink="false">https://github.com/dandavison/delta/releases/tag/0.21.2</guid>
-      <pubDate>Thu, 19 Nov 2026 18:56:31 GMT</pubDate>
     </item>
   </channel>
 </rss>
