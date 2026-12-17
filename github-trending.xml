@@ -3,7 +3,36 @@
   <channel>
     <title>GitHub Trending</title>
     <description>基于个人兴趣筛选的 github-trending 内容</description>
-    <lastBuildDate>Wed, 16 Dec 2026 17:56:03 GMT</lastBuildDate>
+    <lastBuildDate>Wed, 16 Dec 2026 23:59:34 GMT</lastBuildDate>
+    <item>
+      <title>⭐⭐ mattpocock/skills：面向真实工程实践的 AI 编码 Agent 技能集</title>
+      <link>https://github.com/mattpocock/skills</link>
+      <description>
+        <![CDATA[<p><small style="opacity: 0.7;">[critical] 开源项目分享的 AI 编码 Agent 技能集，聚焦真实工程实践与提升编程效率，同时命中「编程工具发布/分享」和「编程效率改进经验」等高兴趣主题</small></p><p>作者 Matt Pocock 开源了自己日常在 Claude Code、Codex 等编码 Agent 中使用的技能（skills）集合，定位是「做真正的工程，而不是氛围编程（vibe coding）」。与 GSD、BMAD、Spec-Kit 这类试图接管整个流程的方案不同，这些技能强调<strong>小而精、易于改造、可组合</strong>，不绑定特定模型，思路源于数十年的软件工程经验积累。</p>
+
+<h3>技能想解决的四个失败模式</h3>
+<ul>
+<li><strong>Agent 没做你想要的东西</strong>：核心是「对齐」问题。作者的对策是 <em>grilling session</em>（追问式会谈）——让 Agent 在动手前反问你大量细节问题。代表技能为 <a href="https://github.com/mattpocock/skills/blob/main/skills/productivity/grill-me/SKILL.md">/grill-me</a> 与 <a href="https://github.com/mattpocock/skills/blob/main/skills/engineering/grill-with-docs/SKILL.md">/grill-with-docs</a>，作者称这是仓库中最受欢迎的技能。</li>
+<li><strong>Agent 话太多、太啰嗦</strong>：根因是缺少「共享语言（ubiquitous language）」。通过建立术语表（<code>GLOSSARY.md</code>）和 ADR（架构决策记录），让 Agent 掌握项目黑话，用 1 个词代替 20 个词。作者认为这可能是仓库里最酷的技术：除了减少冗长，共享语言还能让变量/函数/文件命名一致、代码库更易导航，并减少 Agent 的思考 token 消耗。</li>
+<li><strong>代码跑不起来</strong>：即反馈回路缺失。对策包括静态类型、浏览器访问、自动化测试，其中 <a href="https://github.com/mattpocock/skills/blob/main/skills/engineering/tdd/SKILL.md">/tdd</a> 技能强制红-绿-重构（red-green-refactor）循环，并为 Agent 提供「什么是好测试/坏测试」的指导；<a href="https://github.com/mattpocock/skills/blob/main/skills/engineering/diagnosing-bugs/SKILL.md">/diagnosing-bugs</a> 把调试最佳实践封装成分阶段把关的纪律化流程。</li>
+<li><strong>代码越写越成一团泥</strong>：Agent 在加速编码的同时也加速了软件熵增。对策是每天投入系统设计：<a href="https://github.com/mattpocock/skills/blob/main/skills/engineering/to-spec/SKILL.md">/to-spec</a> 在写规格前先追问你涉及哪些模块；<a href="https://github.com/mattpocock/skills/blob/main/skills/engineering/improve-codebase-architecture/SKILL.md">/improve-codebase-architecture</a> 扫描代码库中的「深化模块（deep module）」机会并以可视化 HTML 报告呈现，作者建议每隔几天跑一次，但强调它只是体检而非抢救。</li>
+</ul>
+
+<h3>技能的组织方式</h3>
+<p>技能按「谁能调用」分为两类：<strong>用户调用型</strong>（user-invoked，只能手动输入如 <code>/grill-me</code> 触发，负责编排流程）和<strong>模型调用型</strong>（model-invoked，可由用户或 Agent 在任务匹配时自动启用，承载可复用的工程纪律）。用户调用型技能可以调用模型调用型技能，但不会调用另一个用户调用型技能。</p>
+<ul>
+<li><strong>工程类 / 用户调用</strong>：<a href="https://github.com/mattpocock/skills/blob/main/skills/engineering/ask-matt/SKILL.md">ask-matt</a>（技能路由器，告诉你当前场景该用哪个技能）、grill-with-docs、<a href="https://github.com/mattpocock/skills/blob/main/skills/engineering/triage/SKILL.md">triage</a>（用状态机流转 issue 分诊角色）、improve-codebase-architecture、<a href="https://github.com/mattpocock/skills/blob/main/skills/engineering/to-tickets/SKILL.md">to-tickets</a>（把计划拆成带阻塞依赖的「曳光弹」工单）、<a href="https://github.com/mattpocock/skills/blob/main/skills/engineering/implement/SKILL.md">implement</a> 与 <a href="https://github.com/mattpocock/skills/blob/main/skills/engineering/implement-spec/SKILL.md">implement-spec</a>（后者把整份规格当作任务图，并发调度多个实现子 Agent）、<a href="https://github.com/mattpocock/skills/blob/main/skills/engineering/wayfinder/SKILL.md">wayfinder</a>（把超出单次会话容量的大块工作拆成决策工单地图）、<a href="https://github.com/mattpocock/skills/blob/main/skills/engineering/retro/SKILL.md">retro</a>（复盘并建议改进 Agent 环境）。</li>
+<li><strong>工程类 / 模型调用</strong>：<a href="https://github.com/mattpocock/skills/blob/main/skills/engineering/prototype/SKILL.md">prototype</a>（一次性原型，用于回答设计问题）、diagnosing-bugs、<a href="https://github.com/mattpocock/skills/blob/main/skills/engineering/research/SKILL.md">research</a>（以后台 Agent 形式查证高可信一手资料并产出带引用的 Markdown）、tdd、<a href="https://github.com/mattpocock/skills/blob/main/skills/engineering/domain-modeling/SKILL.md">domain-modeling</a>、<a href="https://github.com/mattpocock/skills/blob/main/skills/engineering/codebase-design/SKILL.md">codebase-design</a>（深模块设计的共享词汇与纪律）、<a href="https://github.com/mattpocock/skills/blob/main/skills/engineering/code-review/SKILL.md">code-review</a>（双轴并行评审：规范轴与规格轴）、<a href="https://github.com/mattpocock/skills/blob/main/skills/engineering/pr/SKILL.md">pr</a>（PR 正文写法：最小可视化摘要、前后对比证据、合并风险评估）、wizard（生成交互式 bash 向导，引导人完成只有人能做的步骤）。</li>
+</ul>
+
+<h3>部署与演化</h3>
+<p>技能以插件形式分发，支持 Claude Code、Codex、GitHub Copilot（CLI 与 VS Code）、Gemini CLI，以及通过 <a href="https://skills.sh/mattpocock/skills">skills.sh</a> 适配 Cursor、opencode、Devin、Windsurf、Amp 等其他 Agent；插件式安装可自动更新，复制文件式安装需手动更新。初次使用需在仓库内运行一次 <code>/setup-matt-pocock-skills</code>，配置 issue 跟踪器、分诊标签和文档存放位置。安装与配置细节属于操作步骤，文中另提供了按 commit SHA 锁定技能版本的方式与 <code>skills-lock.json</code> 记录机制。</p>
+
+<p>作者的理念总结是：软件工程基本功在 AI 时代比以往更重要，这套技能是把他认为有效的基本功压缩成可重复实践的尝试，并鼓励使用者随意改造、据为己用。仓库还通过邮件订阅维持与约 6 万名开发者的更新同步。</p>]]>
+      </description>
+      <guid isPermaLink="false">https://github.com/mattpocock/skills</guid>
+      <pubDate>Wed, 16 Dec 2026 23:59:06 GMT</pubDate>
+    </item>
     <item>
       <title>⭐⭐ claude-code-best-practice：Claude Code 全特性最佳实践与实战实现合集</title>
       <link>https://github.com/shanraisshan/claude-code-best-practice</link>
@@ -1542,33 +1571,6 @@
 <p>项目名中的 SRE 指「站点可靠性工程（Site Reliability Engineering）」，而 OpenSRE 把这个角色从生产环境的运维延伸到了 CI/CD 流水线。README 还引用了 SWE-bench 论文的观点——智能体在真实任务与明确反馈下进步最快，因此项目坚持用云端真实场景做端到端测试，并把单元测试/端到端、本地/云端的边界通过语义化的测试目录命名保持清晰。</p>]]>
       </description>
       <guid isPermaLink="false">https://github.com/Tracer-Cloud/opensre</guid>
-      <pubDate>Thu, 19 Nov 2026 12:55:55 GMT</pubDate>
-    </item>
-    <item>
-      <title>⭐ AFFiNE：把 Notion 与 Miro 合二为一的开源本地优先知识库</title>
-      <link>https://github.com/toeverything/AFFiNE</link>
-      <description>
-        <![CDATA[<p><small style="opacity: 0.7;">[recommended] 开源本地优先知识库，融合笔记与白板协作，属开源项目与软件新功能方向，符合感兴趣主题，推荐阅读</small></p><p><img src="https://cdn.affine.pro/Github_hero_image2.png" alt="AFFiNE 宣传图：Write, Draw and Plan All at Once" /></p>
-<p><a href="https://affine.pro">AFFiNE</a>（发音 [ə'fain]）是一个开源的一体化工作空间，定位为 Notion 与 Miro 的替代方案，由 TypeScript 编写，目前在 GitHub 上已获得约 7.5 万星标、5500 余次 fork。项目的核心主张是「一次完成写作、绘图与规划」——把文档、白板和数据表融合在同一个平台里，正如单词 affine 所暗示的「紧密结合」。</p>
-
-<h3>核心功能</h3>
-<ul>
-<li><b>真正的无边画布</b>：与多数自称「生产力画布」的编辑器不同，AFFiNE 允许把任何积木块放到无边画布上——富文本、便签、嵌入网页、多视图数据库、关联页面、图形乃至幻灯片。文档与白板不再割裂，而是完全合并。</li>
-<li><b>多模态 AI 助手</b>：<a href="https://affine.pro/ai">AFFiNE AI</a> 可撰写工作报告、把大纲转成演示幻灯片、将文章总结成结构化思维导图、整理任务计划与待办，甚至用一句提示直接生成原型应用与网页。</li>
-<li><b>本地优先 + 实时协作</b>：数据默认保存在自己的磁盘上，不依赖云端；同时支持 Web 与跨平台客户端的实时同步与协同编辑。</li>
-<li><b>可自托管与可定制</b>：用户可以自行管理、自托管、fork 并构建自己的 AFFiNE，官方提供 Docker 部署方案，也支持一键部署到 Render、Sealos。插件社区与第三方积木块功能尚在规划中。</li>
-</ul>
-
-<h3>技术与生态</h3>
-<p>项目把「一切皆是积木块」的理念贯穿到底，并借鉴了 Quip/Notion 的块结构、Trello 的看板、Airtable/Miro 的无代码数据表、Miro/Whimsical 的无边白板以及 Remote/Capacities 的对象标签体系。其关键上游包括：协作编辑器框架 <a href="https://blocksuite.io">BlockSuite</a>、基于 Rust 的本地优先可协作数据库 <a href="https://github.com/toeverything/OctoBase">OctoBase</a>、高性能 YJS CRDT 实现 <a href="https://github.com/y-crdt/y-octo">y-octo</a>，以及 yjs、Electron、React、napi-rs、Jotai、Vite 等。前端侧还对外输出了 <code>@affine/component</code> 组件库与 <code>@toeverything/theme</code> 主题包。</p>
-
-<h3>版本与使用</h3>
-<p>目前可用的是社区版（CE），采用 MIT 许可，可免费自托管；企业版（EE）尚未发布，将提供白标、单点登录（SSO）等面向企业的进阶能力。官方还提供了一批预置模板（愿景板、一页纸简报、课程教案、数字手账、ADHD 计划表、阅读记录、康奈尔笔记等）以及在线 Demo 供直接体验。</p>
-
-<h3>你知道吗？</h3>
-<p>「本地优先（local-first）」能同时兼顾离线可用与多人协作，关键在于 <b>CRDT（无冲突复制数据类型，Conflict-free Replicated Data Type）</b>：它让每个副本独立修改数据后仍能自动合并出相同结果，无需中心服务器仲裁。AFFiNE 为此在底层做了相当深的投入——不仅使用 yjs 作为 Web 端状态管理与同步基础，还自研了 Rust 版 y-octo 与 OctoBase，后者既是数据库又是数据同步引擎。这也是它敢于宣称「数据在自己硬盘上，却依然能实时协作」的技术底气。</p>]]>
-      </description>
-      <guid isPermaLink="false">https://github.com/toeverything/AFFiNE</guid>
       <pubDate>Thu, 19 Nov 2026 12:55:55 GMT</pubDate>
     </item>
   </channel>

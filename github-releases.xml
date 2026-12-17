@@ -3,7 +3,95 @@
   <channel>
     <title>GitHub 软件版本更新</title>
     <description>基于个人兴趣筛选的 github-releases 内容</description>
-    <lastBuildDate>Wed, 16 Dec 2026 17:55:23 GMT</lastBuildDate>
+    <lastBuildDate>Wed, 16 Dec 2026 23:59:54 GMT</lastBuildDate>
+    <item>
+      <title>Claude Code v2.1.349：MCP 服务器事件订阅（测试版）与内置 Claude Platform 文档插件</title>
+      <link>https://github.com/anthropics/claude-code/releases/tag/v2.1.349</link>
+      <description>
+        <![CDATA[<p><small style="opacity: 0.7;">[unknown] 未分级</small></p><p>Claude Code v2.1.349 发布，引入 MCP（Model Context Protocol）事件订阅测试版、内置 Claude Platform 文档插件，并带来一批此前版本回归问题的修复。</p>
+
+<h3>新功能</h3>
+<ul>
+<li>支持订阅 MCP 服务器的<b>事件</b>（Pro、Max、Ultra 计划可选测试版）。</li>
+<li>新增内置插件 <b>Claude Platform</b>：在交互式终端会话中边写代码边检索 Claude API 文档，Pro/Max/Ultra 可用，可在 <code>/plugin</code> 中关闭。</li>
+<li>当 MCP 服务器或 claude.ai 连接器在工具调用过程中要求认证时，会弹出登录提示。</li>
+<li>新增 <code>CLAUDE_CODE_WEB_SEARCH_MODEL</code> 环境变量，用于指定执行网络搜索并总结结果的模型。</li>
+</ul>
+
+<h3>核心行为调整</h3>
+<ul>
+<li>单个会话中子代理（subagent）并发默认上限从 20 提升至 64（内存 ≤4GB 时为 32），可用 <code>CLAUDE_CODE_MAX_CONCURRENT_SUBAGENTS</code> 自定义。</li>
+<li>沙箱网络提示改版：访问尚未允许的站点会立即失败，回合结束后再弹出确认卡片；<code>Ctrl+X O</code> 本次会话允许、<code>Ctrl+X Y</code> 永久允许，随后由 Claude 重试。</li>
+<li>含长时间 <code>sleep</code> 的命令不再被直接阻止，现已在所有供应商下可执行，超时或用户发送消息时转入后台。</li>
+<li>在空闲提示处按 <code>Ctrl+C</code> 不再永久停止后台代理，之后可让 Claude 继续，<code>claude --resume</code> 后同样适用。</li>
+<li>云端、<code>-p</code> 与 Agent SDK 会话中，后台命令到达两小时上限后 Claude 可继续等待或恢复长任务；因内存不足被中止的后台命令也可重启。</li>
+<li><code>git status</code>、<code>diff</code>、<code>log</code> 改为先询问（auto 模式除外，需信任仓库内某个目录）。</li>
+<li>沙箱会话在 macOS 和 Linux 上改用空目录运行 shell 启动文件，项目级别名与函数不再加载，变量需在设置中通过 <code>env</code> 提供。</li>
+<li>沙箱路径若以空格结尾，<code>allowRead</code>/<code>allowWrite</code> 只匹配该精确名称，建议清理多余空格。</li>
+<li>连续 8 轮由后台任务发起的回合之后，云端、桌面端与 VS Code 的提示建议出现频率降低，以节省用量。</li>
+<li><code>/design-sync</code> 只发布到 Design System artifacts（独立版 Claude Design 已关闭），并移除 <code>/design-login</code>、<code>/design consent</code>、<code>/design revoke</code>。</li>
+<li>交互式会话不再加载项目 <code>enabledPlugins</code> 中未安装的插件；启动时也不再下载仅由项目声明市场或自定义环境变量的插件，需手动执行 <code>claude plugin install</code>。</li>
+</ul>
+
+<h3>重要修复</h3>
+<ul>
+<li>修复恢复会话时若 Claude Code 在回复途中被杀或崩溃，可能重复执行某条命令或编辑的问题：现在会告知 Claude 该操作可能已执行。</li>
+<li>修复关闭空闲压缩后，回归时 Claude 仍用摘要替换长对话的问题。</li>
+<li>修复 <code>/login</code> 切换到其他账号后，400K 自动压缩窗口被重置为 1M，以及子代理超大起始提示被自动压缩的问题。</li>
+<li>修复开启 <code>permissions.blockReadsOutsideWorkingDirectories</code> 时 auto 模式与 plan 模式对普通 shell 命令反复询问，现由 auto 模式分类器判断。</li>
+<li>修复把 <code>\u00e9</code> 这类 unicode 转义写入文件、编辑和命令时被转换成实际字符的问题。</li>
+<li>修复超过 10,000 字符的 Bash 命令因引号 heredoc（如提交信息）中提到 <code>deny</code>/<code>ask</code> 规则里的命令而被拦截（2.1.347 回归）。</li>
+<li>修复 Amazon Bedrock 与 Google Cloud Agent Platform 上无 Opus 可用、且 Sonnet 被 <code>deniedModels</code> 屏蔽时消息失败（2.1.348 回归）。</li>
+<li>修复沙箱下双引号 alias 中 <code>$PWD</code> 展开为 <code>/</code>（2.1.348 回归）。</li>
+<li>修复在恢复会话或格式化 hook 运行后，Claude 覆盖用户在小型文件中已保存的编辑。</li>
+<li>修复 VS Code 或 Agent SDK <code>forkSession()</code> 分叉出的会话在超长消息后丢失更早的消息。</li>
+<li>修复回复重试或回复到达时若 <code>Ctrl+O</code> 或 <code>/status</code> 等面板打开，屏幕上出现缺行。</li>
+<li>修复 rewind（回退）菜单打开时输入的文字丢失或移动菜单选中项：现改为关闭菜单并把文字放入提示框。</li>
+<li>修复粘贴多行内容回答 Claude 提问时被显示成一行并夹杂 <code>�</code>。</li>
+<li>修复 MCP 服务器后台重载后，IDE 中打开的文件或选中行从提示中消失；以及排队请求被错误应用到之后在 IDE 打开的文件。</li>
+<li>修复桌面端与 VS Code 中，粘贴以引号行结尾的邮件后立即输入的请求被忽略（2.1.347 回归）。</li>
+<li>修复子代理无法停止自己启动的后台代理，以及子代理并发抓取网页时事实相互混淆。</li>
+<li>修复云端会话重启后后台代理保持停止、嵌套代理与 fork 技能重头开始。</li>
+<li>修复 <code>context: fork</code> 技能在 <code>-p</code>、SDK、VS Code、桌面端和云端会话中返回「Skill execution completed」而非最后文本。</li>
+<li>修复 <code>permissions.additionalDirectories</code> 中受信任文件夹里的 skill 与 agent 不加载；<code>--fork-session</code> 副本不再操作原会话的 <code>/goal</code>。</li>
+<li>MCP 相关：单个工具格式错误导致服务器全部工具丢失；MCP 登录未请求服务器指定的 scope；插件 <code>.mcpb</code>/<code>.dxt</code> 清单缺少 <code>args</code> 时无法启动。</li>
+<li>插件相关：<code>claude plugin test</code> 长报告尾部丢失，可能隐藏汇总或把通过的测试显示为失败；<code>claude plugin validate</code> 现在会对 <code>hooks</code> 为路径或数组的 market 条目给出警告。</li>
+<li>沙箱下 Monitor 工具在 <code>sandbox.autoAllowBashIfSandboxed</code> 开启时不再总是询问权限，而是遵循 Bash 权限规则。</li>
+<li>修复 <code>PreToolUse</code> hook 在一次回复中推迟多个工具调用时丢失调用；<code>claude -p --resume</code> 执行被推迟工具调用时返回错误而非结果。</li>
+<li><code>/web-setup</code> 不再上传无法续期的 GitHub CLI 令牌，改为打开网页连接 GitHub。</li>
+<li>修复被取消的计划任务云端运行显示为失败；Team/Enterprise 成员在付款逾期、计划结束或无席位时不再被误提示组织已禁用 Claude Code。</li>
+<li><code>/code-review</code> 现在会指认拼错的参数（如 <code>--fixx</code>）并列出有效参数。</li>
+<li>修复后台会话与 agent 视图建议一种不会生效的重启方式，改为提示 <code>claude respawn</code>。</li>
+<li>可观测性：修复 OpenTelemetry <code>api_request</code> 事件在停止/重试回复、计费的 auto 模式检查、后台请求与启动检查中缺失；<code>cost_usd</code> 改为每次尝试单独一个事件（需累加）；补回后台请求与网关截断回复的指标，以及重试/失败/停止回复的 token 统计；修复部分 Claude Desktop 会话缺少 <code>OTEL_RESOURCE_ATTRIBUTES</code>。</li>
+<li>macOS：修复合盖的 MacBook 每次短暂唤醒都重复发送同一长请求，消耗配额并在夜间令该回合失败。</li>
+<li>Linux：修复 dev server 等程序因 Claude Code 耗尽系统文件监视（file watch）而报「No space left on device」；修复带 <code>--ignore-ancestors</code> 的 <code>pgrep</code> 环境下循环不结束、<code>kill $(pgrep -f X)</code> 误杀 Claude Code。</li>
+<li>Remote Control：修复 Claude 工作时从网页或移动端发送的斜杠命令被当作纯文本，回合结束后不执行。</li>
+<li>自托管 runner（破坏性变更）：无工作区信任的会话忽略仓库中与内置代理同名的 agent（如 <code>Explore</code>）及其工具与回合限制；<code>--release-idle-session-min</code> 也会释放等待嵌套子代理权限提示的会话，未提交改动需在 <code>post-session</code> hook 中保存。</li>
+</ul>
+
+<h3>VS Code 扩展</h3>
+<ul>
+<li>新增 <code>claudeCode.transcriptWidth</code> 的 <code>full</code> 选项，让聊天填满面板；plan 标签页同样遵循该设置，计划可显示更宽。</li>
+<li>当设置了 <code>CLAUDE_CONFIG_DIR</code> 导致 <code>~/.claude/CLAUDE.md</code> 不再加载时显示一次性提示。</li>
+<li>自动保存（Autosave）扩展到 Claude 用 <code>cat</code>、<code>head</code> 等简单 shell 命令读取文件之前，以及部分 <code>sed</code> 编辑之前。</li>
+<li>Claude in Chrome 默认启用时遵循会话权限模式，auto 与 bypass 模式下浏览器操作不再询问。</li>
+<li>修复点击聊天后粘贴的文字被权限提示吞掉（按 Enter 反而批准了请求）。</li>
+<li>修复没有 Remote Control 的侧边栏聊天在窗口重载或扩展重启后变空白、任务停止；修复标签页或侧边栏在加载中被隐藏后会话未重新打开并丢失草稿。</li>
+<li>修复对子代理权限请求回答 No 导致其工作丢失。</li>
+<li>修复 Anthropic Console 登录后侧边栏有多个聊天时每条消息都回到登录页；修复登录被撤销后不打开浏览器、claude.ai 连接器缺失。</li>
+<li>修复 MCP 服务器对话框在配置有误（缺少 <code>type</code>、<code>.mcp.json</code> 非法 JSON）时不给出原因。</li>
+<li>修复新侧边栏会话斜杠菜单缺少首个添加的 skill 或命令；修复 @-mention 列表隐藏 <code>src/lib</code> 等嵌套文件夹，以及多根工作区忽略文件夹自身的 <code>files.exclude</code>。</li>
+<li>修复重复点击云会话产生多余标签页与副本；修复 Plugins 对话框对仅在其他项目安装的插件不显示 Install 按钮。</li>
+</ul>
+
+<h3>Claude Code 网页版</h3>
+<ul>
+<li>修复命令输出超过 30 KB 时 Claude 看不到失败命令输出的末尾。</li>
+</ul>]]>
+      </description>
+      <guid isPermaLink="false">https://github.com/anthropics/claude-code/releases/tag/v2.1.349</guid>
+      <pubDate>Wed, 16 Dec 2026 18:15:07 GMT</pubDate>
+    </item>
     <item>
       <title>Codex CLI 0.178.0：默认启用 GPT-6.3 Astra、Persistent 持久模式与费用监控</title>
       <link>https://github.com/openai/codex/releases/tag/rust-v0.178.0</link>
@@ -2055,45 +2143,6 @@
       </description>
       <guid isPermaLink="false">https://github.com/anthropics/claude-code/releases/tag/v2.1.328</guid>
       <pubDate>Thu, 19 Nov 2026 01:14:04 GMT</pubDate>
-    </item>
-    <item>
-      <title>delta 0.21.1 发布：基于 gitu 分支引入 TUI 交互模式，支持在差异视图中暂存</title>
-      <link>https://github.com/dandavison/delta/releases/tag/0.21.1</link>
-      <description>
-        <![CDATA[<p><small style="opacity: 0.7;">[unknown] 未分级</small></p><p>git 差异高亮工具 delta 发布 0.21.1 版本，最大变化是新增了 TUI（终端交互界面）模式，使用户不必再只是「看 diff」，而可以直接在终端里浏览和操作仓库。</p>
-
-<h3>重要改动</h3>
-
-<ul>
-<li><strong>新增 TUI 模式</strong>：该功能基于 <a href="https://github.com/altsem/gitu">gitu</a> 的分支实现（<a href="https://github.com/dandavison/delta/pull/2323">PR #2323</a>）。支持大量用于浏览 <code>git diff</code>、<code>git show</code> 和 <code>git log</code> 视图的快捷键；可以直接在 delta 渲染的差异上暂存改动（包括并排视图）；可在原生日志视图中重排与 fixup 提交；支持差异折叠；并保留了 gitu 原有的提交、推送、拉取、rebase 等 git 操作。文档见<a href="https://dandavison.github.io/delta/tui.html">使用手册</a>与 <a href="https://github.com/dandavison/delta/blob/main/README.md#tui-mode">README</a>，其中包含演示视频。</li>
-<li><strong>并排（side-by-side）视图增强</strong>：
-  <ul>
-  <li>新增 <code>min-width</code> 参数，可根据终端宽度自动切换是否启用并排显示（<a href="https://github.com/dandavison/delta/pull/2084">PR #2084</a>）。</li>
-  <li>命令行参数 <code>--side-by-side</code> 现在可以覆盖 git config 中已启用的同名特性（<a href="https://github.com/dandavison/delta/pull/2319">PR #2319</a>）。</li>
-  <li>并排视图支持按 hunk（差异块）为单位（<a href="https://github.com/dandavison/delta/pull/2304">PR #2304</a>）；并保留用户自定义的行号格式（<a href="https://github.com/dandavison/delta/pull/2321">PR #2321</a>）；行号颜色可随所属行样式渲染（<a href="https://github.com/dandavison/delta/pull/2332">PR #2332</a>）。</li>
-  </ul>
-</li>
-<li><strong>内置 feature 与用户设置兼容性修复</strong>：使用内置 feature 时不再覆盖用户的个人设置（<a href="https://github.com/dandavison/delta/pull/2326">PR #2326</a>）；修复 feature 列表中样式类 feature 失效、以及特性切换相关的问题（<a href="https://github.com/dandavison/delta/pull/2330">PR #2330</a>、<a href="https://github.com/dandavison/delta/pull/2331">PR #2331</a>）。</li>
-<li><strong>主题更新</strong>：更新 colibri 主题并新增色盲友好的 colibri-colorblind 主题（<a href="https://github.com/dandavison/delta/pull/2329">PR #2329</a>）。</li>
-</ul>
-
-<h3>其他改动</h3>
-
-<ul>
-<li>修复：对被删除的文件在适当场景下仍进行语法高亮（<a href="https://github.com/dandavison/delta/pull/2322">PR #2322</a>）。</li>
-<li>修复：当跳过 hunk 头部行时仍正确输出 <code>h</code> 记录，以保证元数据完整（<a href="https://github.com/dandavison/delta/pull/2334">PR #2334</a>）。</li>
-<li>修正文档中关于 tmux 超链接支持的说明（<a href="https://github.com/dandavison/delta/pull/2324">PR #2324</a>），并修复安装文档中失效的 macOS 下载链接（<a href="https://github.com/dandavison/delta/pull/2342">PR #2342</a>）。</li>
-<li>修复在终端中运行时会失败的测试（<a href="https://github.com/dandavison/delta/pull/2343">PR #2343</a>）。</li>
-<li>本次共有 @axsaucedo、@nolith、@cosgroveb、@kaygaaf、@farisbasha 五位首次贡献者参与。</li>
-</ul>
-
-<p>完整对比见 <a href="https://github.com/dandavison/delta/compare/0.20.1...0.21.1">0.20.1...0.21.1</a>。</p>
-
-<h3>你知道吗？</h3>
-<p>TUI 之所以能「读懂」delta 的输出，依赖的是 <a href="https://github.com/stefanhaller/diff-line-metadata-spec">diff line metadata spec</a>（又称 OSC 1717 规范）：它用终端转义序列把每行的原始行号、变更类型等元数据附着在渲染后的文本上。这样即便 delta 把 diff 重新排版、加色、甚至改成并排两栏，程序仍能准确还原出「屏幕上这一行对应哪个文件的第几行」，从而支持在美化后的视图里直接暂存（stage）改动。上游 gitu 作者 @altsem 也对本次 fork 表示了支持。</p>]]>
-      </description>
-      <guid isPermaLink="false">https://github.com/dandavison/delta/releases/tag/0.21.1</guid>
-      <pubDate>Thu, 19 Nov 2026 02:13:51 GMT</pubDate>
     </item>
   </channel>
 </rss>
