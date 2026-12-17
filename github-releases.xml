@@ -3,7 +3,71 @@
   <channel>
     <title>GitHub 软件版本更新</title>
     <description>基于个人兴趣筛选的 github-releases 内容</description>
-    <lastBuildDate>Wed, 16 Dec 2026 23:59:54 GMT</lastBuildDate>
+    <lastBuildDate>Thu, 17 Dec 2026 05:43:24 GMT</lastBuildDate>
+    <item>
+      <title>delta 0.24.0 发布：TUI 成为本地代码审阅工具，支持评论线程与编码智能体协作</title>
+      <link>https://github.com/dandavison/delta/releases/tag/0.24.0</link>
+      <description>
+        <![CDATA[<p><small style="opacity: 0.7;">[unknown] 未分级</small></p><p><a href="https://github.com/dandavison/delta/releases/tag/0.24.0">delta 0.24.0</a> 发布。本次更新最大的变化是 delta 的终端界面（TUI）演变为本地文档审阅的接口：支持对差异和文件建立评论线程（comment threads），这些线程既可以来自 GitHub PR 并与之同步，也可以完全保存在本地。其首要设计意图是让用户通过评论线程与 AI 智能体（AI agent）讨论代码——delta 本身对 AI 智能体一无所知，也不启动或连接任何智能体进程，而是由用户把 <code>delta --agent-instructions</code> 输出的技能交给自己的智能体，并告诉它「监听来自 delta 的消息」。</p>
+<p>此外，智能体还可以生成「walkthrough」：一种按自定义顺序拆分、附带解释性叙述评论的多文件差异，delta 会按此形式展示 diff，并继续支持通过评论线程与智能体对话。查看 markdown 文件时提供了富文本渲染（基于 mdcat 的 fork），兼容终端还支持图片显示。</p>
+<p>官方提示：delta 的 TUI 目前仍是实验性功能，界面与配置可能发生变化。</p>
+
+<h3>新增命令</h3>
+<ul>
+<li><code>delta cat &lt;file&gt;</code>：带语法高亮、行号、行范围和指定高亮行地显示文件；默认渲染 markdown，可用 <code>--render-markdown=false</code> 关闭。</li>
+<li><code>delta rgi</code>：结合 ripgrep 与 fzf 的交互式仓库搜索，ripgrep 的输出与预览均由 delta 做语法高亮；通过 <code>rgi-*</code> 选项和 <code>[delta "rgi"]</code> 配置节设置。</li>
+</ul>
+
+<h3>配置</h3>
+<ul>
+<li>新增 <code>[delta "dark"]</code> 与 <code>[delta "light"]</code> 节，用于只在暗色/亮色模式下生效的特性。</li>
+<li>特性优先级调整：命令行、dark/light 节以及 delta 内置节中的特性现在优先于 <code>[delta]</code> 中列出的特性。</li>
+</ul>
+
+<h3>TUI 代码审阅</h3>
+<p>delta tui 现在是一个本地代码审阅工具，可用来审阅自己的工作、编码智能体的改动或同事的 PR：</p>
+<ul>
+<li><strong>评论线程</strong>：按 <code>i</code> 对某一行或文件发表评论，或回复已有线程；<code>e</code> 编辑、<code>K</code> 删除。代码变动时线程会跟随其所在行，行被修改会标注，行被删除则线程标记为过时。</li>
+<li><strong>可审阅的范围</strong>：分支相对基线的改动（<code>R R</code>）、<code>git log</code>/<code>git show</code> 中的某个提交、未提交改动（<code>git diff</code> 与状态屏），以及任何文件——用 <code>.</code> 或 <code>delta tui &lt;file&gt;</code> 整篇打开，包括 git 仓库之外的文件。</li>
+<li><strong>审阅（Review）</strong>：<code>R R</code> 打开当前分支相对基线的 diff 及其线程；评论本地保存，为仓库的所有 worktree 共享；<code>R t</code> 可通过输入线程中的词语来查找线程。</li>
+<li><strong>GitHub PR 集成</strong>：分支有对应 PR 时，审阅会显示 PR 状态、描述与他人评论；<code>R s</code> 同步（拉取 PR 的评审意见，并把本地草稿评论加入 GitHub 上的待提交 review），无 PR 时则提示创建草稿 PR；<code>p</code> 让评论只保留在本地不上传；<code>x</code> 把文件标记为 Viewed；<code>R o</code> 在 GitHub 打开 PR；<code>b b</code> 按编号或 URL 检出 PR。delta 在发布任何他人可见内容前都会询问，且从不执行 push/pull。</li>
+<li><strong>编码智能体</strong>：<code>@</code> 就光标所在线程或整个审阅向智能体发消息，智能体在该线程中回复并展示工作进度。智能体可运行 <code>delta tui threads listen</code> 等待消息，也可由 delta 通过 <code>send-message-command</code> 为每条消息启动一个进程。<code>@&lt;name&gt;</code> 指定智能体，<code>@/</code> 选择预设提示词，在评论中输入 <code>@@</code> 则保存评论并发送给智能体。</li>
+<li><strong>存储</strong>：评论保存在 SQLite 数据库中——仓库内的存于 <code>&lt;git dir&gt;/delta/delta.sqlite3</code>，git 之外文件的存于 <code>$XDG_DATA_HOME/delta/delta.sqlite3</code>；早期版本以 JSON 保存的评论会被导入。</li>
+<li><strong>Walkthrough</strong>：智能体可为一个分支编写 walkthrough，即按解释顺序、分章节组织的 diff，<code>R w</code> 在 walkthrough 与普通 diff 间切换。</li>
+<li><strong>命令行接口</strong>：<code>delta tui threads</code> 读写与导入评论，<code>delta tui review</code> 与 GitHub 同步，便于脚本和智能体调用。</li>
+</ul>
+
+<h3>TUI 其他改动</h3>
+<ul>
+<li>用 <code>.</code> 或 <code>delta tui &lt;file&gt; [--line &lt;n&gt;]</code> 整篇打开文件，由 <code>delta cat</code> 绘制；光标处无文件时按 <code>.</code> 会提示选择文件（含未跟踪文件）。</li>
+<li>markdown 进程内渲染：文件视图中的 markdown、diff 中的新 markdown 文件、PR 描述与评论均可渲染，<code>#</code> 切换 <code>render-markdown</code> 特性；文件视图中可按标题折叠章节（<code>tab</code> 折叠当前节，<code>shift+tab</code> 折叠最外层标题），也可折叠 <code>&lt;details&gt;</code> 块。表格中的 <code>&lt;br&gt;</code> 显示为换行，宽表格自动换行。</li>
+<li>Sixel 内联图片：设置 <code>inline-images = sixel</code> 可在文件视图绘制 markdown 图片，高度不超过屏幕的 <code>inline-image-max-height</code>（默认四分之三）；也可用 <code>image-command = &lt;language&gt; &lt;command&gt;</code> 把代码块渲染为命令生成的图片，<code>I</code> 在图片与代码间切换，<code>+</code>/<code>-</code> 缩放，图片及其尺寸跨会话保存。</li>
+<li>按 <code>,</code> 运行 <code>delta rgi</code> 直接搜索仓库。</li>
+<li>当 delta tui 作为 git 的分页器时，<code>git blame</code> 打开 blame 屏、<code>git status</code> 打开状态屏；在 <code>git log --oneline</code> 与 <code>git log --graph</code> 中用 <code>right</code> 打开提交。</li>
+<li>按键与折叠行为：<code>d</code> 在提交上打开该提交到 HEAD 的 diff，隐藏文件的键改为 <code>backspace</code>；每个补丁默认折叠其文件（<code>start-folded = true</code>，新增默认值，另有 <code>false</code> 与 <code>auto</code>），文件默认折叠到 diffstat 行（可用 <code>file-folded-style = file-style</code> 改回显示文件名的行，原 <code>file-style</code> 中的 <code>diffstat</code> 字样现为错误配置）；一个键可绑定多个动作，按顺序执行第一个适用的；<code>? k</code> 显示光标处按键的作用。</li>
+<li>评论框支持 <code>ctrl+z</code> / <code>ctrl+shift+z</code> 撤销重做，评论用带主题的方框绘制，渲染后的 markdown 行过宽时自动折行；消息与智能体状态统一显示在屏幕底部的消息区域。</li>
+<li>特性键支持修饰键（如 <code>feature-key = notion-push ctrl+p</code>），用户特性键与默认键叠加而非替换；切换特性时状态闪烁 500ms（<code>flash-feature-toggle = false</code> 关闭）。</li>
+<li>对 difftastic 的调用改为按文件、在后台执行，且仅当折叠的文件被展开时才运行。</li>
+<li>健壮性与体验：减少闪烁（输出缓冲 + 同步终端更新）、panic 后释放鼠标、支持 tmux 下的 <code>shift+enter</code>（需 tmux 开启 <code>extended-keys</code>）、输入为空时不进入 TUI、<code>g r</code> 重新加载 git 配置、二进制文件的 diffstat 行显示 <code>Bin</code> 而非 <code>0</code>、修复无 <code>a/</code>/<code>b/</code> 前缀时暂存/取消暂存/丢弃作用到错误文件的问题、diff 解析错误显示正确行号、在 <code>--log</code> 下记录帧构建与写入耗时和按键处理耗时。</li>
+<li>若干细节修正：无 <code>commit-regex</code> 匹配的日志上方给出错误提示；rebase todo 的提交按 log 视图风格绘制；diffstat 行的路径按 <code>git --stat</code> 的方式加引号与转义；保留 git log 的装饰信息；状态屏可用 <code>status-log-args</code> 格式化最近提交；markdown 文件在 <code>line-numbers</code> 开启时显示行号。</li>
+</ul>
+
+<h3>差异处理改进</h3>
+<ul>
+<li>提交信息与日志输出中的 GitHub PR 与 issue 引用（如 <code>#123</code>）现在会加上超链接。</li>
+<li><code>delta &lt;path1&gt; &lt;path2&gt;</code> 会跟随符号链接，比较其指向的文件。</li>
+<li>行内高亮内存占用降至原来的三分之一，并在超长行上对内存与耗时做了上界限制（<a href="https://github.com/dandavison/delta/pull/2377">#2377</a>、<a href="https://github.com/dandavison/delta/pull/2376">#2376</a>）。</li>
+<li><code>PAGER</code> 与 <code>BAT_PAGER</code> 中的参数不再被丢弃（<a href="https://github.com/dandavison/delta/pull/2373">#2373</a>）。</li>
+<li>修复多处崩溃：截断的 <code>diff --git</code> 头、含双宽字符的 blame 作者名、含控制字节的 ANSI 转义序列、超长非 UTF-8 行，以及 ripgrep JSON 偏移落在多字节字符内部。</li>
+<li>其他修复：单文件 <code>git show</code> 保留以 <code>---</code> 开头的行；「No newline at end of file」紧随被删除行时保留编辑高亮；<code>commit-regex</code> 匹配缩写哈希时保留 blame 格式（<a href="https://github.com/dandavison/delta/pull/2426">#2426</a>）；不再为重命名/删除文件的旧路径加超链接；修正 diff 头中被引号包裹并跟随制表符的路径文件名。</li>
+<li>性能：优化编辑对齐、样式叠加与高亮器复用（<a href="https://github.com/dandavison/delta/pull/2368">#2368</a>）。</li>
+</ul>
+
+<p>本次共有 8 位新贡献者首次参与提交。完整变更列表见 <a href="https://github.com/dandavison/delta/compare/0.23.0...0.24.0">0.23.0...0.24.0 对比</a>。</p>]]>
+      </description>
+      <guid isPermaLink="false">https://github.com/dandavison/delta/releases/tag/0.24.0</guid>
+      <pubDate>Thu, 17 Dec 2026 00:17:45 GMT</pubDate>
+    </item>
     <item>
       <title>Claude Code v2.1.349：MCP 服务器事件订阅（测试版）与内置 Claude Platform 文档插件</title>
       <link>https://github.com/anthropics/claude-code/releases/tag/v2.1.349</link>
@@ -2091,58 +2155,6 @@
       </description>
       <guid isPermaLink="false">https://github.com/dandavison/delta/releases/tag/0.21.2</guid>
       <pubDate>Thu, 19 Nov 2026 18:56:31 GMT</pubDate>
-    </item>
-    <item>
-      <title>Claude Code v2.1.328：Opus/Sonnet 4.6 支持自动模式，Code Mode 与 /code-review 大量改进</title>
-      <link>https://github.com/anthropics/claude-code/releases/tag/v2.1.328</link>
-      <description>
-        <![CDATA[<p><small style="opacity: 0.7;">[unknown] 未分级</small></p><h3>新功能与核心改动</h3>
-<ul>
-<li><strong>自动模式（auto mode）落地</strong>：Claude Opus 4.6 与 Sonnet 4.6 在 Amazon Bedrock、Google Cloud 的 Agent Platform、Microsoft Foundry 及 Claude apps gateway 上新增自动模式，没有设定权限模式的交互会话会直接以自动模式开始；第三方提供方上这两个模型在计划模式和 Bash 提示中也改为提供自动模式，<code>disableAutoMode</code> 可一并关闭。同时修复了网关拒绝 beta 功能时（设置 <code>CLAUDE_CODE_DISABLE_EXPERIMENTAL_BETAS</code>）自动模式在 Claude Desktop 之外每一轮都失败的问题。</li>
-<li><strong><code>mcp_tool</code> 钩子支持失败即阻断</strong>：新增 <code>"onFailure": "block"</code>，与 command、HTTP 钩子保持一致——钩子调用失败时阻断该操作。</li>
-<li><strong>Code Mode 大幅打磨</strong>：
-  <ul>
-  <li>自动/绕过权限模式下移除多数脚本后 0.75 秒的等待，速度提升；短化工具描述以降低 token 消耗；对有 MCP 服务器的会话改进提示缓存，并在服务器仍在连接或服务器列表变化时告知 Claude。</li>
-  <li>运行中显示脚本正在执行的命令及其输出；脚本失败时告知 Claude 哪些工具调用仍在进行；开发服务器改为作为后台任务运行并可经 <code>/tasks</code> 查看。</li>
-  <li>编辑行为改进：不产生任何改动的编辑不再中断脚本，失败编辑会告知最接近的匹配位置。</li>
-  <li>修复多项脚本执行问题：长时间未响应的权限提示/计划批准/提问导致脚本被打断；上一脚本运行期间连上的 MCP 服务器无法调用；<code>--resume</code> 选择器选中的会话中脚本不能后台运行；以 <code>{</code> 块开头、同时使用顶层 <code>await</code> 与顶层 <code>return</code> 的合法脚本被拒；顶层变量被静默设为 <code>undefined</code>；失败命令的长输出被截断时未告知 Claude；只读子代理被提供 <code>write()</code>/<code>edit()</code>；Esc 后输入 <code>/model</code> 等命令导致 Claude 自行开始一轮等。</li>
-  </ul>
-</li>
-<li><strong><code>/code-review</code> 行为调整</strong>：在多数模型上只报告 bug 与 CLAUDE.md 违规，把复用、简化、效率类建议交给 <code>/simplify</code>；每条发现标注为 Important、Pre-existing 或 Nit，总结末尾给出建议修复，无问题时的列表显示为「Code review found no issues.」。</li>
-<li><strong>其他新增能力</strong>：
-  <ul>
-  <li>新增 <code>CLAUDE_CODE_DISABLE_DEFERRED_TOOL_RESUME</code>，宿主可阻止 <code>claude -p --resume</code> 与 <code>--continue</code> 执行被钩子延后的工具调用。</li>
-  <li><code>/status</code> 与 <code>claude doctor</code> 在 OpenTelemetry exporter 缺少 endpoint、数据可能丢失时给出提示；当消息来自跳过权限提示的会话时，警告它可能被云会话扣留或丢弃。</li>
-  <li>嵌入 Claude Code 的应用可开启策略插件的 <code>allowManagedModsOnly</code> 选项（管理员的托管设置仍优先）。</li>
-  <li><code>/bug</code> 发送前先询问 Yes/No，避免连按回车误发报告或打开 GitHub。</li>
-  <li>计算机使用（computer use）审批对话框现显示各应用的访问级别与更浅白的警告。</li>
-</ul>
-</li>
-<li><strong>自托管 runner</strong>：新增 <code>--repository-folder</code>（<code>--capacity 1</code> 时自定义仓库目录名）、<code>--hook-label</code>、<code>claude --environment</code> 的 <code>--metadata key=value</code>，以及按原因区分排队等待与放弃启动的两个 orchestrator 指标；修复代理/网页过滤返回 HTTP 200 空体导致所有运行中会话被停、临时磁盘错误导致克隆被删、时钟异常导致 token 提前失效、并发准备同一仓库时归档或重新排队不生效等一系列问题。</li>
-</ul>
-<h3>改进与调整</h3>
-<ul>
-<li>大会话的恢复速度提升；恢复含大量图片的会话时内存占用降低；长时间运行的 SDK 与桌面会话在执行慢命令/工具时内存与响应时间改善。</li>
-<li><code>claude -p</code> 与 SDK 会话会在后台预取托管设置中的插件（含自带 git 仓库的插件），新机器上从 git 市场加载托管插件更快（但短任务可能因此最多晚 30 秒退出）。</li>
-<li>跨会话消息：云会话或其他电脑未列出时会说明 Remote Control 处于关闭状态；<code>claude -p</code> 文本输出在 stderr 提示其他会话的消息被扣留或丢弃及放行方式；修复刚启动或标题含 @ 的云/Remote Control 会话在跨会话消息中不可达。</li>
-<li>并发启动多个进程内 teammate 时「Lock file is already being held」失败显著减少。</li>
-<li>托管 <code>PostToolUse</code> 钩子不再对执行前即被拒绝的调用触发；<code>PostToolBatch</code> 仍会收到大部分（不标记为已拒绝）。Code Mode 不再对脚本输出运行 UserPromptSubmit 钩子（如需脱敏改用带 <code>updatedToolOutput</code> 的 PostToolUse 钩子）。</li>
-<li>在 Anthropic API 的终端会话中，子代理进度摘要改由默认小模型从简短笔记生成，token 消耗大幅降低（关闭遥测时同样生效）。</li>
-<li>沙箱无法启动的上报方式调整；被 PermissionRequest 钩子改写为排除沙箱的命令会在沙箱外执行；<code>/list-agents</code> 只在本地显示列表。</li>
-<li>在 <code>CLAUDE_CODE_FORK_SUBAGENT=0</code> 时，<code>claude -p</code>、Agent SDK、桌面与 VS Code 的子代理默认等待自己的子代理，背景子代理与其等待对象共用一个 10 分钟等待上限（可用 <code>CLAUDE_CODE_PRINT_BG_WAIT_CEILING_MS</code> 延长）。</li>
-</ul>
-<h3>修复</h3>
-<ul>
-<li><strong>终端与输入</strong>：zsh 中以 <code>=</code> 开头的词（如 <code>echo ====</code>、<code>[ a == b ]</code>）不再报「not found」且 <code>=cmd</code> 不再展开为命令路径；修复权限提示或提问后紧接输入时 Esc 常被吞、慢连接把粘贴或终端回复切成两段后误输入到提示框、全屏模式下 Ctrl+click 重复打开链接、鼠标侧键被当点击、反向滚轮第一格被忽略、kitty 键盘协议终端的 Shift+Enter 与 Alt 快捷键、Cmd+字母被输入到提示框、GNU screen 中颜色错误、全屏下复制文本带入引用条/丢失换行空格等问题；Linux 上修复 Ctrl+V 粘贴旧图或卡住、Claude Code 被 Ctrl+Z 挂起时其他应用粘贴冻结。</li>
-<li><strong>渲染与界面</strong>：修复超长或畸形 markdown 导致渲染卡死、偶发画面冻结、全屏下大量后台通知侵入对话框顶部边框、插件 toast 显示其他插件文案。</li>
-<li><strong>会话与任务</strong>：自动压缩改为像 <code>/compact</code> 那样重建系统提示；修复定时任务文件不可读时保存会抹掉项目其他任务、拼写错误的任务在下次保存时被删除、恢复的云会话丢失压缩摘要或近期消息、用量积分耗尽时错误地显示为速率限制、spinner 与子代理 token 计数重复计重试回复等。</li>
-<li><strong>MCP 与工具</strong>：输入 schema 以 <code>anyOf</code>/<code>oneOf</code>/<code>allOf</code> 开头的 MCP 工具不再在第三方提供方或关闭遥测时消失；schema 非法的工具改为被排除并说明原因；修复 <code>CLAUDE_STREAM_IDLE_TIMEOUT_MS</code> 无法延长网关/自定义 base URL 的 5 分钟连接上限。</li>
-<li><strong>斜杠命令</strong>：修复 <code>/diff</code> 与 Remote Control 的 Changes 面板在命令切换仓库后漏掉已提交内容；<code>/plugin</code> 在慢速保存/卸载、搜索无结果、长按回车等场景下的错乱；<code>/usage</code> 在 1M 上下文模型上统计止步于 2,000 token；<code>/export</code> 空文件名生成 <code>.txt</code>；<code>/hooks</code> 返回时丢失位置；<code>/terminal-setup</code> 在 Zed 中覆盖符号链接的 keymap；<code>/install-github-app</code> 误加代码审查工作流；<code>/goal</code> 与相同措辞的其他钩子冲突；<code>/exit</code> 对已停止工作流的提示等。</li>
-<li><strong>VS Code</strong>：新增其他会话消息被扣留的提示（附设置文件链接）；修复权限提示面板较矮或内容较长时截断「No」按钮、回复框或标题，以及失败/被阻断的工具调用不显示原因、Glob 与 Grep 把错误当成结果。</li>
-</ul>]]>
-      </description>
-      <guid isPermaLink="false">https://github.com/anthropics/claude-code/releases/tag/v2.1.328</guid>
-      <pubDate>Thu, 19 Nov 2026 01:14:04 GMT</pubDate>
     </item>
   </channel>
 </rss>

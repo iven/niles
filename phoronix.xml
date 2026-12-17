@@ -3,7 +3,33 @@
   <channel>
     <title>Phoronix</title>
     <description>基于个人兴趣筛选的 phoronix 内容</description>
-    <lastBuildDate>Wed, 16 Dec 2026 23:58:40 GMT</lastBuildDate>
+    <lastBuildDate>Thu, 17 Dec 2026 05:42:59 GMT</lastBuildDate>
+    <item>
+      <title>⭐ Linux 程序加载提速 2.7 至 11 倍的实验性研究</title>
+      <link>https://www.phoronix.com/news/Linux-Faster-Program-Loading</link>
+      <description>
+        <![CDATA[<p><small style="opacity: 0.7;">[recommended] 讲的是 Linux 程序加载速度提升 2.7x~11x 的实验性研究成果，属于 Linux 桌面/系统软件优化进展，契合来源配置中「Linux桌面技术」的兴趣以及全局「编程效率改进经验」方向，且非硬件性能评测。</small></p><p>Mold 链接器的主要开发者 Rui Ueyama（此前曾参与 LLVM 的 LLD）与东京大学研究人员 Takahiro Shinagawa 合作，对 Linux 程序加载流程进行了优化探索，实验结果十分显著：程序加载速度提升了 2.7 倍至 11 倍。</p>
+
+<p>研究针对的问题是：当程序依赖大量或较大的共享库时，Linux 上的加载速度会很慢。即使所有文件都已处于页缓存（page cache）中，部分程序仍需 100 毫秒以上才能到达 main 函数。原因在于加载器在启动阶段做了过多的工作——它在程序运行前就串行地构建完整的进程内存映像，而程序实际往往只用到其中一小部分。</p>
+
+<p>他们通过调整链接器、加载器（loader）与内核之间的分工来加速，主要采用三项技术：</p>
+<ul>
+<li>链接器记录每个被导入符号由哪个库定义，使加载器无需再自行搜索；</li>
+<li>链接器以内核可直接应用的形式存储重定位（relocation）信息，由内核在页面首次被访问时才应用；</li>
+<li>加载器把剩余工作（映射文件、解析符号）改为多线程完成。</li>
+</ul>
+
+<p>为前两项，他们对 ELF 做了向后兼容的扩展，因此由该链接器产出的文件仍可在未修改的 Linux 系统上加载，只是无法获得加速。与预链接（prelinking）不同，这一设计兼容地址空间布局随机化（ASLR，Address Space Layout Randomization）。</p>
+
+<p>在原型实现中，包括 FFmpeg、Clang 和 LibreOffice 在内的 12 个程序加载速度提升了 2.7 倍至 11 倍。例如 FFmpeg 到达 main 的时间从 104 毫秒降至 20 毫秒。此外，若这些程序从 main 立即返回，其私有脏内存（private dirty memory）还能减少 26% 至 76%，因为重定位只应用到程序实际访问的页面上。测试覆盖的程序还包括 Rustcl、Node.js、GIMP、Okular、Octave、Wireshark、Inkscape、MPV 和 Blender 等。</p>
+
+<p><img src="//www.phoronix.net/image.php?id=2026&image=faster_program_loads" alt="faster program load benchmarks" /></p>
+
+<p>相关研究论文可在 arxiv.org 上阅读。作者希望这一方案能进一步发展并被链接器、加载器与 Linux 内核采纳，从而在 2027 年为大型程序加载带来提速。</p>]]>
+      </description>
+      <guid isPermaLink="false">https://www.phoronix.com/news/Linux-Faster-Program-Loading</guid>
+      <pubDate>Thu, 17 Dec 2026 00:33:41 GMT</pubDate>
+    </item>
     <item>
       <title>⭐ X.Org Server 26.1 发布：五年来首个大版本更新，全面转向 Meson 构建</title>
       <link>https://www.phoronix.com/news/X.Org-Server-26.1</link>
@@ -908,15 +934,6 @@ GC7000 GPU 最早于 2014 年发布，当时主要宣传其 OpenGL ES 3.1 与 Op
       </description>
       <guid isPermaLink="false">https://www.phoronix.com/news/AMD-MLIR-AIE-1.5</guid>
       <pubDate>Tue, 08 Dec 2026 19:00:00 GMT</pubDate>
-    </item>
-    <item>
-      <title>⭐ TrueNAS 27 正式发布：基于 Linux 6.18 LTS 与 OpenZFS 2.4</title>
-      <link>https://www.phoronix.com/news/TrueNAS-27-Released</link>
-      <description>
-        <![CDATA[<p><small style="opacity: 0.7;">[recommended] 开源网络存储系统新版本发布，属新软件项目/发行版发布及软件新功能，符合高兴趣类目</small></p><p>基于 Linux 的网络附加存储（NAS）操作系统 TrueNAS 27 稳定版已发布。该版本采用 Linux 6.18 LTS 内核，并搭载树外维护的 OpenZFS 2.4 文件系统。</p><p>OpenZFS 2.4 带来性能与可靠性提升，在现代 CPU 上实现更快的加密性能，并包含其他改进。Linux 6.18 内核则提供更新的硬件支持、新的内核特性以及更好的安全性。</p><img src="//www.phoronix.net/image.php?id=2026&image=truenas_webshare_1" alt="TrueNAS" /><p>功能方面，TrueNAS 27 新增原生 S3 支持的对象存储（TrueNAS Object Storage），为企业级高可用（HA）系统提供透明的 SMB 故障转移，并以早期访问形式提供面向 AI 智能体的 MCP 支持。此外还有多项存储增强。</p><p>TrueNAS 27 社区版已开放下载，更多发布详情可参阅 TrueNAS 官方博客。</p>]]>
-      </description>
-      <guid isPermaLink="false">https://www.phoronix.com/news/TrueNAS-27-Released</guid>
-      <pubDate>Tue, 08 Dec 2026 18:43:55 GMT</pubDate>
     </item>
   </channel>
 </rss>
