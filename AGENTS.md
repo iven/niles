@@ -52,6 +52,8 @@ prek.toml                 # 提交前检查
 
 **前置插件**硬编码在 `workflow.ts`（`PIPELINE_PREFIX`），对所有 source 生效，只调用 `processItems`，且只读顶层 `plugins` 里的全局 options。
 
+调用 `chat()` 的插件统一展开 `...context.chatOptions()`（见 `src/plugin.ts`）：它承载与 provider 相关的公共参数（例如 OpenAI 协议的 `reasoning`）。新增 llm 插件时不要漏。
+
 ### 插件链与 options
 
 `sources[].plugins` 的元素可以是插件名字符串，也可以是 `{ "name": ..., "options": {...} }`。顶层 `plugins` 给每个插件提供全局默认 options，source 内的同名插件 options 浅合并覆盖全局值。

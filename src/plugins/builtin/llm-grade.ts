@@ -200,6 +200,7 @@ const plugin: Plugin<LlmGradeOptions> = {
       ],
       tools: [tool],
       maxTokens: 16384,
+      ...context.chatOptions(),
     });
 
     let gradeResults: GradeResult[];

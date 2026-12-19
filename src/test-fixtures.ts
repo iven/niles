@@ -32,6 +32,7 @@ export function createTestContext(
     llm: () => {
       throw new Error("测试不应调用 LLM");
     },
+    chatOptions: () => ({}),
     logger,
     ...overrides,
   };

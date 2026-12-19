@@ -4,6 +4,28 @@
 
 import { z } from "zod";
 
+const LOOPBACK_HOSTNAMES = ["localhost", "127.0.0.1", "[::1]"];
+
+/** API key 会发往 baseUrl，除本地回环地址外只允许 https */
+function isSecureEndpoint(value: string): boolean {
+  try {
+    const { hostname, protocol } = new URL(value);
+    return protocol === "https:" || LOOPBACK_HOSTNAMES.includes(hostname);
+  } catch {
+    // z.url() 已校验格式；refine 在它失败后仍可能执行，这里保守拒绝
+    return false;
+  }
+}
+
+// 推理强度：与 @tanstack/ai-openai 的 ReasoningEffort 完全一致
+const reasoningEffortSchema = z.enum([
+  "none",
+  "minimal",
+  "low",
+  "medium",
+  "high",
+]);
+
 // LLM 配置
 export const llmConfigSchema = z.object({
   provider: z.enum([
@@ -14,7 +36,13 @@ export const llmConfigSchema = z.object({
     "grok",
     "opencode-go",
   ]),
-  baseUrl: z.string().optional(),
+  baseUrl: z
+    .url()
+    .refine(isSecureEndpoint, {
+      message: "baseUrl 必须使用 https（本地回环地址除外）",
+    })
+    .optional(),
+  reasoningEffort: reasoningEffortSchema.optional(),
   models: z.object({
     fast: z.string(),
     balanced: z.string(),

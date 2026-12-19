@@ -174,6 +174,7 @@ const plugin: Plugin<LlmDigestOptions> = {
       ],
       tools: [tool],
       maxTokens: 16384,
+      ...context.chatOptions(),
     });
 
     let digestResult: DigestResult;

@@ -9,7 +9,10 @@ import type { GeminiTextModel } from "@tanstack/ai-gemini";
 import { createGeminiChat } from "@tanstack/ai-gemini";
 import type { GrokChatModel } from "@tanstack/ai-grok";
 import { createGrokText } from "@tanstack/ai-grok";
-import type { OpenAIChatModel } from "@tanstack/ai-openai";
+import type {
+  OpenAIChatModel,
+  OpenAITextProviderOptions,
+} from "@tanstack/ai-openai";
 import { createOpenaiChat } from "@tanstack/ai-openai";
 import { createOpenRouterText } from "@tanstack/ai-openrouter";
 import type { ConsolaInstance } from "consola";
@@ -81,6 +84,16 @@ const PROVIDERS: Record<LlmConfig["provider"], ProviderDefinition> = {
   },
 } satisfies Record<LlmConfig["provider"], ProviderDefinition>;
 
+function providerDefinition(
+  provider: LlmConfig["provider"],
+): ProviderDefinition {
+  const definition = PROVIDERS[provider];
+  if (!definition) {
+    throw new Error(`不支持的 LLM provider: ${provider}`);
+  }
+  return definition;
+}
+
 type ResolvedProvider =
   | {
       protocol: HeaderCapableProtocol;
@@ -108,10 +121,7 @@ export function resolveProvider(
   config: Pick<LlmConfig, "provider" | "baseUrl">,
   options: ResolveProviderOptions,
 ): ResolvedProvider {
-  const definition = PROVIDERS[config.provider];
-  if (!definition) {
-    throw new Error(`不支持的 LLM provider: ${config.provider}`);
-  }
+  const definition = providerDefinition(config.provider);
   const apiKey = options.env[definition.apiKeyEnv];
   if (!apiKey) {
     throw new Error(`环境变量 ${definition.apiKeyEnv} 未设置`);
@@ -141,6 +151,29 @@ export function resolveProvider(
     defaultHeaders:
       Object.keys(defaultHeaders).length > 0 ? defaultHeaders : undefined,
   };
+}
+
+/** chat() 的 modelOptions：当前只承载 OpenAI 协议的 reasoning */
+export type ChatOptions = {
+  modelOptions?: OpenAITextProviderOptions;
+};
+
+/**
+ * 构造 chat() 的 provider 相关公共参数，未配置或协议不支持时返回空对象
+ */
+export function createChatOptions(
+  config: Pick<LlmConfig, "provider" | "reasoningEffort">,
+): ChatOptions {
+  const definition = providerDefinition(config.provider);
+  const { reasoningEffort } = config;
+  if (!reasoningEffort) return {};
+  if (definition.protocol !== "openai") {
+    rootLogger.warn(
+      `reasoningEffort 仅适用于 openai 协议，当前协议 ${definition.protocol} 忽略该配置`,
+    );
+    return {};
+  }
+  return { modelOptions: { reasoning: { effort: reasoningEffort } } };
 }
 
 export function createLlmClient(config: LlmConfig, model: string): TextAdapter {
@@ -234,7 +267,11 @@ export async function handleStreamWithToolCall<T>(
 
   for await (const chunk of stream) {
     if (chunk.type === "RUN_ERROR") {
-      if (chunk.error.code === "max_tokens") {
+      // OpenAI 兼容端点用 max_output_tokens 表示触达输出上限
+      if (
+        chunk.error.code === "max_tokens" ||
+        chunk.error.message === "max_output_tokens"
+      ) {
         maxTokensReached = true;
       }
       logger.error("API 错误:", JSON.stringify(chunk.error, null, 2));
