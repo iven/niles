@@ -1,5 +1,5 @@
 import type { ConsolaInstance } from "consola";
-import type { TextAdapter } from "./lib/llm";
+import type { ChatOptions, TextAdapter } from "./lib/llm";
 import type { FeedItem } from "./types";
 
 export interface PluginContext {
@@ -8,6 +8,7 @@ export interface PluginContext {
   isDryRun: boolean;
   now: Date;
   llm(tier: "fast" | "balanced" | "powerful"): TextAdapter;
+  chatOptions(): ChatOptions;
   logger: ConsolaInstance;
 }
 

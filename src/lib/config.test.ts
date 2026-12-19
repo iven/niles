@@ -1,4 +1,5 @@
 import { describe, expect, it } from "bun:test";
+import { z } from "zod";
 import { parseConfig } from "./config";
 
 describe("Config", () => {
@@ -57,6 +58,58 @@ describe("Config", () => {
     });
 
     expect(config.llm.provider).toBe("opencode-go");
+  });
+
+  it("should accept a valid reasoningEffort", () => {
+    const config = parseConfig({
+      ...validConfig,
+      llm: { ...validConfig.llm, reasoningEffort: "none" },
+    });
+
+    expect(config.llm.reasoningEffort).toBe("none");
+  });
+
+  it("should reject an invalid reasoningEffort", () => {
+    expect(() =>
+      parseConfig({
+        ...validConfig,
+        llm: { ...validConfig.llm, reasoningEffort: "extreme" },
+      }),
+    ).toThrow();
+  });
+
+  it("should accept an https baseUrl", () => {
+    const config = parseConfig({
+      ...validConfig,
+      llm: { ...validConfig.llm, baseUrl: "https://api.deepseek.com" },
+    });
+
+    expect(config.llm.baseUrl).toBe("https://api.deepseek.com");
+  });
+
+  it("should accept an http baseUrl only for loopback addresses", () => {
+    expect(() =>
+      parseConfig({
+        ...validConfig,
+        llm: { ...validConfig.llm, baseUrl: "http://localhost:8080/v1" },
+      }),
+    ).not.toThrow();
+
+    expect(() =>
+      parseConfig({
+        ...validConfig,
+        llm: { ...validConfig.llm, baseUrl: "http://api.deepseek.com" },
+      }),
+    ).toThrow("baseUrl 必须使用 https");
+  });
+
+  it("should reject an invalid baseUrl", () => {
+    expect(() =>
+      parseConfig({
+        ...validConfig,
+        llm: { ...validConfig.llm, baseUrl: "not-a-url" },
+      }),
+    ).toThrow(z.ZodError);
   });
 
   it("should reject invalid provider", () => {

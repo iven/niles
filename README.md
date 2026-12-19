@@ -54,7 +54,7 @@ git checkout main
 进入仓库 Settings → Secrets and variables → Actions → Secrets，根据使用的 AI provider 添加对应的 API key：
 
 - Anthropic: `ANTHROPIC_API_KEY`
-- OpenAI: `OPENAI_API_KEY`
+- OpenAI: `OPENAI_API_KEY`（如果用它指向 OpenAI 兼容端点，例如 DeepSeek，这里填该服务的 key；本仓库 workflow 的 `OPENAI_API_KEY` 来自 `DEEPSEEK_API_KEY` secret，改用其他 provider 时把该映射改回对应的 secret）
 - Gemini: `GEMINI_API_KEY`
 - OpenRouter: `OPENROUTER_API_KEY`
 - Grok: `GROK_API_KEY`
@@ -149,7 +149,8 @@ https://<username>.github.io/<repo-name>/hacker-news.xml
 ### LLM 配置
 
 - `provider`：AI provider 类型（anthropic、openai、gemini、openrouter、grok、opencode-go）。
-- `baseUrl`：可选，自定义 API 端点；不填时使用 provider 的默认端点。
+- `baseUrl`：可选，自定义 API 端点；不填时使用 provider 的默认端点。填该服务文档给出的 OpenAI 兼容端点：DeepSeek 用 `https://api.deepseek.com`（不带 `/v1`）；有些服务（如 OpenAI、OpenCode Go）的端点自带 `/v1`，照其文档填写。切回 provider 默认端点时删除该项。
+- `reasoningEffort`：可选，推理强度（none、minimal、low、medium、high），仅对 openai 协议生效，其他协议会忽略并告警。这是端点相关配置：DeepSeek 在带工具调用时必须为 `none`；切到其他 provider 时，按该端点的支持情况删除或调整。非 `none` 会开启模型的 thinking，推理 token 计入输出上限，部分模型下 `temperature` 也会失效。
 - `models`：按能力等级配置模型名称。
   - `fast`：用于轻量任务的模型。
   - `balanced`：用于一般任务的模型。

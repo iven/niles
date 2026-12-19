@@ -1,5 +1,5 @@
 import type { LlmConfig, SourceConfig } from "./lib/config";
-import { createLlmClient } from "./lib/llm";
+import { createChatOptions, createLlmClient } from "./lib/llm";
 import { logger } from "./lib/logger";
 import { applyProcessItems, loadPlugins, type PluginContext } from "./plugin";
 import type { FeedItem } from "./types";
@@ -18,6 +18,8 @@ export async function runWorkflow(params: WorkflowParams) {
   const { sourceName, sourceConfig, llmConfig, globalPluginOptions, isDryRun } =
     params;
 
+  const llmChatOptions = createChatOptions(llmConfig);
+
   const context: PluginContext = {
     sourceName,
     sourceContext: sourceConfig.context,
@@ -25,6 +27,9 @@ export async function runWorkflow(params: WorkflowParams) {
     now: new Date(),
     llm(tier) {
       return createLlmClient(llmConfig, llmConfig.models[tier]);
+    },
+    chatOptions() {
+      return llmChatOptions;
     },
     logger,
   };
