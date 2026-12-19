@@ -29,6 +29,12 @@ jobs:
         run: |
           echo "sources=$(jq -c '.sources' config.json)" >> $GITHUB_OUTPUT
 
+  probe:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v7
+
       - name: Setup Bun
         uses: oven-sh/setup-bun@v2
         with:
@@ -59,7 +65,7 @@ jobs:
 
   fetch:
     name: ${{ matrix.source.name }}
-    needs: prepare
+    needs: [prepare, probe]
     runs-on: ubuntu-latest
     permissions:
       issues: write
