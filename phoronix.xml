@@ -3,7 +3,51 @@
   <channel>
     <title>Phoronix</title>
     <description>基于个人兴趣筛选的 phoronix 内容</description>
-    <lastBuildDate>Sat, 19 Dec 2026 19:47:47 GMT</lastBuildDate>
+    <lastBuildDate>Sat, 19 Dec 2026 22:59:05 GMT</lastBuildDate>
+    <item>
+      <title>⭐ SDL 3.6 测试版发布：新增多项 API 并改进 Wayland 支持</title>
+      <link>https://www.phoronix.com/news/SDL-3.6-Beta</link>
+      <description>
+        <![CDATA[<p><small style="opacity: 0.7;">[recommended] SDL 3.6 beta 发布，属于新软件项目/软件新功能，并有 Wayland 支持改进（Linux 桌面相关），贴合来源高兴趣与全局 interest，值得推荐</small></p><p>SDL 3.5.2 已发布，被视为即将到来的 SDL 3.6 的测试预览版。SDL 是跨平台的硬件/软件抽象库，对 Steam Runtime 和大量跨平台游戏至关重要。</p>
+<img src="//www.phoronix.net/image.php?id=2022&image=sdl" alt="SDL logo" />
+<p><strong>主要新增内容：</strong></p>
+<ul>
+<li>SDL 的 GPU API 新增 WebGPU 支持，同时加入对 OpenXR 的支持。</li>
+<li>新增多项 SDL API，用于改进 2D 渲染等用途，并增加了若干新的系统光标。</li>
+<li>HIDAPI 新增对 GameSir G7 Pro、G7 Pro 8K 和 Tarantula 8K 手柄的支持，并补充了与游戏手柄相关的 API 及类型/提示（hint）项。</li>
+<li>新增对 OpenHarmony 平台的支持。OpenHarmony 是由开放原子开源基金会（OpenAtom Foundation）主导的智能设备分布式操作系统框架，最初由华为发起。</li>
+</ul>
+<p><strong>Linux/Wayland 相关改进：</strong></p>
+<ul>
+<li>SDL_HINT_VIDEO_WAYLAND_MODE_SCALING 的默认行为改为信箱式缩放（letterbox），而非拉伸填满显示区域。</li>
+<li>新增 SDL_PROP_GLOBAL_VIDEO_WAYLAND_SESSION_ID_STRING，用于在 Wayland 桌面会话之间保存/恢复窗口状态。</li>
+<li>新增 SDL_PROP_WINDOW_CREATE_WAYLAND_WINDOW_ID_STRING 和 SDL_PROP_WINDOW_WAYLAND_WINDOW_ID_STRING，为 Wayland 顶层窗口提供稳定标识符。</li>
+<li>新增 SDL_PROP_WINDOW_CREATE_WAYLAND_ENABLE_INSETS_BOOLEAN 属性，用于在 Wayland 上启用自定义边框内嵌（inset）窗口属性。</li>
+</ul>
+<p>下载地址与更多细节可通过 GitHub 获取。</p>]]>
+      </description>
+      <guid isPermaLink="false">https://www.phoronix.com/news/SDL-3.6-Beta</guid>
+      <pubDate>Sat, 19 Dec 2026 20:53:11 GMT</pubDate>
+    </item>
+    <item>
+      <title>Torvalds 修正推测执行辅助函数：编译器在&quot;做蠢事&quot;</title>
+      <link>https://www.phoronix.com/news/Torvalds-Fixes-Speculative-Help</link>
+      <description>
+        <![CDATA[<p><small style="opacity: 0.7;">[optional] 内核社区中关于推测执行辅助函数与编译器行为的讨论，偏底层开发细节，与用户关注的编程工具、AI、Linux 桌面等技术主题关联不明确，故列为可选</small></p><p>Linus Torvalds 上周为 Linux 内核新增了用于规避 CPU 控制流推测执行问题的辅助函数，但事实证明这些函数并未达到预期的加固效果，原因部分在于"编译器在做真正愚蠢的事"。在 Linux 7.4 稳定版发布前一天，Torvalds 紧急合入了修正代码。</p>
+
+<p>Meta 的内核开发者 Alexei Starovoitov 指出原版推测辅助函数存在缺陷：向辅助函数传入 NULL 时可能产生推测性的零值。Torvalds 在提交说明中解释，<code>ternary_nospec_eq()</code> 在某些情况下无法正常工作——要让输出是非推测性的，输入也必须是非推测性的。以 <code>return ternary_nospec_eq(inode-&gt;i_op, iops, inode-&gt;i_private, NULL);</code> 这一模式为例，所有输入看起来都明确是非推测性的、没有关联的条件分支，但实际并非如此：编译器"认为"某个寄存器存放着零时，可能把该寄存器中残留的随机旧值当作 NULL 传给 CMOV 指令。只要前面的代码做过与零比较的测试，编译器就会乐于复用那个寄存器来表示 NULL。</p>
+
+<p>Torvalds 指出，理论上 NULL 并无特殊之处，任何参数只要此前被测试过、被假定为某个已知值，都可能出现类似问题；但实践中零值格外特殊——零值非常常见、与零比较很常见，而且它也是该 nospec 模式的常见参数（事实上内核树中所有 <code>ternary_nospec_eq()</code> 的现有使用者都传入了零值）。</p>
+
+<p>因此新增了一个略显古怪的特例：如果编译器在编译期知道输入参数为零，就在 nospec 辅助函数中使用显式的 <code>xor</code> 指令，确保得到真正的零值。Torvalds 坦言这并不优雅，但作为变通方案相当简单，且不会明显恶化代码生成——在他的 clang 测试中，<code>net/socket.c</code> 反而少了一次寄存器溢出，其他情况下则似乎产生了更多寄存器移动。他称这是"取巧的、我并不为此自豪"的做法，但能让 nospec 辅助函数在实践中更可靠。</p>
+
+<p>他还提到，本以为 arm64 不需要这项修正，因为只有"完全愚蠢的编译器"才会把推测性的零值记在寄存器里；但结果 clang 在处理多输入值的内联汇编时表现很差，尽管汇编输入已定义为 "rZ" 以告知编译器直接使用零寄存器，clang 仍坚持犯同样的错误。Torvalds 对此表示无奈，并"把矛头指向做真正愚蠢之事的无能编译器"。</p>
+
+<p>这九行代码已合入，用于对新的 <code>ternary_nospec_eq</code> 和 <code>ternary_nospec</code> 辅助函数做进一步加固。若无其他临时问题，Linux 7.4 稳定版将于 12 月 20 日发布。</p>]]>
+      </description>
+      <guid isPermaLink="false">https://www.phoronix.com/news/Torvalds-Fixes-Speculative-Help</guid>
+      <pubDate>Sat, 19 Dec 2026 20:35:02 GMT</pubDate>
+    </item>
     <item>
       <title>⭐ 首个开源 AV2 编码器 SVT-AV2 开放测试</title>
       <link>https://www.phoronix.com/news/SVT-AV2-Available</link>
@@ -862,38 +906,6 @@ GC7000 GPU 最早于 2014 年发布，当时主要宣传其 OpenGL ES 3.1 与 Op
       </description>
       <guid isPermaLink="false">https://www.phoronix.com/news/AMD-MOAT-AI-Porting-CUDA-Code</guid>
       <pubDate>Fri, 11 Dec 2026 16:20:15 GMT</pubDate>
-    </item>
-    <item>
-      <title>systemd 263-rc3 收紧规则，机器名不得劫持或遮蔽全局 DNS 命名空间</title>
-      <link>https://www.phoronix.com/news/systemd-263-rc3</link>
-      <description>
-        <![CDATA[<p><small style="opacity: 0.7;">[optional] systemd 收紧 DNS 命名空间规则，属系统基础设施/安全话题，兴趣不明确</small></p><p>systemd 263-rc3 已发布，除了一些收尾的缺陷修复外，还有一处值得关注的行为变更：<code>nss-mymachines</code> 与 <code>systemd-machined</code> 的 resolved 钩子现在只解析由单个标签（label）组成的机器名，也就是名称中不允许出现点号。</p>
-<p>此前的行为是，如果某台机器以 <code>foo.example.com</code> 这类名称注册，客户端就能在该名称下解析到它，从而遮蔽（shadow）真实的全局 DNS 名称。改动后，这类多标签名称将不再被解析；同时 <code>systemd-machined</code> 对机器名之下的子名称返回 NXDOMAIN。</p>
-<p>由于机器名只能以单标签形式通过 DNS 暴露，客户端便无法注册出可劫持或遮蔽全局 DNS 命名空间中名称的机器。该变更由 Lennart Poettering 于上周提交，提交说明为「tighten rules on machined/resolved integration」，属于本次 RC 最后阶段引入的调整。</p>
-<p>除此之外，263-rc3 主要是一些小型修复。带有多项新功能的 systemd 263 稳定版预计很快发布。文章获得 13 条评论。</p>]]>
-      </description>
-      <guid isPermaLink="false">https://www.phoronix.com/news/systemd-263-rc3</guid>
-      <pubDate>Fri, 11 Dec 2026 13:00:36 GMT</pubDate>
-    </item>
-    <item>
-      <title>⭐ Linux 7.5 将首次引入面向内核开发的 AI 代理技能（Agent Skills）</title>
-      <link>https://www.phoronix.com/news/AI-Agent-Skills-For-Linux-7.5</link>
-      <description>
-        <![CDATA[<p><small style="opacity: 0.7;">[recommended] AI Agent 技能融入 Linux 内核开发，契合 AI 技术进展与编程工具兴趣</small></p>&lt;p&gt;内核开发对 AI/LLM 的最新拥抱即将落地：面向 Linux 内核的「AI 代理技能（Agent Skills）」已正式提交，目标是最新的 Linux 7.5 内核。任职于 NVIDIA 的资深内核开发者 Sasha Levin 已向 Linus Torvalds 发出拉取请求（pull request），希望把 <code>agents/</code> 目录纳入主线内核。由于假期原因，Torvalds 要求各维护者提前提交，Linux 7.5 的合并窗口（merge window）要到本月晚些时候才开启。&lt;/p&gt;
-&lt;p&gt;这组技能为 AI 代理提供若干常见内核开发任务的指导，包括：&lt;/p&gt;
-&lt;ul&gt;
-&lt;li&gt;&lt;strong&gt;find-fixes&lt;/strong&gt;：确定补丁的 <code>Fixes:</code> 标签；若无法确定缺陷来源，则不返回标签；&lt;/li&gt;
-&lt;li&gt;&lt;strong&gt;stable-tag&lt;/strong&gt;：判断某个修复是否应进入稳定版，以及应覆盖哪些版本；&lt;/li&gt;
-&lt;li&gt;&lt;strong&gt;find-siblings&lt;/strong&gt;：在全树中查找同类缺陷，可用时借助 Coccinelle，并报告发现的位置；&lt;/li&gt;
-&lt;li&gt;&lt;strong&gt;commit-message&lt;/strong&gt;：撰写或评审提交信息、cover letter 与拉取请求文本，保持简短；&lt;/li&gt;
-&lt;li&gt;&lt;strong&gt;writing-kunit-tests&lt;/strong&gt;（由 Ted Ts'o 贡献）：设计、编写、验证和评审 KUnit 测试。&lt;/li&gt;
-&lt;/ul&gt;
-&lt;p&gt;按 Sasha 的说明，技能采用 Agent Skills 格式：每个技能一个目录，入口文件为 <code>SKILL.md</code>，各自指向覆盖其任务的流程文档，并只补充「AI 助手容易做错」的部分。<code>coding-assistants.rst</code> 列出了这些技能，其中前四项组成了一套缺陷修复流程。他强调，这四项技能只做检查与报告，不会修改文件、创建提交或标签，也不会发送邮件。&lt;/p&gt;
-&lt;p&gt;&lt;img src="https://www.phoronix.net/image.php?id=2026&amp;image=agent_skills_75" alt="AI agent skills for the Linux kernel" /&gt;&lt;/p&gt;
-&lt;p&gt;争议点在于目录位置：部分内核开发者不喜欢新增一个顶层 <code>agents/</code> 目录，认为它应放在 <code>Documentation/</code> 之下。Sasha 回应称，这些技能文档是 Markdown 格式，版式与内核传统文档不同，因而单独放置。至于 Torvalds 的最终态度，要等 Linux 7.5 合并窗口开启后才会揭晓。&lt;/p&gt;]]>
-      </description>
-      <guid isPermaLink="false">https://www.phoronix.com/news/AI-Agent-Skills-For-Linux-7.5</guid>
-      <pubDate>Fri, 11 Dec 2026 11:23:15 GMT</pubDate>
     </item>
   </channel>
 </rss>
