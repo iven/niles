@@ -29,9 +29,43 @@ jobs:
         run: |
           echo "sources=$(jq -c '.sources' config.json)" >> $GITHUB_OUTPUT
 
+  probe:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v7
+
+      - name: Setup Bun
+        uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: latest
+
+      - name: Cache bun dependencies
+        uses: actions/cache@v6
+        with:
+          path: |
+            ~/.bun/install/cache
+          key: ${{ runner.os }}-bun-${{ hashFiles('**/bun.lock') }}
+          restore-keys: |
+            ${{ runner.os }}-bun-
+
+      - name: Install dependencies
+        run: bun install
+
+      - name: Probe LLM endpoint
+        env:
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+          OPENAI_API_KEY: ${{ secrets.DEEPSEEK_API_KEY }}
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          OLLAMA_API_KEY: ${{ secrets.OLLAMA_API_KEY }}
+          OPENROUTER_API_KEY: ${{ secrets.OPENROUTER_API_KEY }}
+          GROK_API_KEY: ${{ secrets.GROK_API_KEY }}
+          OPENCODE_API_KEY: ${{ secrets.OPENCODE_API_KEY }}
+        run: bun run bin/probe.ts --config config.json
+
   fetch:
     name: ${{ matrix.source.name }}
-    needs: prepare
+    needs: [prepare, probe]
     runs-on: ubuntu-latest
     permissions:
       issues: write
@@ -112,9 +146,17 @@ jobs:
           name: rss-${{ matrix.source.name }}
           path: |
             output/${{ matrix.source.name }}.xml
-            output/${{ matrix.source.name }}-processed.json
             output/${{ matrix.source.name }}-pending.json
             output/${{ matrix.source.name }}-failures.json
+          retention-days: 1
+
+      # 处理失败时保留 gh-pages 上的旧去重历史，避免把未完成的条目标成已处理
+      - name: Upload processed history for commit
+        if: steps.process.outcome == 'success'
+        uses: actions/upload-artifact@v7
+        with:
+          name: rss-${{ matrix.source.name }}-processed
+          path: output/${{ matrix.source.name }}-processed.json
           retention-days: 1
 
   commit:
