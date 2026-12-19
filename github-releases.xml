@@ -3,7 +3,216 @@
   <channel>
     <title>GitHub 软件版本更新</title>
     <description>基于个人兴趣筛选的 github-releases 内容</description>
-    <lastBuildDate>Sat, 19 Dec 2026 17:09:44 GMT</lastBuildDate>
+    <lastBuildDate>Sat, 19 Dec 2026 18:14:53 GMT</lastBuildDate>
+    <item>
+      <title>v2.1.353</title>
+      <link>https://github.com/anthropics/claude-code/releases/tag/v2.1.353</link>
+      <description>
+        <![CDATA[<p><small style="opacity: 0.7;">[unknown] 未分级</small></p>## What's changed
+
+- Skills from MCP servers are now generally available
+- Added `earlier_results` to `claude -p --output-format json`: the answers of earlier turns, when background work starts another turn
+- Added `ctrl+x d` to deny a blocked site or command and go on to the next prompt
+- Added image thumbnails to the fullscreen transcript in Ghostty and kitty, except on third-party providers; click to enlarge, or set `CLAUDE_CODE_IMAGE_THUMBNAILS=0` to turn them off
+- Added tooltips that show a link's address on hover in fullscreen, except on third-party providers
+- Added a hand pointer over buttons and links in fullscreen in Ghostty, kitty and foot, except on third-party providers
+- Added retirement warnings for Claude Opus 4.1, which retires on Bedrock on January 8, 2027 and was retired on Vertex on September 14, 2026; use `/model` to switch
+- Added a Claude in Chrome section to `claude doctor` that shows when your organization's policy disables it and names the policy key
+- Added `claude doctor` warnings on macOS and Linux for Windows-style sandbox paths in your own settings, and for a managed `sandbox.enabled: false` that turns off your own sandbox setting
+- Mods: Added an `{ asApp: true }` option to `$.mcp.call`, to call MCP tools marked app-only (`_meta.ui.visibility: ["app"]`), which stay hidden from the model
+- Fixed an invalid managed `sandbox` value, such as `false`, turning the sandbox on and blocking all sites on macOS (regression in 2.1.352)
+- Fixed a plugin's settings, secrets and data being deleted before managed `pluginRedirects` could move the plugin, when its old marketplace stopped listing it and `forceRemoveDeletedPlugins` was on
+- Fixed subagents starting in an empty folder after the folder Claude Code was started in is renamed or removed (regression in 2.1.348)
+- Fixed `--teleport` refusing to switch to a cloud session's branch after a push from elsewhere, such as GitHub's Update branch: it now takes the session's own last commit (regression in 2.1.348)
+- Fixed `find` commands in the Bash tool that use both `-prune` and `-delete` deleting files in the pruned folder (macOS and Linux); such commands are now refused
+- Fixed `/rewind` overwriting or deleting files that only the previous conversation edited, after `/resume` into a conversation with no checkpoints
+- Fixed `/rewind` restoring the wrong text on macOS and Windows after resuming a compacted session without a restart, and, in resumed sessions, skipping files changed by a prompt you had taken back
+- Fixed Claude overwriting your saved edits to a small file after you @-mentioned other lines of it, and to a Jupyter notebook that you saved while Claude was reading it
+- Fixed `claude purge` deleting memory and other files shared with a similarly named project (it now leaves and lists them), and skipping some subfolders' sessions
+- Fixed sandboxed commands losing the end of an HTTPS download when the server closes the connection first, as it does for Python's `urllib` (anthropics/claude-code#99650)
+- Fixed a queued message, a background task's report or an active `/goal` restarting work you had stopped, on Bedrock, Vertex and Foundry, or with telemetry off
+- Fixed background commands being stopped when the terminal is closed while a session is still moving to the background
+- Fixed Claude missing finished background commands and agent results when you stop background agents with Ctrl+X Ctrl+K
+- Fixed `claude -p` and the SDK returning an empty result when a reply switched to a fallback model partway through
+- Fixed `structured_output` missing from `claude -p --output-format json --json-schema` when background work or another session's message started a later turn
+- Fixed every later message in a conversation failing with an API error after Claude made a tool call with very deeply nested input
+- Fixed every turn failing with a 400 error when the system prompt was only whitespace
+- Fixed Claude writing made-up tool calls and test results when all tools are turned off with `--tools ""`
+- Fixed Claude being told you refused every queued tool call when you said No to one, and, in the desktop app and VS Code, that you refused a running call when you denied another
+- Fixed tool calls that Claude put after a short `sleep` or Playwright's `browser_wait_for` running before the wait ended, which could show Claude a stale page or file
+- Fixed auto mode denying some actions because its safety check failed when it ran on Opus 5
+- Fixed Claude not using an MCP web search or fetch tool in auto mode when settings deny the built-in `WebSearch` or `WebFetch`
+- Fixed file reads and searches that Claude had lined up but not started still asking for approval after you switch to auto mode
+- Fixed auto mode refusing a tool call once, so that Claude had to send it again, after a hook changed that call or an earlier one in the same reply
+- Fixed permission prompts not showing why auto mode asked about a file, Chrome or a workflow
+- Fixed `SubagentStop` hooks being unable to block a subagent that reports through `SubagentHandback` (up to `CLAUDE_CODE_STOP_HOOK_BLOCK_CAP` times); `last_assistant_message` now holds that report
+- Fixed `FileChanged` hooks no longer firing for their `matcher` files after a Bash command ended in a folder outside the project
+- Fixed attached images and files being dropped ahead of newer tool screenshots in long sessions on Bedrock, Vertex, Foundry and gateways, and Claude saying you never attached a dropped image or PDF
+- Fixed idle compaction repeating after every pause, while freeing almost nothing, in sessions with many tools or large instruction files
+- Fixed Claude Desktop's Code tab and cloud sessions saying nothing when automatic compaction keeps failing
+- Fixed MCP tool calls failing with "transport dropped mid-call" or "connection closed" when only an HTTP server's notification stream had dropped, or while waiting for you to answer its question
+- Fixed Claude Code not reconnecting to HTTP MCP servers that answer with errors such as "Invalid session ID" after a restart
+- Fixed a case where an MCP tool call could run twice after an HTTP server rejected another request's credentials
+- Fixed the debug log missing stderr from connected local (stdio) MCP servers
+- Fixed MCP tool list changes being missed while a tool call started just after the server connected was running, and new tools disappearing when an older tool list arrived late
+- Fixed Stop not ending an MCP tool call waiting for its server to restart, or, in cloud, SDK and Remote Control sessions, a Bash command still running after a message interrupted the turn
+- Fixed marketplace and plugin installs and updates failing when git is set up for Git LFS but `git-lfs` is missing; installs now say when files came as LFS pointers
+- Fixed holding Enter after `/plugin`, `/plugin enable`, `/plugin disable` or Uninstall accidentally installing plugins or turning the wrong one on or off
+- Fixed `claude plugin install --config` saying only "already installed" after it saved new option values (anthropics/claude-code#102304)
+- Fixed `claude plugin validate --strict` passing a `commands`, `outputStyles` or `workflows` file in `plugin.json` that never loads because of its extension (anthropics/claude-code#114158)
+- Fixed sometimes being signed out after pressing Ctrl+C at startup, or holding it to quit on macOS, while Claude Code was renewing your login
+- Fixed the saved login not being picked up at startup on macOS when `CLAUDE_CONFIG_DIR` is set in your own settings
+- Fixed Claude Code staying on the Team plan until the next `/login` after an organization moved to Enterprise
+- Fixed organization policy and managed settings not loading behind proxies that reset connections sent with `Proxy-Connection: close` or without ALPN
+- Fixed Bash commands never running where a login file such as `~/.bash_profile` starts another shell with `exec`, and `module load` and `spack load` failing with "command not found" errors
+- Fixed every Bash command in the desktop app's Code tab waiting again for slow login files such as `~/.zprofile`
+- Fixed Grep and Glob answering "No files found" when the session's folder, or a network or WSL folder given as `path`, doesn't exist
+- Fixed web searches failing when Claude wrote an allowed or blocked site as a URL or with a leading wildcard, such as `*.example.com`
+- Fixed WebFetch not saying that it had switched an `http://` address to HTTPS when the site refused the connection (anthropics/claude-code#100990)
+- Fixed `@` finding no files after running `/clear` while a large repository was being indexed, or when a folder in the project's `.claude` gives an I/O error
+- Fixed background sessions being unable to edit files in a git repository with no commits; they now edit the folder directly until the first commit
+- Fixed `ultrathink` being ignored when the prompt starts with a file path
+- Fixed `claude install` reporting success when interrupted with Ctrl+C (it now exits with code 130), and `claude doctor` reporting search as OK when the bundled ripgrep fails
+- Fixed Claude missing cloud scheduled tasks past the first 20 when listing them
+- Fixed `/run-skill-generator` missing an app's existing run skill when started from the root of a monorepo (anthropics/claude-code#81842)
+- Fixed the "bash output unavailable" notice blaming another Claude Code process for every failed read (anthropics/claude-code#89161)
+- Fixed a subagent with `memory` and `isolation: worktree` leaving an empty memory folder in the parent session's directory (anthropics/claude-code#103308)
+- Fixed the sandbox's network prompt going missing after a queued command or message, or a teammate's report, including when several sites were blocked
+- Fixed a fullscreen crash when clicking the blocked command, resizing the window or opening a background session while a sandbox prompt was showing
+- Fixed `claude agents` cutting long questions to one line, and a background session's second question disappearing after the first was answered
+- Fixed instructions meant for Claude showing in the output of commands whose network access the sandbox blocked, and, in the Claude apps, in place of a nested subagent's report
+- Fixed washed-out colors in WSL sessions started from Windows Terminal (anthropics/claude-code#96982)
+- Fixed links such as `http://localhost:3000` breaking when Chinese, Japanese or Korean text follows the port, and non-English text that Claude copied with `pbcopy` in Claude Desktop pasting garbled
+- Fixed vim mode treating a Latin word and the Japanese, Chinese or Korean text next to it as one word (anthropics/claude-code#103206)
+- Fixed `/diff` counting an extra blank line for each file Claude created (anthropics/claude-code#93710), and cutting long repository names in its tabs so that they looked the same
+- Fixed fullscreen mode scrolling on mouse moves in urxvt after the wheel was turned (anthropics/claude-code#110876), and a blank row under full-width tool summaries (anthropics/claude-code#105395)
+- Fixed `/stats` bullets not matching the chart's colors (anthropics/claude-code#85473), and inline code in replies ignoring a custom theme's `permission` color (anthropics/claude-code#73837)
+- Fixed VoiceOver skipping some short replies in screen reader mode in macOS Terminal
+- Fixed VoiceOver reading only part of the first `/` or `@` suggestion you arrow to in screen reader mode in macOS Terminal
+- Fixed VoiceOver not saying the new permission mode in screen reader mode in macOS Terminal, after Shift+Tab or approving a plan or all edits
+- Fixed NVDA skipping parts of yes/no questions in screen reader mode on Windows
+- Agent teams: Fixed `TaskUpdate` not warning when an agent claims a task that is still blocked (anthropics/claude-code#101029)
+- Mods: Fixed a theme set with `$.config.set` not applying until restart, and not showing in the next `$.config.list()` (anthropics/claude-code#102379)
+- Mods: Fixed `$.mcp.call` losing `structuredContent`, `_meta` and long results when no hook may redact them (anthropics/claude-code#115958)
+- Remote Control: Fixed `/usage`, `/goal`, `/rename` and other commands sent to a terminal session while Claude is working showing their answer only after the turn ended
+- Remote Control: Fixed replies appearing only once finished, not as Claude writes them, when telemetry is off (`DISABLE_TELEMETRY` or `DO_NOT_TRACK`)
+- Remote Control: Fixed a prompt for a blocked site or command not reaching your other devices when Remote Control connected after it appeared, or staying there after you quit and resumed the session
+- Windows: Fixed most cases of scripts failing to move files right after you stopped a command in a slow Git repository (regression in 2.1.348)
+- Improved the Bash permission prompt: for an `rm -r` on its own with a relative path, such as `rm -rf build`, it shows the folder the command runs in
+- Improved the prompt after auto mode blocks a command: it shows Claude's description of the command, and comes up only when auto mode gives a reason for the block
+- Improved workflows: in cloud and Remote Control sessions they can continue by themselves after a restart, and a resumed one no longer reruns agents that had finished out of order
+- Improved auto-compact on Bedrock, Vertex and Foundry, and with telemetry off: it no longer starts too late with code or non-English text, and Claude reads messages sent during it right after
+- Improved `claude --resume` in sessions that you used in the desktop app: the app's notes to Claude are now one line, not shown as your own message
+- Improved CPU usage during a turn, most of all with many permission rules
+- Improved the `/claude-api` skill: guides for Managed Agents in C# and for batches and files in Ruby and Rust, and code that fits the current Anthropic SDKs and uses their built-in helpers
+- Changed `x-api-key` on requests with `ANTHROPIC_AUTH_TOKEN` and a custom `ANTHROPIC_BASE_URL`: only `ANTHROPIC_API_KEY`, `apiKeyHelper` or a custom header sets it; set one if your proxy answers 401
+- Changed auto mode to show Claude the block rules from your settings (`permissions.deny`, `autoMode.soft_deny`, `autoMode.hard_deny`), on every provider, so it runs into them less often
+- Changed MCP sign-ins from a link that Claude gives you: after you finish in your browser, Claude Code asks you to confirm, with No selected; sessions that can't ask are sent to `/mcp`
+- Changed the folder trust dialog at launch to show only the folder or repository being trusted, one warning and a docs link, in place of lists of its rules, hooks and settings files
+- Changed the prompt about a site that the sandbox blocked to two short lines under the blocked call; a green line confirms a site that you allowed
+- Changed a sandbox site's "always allow" to end as soon as you delete its rule in `/permissions`, with no restart, in foreground sessions
+- Changed `/background` to ask first when a running sandboxed command would lose its network access
+- Changed web fetches to show as a single tool call, without a subagent row under the prompt or a separate "Message from @web-fetch" line
+- Changed most animations to hold still when your Mac's Reduce Motion setting is on. To bring them back, turn off "Reduce motion" in `/config`
+- Changed dialogs such as `/model` to dim the transcript in fullscreen, except on third-party providers; set `CLAUDE_CODE_DIM_BEHIND_DIALOGS=0` to turn this off
+- Changed invisible characters to show as `U+` codes, which copied text includes, except on third-party providers; set `CLAUDE_CODE_SHOW_HIDDEN_CHARACTERS=0` to turn this off
+- Changed desktop notifications on most claude.ai accounts to show the session's name and the start of Claude's reply; to hide them, turn off "Show previews in local notifications" in `/config`
+- Changed `disableAllHooks`, `disableSkillShellExecution` and `"skipWebFetchPreflight": false` in user settings to win over a project's `.claude/settings.json`, but not over `settings.local.json`
+- Changed `mcp_tool` hooks to block the action they guard in some cases when their server's connection or session is lost; set `"onFailure": "continue"` on the hook to let the action go ahead
+- Changed Claude Code to ask for approval when a gateway's managed settings turn on `sandbox.autoAllowBashIfSandboxed`
+- Changed `claude plugin disable --all` to leave built-in plugins that are on by default alone; if an earlier run turned one off, run `claude plugin enable cc-plugin-<name>@builtin`
+- Changed native installs, from January 6, 2027, to stay on their version when a release channel moves back to a release before 2.1.353; `claude install <version>` still installs it
+- Removed the long notice shown in the terminal the first time you switch to auto mode
+- Self-hosted runner: Added support for Claude Tag configurations on self-hosted environments through `claude self-hosted-agent-proxy` (public beta, Linux)
+- Self-hosted runner: Added `--hide-token-from-sandbox` (not on Windows), which gives commands in the Bash sandbox a stand-in for the session token
+- Self-hosted runner: Fixed auto mode sessions moving to an older model behind a gateway that answers their safety check with a 403 (regression in 2.1.352)
+- Self-hosted runner: Changed (breaking) git reads without workspace trust to fail on a split index, which `git update-index --no-split-index` undoes, and to refuse to search submodules
+- [VSCode] Added `/plugin install <plugin>@<marketplace>` and `/plugin install <plugin> --marketplace <source>`, which open that plugin's install step
+- [VSCode] Fixed an open window starting your MCP servers and running SessionStart hooks as often as once a minute after your login expired
+- [VSCode] Fixed Claude on models before Opus 4.8 sometimes repeating an edit because of an editor error that the edit had already fixed (regression in 2.1.337)
+- [VSCode] Fixed a rejected change in a proposed edit being written to the file when the rest was accepted right after, while the editor was busy
+- [VSCode] Fixed a proposed diff appearing to undo the edit you had just accepted over a slow remote connection, and the permission prompt staying open after you accepted each change with its checkmark
+- [VSCode] Fixed Claude trying again to delete a file that you had taken out of an `rm` command in the permission prompt
+- [VSCode] Fixed Claude not knowing that a file it reads has unsaved changes when they could not be saved or Autosave is off
+- [VSCode] Fixed Manual sessions reopening in another mode during planning or when they hold only slash commands, and quick Shift+Tab presses changing the mode that new sessions start in
+- [VSCode] Fixed selected lines you had removed from the message box coming back after a reload, and a prompt Claude had already received coming back when a hook blocked another one
+- [VSCode] Fixed dictation asking you to sign in after you signed in from another tab or a terminal, and the sign-in screen staying up after you sign in to the same account again from a terminal
+- [VSCode] Fixed the new look ignoring `foreground` and `textPreformat.foreground` from your `workbench.colorCustomizations` (anthropics/claude-code#118110)
+- [VSCode] Changed the sandbox's question about a blocked site to show under the command that was blocked, with short answers, in place of a card above the message box
+- [VSCode] Changed Claude's tools for listing your open tabs and reading recent terminal commands to also work with telemetry off, and the first one also on Bedrock, Vertex and Foundry
+- [VSCode] Changed the "Anthropic Console" sign-in to no longer create an API key on most setups. To create one, choose "Anthropic Console (API key)"
+- [Claude Code on the web] Added `with-network-secrets` for cloud environment setup scripts: put it before a command to use the environment's network secrets, such as for your company's own registry
+- [Claude Code on the web] Fixed an automatic check often telling Claude to commit and push while it waited for a subagent that was still working
+- [Claude Code on the web] Improved scheduled task notifications: you can now also be told when a run starts but then fails (usage limits aside), usually once until a run works again
+- [Claude Code on the web] Deprecated connections from cloud sessions to servers that support only DSA or the original Diffie-Hellman: they end on or after January 4, 2027; update such servers by then
+- [Code Review] Added a "Pull request" choice to the cost CSV in Code Review admin settings: one row for each pull request reviewed in the dates you choose, with its review count and cost
+- [Code Review] Changed Code Review to stop looking for errors your compiler or type checker would catch, so its comments focus on bugs that show up when the code runs]]>
+      </description>
+      <guid isPermaLink="false">https://github.com/anthropics/claude-code/releases/tag/v2.1.353</guid>
+      <pubDate>Fri, 18 Dec 2026 20:34:55 GMT</pubDate>
+    </item>
+    <item>
+      <title>Starship v1.28.1 发布：修复两个安全漏洞</title>
+      <link>https://github.com/starship/starship/releases/tag/v1.28.1</link>
+      <description>
+        <![CDATA[<p><small style="opacity: 0.7;">[unknown] 未分级</small></p><p>Starship 发布 v1.28.1 版本，这是一个以安全修复为主的补丁版本，包含对 GHSA-m9f3-8c77-j6v5 和 GHSA-2jjw-h2m9-gg6v 两个安全公告的修复。</p>
+
+<h3>重要改动</h3>
+<ul>
+<li><strong>安全修复</strong>：隔离 Erlang/Elixir 探测逻辑，并加固 Nimble 解析（<a href="https://github.com/starship/starship/pull/7960">#7960</a> 相关改动同批发布）。</li>
+<li><strong>条件组渲染修复</strong>：在条件组中将 <code>$symbol</code> 和 <code>$ssh_symbol</code> 视为内容处理，避免符号被错误解析（<a href="https://github.com/starship/starship/pull/7960">#7960</a>、<a href="https://github.com/starship/starship/pull/7982">#7982</a>）。</li>
+<li><strong>Windows 句柄修复</strong>：清除 starship 标准输入输出句柄上的 <code>HANDLE_FLAG_INHERIT</code> 标志（<a href="https://github.com/starship/starship/pull/7973">#7973</a>）。</li>
+<li><strong>依赖替换</strong>：用 serde-saphyr 替换 yaml-rust2（<a href="https://github.com/starship/starship/pull/7945">#7945</a>）。</li>
+</ul>
+
+<h3>其他改动</h3>
+<ul>
+<li>依赖更新：serde 1.0.230、indexmap 2.15.0、which 8.0.7、rand 0.10.5、unicode-segmentation 1.14.0、jiff 1.1.1、serde_json 1.0.157、jsonc-parser 0.34.2、anstream 1.0.1。</li>
+<li>锁文件维护（<a href="https://github.com/starship/starship/pull/7989">#7989</a>、<a href="https://github.com/starship/starship/pull/7979">#7979</a>）。</li>
+</ul>]]>
+      </description>
+      <guid isPermaLink="false">https://github.com/starship/starship/releases/tag/v1.28.1</guid>
+      <pubDate>Sat, 19 Dec 2026 17:42:17 GMT</pubDate>
+    </item>
+    <item>
+      <title>delta 0.25.0 发布：无参数运行即启动 TUI，新增行尾差异标记</title>
+      <link>https://github.com/dandavison/delta/releases/tag/0.25.0</link>
+      <description>
+        <![CDATA[<p><small style="opacity: 0.7;">[unknown] 未分级</small></p><p>delta 0.25.0 以 bug 修复为主，但带来一项行为变化：单独运行 <code>delta</code> 命令现在会启动 TUI。</p>
+
+<h3>重要改动</h3>
+<ul>
+<li><strong>行尾差异可视化</strong>：当 LF 与 CRLF 之间发生行尾变化时，会在变更行上显示 <code>␊</code> 和 <code>␍␊</code> 标记；若整块内容发生变化，则用一行文字说明行尾已改变。行尾一致时不显示，<code>--raw</code> 仍保持逐字节输出（<a href="https://github.com/dandavison/delta/pull/2425">#2425</a>、#754）。</li>
+<li><strong>配置优先级修复</strong>：<code>[delta]</code> 中设置的选项重新可以覆盖 <code>DELTA_FEATURES</code> 或 <code>--features</code> 中指定的 feature，恢复 0.24.0 之前的行为（<a href="https://github.com/dandavison/delta/pull/2447">#2447</a>）。</li>
+<li><strong>崩溃修复</strong>：修复在 combined diff hunk 之后遇到非 ASCII 行时的 panic（<a href="https://github.com/dandavison/delta/pull/2415">#2415</a>）。</li>
+</ul>
+
+<h3>TUI（<code>delta tui</code>）</h3>
+<ul>
+<li>在 git 仓库中不带参数运行 <code>delta</code>，会打开 TUI 的状态界面（<a href="https://github.com/dandavison/delta/pull/2450">#2450</a>）。</li>
+<li>由 delta tui 分页显示的 <code>git stash list</code> 现在可以逐个打开每个 stash（<a href="https://github.com/dandavison/delta/pull/2437">#2437</a>）。</li>
+<li>修复 delta tui 在 Windows 上启动即退出的问题。</li>
+<li>在带回复的线程首条评论上按 <code>K</code>，会删除整个线程。</li>
+<li>文件视图中按 <code>#</code> 可在 markdown 文件的源码与渲染结果之间切换。</li>
+<li>配置中的命令在运行中和失败时以命令名显示；评论中的 <code>{file}</code> 指向该线程所在的文件。</li>
+<li><code>delta tui threads import</code> 在再次导入某线程且目标文件不同时，会将线程移动到该文件并保留其回复。</li>
+<li>错误信息按 git config 中的写法显示设置名，例如 <code>delta.alt-editor</code>。</li>
+</ul>
+
+<h3><code>delta rgi</code></h3>
+<ul>
+<li>在浅色终端下，结果、预览以及 fzf 自身的配色均使用浅色方案（<a href="https://github.com/dandavison/delta/pull/2429">#2429</a>）。</li>
+</ul>
+
+<h3>其他</h3>
+<ul>
+<li>本版本迎来三位新贡献者：@minilan677-netizen、@lumpenop、@igitur。</li>
+<li>完整变更记录见 <a href="https://github.com/dandavison/delta/compare/0.24.0...0.25.0">0.24.0...0.25.0</a>。</li>
+</ul>]]>
+      </description>
+      <guid isPermaLink="false">https://github.com/dandavison/delta/releases/tag/0.25.0</guid>
+      <pubDate>Fri, 18 Dec 2026 15:15:22 GMT</pubDate>
+    </item>
     <item>
       <title>Codex 0.179.0：TUI 新增仅会话模式、Vim 文本复制动作、Cloud 任务置顶与本地文件打开</title>
       <link>https://github.com/openai/codex/releases/tag/rust-v0.179.0</link>
@@ -2058,94 +2267,6 @@
       </description>
       <guid isPermaLink="false">https://github.com/jonas/tig/releases/tag/tig-2.5.12</guid>
       <pubDate>Thu, 06 Feb 2025 18:40:31 GMT</pubDate>
-    </item>
-    <item>
-      <title>fx 40.0.2 发布：修复 __proto__ 键丢失、zip() 空输入死循环等数据安全问题</title>
-      <link>https://github.com/antonmedv/fx/releases/tag/40.0.2</link>
-      <description>
-        <![CDATA[<p><small style="opacity: 0.7;">[unknown] 未分级</small></p><h3>重要改动</h3>
-<ul>
-<li><code>__proto__</code> 相关的数据丢失问题得到修复：JSON 输入中的 <code>__proto__</code> 键不再被丢弃，而是作为普通字段保留，<code>walk</code> 与 <code>sortKeys</code> 也会保留该键（<a href="https://github.com/antonmedv/fx/issues/449">#449</a>，由 @anishpentyala 报告）。</li>
-<li><code>groupBy</code> 不再丢弃分组名为 <code>__proto__</code> 的元素（<a href="https://github.com/antonmedv/fx/issues/448">#448</a>，由 @yuxino 贡献）。</li>
-</ul>
-
-<h3>其他修复</h3>
-<ul>
-<li>以 <code>**/</code> 结尾的块注释现在能正确闭合（<a href="https://github.com/antonmedv/fx/issues/445">#445</a>，由 @HoneyPaptan 贡献）。</li>
-<li>无任何输入时，<code>zip()</code> 返回 <code>[]</code>，不再陷入无限循环（<a href="https://github.com/antonmedv/fx/issues/442">#442</a>，由 @nk-batman21 贡献）。</li>
-<li>YAML、TOML、XML 输入解析出错时，错误信息改为输出到 stderr，而不再混入 stdout（<a href="https://github.com/antonmedv/fx/issues/441">#441</a>，由 @jdotc1 贡献）。</li>
-<li>带空位的稀疏数组在输出时保留索引位置，例如 <code>[1, , 3]</code> 现在打印为 <code>[1,null,3]</code>（<a href="https://github.com/antonmedv/fx/issues/443">#443</a>，由 @nk-batman21 贡献）。</li>
-</ul>
-
-<p>本次小版本更新以修正数据完整性与解析健壮性问题为主，全部为 bug 修复，无新增功能或破坏性改动。</p>
-
-<h3>你知道吗？</h3>
-<p><code>__proto__</code> 在 JavaScript 中是一个特殊属性名，用于访问对象的原型链。一些 JSON 处理实现会对该键做特殊处理，导致它被静默丢弃（数据缺失），或在某些场景下引发原型污染（prototype pollution）。对命令行 JSON 工具而言，输入中的任何键都应视为普通数据，因此这类修复对保证处理结果的忠实性很关键。</p>]]>
-      </description>
-      <guid isPermaLink="false">https://github.com/antonmedv/fx/releases/tag/40.0.2</guid>
-      <pubDate>Fri, 20 Nov 2026 15:15:06 GMT</pubDate>
-    </item>
-    <item>
-      <title>tig 2.6.0 发布：新增 committer 列、可从 diffstat 打开 blame/blob 视图</title>
-      <link>https://github.com/jonas/tig/releases/tag/tig-2.6.0</link>
-      <description>
-        <![CDATA[<p><small style="opacity: 0.7;">[unknown] 未分级</small></p><p>Git 终端界面工具 tig 发布 2.6.0 版本，本次更新以交互体验改进和一系列 blame/diff 相关修复为主。</p>
-
-<h3>重要改动</h3>
-<ul>
-<li><strong>新增 committer 列</strong>：blame、main、reflog、refs 和 tree 视图可显示提交者（committer）信息。</li>
-<li><strong>从 diffstat 打开 blame 与 blob 视图</strong>：在 diffstat 中可直接跳转到对应文件的 blame 或 blob 视图。</li>
-<li><strong>blame 视图可在无工作树（working tree）的情况下使用</strong>，例如直接对裸仓库中的对象进行追溯。</li>
-<li><strong>diff 视图支持隐藏 +/- 符号</strong>，方便复制代码（#855、#901）。</li>
-<li><strong>帮助视图改进</strong>：新增切换选项（toggle options）与全部展开/折叠操作，打开帮助时仅展开相关章节，减轻信息过载（#782、#886、#1381、#1382）。</li>
-<li><strong>后台视图中光标增加配色</strong>，使当前选中行更易辨识（#1374）。</li>
-<li><strong>Unicode 支持升级</strong>：utf8proc 更新至 v2.11.0，支持 Unicode 17。</li>
-</ul>
-
-<h3>其他改动</h3>
-<ul>
-<li>修复 <code>%(head)</code> 未从命令行参数初始化的问题（#1366）。</li>
-<li>修复 <code>$GIT_EDITOR</code> 取值未经 shell 解析的问题（#1367）。</li>
-<li>修复递归 blame 提交、以及 blame 视图中使用 <code>:parent</code> 时定位到错误行的问题（#1369、#1370、#1372）。</li>
-<li>修复从 blame 打开 diff 视图时定位行不正确的问题（#1375）。</li>
-<li>修复暂存文件后行号错误偏移的问题（#1371）。</li>
-<li>修复设置列选项后显示未及时刷新的问题（#1384）。</li>
-<li>修复文件模式（file mode）diff 头部处理、以及 diff 单元格过多导致的崩溃问题（#1389）。</li>
-<li>修复使用绝对路径进行 blame 时的问题（#1391）。</li>
-<li>文档补充了如何在 <code>TIG_SCRIPT</code> 中获得 <code>&lt;</code> 字符的说明（#1357），并更新了主页链接与 Linux CI、AppVeyor 构建配置。</li>
-</ul>
-
-<p><strong>注意</strong>：由于新增了 committer 列，用户需要更新 <code>~/.tigrc</code> 中 blame、main、reflog、refs 和 tree 视图的列设置才能看到该列。</p>]]>
-      </description>
-      <guid isPermaLink="false">https://github.com/jonas/tig/releases/tag/tig-2.6.0</guid>
-      <pubDate>Tue, 16 Sep 2025 20:06:42 GMT</pubDate>
-    </item>
-    <item>
-      <title>Codex CLI 0.171.0：TUI 工作区默认启用，新增 GPT-6.2 Sol / Astra 模型</title>
-      <link>https://github.com/openai/codex/releases/tag/rust-v0.171.0</link>
-      <description>
-        <![CDATA[<p><small style="opacity: 0.7;">[unknown] 未分级</small></p><h3>新功能与核心改动</h3>
-<ul>
-<li><strong>模型目录更新</strong>：新增 GPT-6.2 Sol 与 Astra 两个模型，其中 Sol 被设为目录中的默认选择。</li>
-<li><strong>TUI 工作区转为默认开启</strong>：终端界面侧边栏正式标记为稳定并默认启用，可在主对话旁并列显示可搜索的文档预览、图片预览和子代理（subagent）对话记录；侧边栏选择器中也会列出子代理及其状态，并可从活动链接直接打开子代理记录。</li>
-<li><strong>输入框撤销/重做</strong>：非 Vim 模式的提示词输入框新增可配置的撤销与重做快捷键，并能恢复此前的附件与大段粘贴内容。</li>
-<li><strong>远程会话</strong>：新增 <code>codex exec --remote &lt;ADDR&gt;</code>，可在已有的 app server 上启动或恢复非交互式会话；TUI 中新增 <code>/rc</code>、<code>/remote</code> 命令，用于管理本地远程控制并显示设备配对码。</li>
-<li><strong>自定义状态栏</strong>：当 <code>tui_extensions_statusline</code> 开启时，可通过 <code>/statusline</code> 选择并自撰 MCP 状态栏提供方，配套提供 TypeScript 契约和用于编写状态栏的内置技能（skill）；状态栏状态中新增令牌用量、上下文占用、线程成本与速率限制等字段。</li>
-<li><strong>云（Cloud）会话能力</strong>：支持重命名云线程、为云对话自动生成标题、归档线程保持只读并支持取消归档、为新对话提供云环境选择器并使用已保存环境，云线程在 TUI 中以云图标标记。</li>
-<li><strong>其它界面改进</strong>：转录表格支持单元格级鼠标选择与键盘表格选择；<code>/statusline</code> 与终端标题共用选择器；TUI 快捷键帮助中新增键盘图示；配置面板可设置鼠标滚动速度。</li>
-</ul>
-
-<h3>其它改动</h3>
-<ul>
-<li><strong>缺陷修复</strong>：切换或恢复会话时，草稿、排队中的后续输入和中断的输入会跟随原始线程保留；切换工作目录后权限配置不再丢失；上一轮迟到的完成事件不会取消新一轮的审批请求；在活动轮次中插入引导（steering）时，聚合 diff 会保留此前的编辑；修复滚动时误插入字符、输入光标跳动、以及重绘使用过期终端尺寸等问题；修复无法签发刷新令牌的身份提供商下的企业 MCP 登录问题。</li>
-<li><strong>终端与 shell 细节</strong>：修复宽字符（Unicode）下的状态信息截断、历史搜索中的字形（grapheme）高亮、外部编辑器返回后的原始模式恢复、交替滚动模式还原，以及 WSL 下的 Windows 路径与剪贴板处理。</li>
-<li><strong>性能与内部重构</strong>：线程列表改用定向索引、延迟构建 code-mode 工具目录并跨执行复用、历史与提示词处理拆分为独立 crate、rollout 追踪写入后台线程并限制存储上限、多个云目录与插件目录的缓存复用。</li>
-<li><strong>基础设施与依赖</strong>：Rust 工具链升级至 1.99.1；更新 XML 依赖并移除已过时的安全公告例外；Bazel 相关规则与 CI 缓存调整。</li>
-</ul>
-<p>完整变更列表见 <a href="https://github.com/openai/codex/compare/rust-v0.170.0...rust-v0.171.0">Changelog 对比</a>。</p>]]>
-      </description>
-      <guid isPermaLink="false">https://github.com/openai/codex/releases/tag/rust-v0.171.0</guid>
-      <pubDate>Fri, 20 Nov 2026 00:44:47 GMT</pubDate>
     </item>
   </channel>
 </rss>
