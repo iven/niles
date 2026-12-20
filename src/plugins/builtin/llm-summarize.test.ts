@@ -295,6 +295,7 @@ describe("llm-summarize read_url", () => {
     });
     const logs = lines.join("\n");
     expect(logs).toContain("example.com/fail");
+    expect(logs.match(/example\.com\/fail/g)).toHaveLength(1);
     expect(logs).not.toContain("token=secret");
   });
 

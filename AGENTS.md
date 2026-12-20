@@ -23,7 +23,7 @@ src/
   workflow.ts             # 五个阶段的编排、前置插件
   plugin.ts               # Plugin / PluginContext 接口、加载器、dry-run 截断
   types.ts                # FeedItem 定义
-  lib/                    # 配置、分级、LLM 客户端、http、重试、日志、GUID、正文上限（content）、网页读取（jina-reader）、失败计数
+  lib/                    # 配置、分级、LLM 客户端、http、重试、日志、GUID、正文上限（content）、URL 解析（url）、网页读取（jina-reader）、失败计数
   plugins/
     builtin/              # 通用插件：collect-*、deduplicate、clean-text、fetch-*、
                           #   llm-grade、llm-summarize、llm-digest、reporter-*、schedule
