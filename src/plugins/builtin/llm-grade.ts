@@ -199,8 +199,9 @@ const plugin: Plugin<LlmGradeOptions> = {
         },
       ],
       tools: [tool],
-      maxTokens: 16384,
-      ...context.chatOptions(),
+      ...context.chatOptions({
+        threadId: `grade:${context.sourceName}:${context.now.toISOString()}`,
+      }),
     });
 
     let gradeResults: GradeResult[];

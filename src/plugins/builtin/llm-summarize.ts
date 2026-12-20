@@ -173,9 +173,10 @@ async function summarizeOne(
       },
     ],
     tools: [tool],
-    temperature: 0.3,
-    maxTokens: 16384,
-    ...context.chatOptions(),
+    ...context.chatOptions({
+      temperature: 0.3,
+      threadId: `summarize:${item.guid || item.link}`,
+    }),
   });
 
   try {

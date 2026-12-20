@@ -18,8 +18,6 @@ export async function runWorkflow(params: WorkflowParams) {
   const { sourceName, sourceConfig, llmConfig, globalPluginOptions, isDryRun } =
     params;
 
-  const llmChatOptions = createChatOptions(llmConfig);
-
   const context: PluginContext = {
     sourceName,
     sourceContext: sourceConfig.context,
@@ -28,8 +26,8 @@ export async function runWorkflow(params: WorkflowParams) {
     llm(tier) {
       return createLlmClient(llmConfig, llmConfig.models[tier]);
     },
-    chatOptions() {
-      return llmChatOptions;
+    chatOptions(params) {
+      return createChatOptions(llmConfig, params);
     },
     logger,
   };
