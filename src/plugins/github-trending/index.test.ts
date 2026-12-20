@@ -1,5 +1,5 @@
 import { describe, expect, it, mock } from "bun:test";
-import { createTestContext } from "../../test-fixtures";
+import { createTestContext, createTestItem } from "../../test-fixtures";
 
 /** 与 github.com/trending 页面结构一致的最小样例，避免测试依赖外部文件 */
 const TRENDING_HTML = `<!doctype html>
@@ -70,5 +70,22 @@ describe("github-trending collect", () => {
       "owner2/repo2",
       "owner3/repo3",
     ]);
+  });
+});
+
+describe("github-trending processItems", () => {
+  it("should mark empty content when the link is not a repository URL", async () => {
+    const item = createTestItem({
+      link: "https://example.com/not-a-github-repo",
+      extra: {},
+    });
+
+    const result = await plugin.processItems(
+      [item],
+      {},
+      createTestContext({ sourceName: "github-trending" }),
+    );
+
+    expect(result[0]?.extra.content).toBe("");
   });
 });

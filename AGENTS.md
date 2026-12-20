@@ -23,7 +23,7 @@ src/
   workflow.ts             # 五个阶段的编排、前置插件
   plugin.ts               # Plugin / PluginContext 接口、加载器、dry-run 截断
   types.ts                # FeedItem 定义
-  lib/                    # 配置、分级、LLM 客户端、http、重试、日志、GUID 与失败计数
+  lib/                    # 配置、分级、LLM 客户端、http、重试、日志、GUID、正文上限（content）、网页读取（jina-reader）、失败计数
   plugins/
     builtin/              # 通用插件：collect-*、deduplicate、clean-text、fetch-*、
                           #   llm-grade、llm-summarize、llm-digest、reporter-*、schedule
@@ -99,6 +99,7 @@ null（未分级）──llm-grade──> 2 / 1 / 0 / -1
 - `-1` 的条目最终不输出；`2` / `1` 在 RSS 标题上各有星标；RSS 说明行显示中文标签，不显示数字。
 - **已 `-1` 的条目不再做重活**（抓网页、调 LLM）：插件遍历时原样返回。
 - `extra` 是插件间传递附加数据的唯一通道。**`llm-summarize` 会把 `item.extra` 的所有键值序列化进提示词**，增删 `extra` 字段等于改变提示词与 token 消耗。
+- `extra.content` 的状态约定：跑过正文抓取阶段（`fetch-content` / `github-trending`）的条目一定是 string，`""` 表示抓取失败或内容为空；`undefined` 只表示该源没有正文抓取阶段。`llm-summarize` 仅在 `extra.content !== ""` 时为条目提供 `read_url` 工具（Jina Reader，单条最多 2 次，无 API key），抓取失败或网络异常不作为调用理由。
 
 ## 插件
 

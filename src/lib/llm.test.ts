@@ -3,6 +3,7 @@ import type { ChatStream, SpecTokenUsage, TokenUsage } from "@tanstack/ai";
 import { chat, EventType } from "@tanstack/ai";
 import { z } from "zod";
 import packageJson from "../../package.json";
+import { capturingLogger } from "../test-fixtures";
 import type { LlmConfig } from "./config";
 import {
   createChatOptions,
@@ -382,15 +383,36 @@ function runError(message: string, code?: string): ChatChunk {
   };
 }
 
-function toolResult(content: string, state?: "output-error"): ChatChunk {
+const RESULT_TOOL_NAME = "write_result";
+
+function toolStart(toolCallName: string, toolCallId: string): ChatChunk {
+  return {
+    type: EventType.TOOL_CALL_START,
+    toolCallName,
+    toolCallId,
+  };
+}
+
+function toolResult(
+  toolCallId: string,
+  content: string,
+  state?: "output-error",
+): ChatChunk {
   return {
     type: EventType.TOOL_CALL_RESULT,
     messageId: "message-1",
-    toolCallId: "tool-call-1",
+    toolCallId,
     content,
     role: "tool",
     ...(state ? { metadata: { tanstack: { state } } } : {}),
   };
+}
+
+function successfulResult(toolCallId = "result-call"): [ChatChunk, ChatChunk] {
+  return [
+    toolStart(RESULT_TOOL_NAME, toolCallId),
+    toolResult(toolCallId, JSON.stringify({ success: true })),
+  ];
 }
 
 function runFinished(
@@ -409,35 +431,78 @@ function runFinished(
 describe("handleStreamWithToolCall", () => {
   it("should return the tool result on a successful tool call", async () => {
     const { result } = await handleStreamWithToolCall({
-      stream: streamOf([toolResult(JSON.stringify({ success: true }))]),
+      stream: streamOf(successfulResult()),
       getResult: () => ({ level: 2 }),
+      resultToolName: RESULT_TOOL_NAME,
     });
 
     expect(result).toEqual({ level: 2 });
   });
 
-  it("should wait for the model to retry after a failed tool call", async () => {
+  it("should ignore intermediate tool results until the result tool succeeds", async () => {
+    const { logger, lines } = capturingLogger();
+    let getResultCalls = 0;
     const { result } = await handleStreamWithToolCall({
       stream: streamOf([
-        toolResult(JSON.stringify({ error: "invalid level" }), "output-error"),
-        toolResult(JSON.stringify({ success: true })),
+        toolStart("read_url", "read-call"),
+        toolResult(
+          "read-call",
+          JSON.stringify({
+            content: "<webpage_content>text</webpage_content>",
+          }),
+        ),
+        toolStart("read_url", "read-call-2"),
+        toolResult(
+          "read-call-2",
+          JSON.stringify({ error: "读取失败" }),
+          "output-error",
+        ),
+        ...successfulResult(),
+      ]),
+      getResult: () => {
+        getResultCalls += 1;
+        return "summarized";
+      },
+      resultToolName: RESULT_TOOL_NAME,
+      logger,
+    });
+
+    expect(result).toBe("summarized");
+    expect(getResultCalls).toBe(1);
+    expect(lines.some((line) => line.includes("工具调用失败"))).toBe(false);
+  });
+
+  it("should wait for the model to retry after a failed result tool call", async () => {
+    const { result } = await handleStreamWithToolCall({
+      stream: streamOf([
+        toolStart(RESULT_TOOL_NAME, "result-1"),
+        toolResult(
+          "result-1",
+          JSON.stringify({ error: "invalid level" }),
+          "output-error",
+        ),
+        ...successfulResult("result-2"),
       ]),
       getResult: () => "retried",
+      resultToolName: RESULT_TOOL_NAME,
     });
 
     expect(result).toBe("retried");
   });
 
-  it("should throw when every tool call fails", async () => {
+  it("should throw when every result tool call fails", async () => {
     await expect(
       handleStreamWithToolCall({
         stream: streamOf([
+          toolStart(RESULT_TOOL_NAME, "result-1"),
           toolResult(
+            "result-1",
             JSON.stringify({ error: "invalid level" }),
             "output-error",
           ),
         ]),
         getResult: () => null,
+        resultToolName: RESULT_TOOL_NAME,
       }),
     ).rejects.toThrow("AI 未成功调用工具");
   });
@@ -449,9 +514,10 @@ describe("handleStreamWithToolCall", () => {
           { inputTokens: 10, outputTokens: 3, totalTokens: 13 },
           { inputTokens: 5, outputTokens: 2, totalTokens: 7 },
         ]),
-        toolResult(JSON.stringify({ success: true })),
+        ...successfulResult(),
       ]),
       getResult: () => null,
+      resultToolName: RESULT_TOOL_NAME,
     });
 
     expect(tokenStats).toEqual({
@@ -469,9 +535,10 @@ describe("handleStreamWithToolCall", () => {
           completionTokens: 4,
           totalTokens: 12,
         }),
-        toolResult(JSON.stringify({ success: true })),
+        ...successfulResult(),
       ]),
       getResult: () => null,
+      resultToolName: RESULT_TOOL_NAME,
     });
 
     expect(tokenStats).toEqual({
@@ -481,11 +548,39 @@ describe("handleStreamWithToolCall", () => {
     });
   });
 
+  it("should accumulate usage across multiple model turns", async () => {
+    const { tokenStats } = await handleStreamWithToolCall({
+      stream: streamOf([
+        runFinished([
+          { inputTokens: 10, outputTokens: 3, totalTokens: 13 },
+          { inputTokens: 5, outputTokens: 2, totalTokens: 7 },
+        ]),
+        toolStart("read_url", "read-call"),
+        toolResult("read-call", JSON.stringify({ content: "text" })),
+        runFinished({
+          promptTokens: 8,
+          completionTokens: 4,
+          totalTokens: 12,
+        }),
+        ...successfulResult(),
+      ]),
+      getResult: () => null,
+      resultToolName: RESULT_TOOL_NAME,
+    });
+
+    expect(tokenStats).toEqual({
+      promptTokens: 23,
+      completionTokens: 9,
+      totalTokens: 32,
+    });
+  });
+
   it("should treat the max_tokens code as truncation", async () => {
     await expect(
       handleStreamWithToolCall({
         stream: streamOf([runError("max output reached", "max_tokens")]),
         getResult: () => null,
+        resultToolName: RESULT_TOOL_NAME,
       }),
     ).rejects.toThrow(MaxTokensError);
   });
@@ -500,6 +595,7 @@ describe("handleStreamWithToolCall", () => {
           ),
         ]),
         getResult: () => null,
+        resultToolName: RESULT_TOOL_NAME,
       }),
     ).rejects.toThrow(MaxTokensError);
   });
@@ -508,13 +604,19 @@ describe("handleStreamWithToolCall", () => {
     await expect(
       handleStreamWithToolCall({
         stream: streamOf([
-          toolResult(JSON.stringify({ error: "truncated" }), "output-error"),
+          toolStart(RESULT_TOOL_NAME, "result-1"),
+          toolResult(
+            "result-1",
+            JSON.stringify({ error: "truncated" }),
+            "output-error",
+          ),
           runFinished(
             { promptTokens: 1, completionTokens: 1, totalTokens: 2 },
             "length",
           ),
         ]),
         getResult: () => null,
+        resultToolName: RESULT_TOOL_NAME,
       }),
     ).rejects.toThrow(MaxTokensError);
   });
@@ -522,10 +624,12 @@ describe("handleStreamWithToolCall", () => {
   it("should ignore a tool result that is not an object", async () => {
     const { result } = await handleStreamWithToolCall({
       stream: streamOf([
-        toolResult("null"),
-        toolResult(JSON.stringify({ success: true })),
+        toolStart(RESULT_TOOL_NAME, "result-1"),
+        toolResult("result-1", "null"),
+        ...successfulResult("result-2"),
       ]),
       getResult: () => "retried",
+      resultToolName: RESULT_TOOL_NAME,
     });
 
     expect(result).toBe("retried");
@@ -536,6 +640,7 @@ describe("handleStreamWithToolCall", () => {
       handleStreamWithToolCall({
         stream: streamOf([runError("rate limited", "rate_limit")]),
         getResult: () => null,
+        resultToolName: RESULT_TOOL_NAME,
       }),
     ).rejects.toThrow("AI 未成功调用工具");
   });

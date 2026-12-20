@@ -3,6 +3,7 @@
  * 测试只需要一个合法实例，再覆盖自己关心的字段。
  */
 
+import { createConsola } from "consola";
 import { logger } from "./lib/logger";
 import type { PluginContext } from "./plugin";
 import type { FeedItem } from "./types";
@@ -36,4 +37,19 @@ export function createTestContext(
     logger,
     ...overrides,
   };
+}
+
+export function capturingLogger() {
+  const lines: string[] = [];
+  const logger = createConsola({
+    level: 5,
+    reporters: [
+      {
+        log(logObj) {
+          lines.push(logObj.args.map(String).join(" "));
+        },
+      },
+    ],
+  });
+  return { logger, lines };
 }

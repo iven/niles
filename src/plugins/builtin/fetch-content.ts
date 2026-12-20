@@ -1,5 +1,6 @@
 import type { HTMLImageElement } from "linkedom";
 import { parseHTML } from "linkedom";
+import { MAX_CONTENT_CHARS } from "../../lib/content";
 import { http } from "../../lib/http";
 import { LEVEL } from "../../lib/level";
 import { basePlugin, type PluginContext } from "../../plugin";
@@ -61,7 +62,11 @@ async function processOne(
   context: PluginContext,
 ): Promise<FeedItem> {
   const url = item.link;
-  if (!url) return item;
+  if (!url) {
+    item.extra.content = "";
+    item.extra.images = [];
+    return item;
+  }
 
   try {
     const html = await http.get(url).text();
@@ -112,7 +117,7 @@ async function processOne(
       });
 
       let text = main.textContent || "";
-      text = text.replace(/\s+/g, " ").trim().slice(0, 15000);
+      text = text.replace(/\s+/g, " ").trim().slice(0, MAX_CONTENT_CHARS);
 
       item.extra.content = text;
       item.extra.images = images;

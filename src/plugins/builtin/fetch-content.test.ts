@@ -1,5 +1,6 @@
 import { describe, expect, it } from "bun:test";
-import { shouldFilterImage } from "./fetch-content";
+import { createTestContext, createTestItem } from "../../test-fixtures";
+import plugin, { shouldFilterImage } from "./fetch-content";
 
 describe("shouldFilterImage", () => {
   it("should filter data URI images", () => {
@@ -139,5 +140,16 @@ describe("shouldFilterImage", () => {
     expect(
       shouldFilterImage("data:image/svg+xml;base64,PHN2Zy...", false),
     ).toBe(true);
+  });
+});
+
+describe("fetch-content processItems", () => {
+  it("should mark empty content and images when the link is missing", async () => {
+    const item = createTestItem({ link: "", extra: {} });
+
+    const result = await plugin.processItems([item], {}, createTestContext());
+
+    expect(result[0]?.extra.content).toBe("");
+    expect(result[0]?.extra.images).toEqual([]);
   });
 });
