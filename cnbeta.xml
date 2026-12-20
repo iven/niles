@@ -3,7 +3,103 @@
   <channel>
     <title>cnBeta.com - 中文业界资讯站</title>
     <description>基于个人兴趣筛选的 cnbeta 内容</description>
-    <lastBuildDate>Sun, 20 Dec 2026 07:59:19 GMT</lastBuildDate>
+    <lastBuildDate>Sun, 20 Dec 2026 10:44:20 GMT</lastBuildDate>
+    <item>
+      <title>DeepSeek为什么缓存保留72小时？梁文锋：打工人也要过周末</title>
+      <link>https://www.cnbeta.com.tw/articles/tech/1591680.htm</link>
+      <description>
+        <![CDATA[<p><small style="opacity: 0.7;">[optional] 虽涉及 DeepSeek 缓存机制，但主体是创始人言论类趣闻，兴趣不明确</small></p>
+                                                
+                                                <p>微信有个功能，可以一键清理缓存。假如DeepSeek也有一个同样的按钮，点一下，能腾出多大地方？12月18日，DeepSeek在GitHub上更新了自家的开源文件系统3FS，顺手公布了自家机房里的一组数据。光是给大模型回答问题用的缓存，DeepSeek就存了约100PiB。换成咱们熟悉的单位，差不多能塞满11万多块1TB的硬盘。</p>                
+                        <div class="article-global"></div>                            <p>这些东西存下来，还真没少用。按照DeepSeek公布的实测数据，在一天的时间里，平均每秒从这些硬盘中读取的缓存，就能装满六块多1TB的硬盘。</p><p>有意思的是，早在梁文锋做量化的时候，幻方就为自家的超算“萤火二号”开发了3FS。那会儿，工程师嫌文件缓存占地方，特意把它关了。</p><p>如今，为了弄清楚一份缓存到底值不值得多留一天，DeepSeek的工程师连咱们周末放几天假都考虑进去了。</p><p><strong>3FS到底是干什么的？</strong></p><p>3FS是幻方自己开发的一套分布式文件系统。一句话概括，它能把几百台服务器上的几千块固态硬盘，管成整个机房共用的一个“D盘”。</p><p>3FS的全名叫Fire-Flyer File System，中文叫萤火文件系统。DeepSeek在技术博客里表示，三个F连着念实在拗口，干脆就叫3FS。</p><p>碰上大文件，3FS还能把它拆开，分头存到不同的硬盘上，用的时候再让多块盘一起往外读。</p><p>训练大模型，3FS既要给显卡送训练样本，还得定时给训练进度存个档。</p><p>在技术博客中，DeepSeek公布了一张读写曲线。</p><p><img src="https://static.cnbetacdn.com/article/2026/1220/dddf18ec32afa0a.jpg"><br></p><p>每隔20分钟，写入量就猛蹿一次，持续约6秒。每一次峰值的出现，都意味着这个由240台存储服务器组成的集群正在保存模型的训练进度。</p><p>2025年2月28日，DeepSeek就已经把3FS开源了。时隔近两年，DeepSeek又给它做了一次大升级，顺带公布了系统论文。</p><p><strong>其中有一项改动很有意思。</strong></p><p>过去，DeepSeek把大模型回答问题时产生的缓存，当作普通文件来存储。每次需要用到这些缓存，都得先找到对应的文件，打开它，再读取里面的数据。</p><p>如今，DeepSeek专门为这些缓存开发了一套读写程序，可以跳过上述步骤，直接从存储服务器读取所需的数据。</p><p>为了存放这些缓存，DeepSeek甚至单独部署了一个由300台存储服务器组成的集群，里面存放的，正是开头提到的那100PiB数据。</p><p><strong>这就奇怪了，咱们平时跟DeepSeek聊上几句话，怎么就产生了这么多值得存下来的东西？</strong></p><p>举个例子，假设我把整本《红楼梦》发给DeepSeek，先问林黛玉为什么进贾府，再问贾宝玉为什么摔玉。</p><p>两件事都发生在第三回，前后隔不了几页。但为了回答第二个问题，DeepSeek可能还得从头到尾再读一遍《红楼梦》。</p><p>为了省去这番工夫，DeepSeek在第一次读书时，就会把计算出来的两组数据存下来。一组用来判断书中哪些内容与问题有关，另一组则负责提供相应的信息。</p><p>这两组数据分别叫Key和Value，存下来以后，就成了KV Cache。</p><p>等我再问贾宝玉为什么摔玉时，DeepSeek就可以调出上次读《红楼梦》时存下来的KV Cache，省去了从头再读一遍的工夫。</p><p>不过，第一次帮我读《红楼梦》的那台服务器，此时可能正忙着给别人写代码。毕竟DeepSeek有好几亿月活用户，总不能给每个人单独配一台服务器。</p><p>好在有了3FS，整个机房共用一个“D盘”。哪怕换了一台服务器，也能随时调出之前存好的KV Cache。</p><p>根据DeepSeek的实测，在由300台存储服务器组成的集群中，一半的缓存读取请求，耗时不超过14.7毫秒。</p><p>除了加快读取速度，DeepSeek还得考虑硬盘损坏的问题。</p><p>为此，新版3FS引入了一种叫“纠删码”的技术。</p><p>简单来说，DeepSeek把一份数据拆成10份，再通过数学计算，额外生成2份可以用来恢复数据的校验信息，分别存放在12台服务器上。</p><p>这样一来，只要其中任意10台服务器正常工作，就能还原出完整的数据。</p><p>DeepSeek还利用这个特性，顺手解决了部分服务器响应慢的问题。</p><p>每次读取数据时，系统都会同时向11台服务器发出请求。只要有10台把数据发回来，就可以直接使用，省去了等待最慢那台服务器的时间。</p><p><strong>3FS是幻方量化的秘密武器</strong></p><p>其实，早在DeepSeek诞生之前，3FS就已经是幻方量化的秘密武器了。</p><p>2016年10月21日，幻方第一次把深度学习模型算出来的股票仓位，用到了实盘里。</p><p>按幻方的表述，此前算这些东西，主要靠CPU。到2017年年底，幻方几乎所有的量化策略都用上了AI模型。</p><p>接下来几年，梁文锋买显卡的手笔越来越大。</p><p>2020年，幻方耗资近两亿元、搭载1100张加速卡的萤火一号正式投入使用。才跑了一年半左右，它就退役了。接班的萤火二号，幻方投了10个亿，陆续用上了一万张英伟达A100。</p><p>梁文锋买了这么多张卡，结果还是“不够用”。</p><p>2022年，幻方在英伟达的GTC大会上表示，早先，研究员各自占着几十张卡，拿来训练、测试模型。没过多久，大家都觉得手里的显卡不够用了。</p><p><strong>一看后台就发现问题所在了：总体使用率连一半都不到。</strong></p><p>这事放在办公室里很好理解。你手里有几十张卡，上午改代码，下午调参数，晚上才开始跑模型。白天卡闲着，隔壁同事想借去用用。</p><p>借倒是可以，万一到下班他还没跑完，你今晚的实验不就得耽搁了吗？</p><p>幻方后来索性把卡收回来，改成大家交任务。着急的业务可以插队，优先级一样的任务就排队，卡不够分，那就大家轮着用。</p><p>显卡共享的问题解决了，训练数据又成了新的麻烦。</p><p>比如，昨天你的模型在这台机器上训练，今天分给你的可能是另一台。</p><p>要是每换一次机器，都得先把几百GB的训练样本搬过去，那也太麻烦了。</p><p>所以在萤火二号上，幻方把负责算的机器和负责存的机器分了家。研究员只需要把训练数据存进3FS一次，以后无论系统给他分配了哪台服务器，都可以直接读取这些数据，不用再来回拷贝。</p><p>可幻方很快又碰到了一个麻烦。</p><p>平时咱们在电脑上打开一个大文件，关掉再开，第二回往往快得多。因为操作系统知道你可能还要用，它会把刚读过的内容留在你电脑的内存里。</p><p>训练模型时却要把样本打乱了读。比如这一批刚抽到的几百张图片，下一批可能一张都遇不到。</p><p>2019年，幻方发表技术博客《幻方力量｜高速文件系统3FS》。</p><p>文章提到，因为刚刚读过的训练数据，短时间内几乎不会再用到，幻方的工程师索性关掉了文件缓存，不再往内存里额外存一份。</p><p>为了加快读取速度，工程师们又想了个办法。假如模型一次要用100张图片，那就让多块硬盘同时读取这100张图片。</p><p>结果，新的问题又出现了。</p><p>大量存储服务器同时向一台计算服务器发送数据，硬盘的读取速度是上去了，然而网卡带宽不够用了。</p><p>2024年，在梁文锋参与署名的论文《萤火AI-HPC：面向深度学习的高性价比软硬件协同设计》（Fire-Flyer AI-HPC: A Cost-Effective Software-Hardware Co-Design for Deep Learning）里，DeepSeek团队讲了个解法。</p><p>工程师们规定，存储服务器读完数据后，必须先得到计算服务器的许可，才能发送数据。</p><p>这样一来，计算服务器就能根据自身的接收能力，控制同时给它发送数据的服务器数量，避免造成网络拥堵。</p><p>乍一看，数据传输过程中平白多了一道手续，效率应该更低才对。</p><p>当时萤火二号的180台存储服务器上，一共装了2880块固态硬盘。让这些服务器分批发送数据后，由于减少了网络拥堵，整体的数据传输效率反而更高了。</p><p>在幻方公布过的一次压力测试里，他们让集群满负荷运转，拿ImageNet图库训练一个叫ResNet的图像识别模型。每练完一轮，花在读取数据上的时间只占总耗时的1.8%左右。</p><p>这也就是说，梁文锋不仅开源了DeepSeek挣钱的秘密，还把幻方量化挣钱的秘密也给开源了。</p><p><strong>梁文锋连打工人的</strong><strong>双休日都考虑到了</strong></p><p>为了弄清楚这100PiB的缓存该留多久，DeepSeek专门统计了用户隔多久会再次用到同一段内容。</p><p>最终，DeepSeek为3FS里的两类缓存设置了不同的保留期限。普通聊天产生的KV Cache保留7天，Agent执行任务产生的KV Cache保留72小时。</p><p>在一份关于推理部署的技术问答中，DeepSeek特意解释了一个细节。<strong>之所以Agent要留72小时，是因为这个时间刚好能跨过一个周末。</strong></p><p>比如，周五下午，你让AI分析十几家上市公司的财报。各家的海外收入刚列成一张表，研究报告才写到一半，六点了。</p><p>你合上电脑，回家过周末。</p><p>周一早上九点，你重新打开对话框，这些缓存还在，还能接着用。</p><p>假如3FS只保留两天的缓存，周日晚上，你还在家里刷着短视频，周五下班前存下来的那批计算结果就已经到期了。等到周一上班，AI还得把那十几份财报重新读一遍。</p><p>把保留时间延长到72小时，哪怕你周一上午先开个会，下午再接着写报告，都还有机会用上周五留下的缓存。</p><p>当然，即便手头有十几万TB的存储空间，DeepSeek也经不起缓存只进不出。</p><p>为此，3FS的每台存储服务器上都跑着一个专门清理缓存的程序。它会定期腾出硬盘空间，优先清掉那些最久没人用过的缓存。</p><p>那为什么普通聊天产生的缓存，反倒能保留这么久呢？</p><p>DeepSeek的数据显示，有一小部分缓存，过了好几天还会被反复用到。要是也只留3天，普通聊天的缓存命中率就会损失约0.5%到1%。</p><p>1%看起来没多少。可拿一条10万个token的请求打个比方，假如缓存命中率从97%提高到98%，需要重新计算的部分就从3000个token降到了2000个，足足少了三分之一。</p><p>12月1日，DeepSeek在开源推理框架DeepInfer时，公布了一组自家服务器的真实运行数据。</p><p>当天下午4点到6点，DeepSeek V4.1 Flash在国产算力平台上运行时，平均每次请求的输入长度达到了98440个token，而缓存命中率高达97.2%。</p><p>DeepSeek舍得拿出相当于11万多块1TB硬盘的存储空间，去保存一堆过几天就要被删除的数据，说白了就是想让大家能省点钱，说多了都是辛酸泪啊。</p>]]>
+      </description>
+      <guid isPermaLink="false">https://www.cnbeta.com.tw/articles/tech/1591680.htm</guid>
+      <pubDate>Sun, 20 Dec 2026 10:27:34 GMT</pubDate>
+    </item>
+    <item>
+      <title>亚马逊被曝拟投建12座小型核反应堆 中美英谁先为核电新技术买单？</title>
+      <link>https://www.cnbeta.com.tw/articles/tech/1591670.htm</link>
+      <description>
+        <![CDATA[<p><small style="opacity: 0.7;">[optional] 小型核反应堆投资与核电新技术，偏能源产业，仅与科学前沿擦边</small></p><p>据彭博社12月19日报道，<strong>为满足人工智能数据中心等业务不断增长的电力需求，亚马逊计划投资一个拟建设最多12座小型模块化核反应堆（SMR）的项目，同时寻求签署一份为期20年的核电采购协议。</strong></p> <a href="https://www.cnbeta.com.tw/articles/tech/1591670.htm" target="_blank"><strong>阅读全文</strong></a>]]>
+      </description>
+      <guid isPermaLink="false">https://www.cnbeta.com.tw/articles/tech/1591670.htm</guid>
+      <pubDate>Sun, 20 Dec 2026 08:32:42 GMT</pubDate>
+    </item>
+    <item>
+      <title>虚假“海外直邮”被曝光 宣称“日韩直邮”实际从青岛打包发货 定制“海外物流轨迹”</title>
+      <link>https://www.cnbeta.com.tw/articles/tech/1591666.htm</link>
+      <description>
+        <![CDATA[<p><small style="opacity: 0.7;">[optional] 海外直邮造假的消费调查报道，非技术主题，兴趣不明确</small></p><p>生活中，您会在网上找“海外代购”买东西吗？现如今，无论是化妆品、衣服鞋帽，还是进口奶粉、进口药等，不少消费者会选择“海外直邮”的方式进行网购。但这些“海淘”来的东西真的靠谱吗？近日，有知情人士向总台反映，多家热门“日韩代购”女装网店宣称“日韩直邮”的商品，实际是从山东青岛打包发出的。这是怎么回事？</p> <a href="https://www.cnbeta.com.tw/articles/tech/1591666.htm" target="_blank"><strong>阅读全文</strong></a>]]>
+      </description>
+      <guid isPermaLink="false">https://www.cnbeta.com.tw/articles/tech/1591666.htm</guid>
+      <pubDate>Sun, 20 Dec 2026 08:28:58 GMT</pubDate>
+    </item>
+    <item>
+      <title>“反AI”在美国高校中渐成时髦 领英联合创始人直言大错特错</title>
+      <link>https://www.cnbeta.com.tw/articles/tech/1591664.htm</link>
+      <description>
+        <![CDATA[<p><small style="opacity: 0.7;">[optional] 高校反 AI 思潮与行业人士观点评论，纯技术内容较少</small></p>
+                                                
+                                                <p>领英（LinkedIn）联合创始人、亿万富翁里德·霍夫曼（Reid Hoffman）近日表示，抵制人工智能（AI）正在部分大学生中成为一种潮流，但在他看来，跟风抵制这项技术是一个巨大的错误。霍夫曼在本周一（12月14日）上线的播客节目中表示，“现在反对AI很时髦，在社交圈里尤其如此。但这是个大错。”</p>                
+                        <div class="article-global"></div>                            <p>霍夫曼认为，无论人们是否愿意拥抱AI，这项技术的发展都势不可挡。大学生应该学会利用AI，让自己在与那些不使用AI的同龄人竞争时占据优势。</p><p>他以有志于从事数学研究的学生为例，指出善用AI将成为他们的一大竞争优势。近年来，AI已在数学领域推动了一系列突破性进展。</p><p>“你和朋友们可能会坐在一起，一边喝着啤酒，一边说‘我讨厌AI’。但这改变不了一个事实——AI正在成为决定竞争优势的关键因素。”</p><p><strong>美国超四分之一受访大学生抵触AI</strong></p><p>美国高等教育媒体Inside Higher Ed与调查机构Generation Lab今年5月联合开展的一项调查显示，在来自203所高校的1038名受访大学生中，26%的人表示对AI持抵触态度，尽量避免在学业中使用AI，仅有7%的人表示完全拥抱AI。</p><p><img src="https://static.cnbetacdn.com/article/2026/1220/af390ab6d5cdfec.png"><br></p><p>此外，40%的受访学生担心过度依赖AI会削弱自己或同龄人的独立思考能力，55%的人预计AI将对自己的职业前景产生负面影响。</p><p>大学校园内的反AI情绪也曾在公开场合显现。今年5月，Google前首席执行官埃里克·施密特（Eric Schmidt）在亚利桑那大学毕业典礼上发表演讲时，就因提及AI而遭到台下学生的嘘声。</p><p><strong>用好AI或成Z世代求职的一大优势</strong></p><p>霍夫曼还提到，一些年轻人认为，由于自己无法左右AI的开发过程，这项技术正在剥夺他们的自主权。</p><p>但在霍夫曼看来，能否掌握主动权，很大程度上取决于心态。</p><p>他以汽车作比喻。尽管普通人无法决定汽车如何制造、道路如何修建，但仍然可以自主选择购买或租用哪一辆汽车。</p><p>“你坐进车里，掌握方向盘的是你。使用AI也是一样。”</p><p>早在去年6月，霍夫曼在回答大学生有关求职的问题时就曾表示，熟练使用AI可能是Z世代在求职时拥有的一大竞争优势。</p><p>“你们是AI一代，是‘AI原住民’。掌握AI这项技能，正是你们对雇主极具吸引力的原因之一。”</p>]]>
+      </description>
+      <guid isPermaLink="false">https://www.cnbeta.com.tw/articles/tech/1591664.htm</guid>
+      <pubDate>Sun, 20 Dec 2026 08:26:29 GMT</pubDate>
+    </item>
+    <item>
+      <title>⭐ 苹果发力端侧AI智能体 正研发新一代Siri服务全球10亿用户</title>
+      <link>https://www.cnbeta.com.tw/articles/tech/1591662.htm</link>
+      <description>
+        <![CDATA[<p><small style="opacity: 0.7;">[recommended] 苹果端侧 AI 智能体与新 Siri 研发，属 AI 软件技术进展</small></p><p>日前，<strong>苹果发布了一则Siri团队的招聘信息，透露其正在研发新一代AI智能体，目标是服务全球10亿用户。</strong>苹果此次招聘的岗位为Siri智能体建模机器学习研究工程师，主要负责研究如何让AI模型理解用户需求、自主推理并完成任务。</p> <a href="https://www.cnbeta.com.tw/articles/tech/1591662.htm" target="_blank"><strong>阅读全文</strong></a>]]>
+      </description>
+      <guid isPermaLink="false">https://www.cnbeta.com.tw/articles/tech/1591662.htm</guid>
+      <pubDate>Sun, 20 Dec 2026 08:25:30 GMT</pubDate>
+    </item>
+    <item>
+      <title>魅族小方块入网：支持5G搭载Flyme AIOS量产在即</title>
+      <link>https://www.cnbeta.com.tw/articles/tech/1591660.htm</link>
+      <description>
+        <![CDATA[<p><small style="opacity: 0.7;">[optional] 魅族新机入网及 Flyme AIOS，偏手机新品与系统发布</small></p><p>日前，魅族一款型号为M518Q的设备获得入网许可，支持5G网络。对此，原星纪魅族中国区CMO万志强表示，<strong>该设备为魅族小方块，搭载Flyme AIOS，即将进入量产阶段。</strong></p> <a href="https://www.cnbeta.com.tw/articles/tech/1591660.htm" target="_blank"><strong>阅读全文</strong></a>]]>
+      </description>
+      <guid isPermaLink="false">https://www.cnbeta.com.tw/articles/tech/1591660.htm</guid>
+      <pubDate>Sun, 20 Dec 2026 08:25:02 GMT</pubDate>
+    </item>
+    <item>
+      <title>⭐ 美国家庭为AI付费占比年内翻倍 ChatGPT覆盖率超三分之二</title>
+      <link>https://www.cnbeta.com.tw/articles/tech/1591654.htm</link>
+      <description>
+        <![CDATA[<p><small style="opacity: 0.7;">[recommended] 美国家庭 AI 付费与 ChatGPT 使用率数据，属 AI 技术进展与普及</small></p><p>美国为人工智能（AI）服务付费的家庭占比自年初以来已翻了一倍多，其中超过三分之二的付费家庭正在使用ChatGPT。美国风险投资机构Andreessen Horowitz（简称a16z）发布的一份最新报告中指出，付费消费级AI的使用正在快速增长，且仍有进一步扩张空间。</p> <a href="https://www.cnbeta.com.tw/articles/tech/1591654.htm" target="_blank"><strong>阅读全文</strong></a>]]>
+      </description>
+      <guid isPermaLink="false">https://www.cnbeta.com.tw/articles/tech/1591654.htm</guid>
+      <pubDate>Sun, 20 Dec 2026 08:22:20 GMT</pubDate>
+    </item>
+    <item>
+      <title>iDroid迎重磅更新：支持原生灵动岛 小米17运行更流畅</title>
+      <link>https://www.cnbeta.com.tw/articles/tech/1591650.htm</link>
+      <description>
+        <![CDATA[<p><small style="opacity: 0.7;">[optional] 第三方 ROM iDroid 适配小米新机，偏手机私人定制折腾</small></p><p>日前，<strong>能在Android设备上运行iOS系统的开源项目iDroid迎来0.11.0版本更新，带来多项新功能及性能优化。</strong>此次更新的一大亮点是支持iOS原生灵动岛，而非此前通过程序模拟的灵动岛效果。</p> <a href="https://www.cnbeta.com.tw/articles/tech/1591650.htm" target="_blank"><strong>阅读全文</strong></a>]]>
+      </description>
+      <guid isPermaLink="false">https://www.cnbeta.com.tw/articles/tech/1591650.htm</guid>
+      <pubDate>Sun, 20 Dec 2026 08:19:34 GMT</pubDate>
+    </item>
+    <item>
+      <title>央视曝光“海外代购”“海淘”乱象 中通快递成立专项组全面自查自纠</title>
+      <link>https://www.cnbeta.com.tw/articles/tech/1591648.htm</link>
+      <description>
+        <![CDATA[<p><small style="opacity: 0.7;">[optional] 代购乱象曝光与快递企业自查，属消费打假社会新闻</small></p><p>央视新闻报道曝光网购平台“海外代购”“海淘”乱象，知情人士反映称，多家热门“日韩代购”女装网店宣称“日韩直邮”的商品，实际是从山东青岛打包发出的。（宣称“日韩直邮”实际从青岛打包发货，定制“海外物流轨迹”一单花费5元到20元，虚假“海外直邮”被曝光，中通快递紧急回应）</p> <a href="https://www.cnbeta.com.tw/articles/tech/1591648.htm" target="_blank"><strong>阅读全文</strong></a>]]>
+      </description>
+      <guid isPermaLink="false">https://www.cnbeta.com.tw/articles/tech/1591648.htm</guid>
+      <pubDate>Sun, 20 Dec 2026 08:18:08 GMT</pubDate>
+    </item>
+    <item>
+      <title>AMD Lux超算正式启用 跻身全球Top500第14</title>
+      <link>https://www.cnbeta.com.tw/articles/tech/1591644.htm</link>
+      <description>
+        <![CDATA[<p><small style="opacity: 0.7;">[optional] AMD 超算启用并入围 Top500，属基础设施与超算硬件</small></p><p><strong>AMD近日宣布，Lux SI+HPC超级计算机正式启用。该超算是Genesis Mission项目的算力底座，目标打造全球顶尖综合科学发现平台，加速能源研究、基础科学探索与国家安全相关领域技术突破。</strong>AMD首席执行官苏姿丰博士出席橡树岭国家实验室的启用仪式并发表演讲。</p> <a href="https://www.cnbeta.com.tw/articles/tech/1591644.htm" target="_blank"><strong>阅读全文</strong></a>]]>
+      </description>
+      <guid isPermaLink="false">https://www.cnbeta.com.tw/articles/tech/1591644.htm</guid>
+      <pubDate>Sun, 20 Dec 2026 08:15:05 GMT</pubDate>
+    </item>
     <item>
       <title>⭐ 超冷量子物质中惊现“自带光速”：原子级薄层材料中自发涌现相对论对称性</title>
       <link>https://www.cnbeta.com.tw/articles/science/1591622.htm</link>
@@ -441,126 +537,6 @@
       </description>
       <guid isPermaLink="false">https://www.cnbeta.com.tw/articles/tech/1591214.htm</guid>
       <pubDate>Thu, 17 Dec 2026 08:39:01 GMT</pubDate>
-    </item>
-    <item>
-      <title>⭐ AI模型可以根据手指动作猜测手机PIN码 相关测试引起公共场合解锁手机的隐私关注</title>
-      <link>https://www.cnbeta.com.tw/articles/tech/1591134.htm</link>
-      <description>
-        <![CDATA[<p><small style="opacity: 0.7;">[recommended] 主题是AI模型新能力研究（通过手指动作推断PIN码），属AI技术进展且涉及隐私安全，用户对AI技术进展感兴趣故推荐；非纯安全工具类内容。</small></p>
-                                                
-                                                <p>AI 测试平台 DesignArena 的运营方 Intelligence 近日进行小规模测试：在手机屏幕被遮挡的情况下，让 AI 模型根据用户输入密码的视频猜测 PIN 码。</p>                
-                        <div class="article-global"></div>                            <p><img src="https://static.cnbetacdn.com/article/2026/1217/24f6b9ebf09b560.png" title="" alt="c5107abe-7b32-42b6-b264-d04667b42027.png"></p><p>测试团队使用 MacBook 摄像头模拟拍摄：例如在咖啡馆使用 MacBook，调用摄像头拍摄背后其他人解锁手机输入 PIN 码的视频，然后交给 AI 模型猜测密码。</p><p>测试团队使用 MacBook 摄像头拍摄五段视频，每段视频都不可直接看到屏幕 (只能拍摄到手机背面)，目的是模拟公共场所或视频通话中可能出现的拍摄视角。</p><p>公开演示中，手机屏幕被遮挡，画面主要显示用户手持手机并移动拇指输入密码的过程。随后视频被交给 AI 模型进行分析，给出 10 个候选密码，只要正确密码出现在前 10 个候选密码中，即计为命中。</p><p>五段视频成功四次：</p><p>测试团队主要使用 GPT-6.3 Astra 进行分析，该模型在五段视频里成功四次，即推测的密码出现在 10 个候选密码里。测试团队也测试其他模型，Google Gemini 4 Neon 只成功 1 次，Claude Opus 5.5 拒绝分析，在调整提示词后 Claude 进行推测，但没有命中。</p><p>不过需要强调的是，测试使用的都是 4 位数密码。目前 iOS 默认要求用户使用 6 位数密码，因此大多数用户使用的都是 6 位数密码。若是 6 位数密码，那推测难度就会增加很多。</p><p>这个非正式测试引起大家对公共场合输入解锁密码的隐私担忧，建议用户在公共场合解锁手机时尽可能使用面容或指纹解锁，如需输入密码最好双手操作，双手动作幅度比单手要小，推测难度更大。</p><p>消息源：<a href="https://x.com/Intelligence_ai/status/2132995321836052915" target="_blank" rel="noopener">Intelligence</a></p>]]>
-      </description>
-      <guid isPermaLink="false">https://www.cnbeta.com.tw/articles/tech/1591134.htm</guid>
-      <pubDate>Thu, 17 Dec 2026 05:40:48 GMT</pubDate>
-    </item>
-    <item>
-      <title>⭐ Google收紧外部AI智能体连接规则 从明年2月开始必须使用官方MCP服务器</title>
-      <link>https://www.cnbeta.com.tw/articles/tech/1591132.htm</link>
-      <description>
-        <![CDATA[<p><small style="opacity: 0.7;">[recommended] 主题为Google对AI智能体外部连接与MCP服务器的规则调整，属AI软件技术与生态进展，与用户关注的AI及开发工具体系相关。</small></p>
-                                                
-                                                <p>早前Google已经提到从 2027 年开始 AI 智能体需要通过官方 MCP 服务器访问Google服务，现在Google也将类似政策覆盖到 Google Workspace 团队和企业账号。</p>                
-                        <div class="article-global"></div>                            <p><img src="https://static.cnbetacdn.com/article/2026/1217/1e291b326ea4b4b.png" title="" alt="27095402-2bda-4499-9e2e-4e88c2840868.png"></p><p>自 2027 年 2 月 1 日起实施的 Workspace AI 工具条款要求，外部 AI 智能体必须通过Google提供的 MCP 或 CLI 访问邮件、网盘、日历等服务，并限制相关衍生信息的保存时间。</p><p>MCP 是连接 AI 应用与外部服务的协议。Google已经为 Gmail 邮箱、云端硬盘、文档、日历等诸多服务提供官方 MCP 服务器，让 AI 智能体在获得用户授权后执行查询和操作。</p><p>按照Google开发者文档，外部 AI 智能体从 2027 年 2 月 1 日起应使用Google的 MCP 服务器或 Workspace CLI 连接应用。对于仍然直接调用 Workspace REST API 的外部智能体，Google会将其限制在标注层级配额内。</p><p>不过Google也给团队和企业客户在内部使用的智能体提供豁免条件，符合条件的内部 AI 智能体仍然可以选择继续使用传统 REST API 接口，当然Google也建议换成 MCP 或 CLI。</p><p>Google还规定智能体通过访问 Workspace 获得或生成的部分信息，包括记忆索引、用户画像和向量嵌入，保存时间不得超过 30 天。Google还禁止使用通过这些工具获得的数据训练或微调 AI 模型。</p><p>Google将这类受限内容称为Google技术信息，例如智能体为理解邮件内容而建立的索引就属于Google的技术信息。外部 AI 智能体也必须遵守该规则，如果保存时间超过 30 天就会违反Google的服务协议。</p><p>Google同时调整开发者配额和计费方式。在免费标准层级下，正式发布的 Workspace MCP 服务器通常按每个项目、每项产品、每天 5000 次请求限制。</p><p>从 2027 年 4 月 1 日开始，选择付费扩展层级的项目使用 Gmail、日历和云端硬盘 MCP 服务时，将从首次请求开始计费，Google不提供任何免费配额。继续使用标准层级的项目不会产生这项费用，但超过配额后请求会受限，直到重置。</p><p>消息源：<a href="https://developers.google.com/workspace/guides/quota-usage-tiers?hl=zh-cn" target="_blank" rel="noopener">Google开发者文档</a></p>]]>
-      </description>
-      <guid isPermaLink="false">https://www.cnbeta.com.tw/articles/tech/1591132.htm</guid>
-      <pubDate>Thu, 17 Dec 2026 05:36:04 GMT</pubDate>
-    </item>
-    <item>
-      <title>⭐⭐ 谷歌发布首款全双工AI模型Gemini Live Duplex 1 可边看边听边说</title>
-      <link>https://www.cnbeta.com.tw/articles/tech/1591124.htm</link>
-      <description>
-        <![CDATA[<p><small style="opacity: 0.7;">[critical] 首款全双工AI模型Gemini Live Duplex 1发布，属新AI模型发布公告，命中很感兴趣</small></p>
-                                                
-                                                <p>当地时间12月16日，谷歌宣布推出两款新一代实时语音模型Gemini Live Duplex 1和Gemini Live 1。其中，Gemini Live Duplex 1是谷歌首款全双工AI模型，能够同时观看视频、聆听用户讲话并进行语音回复。</p>                
-                        <div class="article-global"></div>                            <p><img src="https://static.cnbetacdn.com/article/2026/1217/4c90ff640ce5a7d.png"></p><p>谷歌介绍，即使是响应速度较快的语音AI，目前也大多采用轮流对话的方式。当AI正在回答问题时，用户随口说一句“嗯”或“知道了”，都有可能导致AI中断回答。</p><p>Gemini Live Duplex 1则允许用户在AI讲话时作出简短回应，而不会打断其原有的表达。在用户讲话过程中，AI也会通过简短的回应或笑声表示自己正在倾听，甚至可以主动插话，指出用户的错误，或在辩论过程中提出反对意见。</p><p>在获得用户授权后，该模型还可以在讲话的同时持续观察摄像头或屏幕画面，并根据画面的变化实时调整回答。</p><p>在谷歌展示的一段“你画我猜”演示视频中，用户在白板上逐步画出船体、船帆及骷髅图案，Gemini Live Duplex 1一边与用户交谈，一边根据不断增加的画面线索实时调整猜测，最终识别出用户所画的是一艘海盗船。</p><p><img src="https://static.cnbetacdn.com/article/2026/1217/beafd708e247b97.png"></p><p>Gemini Live Duplex 1与用户进行“你画我猜”游戏（图源：谷歌官网）</p><p>此次发布的另一款模型Gemini Live 1则主要面向大规模商业应用，支持70多种语言及超过2000种预设音色。Gemini Live Duplex 1同样支持超过2000种音色，目前主要针对英语进行优化。</p><p>据谷歌介绍，在第三方AI评测机构Artificial Analysis的语音对话模型综合指数中，Gemini Live Duplex 1和Gemini Live 1分别位列第一和第三。</p><p>目前，两款模型均已登陆Google AI Studio。Gemini Live 1还将陆续向Gemini移动应用用户推送，支持在语音对话过程中同时处理多项任务，即使用户挂断通话，AI也可以继续完成此前交代的工作。</p><p><img src="https://static.cnbetacdn.com/article/2026/1217/56e7265b1c58c82.png"></p><p>根据谷歌官方定价页面，Gemini Live Duplex 1的开发者API提供免费及付费两种使用方式。付费版纯语音通话每分钟收费0.09美元，开启视频后每分钟收费0.105美元，后台推理及工具调用产生的Token费用另行计算。</p>]]>
-      </description>
-      <guid isPermaLink="false">https://www.cnbeta.com.tw/articles/tech/1591124.htm</guid>
-      <pubDate>Wed, 16 Dec 2026 22:38:21 GMT</pubDate>
-    </item>
-    <item>
-      <title>⭐ 工程师用液态金属和阳光从旧电子产品中回收95%的黄金</title>
-      <link>https://www.cnbeta.com.tw/articles/science/1591122.htm</link>
-      <description>
-        <![CDATA[<p><small style="opacity: 0.7;">[recommended] 液态金属+阳光从废旧电子产品回收95%黄金，属科学前沿/技术进展，感兴趣</small></p>
-                                                
-                                                <p>长期以来，黄金开采者一直使用有毒的水银来提炼黄金，而如今，一种更安全的替代方案正在浮现：镓。澳大利亚悉尼的一支工程团队近日宣布，他们利用液态镓、水和光照，成功从废旧电子产品中提取出大部分贵金属。在实验室测试中，该工艺回收了约95%的黄金，同时还回收了大部分的银、铂和钯。</p>                
-                        <div class="article-global"></div>                            <p style="text-align: center;"><img src="https://static.cnbetacdn.com/article/2026/1217/d1430034174cb0f.webp"></p><p>目前，回收行业主要依赖氰化物、强酸或冶炼炉来从旧电子产品中提取黄金。悉尼大学的团队则改用液态镓。镓的毒性远低于水银，而且与水银不同的是，它还能吸收铂和钯。研究团队还将该工艺应用于真实硬件，包括旧电子产品上的镀金连接器和太阳能电池上的银触点。其中一个连接器在100摄氏度的液态镓中仅浸泡两分钟，金镀层便脱落，而底下的镍层却完好无损。经过处理的CPU也呈现出类似效果，其接触垫上的金色消失了。</p><p>为了将贵金属从镓中分离出来，团队将镓放入水中并照射灯光，阳光同样有效。镓会将光转化为热量，从而加快与水的反应，并逐渐分解成一种白色化合物。有趣的是，这一反应还会释放出氢气气泡。贵金属则被留在原地，只需经过离心和温和的酸洗即可收集。</p><p>至于回收金属的纯度，研究论文显示其纯度在95%至99.8%之间。在单次循环中，钯的回收率接近黄金，达到92%；银和铂的回收率则分别为85%和84%。</p><p>可供处理的原料并不短缺。全球每年丢弃的电子产品约为6200万公吨，但其中只有不到四分之一被正式收集和回收。包括澳大利亚在内的多数国家，还会将收集到的电子垃圾运往海外处理。该研究的第一作者、博士生路易斯·坎波斯表示，与其将宝贵的电子垃圾运往海外加工，不如在当地回收这些金属。目前，更大规模的测试已经展开，团队还成立了一家名为LiquiMetals的衍生公司，以探索该工艺的商业化前景。</p><p>不过，要在本地完成所有这些工作，还需要稳定的镓供应。这可能并非易事，因为中国生产了全球约99%的原生镓，并自2023年起限制镓的出口。所幸，该工艺对镓的消耗并不大。在团队的测试中，经过两次循环后，约99%的镓都被回收了。</p>]]>
-      </description>
-      <guid isPermaLink="false">https://www.cnbeta.com.tw/articles/science/1591122.htm</guid>
-      <pubDate>Wed, 16 Dec 2026 22:34:32 GMT</pubDate>
-    </item>
-    <item>
-      <title>Anna’s Archive疑似遭执法行动后关闭</title>
-      <link>https://www.cnbeta.com.tw/articles/tech/1591118.htm</link>
-      <description>
-        <![CDATA[<p><small style="opacity: 0.7;">[optional] 盗版资源站Anna's Archive疑似被执法后关闭，属版权执法类资讯，用户兴趣不明确</small></p>
-                                                
-                                                <p>全球最大的影子图书馆之一Anna’s Archive日前宣布停止运营。该项目的志愿者团队表示，他们已经失去对服务器和数据的访问权限，并认为这是一次执法行动所致。团队在剩余域名上发布的公告中确认，成员人身安全无虞，但项目已无法继续运作。“这很可能意味着Anna’s Archive的终结。”团队在声明中写道。</p>                
-                        <div class="article-global"></div>                            <p><img src="https://static.cnbetacdn.com/article/2026/1217/6d6e6c53455d68a.png" title="" alt="ec4d775a-4feb-4054-b660-fa7b2354d39b.png"></p><p>Anna’s Archive于2022年11月上线，当时正值Z-Library遭到打击之后。它迅速成长为图书、学术论文及其他文字资料的重要聚合平台，索引并镜像了Library Genesis、Sci-Hub和Z-Library等平台的馆藏。该项目将自己定位为数字保存计划，致力于守护人类的知识与文化遗产。然而，由于其传播受版权保护的内容，它多次成为权利人追责的目标。</p><p>法律压力不断累积。大约一年前，Anna’s Archive因前所未有地抓取Spotify音乐目录而登上头条，建立了一个接近300TB的档案，包含8600万个音频文件以及2.56亿首曲目的元数据。这一行动大幅扩展了项目的范围，使其不再局限于文字作品，同时也让它面临全球大型音乐公司的法律诉讼。</p><p>2026年1月2日，Spotify、环球音乐集团、索尼音乐、华纳音乐及相关唱片公司在纽约南区联邦法院对Anna’s Archive提起诉讼。由于项目运营者未在法庭上为自己辩护，案件于4月以3.222亿美元的缺席判决告终。其中，Spotify依据《数字千年版权法》（DMCA）中关于规避技术保护措施的条款获得3亿美元赔偿。5月，另一项缺席判决又判给包括爱思唯尔、企鹅兰登书屋和哈珀柯林斯在内的13家出版公司1950万美元。两项判决均包含针对该项目域名和托管基础设施的禁令。不过，目前尚不清楚今天的关停是否由其中任一案件直接引发。</p><p>关于捐款与档案的未来，Anna’s Archive表示，志愿者和多家公司已保留该项目大部分数据的备份，团队打算将剩余资源用于确保数据的长期保存。运营者还失去了对大部分捐款资金的访问权限，并明确表示无法办理退款。如果项目未来恢复运营，现有会员权益可能会得到兑现。团队发布了源代码的最终快照，并公布了一把PGP公钥，用户可用它来验证该项目化名创始人未来发布的公告。</p><p>Anna’s Archive还请求可能独立托管其代码或数据集的人不要使用其名称，并警告称，未经加密验证背书的所谓后继者应被视为冒名者。用户尤其要警惕那些自称官方替代站的网站，特别是那些 soliciting 捐款或索取账户凭据的网站。</p>]]>
-      </description>
-      <guid isPermaLink="false">https://www.cnbeta.com.tw/articles/tech/1591118.htm</guid>
-      <pubDate>Wed, 16 Dec 2026 22:33:39 GMT</pubDate>
-    </item>
-    <item>
-      <title>⭐⭐ Google发布Gemini Titanium 迄今最强AI网络安全模型</title>
-      <link>https://www.cnbeta.com.tw/articles/tech/1591108.htm</link>
-      <description>
-        <![CDATA[<p><small style="opacity: 0.7;">[critical] Google发布新AI模型Gemini Titanium，属于新AI模型发布公告+AI技术进展，命中高兴趣</small></p>
-                                                
-                                                <p>在经历数月落后于OpenAI和Anthropic之后，Google近段时间保持着每隔几周就推出新AI模型的节奏。这一轮发布始于今年10月的Gemini 4 Argon，它在多项关键AI基准测试中超越了OpenAI的GPT-6 Astra和Anthropic的Claude Opus 5.5。Argon全面开放仅两周后，Google又发布了Gemini 4 Carbon，在Artificial Analysis Intelligence Index v5.0排行榜上同时超越上述两款竞品。</p>                
-                        <div class="article-global"></div>                            <p style="text-align: center;"><img src="https://static.cnbetacdn.com/article/2026/1217/357c81fdd6ee311.webp"></p><p>进入11月，Google推出Gemini 4 Hydrogen，尽管定价明显更低，表现却超过了Argon。不到一周后，Gemini 4 Neon问世，在某些基准测试中优于Carbon，完成任务的速度是后者的三倍，成本却仅为60%。如今，Google正式发布Gemini Titanium，称这是其迄今能力最强的网络安全AI模型。</p><p>在评估模型发现软件漏洞能力的SEC-bench Pro测试中，Titanium得分92.2%，领先于Gemini 4 Neon的90.5%和近期发布的GPT-6.3 Astra的89.9%。在早期内部测试中，Titanium与Chrome安全团队的CodeMender智能体配合，在Chromium中发现了140个此前未知的漏洞，找到并经验证的缺陷数量是竞争模型的五倍。</p><p style="text-align: center;"><img src="https://static.cnbetacdn.com/article/2026/1217/fedfc048df61990.webp"></p><p>尽管能力出众，Gemini Titanium并不会向所有人开放。Google通过Fairwind Beacon限制访问，这是现有Fairwind项目的新层级，仅面向获批的关键基础设施运营商、盟国政府以及获授权的安全研究人员。Google还为该模型加入了针对化学、生物、放射性和核威胁的防护措施，以及防止模型蒸馏的保护机制。</p><p>价格方面，Gemini Titanium为每百万输入token收费6美元，每百万输出token收费30美元，是Gemini 4 Neon的两倍。未来几周，Titanium还将通过Google的CodeMender提供，帮助机构大规模发现并修复安全漏洞，同时为Wiz的Red Agent和Scan for Good计划提供支持。</p>]]>
-      </description>
-      <guid isPermaLink="false">https://www.cnbeta.com.tw/articles/tech/1591108.htm</guid>
-      <pubDate>Wed, 16 Dec 2026 17:07:37 GMT</pubDate>
-    </item>
-    <item>
-      <title>⭐ NASA罗曼太空望远镜捕捉到一场酝酿30亿年的星系碰撞</title>
-      <link>https://www.cnbeta.com.tw/articles/science/1591106.htm</link>
-      <description>
-        <![CDATA[<p><small style="opacity: 0.7;">[recommended] 天文观测与星系碰撞研究，属于科学前沿进展，命中感兴趣</small></p>
-                                                
-                                                <p>美国国家航空航天局（NASA）公布了南希·格雷斯·罗曼太空望远镜（Nancy Grace Roman Space Telescope）拍摄的一组宇宙图像，其中最引人注目的是距离地球约6500万光年的天炉座A星系（Fornax A）。这幅图像记录了星系经历数十亿年引力相互作用和合并后留下的复杂结构，展现了恒星流、尘埃环以及被引力撕裂的矮星系残骸。</p>                
-                        <div class="article-global"></div>                            <p style="text-align: center;"><iframe width="864" height="486" src="//www.youtube.com/embed/JmrAKeoWSH0" title="" frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe></p><p>这组图像是罗曼太空望远镜首批公布的科学图像之一。NASA表示，望远镜仅用了9个小时，就完成了天炉座A区域的高分辨率全景拍摄。如果使用其他望远镜获取相近分辨率和范围的数据，通常需要拍摄超过100张独立图像，再经过拼接处理，而且整个观测过程可能持续一个多月。</p><p>图像中央是天炉座A星系，也被称为NGC 1316，左侧则是螺旋星系NGC 1317。两者都位于天炉座星系团外围，但呈现出截然不同的形态。NGC 1317仍然保留着清晰的螺旋结构，而天炉座A则经历了复杂的星系合并过程，原有结构已经遭到严重破坏。</p><p><img src="https://static.cnbetacdn.com/article/2026/1217/bfa3e6c0a55397d.jpg" title="" alt="Roman-Fornax-A-Interacting-Galaxies.jpg"></p><p>天炉座A周围分布着大量弥散的恒星光芒，以及一层层同心状恒星壳层。这些结构是星系碰撞留下的引力遗迹。当两个星系相互接近时，彼此的引力会改变恒星和气体的运动轨迹，部分恒星被抛向遥远的外围区域，形成细长的恒星流；另一些恒星则逐渐聚集，形成环绕星系中心的壳层。</p><p>研究人员认为，天炉座A的形成与多个星系之间的引力相互作用有关。天炉座星系团中数百个星系产生的集体引力，可以吸引附近星系进入星系团，并在长期演化过程中引发碰撞和合并。天炉座A目前正处于这一转变过程约30亿年后的阶段，但整个演化过程仍远未结束。</p><p><img src="https://static.cnbetacdn.com/article/2026/1217/aae589a19e2b66b.jpg" title="" alt="Roman-Fornax-A-Core-Crop.jpg"></p><p>罗曼望远镜搭载的宽视场仪器能够观测红光和红外光，因此可以捕捉到普通可见光观测中不容易发现的微弱结构。此次图像不仅揭示了天炉座A外围延伸出的恒星流，还清晰呈现了其中心区域浓密的尘埃团块和细丝状结构。</p><p>星系合并过程中产生的气体也会被引力重新分配，并逐渐向星系中心聚集。天炉座A中央存在一个活跃的超大质量黑洞，周围的气体和尘埃正在向其输送物质。这一过程与星系中心的高能活动有关，也使天炉座A成为研究星系演化和黑洞活动的重要目标。</p><p>在天炉座A附近，罗曼望远镜还发现了一个更小的矮星系留下的残骸。图像右侧可以看到一条巨大的环状恒星结构，这是引力作用将矮星系原有恒星分散到周围空间后形成的。其中右下方一个微弱的蓝色区域，可能保留着这个矮星系原本的核心部分。</p><p>研究人员认为，这个矮星系可能原本围绕参与合并的某个大型星系运行，后来被卷入星系碰撞过程。类似现象在宇宙中并不少见，大多数大型星系周围都存在较小的矮星系卫星。银河系本身也拥有数十个这样的卫星星系。</p><p><img src="https://static.cnbetacdn.com/article/2026/1217/13319bbffa39aca.jpg" title="" alt="Roman-Fornax-A-NGC-1317-Close-Up.jpg"></p><p>NASA罗曼任务项目科学家多米尼克·本福德表示，通过望远镜清晰分辨出的单颗恒星，研究人员能够判断不同恒星流和弧状结构分别来自哪些已经合并的原始星系。这种研究方式类似于观察倒入咖啡中的奶油，即使液体逐渐混合，仍能在一段时间内辨认出不同物质留下的纹理。通过这种方式，天文学家可以追溯天炉座A的前身星系及其演化历史。</p><p>与天炉座A形成鲜明对比的是附近的NGC 1317。它仍然保留着完整的螺旋臂结构，中心区域还有一个明亮的年轻恒星环，以及一条细长的棒状结构。这些特征可能表明，NGC 1317过去曾经历过一次相对温和的引力接近事件，例如某个大型星系从附近经过，但没有对其结构造成严重破坏。</p><p>罗曼望远镜的观测还揭示了大量位于更遥远宇宙深处的星系。由于其视场范围非常广，同时具备较高的成像分辨率，即使距离极其遥远的星系，其形态和部分内部结构也能够被清晰识别。其中一些背景星系同样正在发生相互作用，图像中可以看到被引力拉伸的潮汐尾。</p><p><img src="https://static.cnbetacdn.com/article/2026/1217/bb517fd12bc9084.jpg" title="" alt="Roman-Fornax-A-Dwarf-Galaxy-Close-Up.jpg"></p><p>NASA计划利用罗曼望远镜进一步研究仙女座星系和三角座星系。仙女座星系是银河系附近最大的星系之一，而较小的三角座星系未来也可能与仙女座发生合并。通过持续观测这些星系，天文学家能够研究星系碰撞从早期接近到最终合并的不同阶段。</p><p>未来，罗曼望远镜还将开展高纬度广域巡天观测，预计能够记录数百万个星系的详细图像。研究人员将利用这些数据分析星系形态、恒星族群、黑洞活动以及星系之间的相互作用，建立更加完整的宇宙演化图景。</p><p>天炉座A还有一项特别引人关注的天文学记录：自1980年以来，该星系已经出现过4次Ia型超新星爆发。相比之下，天文学家估计银河系平均每100至200年才会出现一次Ia型超新星。这种异常频繁的爆发现象目前仍然没有得到明确解释。</p><p><img src="https://static.cnbetacdn.com/article/2026/1217/6d750ae45eda8bd.jpg" title="" alt="Roman-Fornax-A-Lensed-Galaxy.jpg"></p><p>Ia型超新星对宇宙学研究具有重要价值。这类超新星具有相对稳定的内禀亮度，因此可以作为测量宇宙距离的标准烛光。通过比较其理论亮度与地球上实际观测到的亮度，天文学家能够估算超新星所在星系的距离，并进一步研究宇宙膨胀速度。</p><p>这也是罗曼望远镜研究暗能量的重要途径之一。暗能量被认为与宇宙加速膨胀现象有关，但其本质至今仍是现代物理学最大的未解问题之一。通过反复观测大量超新星，罗曼望远镜将帮助科学家更精确地测量宇宙膨胀历史，进一步检验有关暗能量的理论。</p><p>此外，罗曼望远镜的图像中还出现了引力透镜现象。前景星系的巨大引力会弯曲来自遥远背景星系的光线，使其形成弧状、放大或扭曲的图像。借助这一效应，天文学家能够研究那些原本过于暗淡、难以直接观测的遥远星系。</p><p><img src="https://static.cnbetacdn.com/article/2026/1217/546e32881c04638.webp" title="" alt="Roman-Fornax-A-scaled.webp"></p><p>NASA表示，罗曼太空望远镜未来将与哈勃、钱德拉、费米以及詹姆斯·韦布等太空望远镜协同工作。不同观测设备分别覆盖紫外线、可见光、X射线、伽马射线和红外波段，能够从不同角度研究宇宙中的星系、恒星和黑洞。</p><p>此次公布的天炉座A全景图像，不仅展示了一个星系经历数十亿年碰撞后的残骸，也体现了罗曼太空望远镜在大范围、高分辨率天文观测方面的能力。NASA计划将该望远镜获得的科学数据通过开放式云平台Roman Research Nexus向公众免费开放，让全球研究人员都能够利用这些资料开展进一步研究。</p>]]>
-      </description>
-      <guid isPermaLink="false">https://www.cnbeta.com.tw/articles/science/1591106.htm</guid>
-      <pubDate>Wed, 16 Dec 2026 16:26:47 GMT</pubDate>
-    </item>
-    <item>
-      <title>⭐ Adobe现在允许用户关闭生成式AI功能</title>
-      <link>https://www.cnbeta.com.tw/articles/tech/1591102.htm</link>
-      <description>
-        <![CDATA[<p><small style="opacity: 0.7;">[recommended] Adobe生成式AI功能开关属AI软件技术进展与软件新功能，命中感兴趣</small></p>
-                                                
-                                                <p>面对外界对AI生成内容标注问题的持续关注，Adobe决定把选择权交还给用户。该公司宣布，将在Creative Cloud应用中新增一项设置，允许用户彻底关闭所有生成式AI功能，首批支持Photoshop和Lightroom。</p>                
-                        <div class="article-global"></div>                            <p style="text-align: center;"><img src="https://static.cnbetacdn.com/article/2026/1217/bb729400a8996c5.png"></p><p>这项设置位于“设置”菜单下的“生成式AI”选项中，以一个名为“启用生成式AI功能”的开关呈现。目前，最新版本的Photoshop桌面版、网页版，以及Lightroom桌面版、经典版和网页版均已提供该功能。</p><p>关闭该开关后，Photoshop中的“生成式填充”和“生成式扩展”，以及Lightroom中的“生成式移除”等生成式功能将被禁用。不过，选区主体、蒙版等并不依赖生成式技术的AI工具不会受到影响。Adobe表示，Photoshop中的相关功能不会完全消失，而是会以灰色状态显示，帮助用户辨认哪些工具使用了生成式AI；Lightroom中的部分生成式功能则会根据所在位置，以灰色显示或被隐藏。</p><p style="text-align: center;"><img src="https://static.cnbetacdn.com/article/2026/1217/70380dd3bc2ea6f.png"></p><p>这一更新出台之际，围绕生成式AI如何参与图像和视频制作的透明度问题正日益突出。人们和网络平台越来越难以区分真实内容与AI伪造内容。Facebook和Instagram曾错误地给经过轻微编辑的内容贴上AI标签，同时一些AI生成的深度伪造内容却能绕过Meta的检测系统。《纽约时报》也在11月提醒其摄影师不要使用较新版本的Photoshop，担心元数据会将编辑类照片标记为AI生成，因为用户“可能无法明显察觉”某些编辑功能正在使用生成式AI。</p><p style="text-align: center;"><img src="https://static.cnbetacdn.com/article/2026/1217/05049a79bdf37f5.png"></p><p>Adobe产品营销负责人迪帕·苏布拉马尼安在博客公告中表示：“我们知道这只解决了你们所要求的一部分，未来几个月，我们将在此基础上推出更多控制选项，并在整个Creative Cloud中提供更清晰的产品内说明。”他还表示，在与创意社区、新闻机构、媒体公司以及创意和营销机构的持续沟通中，Adobe了解到，用户非常需要知道哪些工具使用了生成式AI，以及使用这些工具会如何反映在他们创作和分享的内容中，尤其是在满足编辑标准、客户要求和其他义务时。</p><p>Adobe正在推进的其他改进包括：允许创作者选择关闭哪些具体的生成式AI功能，统一功能被禁用时的显示方式，并将该设置扩展到更多桌面、网页和移动端的Creative Cloud应用。Adobe表示，Illustrator和InDesign将于明年1月获得该功能，Premiere、After Effects等应用则将在春季跟进。</p>]]>
-      </description>
-      <guid isPermaLink="false">https://www.cnbeta.com.tw/articles/tech/1591102.htm</guid>
-      <pubDate>Wed, 16 Dec 2026 16:24:41 GMT</pubDate>
-    </item>
-    <item>
-      <title>民主党法案：完成乌克兰星链相关调查前 暂停SpaceX联邦政府资金</title>
-      <link>https://www.cnbeta.com.tw/articles/tech/1591092.htm</link>
-      <description>
-        <![CDATA[<p><small style="opacity: 0.7;">[optional] 美国政党法案与SpaceX资金的政治博弈，偏行业政治动态，兴趣不明确</small></p>
-                                                
-                                                <p>由加州众议员萨姆・利卡尔多牵头的民主党议员，于周三在众议院提交法案。在联邦政府完成对乌克兰地区<strong>星链（Starlink）、星盾（Starshield）服务受限事件</strong>调查之前，该法案将冻结 SpaceX 新增联邦政府资金，同时暂停联邦航空管理局（FAA）、联邦通信委员会（FCC）向其核发新牌照。</p>                
-                        <div class="article-global"></div>                            <p>&#160;根据独家获取的法案文本，这份名为<strong>《乌克兰卫星通信问责法案》</strong>将设立独立委员会，厘清 “每一项限制措施是谁制定、由谁批准，是否有联邦官员参与其中”。</p><p>若法案正式立法生效，在调查全部完成前，SpaceX 无法获得新的联邦资金；FAA、FCC 也不会向其颁发任何新牌照。 同时 NASA 原则上必须停止和 SpaceX 签署新合作。这意味着调查期间，NASA 不能再向该公司采购新的火箭发射服务、新增货运运力。法案草案写明仅保留少数例外情形：“为保障在轨人员生命安全，或是为完成已经启动的任务；采取该例外措施必须在 3 日内向国会报备。”</p><p>民主党下月即将接管国会，这份提案是该党针对特朗普及其核心商业盟友展开监督的早期举措之一。民主党在 11 月中期选举大获全胜，计划重点审查一批企业：在特朗普治下获得优待、拿到大额政府合同，或是给特朗普相关项目捐款的企业。</p><p>马斯克在特朗普第二届政府初期曾领导政府效率部（DOGE），近几年又向共和党竞选活动投入大量资金；与此同时 SpaceX 政府业务规模高速扩张，因此马斯克预计将承受高强度国会审查。</p><p><img src="https://n.sinaimg.cn/finance/transform/59/w550h309/20261216/d9f9-f92976e0ba7a7a356b102e39e9b3d1a7.png" alt="2026 年 9 月 3 日，美国国会大厦，加州民主党众议员萨姆・利卡尔多完成本周最后一轮投票后，走下众议院台阶。"><br>2026 年 9 月 3 日，美国国会大厦，加州民主党众议员萨姆・利卡尔多完成本周最后一轮投票后，走下众议院台阶。</p><p>利卡尔多在接受采访时表示：“美国技术服务商必须值得信赖；美国技术的海外客户应当确信，技术服务会按照承诺稳定提供。一旦企业单方面把技术服务当做政治博弈工具，这不仅会破坏美国与海外伙伴的关系，还会动摇全球对硅谷、美国科技产品的信心。”</p><p>该法案共同提案人还包括佐治亚州众议员埃弗顿・布莱尔、加州众议员悉尼・卡姆拉杰‑多夫、科罗拉多州众议员乔・内古斯、新泽西州众议员内莉・波、宾夕法尼亚州众议员玛丽・盖伊・斯坎伦、华盛顿州众议员玛丽琳・斯特里克兰。</p><p>今年 10 月，利卡尔多联合多名民主党议员致信白宫，要求调查乌克兰境内星链服务中断事件。</p><p>白宫、SpaceX、五角大楼此前均否认需要单独为乌克兰的星链、星盾服务调整承担全部责任。</p><p>乌克兰官员表示，相关限制是在毫无预警的情况下启用，干扰乌军高速无人机作战；当防御无人机时速超过 100 英里时通信就会断开，部分无人机直接失控坠落。这些限制削弱基辅方面拦截俄罗斯袭击（包括针对民用基础设施打击）的能力。11 月，马斯克公开指责乌克兰总统泽连斯基，称其就星链、星盾服务中断一事撒谎。</p><p>利卡尔多称，该法案并非专门针对 SpaceX。乌克兰境内还有多家卫星通信服务商；法案主要是要求 SpaceX 及同行向国会提交信息。 他表示：“如果服务商可以保证服务不会中断，就不会面临法案带来的不利后果。”</p>]]>
-      </description>
-      <guid isPermaLink="false">https://www.cnbeta.com.tw/articles/tech/1591092.htm</guid>
-      <pubDate>Wed, 16 Dec 2026 16:12:45 GMT</pubDate>
-    </item>
-    <item>
-      <title>摩托罗拉Razr Flex规格曝光 机身比iPhone Duo更小巧</title>
-      <link>https://www.cnbeta.com.tw/articles/tech/1591090.htm</link>
-      <description>
-        <![CDATA[<p><small style="opacity: 0.7;">[optional] 摩托罗拉折叠机规格爆料，属消费电子硬件传闻，未命中兴趣或避开项</small></p>
-                                                
-                                                <p>在摩托罗拉首次公布Razr Flex官方外观，并确认这款宽屏折叠手机将于下月开幕的CES 2027上亮相仅一天后，法国零售商Fnac便提前上架了这款新机，从而曝光了大部分规格信息。这一消息由WinFuture率先发现。</p>                
-                        <div class="article-global"></div>                            <p style="text-align: center;"><img src="https://static.cnbetacdn.com/article/2026/1216/46a03f930aa0443.jpg"></p><p>Razr Flex配备一块6.92英寸可折叠AMOLED屏幕，分辨率为2364×1728像素，刷新率可调节，最高可达165Hz。外屏尺寸为4.97英寸，分辨率1736×1140像素，覆盖边缘带有弧度的康宁大猩猩玻璃3。相比之下，iPhone Duo的内屏为7.6英寸，外屏为5.4英寸，因此摩托罗拉这款新折叠机整体尺寸略小。此前一天流出的并排对比照片也印证了这一点。</p><p>核心配置方面，摩托罗拉采用与Razr Fold相同的高通骁龙8 Gen 5处理器，搭配12GB运行内存，并提供256GB或512GB存储版本。Razr Flex支持蓝牙6.0、Wi-Fi 7和NFC，内置5000mAh电池，容量大于iPhone Duo，并将运行Android 17系统。</p><p>影像方面，机身背面配备一颗5000万像素主摄，采用索尼LYTIA L910传感器，光圈为f/1.68；另有一颗5000万像素、f/2.0的超广角镜头，可用于拍摄微距照片。外屏上还设有一枚3200万像素、f/2.4的自拍相机。</p><p>这款宽屏折叠手机没有标注IP防护等级，但通过了MIL-STD-810H军规认证，理论上能够承受约四英尺高度的跌落。</p><p>价格方面，Fnac列出的12GB内存加256GB存储版本售价为1799欧元，约合1925美元。不过，这一价格不一定代表摩托罗拉若在美国市场推出该机时的最终定价。</p>]]>
-      </description>
-      <guid isPermaLink="false">https://www.cnbeta.com.tw/articles/tech/1591090.htm</guid>
-      <pubDate>Wed, 16 Dec 2026 15:14:56 GMT</pubDate>
     </item>
   </channel>
 </rss>
