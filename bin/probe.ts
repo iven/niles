@@ -56,8 +56,10 @@ async function main() {
       },
     ],
     tools: [tool],
-    maxTokens: 512,
-    ...createChatOptions(config.llm),
+    ...createChatOptions(config.llm, {
+      maxTokens: 512,
+      threadId: `probe:${crypto.randomUUID()}`,
+    }),
   });
 
   const { result, tokenStats } = await handleStreamWithToolCall({

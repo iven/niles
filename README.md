@@ -150,7 +150,7 @@ https://<username>.github.io/<repo-name>/hacker-news.xml
 
 - `provider`：AI provider 类型（anthropic、openai、gemini、openrouter、grok、opencode-go）。
 - `baseUrl`：可选，自定义 API 端点；不填时使用 provider 的默认端点。
-- `reasoningEffort`：可选，推理强度（none、minimal、low、medium、high），仅对 openai 协议生效，其他协议会忽略并告警。这是端点相关配置：DeepSeek 在带工具调用时必须为 `none`；切到其他 provider 时，按该端点的支持情况删除或调整。非 `none` 会开启模型的 thinking，推理 token 计入输出上限，部分模型下 `temperature` 也会失效。
+- `reasoningEffort`：可选，推理强度（off、minimal、low、medium、high、xhigh、max），仅对 openai 协议生效，其他协议会忽略并告警。这是端点相关配置：DeepSeek 在带工具调用时必须为 `off`；切到其他 provider 时，按该端点的支持情况删除或调整。非 `off` 会开启模型的 thinking，推理 token 计入输出上限，部分模型下 `temperature` 也会失效。
 - `models`：按能力等级配置模型名称。
   - `fast`：用于轻量任务的模型。
   - `balanced`：用于一般任务的模型。

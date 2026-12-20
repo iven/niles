@@ -17,13 +17,15 @@ function isSecureEndpoint(value: string): boolean {
   }
 }
 
-// 推理强度：与 @tanstack/ai-openai 的 ReasoningEffort 完全一致
+// 推理强度：与 @tanstack/ai 的 ReasoningLevel 完全一致
 const reasoningEffortSchema = z.enum([
-  "none",
+  "off",
   "minimal",
   "low",
   "medium",
   "high",
+  "xhigh",
+  "max",
 ]);
 
 // LLM 配置

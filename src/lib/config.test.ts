@@ -63,10 +63,10 @@ describe("Config", () => {
   it("should accept a valid reasoningEffort", () => {
     const config = parseConfig({
       ...validConfig,
-      llm: { ...validConfig.llm, reasoningEffort: "none" },
+      llm: { ...validConfig.llm, reasoningEffort: "off" },
     });
 
-    expect(config.llm.reasoningEffort).toBe("none");
+    expect(config.llm.reasoningEffort).toBe("off");
   });
 
   it("should reject an invalid reasoningEffort", () => {

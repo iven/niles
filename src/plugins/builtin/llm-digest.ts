@@ -173,8 +173,9 @@ const plugin: Plugin<LlmDigestOptions> = {
         },
       ],
       tools: [tool],
-      maxTokens: 16384,
-      ...context.chatOptions(),
+      ...context.chatOptions({
+        threadId: `digest:${context.sourceName}:${context.now.toISOString()}`,
+      }),
     });
 
     let digestResult: DigestResult;
