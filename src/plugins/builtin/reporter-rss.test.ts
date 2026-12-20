@@ -3,7 +3,7 @@ import type { FeedItem } from "../../types";
 import { formatItems } from "./reporter-rss";
 
 describe("formatItems", () => {
-  it("should filter out rejected items", () => {
+  it("should filter out excluded items", () => {
     const items: FeedItem[] = [
       {
         title: "Item 1",
@@ -12,7 +12,7 @@ describe("formatItems", () => {
         description: "Description 1",
         guid: "guid-1",
         extra: {},
-        level: "critical",
+        level: 2,
         reason: "Very interesting",
       },
       {
@@ -22,7 +22,7 @@ describe("formatItems", () => {
         description: "Description 2",
         guid: "guid-2",
         extra: {},
-        level: "rejected",
+        level: -1,
         reason: "Not interesting",
       },
     ];
@@ -33,7 +33,7 @@ describe("formatItems", () => {
     expect(result[0]?.title).toBe("⭐⭐ Item 1");
   });
 
-  it("should add double stars to critical items", () => {
+  it("should add double stars to level 2 items", () => {
     const items: FeedItem[] = [
       {
         title: "Critical Item",
@@ -42,7 +42,7 @@ describe("formatItems", () => {
         description: "Description",
         guid: "guid-1",
         extra: {},
-        level: "critical",
+        level: 2,
         reason: "Must read",
       },
     ];
@@ -52,7 +52,7 @@ describe("formatItems", () => {
     expect(result[0]?.title).toBe("⭐⭐ Critical Item");
   });
 
-  it("should add single star to recommended items", () => {
+  it("should add single star to level 1 items", () => {
     const items: FeedItem[] = [
       {
         title: "Recommended Item",
@@ -61,7 +61,7 @@ describe("formatItems", () => {
         description: "Description",
         guid: "guid-1",
         extra: {},
-        level: "recommended",
+        level: 1,
         reason: "Worth reading",
       },
     ];
@@ -71,7 +71,7 @@ describe("formatItems", () => {
     expect(result[0]?.title).toBe("⭐ Recommended Item");
   });
 
-  it("should not add stars to optional items", () => {
+  it("should not add stars to level 0 items", () => {
     const items: FeedItem[] = [
       {
         title: "Optional Item",
@@ -80,7 +80,7 @@ describe("formatItems", () => {
         description: "Description",
         guid: "guid-1",
         extra: {},
-        level: "optional",
+        level: 0,
         reason: "Maybe interesting",
       },
     ];
@@ -90,25 +90,33 @@ describe("formatItems", () => {
     expect(result[0]?.title).toBe("Optional Item");
   });
 
-  it("should append level and reason to description", () => {
-    const items: FeedItem[] = [
-      {
-        title: "Item",
-        link: "http://example.com/1",
-        pubDate: "2024-01-01",
-        description: "Original description",
-        guid: "guid-1",
-        extra: {},
-        level: "critical",
-        reason: "Test reason",
-      },
+  it("should append level label and reason to description", () => {
+    const cases: Array<[FeedItem["level"], string]> = [
+      [2, "必看"],
+      [1, "推荐"],
+      [0, "可选"],
     ];
 
-    const result = formatItems(items);
+    for (const [level, label] of cases) {
+      const items: FeedItem[] = [
+        {
+          title: "Item",
+          link: "http://example.com/1",
+          pubDate: "2024-01-01",
+          description: "Original description",
+          guid: "guid-1",
+          extra: {},
+          level,
+          reason: "Test reason",
+        },
+      ];
 
-    expect(result[0]?.description).toBe(
-      '<p><small style="opacity: 0.7;">[critical] Test reason</small></p>Original description',
-    );
+      const result = formatItems(items);
+
+      expect(result[0]?.description).toBe(
+        `<p><small style="opacity: 0.7;">[${label}] Test reason</small></p>Original description`,
+      );
+    }
   });
 
   it("should use link as guid if guid is empty", () => {
@@ -120,7 +128,7 @@ describe("formatItems", () => {
         description: "Description",
         guid: "",
         extra: {},
-        level: "critical",
+        level: 2,
         reason: "Reason",
       },
     ];
@@ -133,7 +141,7 @@ describe("formatItems", () => {
     });
   });
 
-  it("should add level note for unknown level items", () => {
+  it("should show only reason for ungraded items", () => {
     const items: FeedItem[] = [
       {
         title: "Unknown Item",
@@ -142,7 +150,7 @@ describe("formatItems", () => {
         description: "Description",
         guid: "guid-1",
         extra: {},
-        level: "unknown",
+        level: null,
         reason: "未分级",
       },
     ];
@@ -151,7 +159,7 @@ describe("formatItems", () => {
 
     expect(result[0]?.title).toBe("Unknown Item");
     expect(result[0]?.description).toBe(
-      '<p><small style="opacity: 0.7;">[unknown] 未分级</small></p>Description',
+      '<p><small style="opacity: 0.7;">未分级</small></p>Description',
     );
   });
 });

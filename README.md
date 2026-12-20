@@ -20,12 +20,12 @@ AI 按 `config.json` 里的兴趣关键词给每条内容定级，共四级：
 
 | 等级 | 含义 | RSS 中的显示 |
 | --- | --- | --- |
-| `critical` | 强烈感兴趣，必看 | 标题前缀 ⭐⭐ |
-| `recommended` | 感兴趣，推荐阅读 | 标题前缀 ⭐ |
-| `optional` | 标题含义模糊或兴趣不明确 | 无前缀 |
-| `rejected` | 不感兴趣 | 不出现在 RSS 中 |
+| `2` | 强烈感兴趣，必看 | 标题前缀 ⭐⭐、说明行 `[必看]` |
+| `1` | 感兴趣，推荐阅读 | 标题前缀 ⭐、说明行 `[推荐]` |
+| `0` | 标题含义模糊或兴趣不明确 | 说明行 `[可选]` |
+| `-1` | 不感兴趣 | 不出现在 RSS 中 |
 
-关键词分四档，分别把相关内容推向对应等级：`highInterest` → `critical`、`interest` → `recommended`、`uninterested` → `optional`、`avoid` → `rejected`。全局关键词（`globalHighInterest` 等）对所有源生效，源内可再补充不带前缀的关键词，两者叠加，源级权重更高。
+关键词分四档，分别把相关内容推向对应等级：`highInterest` → `2`、`interest` → `1`、`uninterested` → `0`、`avoid` → `-1`。全局关键词（`globalHighInterest` 等）对所有源生效，源内可再补充不带前缀的关键词，两者叠加，源级权重更高。
 
 ## 快速开始
 

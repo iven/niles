@@ -103,7 +103,7 @@ const plugin = {
         description: `${node.tagline}${node.description ? `\n\n${node.description}` : ""}`,
         guid: node.id,
         extra: { votesCount: node.votesCount, rank, topics, phUrl: node.url },
-        level: "unknown" as const,
+        level: null,
         reason: "未分级",
       };
     });

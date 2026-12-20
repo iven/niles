@@ -1,5 +1,6 @@
 import { parseHTML } from "linkedom";
 import { http } from "../../lib/http";
+import { LEVEL } from "../../lib/level";
 import {
   applyDryRunLimit,
   basePlugin,
@@ -94,7 +95,7 @@ const plugin: Plugin<GithubTrendingOptions> = {
         language: repo.language,
         rank: index + 1,
       },
-      level: "unknown" as const,
+      level: null,
       reason: "未分级",
     }));
 
@@ -119,12 +120,14 @@ const plugin: Plugin<GithubTrendingOptions> = {
 
     const results = await Promise.all(
       items.map((item) =>
-        item.level === "rejected" ? item : fetchReadme(item, headers, context),
+        item.level === LEVEL.EXCLUDED
+          ? item
+          : fetchReadme(item, headers, context),
       ),
     );
 
     const succeeded = results.filter(
-      (item) => item.extra.content && item.level !== "rejected",
+      (item) => item.extra.content && item.level !== LEVEL.EXCLUDED,
     ).length;
     context.logger.success(`抓取 README 完成（${succeeded} 个成功）`);
     return results;

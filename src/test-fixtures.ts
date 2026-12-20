@@ -15,7 +15,7 @@ export function createTestItem(overrides: Partial<FeedItem> = {}): FeedItem {
     description: "Test description",
     guid: "test-guid",
     extra: {},
-    level: "unknown",
+    level: null,
     reason: "未分级",
     ...overrides,
   };

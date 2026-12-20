@@ -45,7 +45,7 @@ describe("github-trending collect", () => {
     expect(first.guid).toBe("https://github.com/owner1/repo1");
     expect(first.description).toBe("Description 1");
     expect(first.pubDate).toBe(context.now.toISOString());
-    expect(first.level).toBe("unknown");
+    expect(first.level).toBeNull();
     expect(first.extra).toEqual({
       stars: 1,
       forks: 1,

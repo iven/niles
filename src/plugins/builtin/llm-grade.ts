@@ -1,10 +1,17 @@
 /**
  * LLM 分级插件
- * 对 level === "unknown" 的条目调用 LLM 进行分级
+ * 对未排除的条目调用 LLM 进行分级
  */
 
 import { chat } from "@tanstack/ai";
 import { z } from "zod";
+import {
+  type GradedLevel,
+  gradedLevelSchema,
+  LEVEL,
+  LEVEL_LABELS,
+  LEVELS,
+} from "../../lib/level";
 import { handleStreamWithToolCall } from "../../lib/llm";
 
 import { basePlugin, type Plugin, type PluginContext } from "../../plugin";
@@ -12,7 +19,7 @@ import type { FeedItem } from "../../types";
 
 const gradeResultSchema = z.object({
   guid: z.string().min(1),
-  level: z.enum(["critical", "recommended", "optional", "rejected"]),
+  level: gradedLevelSchema,
   reason: z.string().min(1),
 });
 type GradeResult = z.infer<typeof gradeResultSchema>;
@@ -30,15 +37,15 @@ const GRADE_SYSTEM_PROMPT = `# 任务：内容分级
    - 全局配置和来源配置都要考虑，来源配置权重更高
 
 2. **进行分级**：根据文章的标题、摘要，判断文章主题，再判断用户对该主题的兴趣程度
-   - **level 字段的 4 个合法值（必须精确匹配）**：
-     - critical：用户会强烈感兴趣，必看内容
-     - recommended：用户会感兴趣，推荐阅读
-     - optional：标题含义模糊或兴趣不明确，可选
-     - rejected：用户不感兴趣，应该被排除
+   - **level 字段的 4 个合法值（必须输出数字，必须精确匹配）**：
+     - 2：用户会强烈感兴趣，必看内容
+     - 1：用户会感兴趣，推荐阅读
+     - 0：标题含义模糊或兴趣不明确，可选
+     - -1：用户不感兴趣，应该被排除
    - **综合判断示例**：
-     - 例 1：文章主要讲主题 A，顺便提到主题 B → 主要主题是 A → 即使配置 B 是 high_interest、A 是 uninterested，也应判断为 rejected（主要主题权重更高）
-     - 例 2：全局配置主题 X 为 interest，来源配置主题 Y 为 high_interest → 文章同时讲 X 和 Y → 两个配置都在起作用，都是高兴趣，应判断为 critical 或 recommended（根据主题占比判断）
-     - 例 3：全局配置主题 X 为 high_interest，来源配置主题 Y 为 uninterested → 文章同时讲 X 和 Y，两者比重相当 → 综合评定可能为 recommended 或 optional（X 加分，Y 减分，需根据主题占比和配置综合权衡，权衡时来源配置的权重更高）
+     - 例 1：文章主要讲主题 A，顺便提到主题 B → 主要主题是 A → 即使配置 B 是 high_interest、A 是 uninterested，也应判断为 -1（主要主题权重更高）
+     - 例 2：全局配置主题 X 为 interest，来源配置主题 Y 为 high_interest → 文章同时讲 X 和 Y → 两个配置都在起作用，都是高兴趣，应判断为 2 或 1（根据主题占比判断）
+     - 例 3：全局配置主题 X 为 high_interest，来源配置主题 Y 为 uninterested → 文章同时讲 X 和 Y，两者比重相当 → 综合评定可能为 1 或 0（X 加分，Y 减分，需根据主题占比和配置综合权衡，权衡时来源配置的权重更高）
 
 **重要**：
 - 禁止编写脚本、禁止匹配关键词，要理解标题和摘要实际在讲什么
@@ -173,7 +180,7 @@ const plugin: Plugin<LlmGradeOptions> = {
     options: LlmGradeOptions,
     context: PluginContext,
   ): Promise<FeedItem[]> {
-    const itemsToGrade = items.filter((item) => item.level !== "rejected");
+    const itemsToGrade = items.filter((item) => item.level !== LEVEL.EXCLUDED);
 
     if (itemsToGrade.length === 0) {
       return items;
@@ -227,30 +234,21 @@ const plugin: Plugin<LlmGradeOptions> = {
       return { ...item, level: gradeResult.level, reason: gradeResult.reason };
     });
 
-    const grouped = gradeResults.reduce(
-      (acc, r) => {
-        if (!acc[r.level]) acc[r.level] = [];
-        acc[r.level]?.push(r);
-        return acc;
-      },
-      {} as Record<string, GradeResult[]>,
-    );
-
-    const levelNames: Record<string, string> = {
-      critical: "必看",
-      recommended: "推荐",
-      optional: "可选",
-      rejected: "排除",
-    };
+    const grouped = new Map<GradedLevel, GradeResult[]>();
+    for (const r of gradeResults) {
+      const list = grouped.get(r.level) ?? [];
+      list.push(r);
+      grouped.set(r.level, list);
+    }
 
     context.logger.success(`分级完成 (${gradeResults.length} 个条目)`);
     let firstGroup = true;
-    for (const level of ["critical", "recommended", "optional", "rejected"]) {
-      const levelItems = grouped[level];
+    for (const level of LEVELS) {
+      const levelItems = grouped.get(level);
       if (!levelItems || levelItems.length === 0) continue;
       if (!firstGroup) context.logger.log("");
       firstGroup = false;
-      context.logger.log(`  ${levelNames[level]}`);
+      context.logger.log(`  ${LEVEL_LABELS[level]}`);
       for (let i = 0; i < levelItems.length; i++) {
         const r = levelItems[i];
         if (!r) continue;

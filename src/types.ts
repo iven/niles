@@ -3,14 +3,9 @@
  */
 
 import { z } from "zod";
+import { gradedLevelSchema } from "./lib/level";
 
-const levelSchema = z.enum([
-  "critical",
-  "recommended",
-  "optional",
-  "rejected",
-  "unknown",
-]);
+const levelSchema = gradedLevelSchema.nullable().default(null);
 
 export const feedItemSchema = z.object({
   title: z.string(),
@@ -19,7 +14,7 @@ export const feedItemSchema = z.object({
   description: z.string(),
   guid: z.string(),
   extra: z.record(z.string(), z.unknown()).default({}),
-  level: levelSchema.default("unknown"),
+  level: levelSchema,
   reason: z.string().default("未分级"),
 });
 

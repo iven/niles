@@ -55,7 +55,7 @@ const plugin = {
       description: entry.target.excerpt,
       guid: entry.card_id,
       extra: { hotness: entry.detail_text, rank: index + 1 },
-      level: "unknown" as const,
+      level: null,
       reason: "未分级",
     }));
     const items = applyDryRunLimit(collected, context);

@@ -1,4 +1,5 @@
 import { GuidTracker } from "../../lib/guid-tracker";
+import { LEVEL } from "../../lib/level";
 import { basePlugin, type Plugin, type PluginContext } from "../../plugin";
 import type { FeedItem } from "../../types";
 
@@ -35,7 +36,7 @@ const plugin: Plugin = {
 
     const newGuids = new Set(newItems.map((item) => item.guid));
     return items.map((item) =>
-      newGuids.has(item.guid) ? item : { ...item, level: "rejected" as const },
+      newGuids.has(item.guid) ? item : { ...item, level: LEVEL.EXCLUDED },
     );
   },
 };

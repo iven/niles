@@ -1,11 +1,12 @@
 /**
  * LLM 总结插件
- * 对非 rejected 条目调用 LLM 生成标题和摘要
+ * 对未排除条目调用 LLM 生成标题和摘要
  */
 
 import { chat } from "@tanstack/ai";
 import pLimit from "p-limit";
 import { z } from "zod";
+import { LEVEL } from "../../lib/level";
 import { handleStreamWithToolCall, MaxTokensError } from "../../lib/llm";
 
 import { basePlugin, type Plugin, type PluginContext } from "../../plugin";
@@ -221,7 +222,7 @@ const plugin: Plugin<SummarizeOptions> = {
     const maxConcurrency = options.maxConcurrency || 10;
 
     const itemsToSummarize = items.filter(
-      (item) => item.level !== "rejected" && !item.extra.skipSummarize,
+      (item) => item.level !== LEVEL.EXCLUDED && !item.extra.skipSummarize,
     );
 
     if (itemsToSummarize.length === 0) {
@@ -279,7 +280,7 @@ const plugin: Plugin<SummarizeOptions> = {
       const summary = summaryMap.get(item.guid);
       if (!summary) return item;
       if (summary.rejected) {
-        return { ...item, level: "rejected" as const };
+        return { ...item, level: LEVEL.EXCLUDED };
       }
       return {
         ...item,

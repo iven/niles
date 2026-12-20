@@ -23,7 +23,7 @@ src/
   workflow.ts             # 五个阶段的编排、前置插件
   plugin.ts               # Plugin / PluginContext 接口、加载器、dry-run 截断
   types.ts                # FeedItem 定义
-  lib/                    # 配置、LLM 客户端、http、重试、日志、GUID 与失败计数
+  lib/                    # 配置、分级、LLM 客户端、http、重试、日志、GUID 与失败计数
   plugins/
     builtin/              # 通用插件：collect-*、deduplicate、clean-text、fetch-*、
                           #   llm-grade、llm-summarize、llm-digest、reporter-*、schedule
@@ -63,7 +63,7 @@ prek.toml                 # 提交前检查
 `--dry-run` / workflow 的 `dry-run` 输入用于以极少 token 验证整条链：
 
 - collector 只保留少量样本。**collector 必须在返回前调用 `applyDryRunLimit`**（`src/plugin.ts`），否则不会被截断。
-- `deduplicate` 仍写入 GUID 历史，但返回原始条目，不把已处理过的标成 `rejected`——否则 dry-run 什么都看不出。
+- `deduplicate` 仍写入 GUID 历史，但返回原始条目，不把已处理过的标成 `-1`（排除）——否则 dry-run 什么都看不出。
 - `report` 照常执行，但各 reporter 自己跳过写盘；workflow 也不做状态上报和 gh-pages 提交。
 
 dry-run 同样调用 LLM API 并消耗 token，不是免费测试。
@@ -85,19 +85,19 @@ Actions 把结果提交到 `gh-pages`：
 
 ## 数据模型
 
-条目类型是 `src/types.ts` 的 `FeedItem`；字段定义以那里为准，这里只写不变量。
+条目类型是 `src/types.ts` 的 `FeedItem`；字段定义以那里为准，这里只写不变量。`level` 的取值与常量定义见 `src/lib/level.ts`：`2` 必看、`1` 推荐、`0` 可选、`-1` 排除，`null` 为未分级。
 
 `level` 的生命周期：
 
 ```
-unknown ──llm-grade──> critical / recommended / optional / rejected
-   │                         │
-   │                         └── llm-summarize 也可能判为 rejected
-   └──deduplicate（历史里出现过）──> rejected
+null（未分级）──llm-grade──> 2 / 1 / 0 / -1
+   │                           │
+   │                           └── llm-summarize 也可能判为 -1
+   └──deduplicate（历史里出现过）──> -1
 ```
 
-- `rejected` 的条目最终不输出；`critical` / `recommended` 在 RSS 标题上各有星标。
-- **已 `rejected` 的条目不再做重活**（抓网页、调 LLM）：插件遍历时原样返回。
+- `-1` 的条目最终不输出；`2` / `1` 在 RSS 标题上各有星标；RSS 说明行显示中文标签，不显示数字。
+- **已 `-1` 的条目不再做重活**（抓网页、调 LLM）：插件遍历时原样返回。
 - `extra` 是插件间传递附加数据的唯一通道。**`llm-summarize` 会把 `item.extra` 的所有键值序列化进提示词**，增删 `extra` 字段等于改变提示词与 token 消耗。
 
 ## 插件
@@ -106,7 +106,7 @@ unknown ──llm-grade──> critical / recommended / optional / rejected
 
 写插件时的不变量：
 
-1. 只对未 `rejected` 的条目做重活，`rejected` 条目原样返回。
+1. 只对未 `-1`（排除）的条目做重活，`-1` 条目原样返回。
 2. collector 返回前调用 `applyDryRunLimit`。
 3. 附加数据放 `item.extra`，不改 `FeedItem` 结构。
 4. 日志只用 `context.logger`（已带插件名标签），不要直接 import `lib/logger`。
@@ -122,7 +122,7 @@ unknown ──llm-grade──> critical / recommended / optional / rejected
 - `sources[].title` 是 feed 标题，缺省用 collector 返回的标题。
 - `sources[].context` 是 source 级背景说明，注入该源所有插件的 LLM 提示词；插件 options 里的 `context` 会与之拼接。
 - LLM 的 provider、默认端点、API key 环境变量集中在 `src/lib/llm.ts` 的 `PROVIDERS` 表；新增 provider 加一行数据，协议族在 `createLlmClient` 里按 `protocol` 构造。
-- 兴趣关键词分四档（`highInterest` / `interest` / `uninterested` / `avoid`），分别倾向 `critical` / `recommended` / `optional` / `rejected`。全局关键词加 `global` 前缀（如 `globalHighInterest`），source 级不带前缀，两者可共存，source 级权重更高。
+- 兴趣关键词分四档（`highInterest` / `interest` / `uninterested` / `avoid`），分别倾向 `2` / `1` / `0` / `-1`。全局关键词加 `global` 前缀（如 `globalHighInterest`），source 级不带前缀，两者可共存，source 级权重更高。
 - 关键词用逗号分隔的紧凑格式，中英文之间不加空格，如 `3A游戏,微软Copilot`。
 - 改配置结构：更新 `config.ts` 的 schema → 更新 `config.json` → 更新读取方 → `bun run typecheck`。
 
