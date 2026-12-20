@@ -443,6 +443,7 @@ export class MaxTokensError extends Error {
 interface StreamHandlerOptions<T> {
   stream: ChatStream;
   getResult: () => T;
+  resultToolName: string;
   logger?: ConsolaInstance;
 }
 
@@ -479,8 +480,9 @@ function parseToolResult(content: string): ToolResult {
 export async function handleStreamWithToolCall<T>(
   options: StreamHandlerOptions<T>,
 ): Promise<StreamResult<T>> {
-  const { stream, getResult, logger = rootLogger } = options;
+  const { stream, getResult, resultToolName, logger = rootLogger } = options;
 
+  const toolNames = new Map<string, string>();
   let fullText = "";
   let textOutputted = false;
   let tokenStats: TokenStats = {
@@ -515,6 +517,10 @@ export async function handleStreamWithToolCall<T>(
       fullText += chunk.delta;
     }
 
+    if (chunk.type === "TOOL_CALL_START") {
+      toolNames.set(chunk.toolCallId, chunk.toolCallName);
+    }
+
     if (chunk.type === "TOOL_CALL_RESULT") {
       // 第一次工具调用时输出 AI 的文本（strip 空白，用引用格式）
       if (!textOutputted && fullText.trim()) {
@@ -522,6 +528,10 @@ export async function handleStreamWithToolCall<T>(
           logger.log(`│ ${line}`);
         }
         textOutputted = true;
+      }
+
+      if (toolNames.get(chunk.toolCallId) !== resultToolName) {
+        continue;
       }
 
       const content =
@@ -550,9 +560,10 @@ export async function handleStreamWithToolCall<T>(
           : undefined;
       if (usage) {
         tokenStats = {
-          promptTokens: usage.promptTokens,
-          completionTokens: usage.completionTokens,
-          totalTokens: usage.totalTokens,
+          promptTokens: tokenStats.promptTokens + usage.promptTokens,
+          completionTokens:
+            tokenStats.completionTokens + usage.completionTokens,
+          totalTokens: tokenStats.totalTokens + usage.totalTokens,
         };
       }
     }

@@ -65,6 +65,7 @@ async function main() {
   const { result, tokenStats } = await handleStreamWithToolCall({
     stream,
     getResult: () => pinged,
+    resultToolName: tool.name,
     logger,
   });
 

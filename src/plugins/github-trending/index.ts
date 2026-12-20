@@ -1,4 +1,5 @@
 import { parseHTML } from "linkedom";
+import { MAX_CONTENT_CHARS } from "../../lib/content";
 import { http } from "../../lib/http";
 import { LEVEL } from "../../lib/level";
 import {
@@ -21,7 +22,6 @@ interface GithubReadmeResponse {
 }
 
 const DEFAULT_LIMIT = 15;
-const README_MAX_LENGTH = 15000;
 
 const plugin: Plugin<GithubTrendingOptions> = {
   ...basePlugin,
@@ -142,6 +142,7 @@ async function fetchReadme(
   const match = /github\.com\/([^/]+)\/([^/]+)/.exec(item.link);
   if (!match) {
     context.logger.warn(`无法解析仓库名: ${item.link}`);
+    item.extra.content = "";
     return item;
   }
   const owner = match[1] || "";
@@ -153,7 +154,7 @@ async function fetchReadme(
       .json<GithubReadmeResponse>();
 
     const content = Buffer.from(json.content, "base64").toString("utf-8");
-    item.extra.content = content.slice(0, README_MAX_LENGTH);
+    item.extra.content = content.slice(0, MAX_CONTENT_CHARS);
   } catch (error) {
     context.logger.warn(`抓取 README 失败 ${owner}/${repo}: ${error}`);
     item.extra.content = "";

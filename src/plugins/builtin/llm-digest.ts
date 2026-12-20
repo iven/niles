@@ -180,6 +180,7 @@ const plugin: Plugin<LlmDigestOptions> = {
       const { result, tokenStats } = await handleStreamWithToolCall({
         stream,
         getResult,
+        resultToolName: tool.name,
         logger: context.logger,
       });
       digestResult = result;

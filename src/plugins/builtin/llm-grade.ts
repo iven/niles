@@ -216,6 +216,7 @@ const plugin: Plugin<LlmGradeOptions> = {
       const { result, tokenStats } = await handleStreamWithToolCall({
         stream,
         getResult,
+        resultToolName: tool.name,
         logger: context.logger,
       });
       gradeResults = result;
