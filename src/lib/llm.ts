@@ -117,7 +117,7 @@ const PROVIDERS: Record<LlmConfig["provider"], ProviderDefinition> = {
   openai: {
     protocol: "openai",
     apiKeyEnv: "OPENAI_API_KEY",
-    // 自定义 OpenAI 兼容端点当前是 DeepSeek
+    // 自定义 OpenAI 兼容端点（DeepSeek）使用其官方映射表
     compatibleReasoning: DEEPSEEK_REASONING,
   },
   gemini: { protocol: "gemini", apiKeyEnv: "GEMINI_API_KEY" },
