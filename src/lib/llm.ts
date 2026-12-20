@@ -44,23 +44,6 @@ type Protocol = HeaderCapableProtocol | "gemini" | "openrouter";
 /** 兼容适配器接受的 reasoning 声明（false 表示模型不支持思考） */
 type CompatibleReasoning = Exclude<ModelReasoning, false>;
 
-/**
- * DeepSeek 的 Responses API 只接受 none/low/high/max（官方 Thinking Mode 文档），
- * 其余档位收敛到最近的官方值
- */
-const DEEPSEEK_REASONING = {
-  levels: {
-    off: "none",
-    minimal: "low",
-    low: "low",
-    medium: "high",
-    high: "high",
-    xhigh: "high",
-    max: "max",
-  },
-  budget: false,
-} as const satisfies CompatibleReasoning;
-
 /** 没有公开取值文档的兼容网关：按同名档位透传，off 用 none 关闭思考 */
 const PASSTHROUGH_REASONING = {
   levels: {
@@ -114,12 +97,7 @@ function isHeaderCapable(
 
 const PROVIDERS: Record<LlmConfig["provider"], ProviderDefinition> = {
   anthropic: { protocol: "anthropic", apiKeyEnv: "ANTHROPIC_API_KEY" },
-  openai: {
-    protocol: "openai",
-    apiKeyEnv: "OPENAI_API_KEY",
-    // 自定义 OpenAI 兼容端点当前是 DeepSeek
-    compatibleReasoning: DEEPSEEK_REASONING,
-  },
+  openai: { protocol: "openai", apiKeyEnv: "OPENAI_API_KEY" },
   gemini: { protocol: "gemini", apiKeyEnv: "GEMINI_API_KEY" },
   openrouter: { protocol: "openrouter", apiKeyEnv: "OPENROUTER_API_KEY" },
   grok: { protocol: "grok", apiKeyEnv: "GROK_API_KEY" },
@@ -227,40 +205,6 @@ type MaxTokensKey =
   | "maxOutputTokens"
   | "maxCompletionTokens";
 
-interface AdapterCapabilities {
-  /** 构造该形态的 modelOptions（输出上限键名、可选 temperature） */
-  modelOptions: (maxTokens: number, temperature?: number) => ModelOptions;
-  /** 只有 OpenAI 形态接收根级 reasoning，其余协议忽略并告警 */
-  supportsReasoning: boolean;
-}
-
-const ADAPTER_CAPABILITIES: Record<AdapterForm, AdapterCapabilities> = {
-  "openai-responses": {
-    modelOptions: modelOptionsFor("max_output_tokens"),
-    supportsReasoning: true,
-  },
-  "compatible-responses": {
-    modelOptions: modelOptionsFor("max_output_tokens"),
-    supportsReasoning: true,
-  },
-  anthropic: {
-    modelOptions: modelOptionsFor("max_tokens"),
-    supportsReasoning: false,
-  },
-  gemini: {
-    modelOptions: modelOptionsFor("maxOutputTokens"),
-    supportsReasoning: false,
-  },
-  grok: {
-    modelOptions: modelOptionsFor("max_output_tokens"),
-    supportsReasoning: false,
-  },
-  openrouter: {
-    modelOptions: modelOptionsFor("maxCompletionTokens"),
-    supportsReasoning: false,
-  },
-};
-
 /**
  * 适配器形态与（compatible 形态下的）端点：判定只做一次，
  * createLlmClient 与 createChatOptions 都用它的结果
@@ -311,7 +255,7 @@ type ModelOptions =
   | { maxOutputTokens?: number; temperature?: number }
   | { maxCompletionTokens?: number; temperature?: number };
 
-/** 按键名构造 modelOptions，键名只在能力表里出现一次 */
+/** 按键名构造 modelOptions，键名只在 ADAPTER_MODEL_OPTIONS 里出现一次 */
 function modelOptionsFor<K extends MaxTokensKey>(
   key: K,
 ): (maxTokens: number, temperature?: number) => ModelOptions {
@@ -319,6 +263,39 @@ function modelOptionsFor<K extends MaxTokensKey>(
     [key]: maxTokens,
     ...(temperature === undefined ? {} : { temperature }),
   });
+}
+
+/** 各形态构造 modelOptions 的方式（输出上限键名、可选 temperature） */
+const ADAPTER_MODEL_OPTIONS: Record<
+  AdapterForm,
+  (maxTokens: number, temperature?: number) => ModelOptions
+> = {
+  "openai-responses": modelOptionsFor("max_output_tokens"),
+  "compatible-responses": modelOptionsFor("max_output_tokens"),
+  anthropic: modelOptionsFor("max_tokens"),
+  gemini: modelOptionsFor("maxOutputTokens"),
+  grok: modelOptionsFor("max_output_tokens"),
+  openrouter: modelOptionsFor("maxCompletionTokens"),
+};
+
+/**
+ * 把配置的 reasoning 档位解析成根级 reasoning；返回 undefined 表示端点不支持。
+ * 原生 OpenAI 由适配器按模型元数据映射，兼容端点按 provider 声明的映射表收敛
+ */
+function resolveReasoningLevel(
+  selection: AdapterSelection,
+  effort: ReasoningLevel,
+): ReasoningLevel | undefined {
+  switch (selection.form) {
+    case "openai-responses":
+      return effort;
+    case "compatible-responses":
+      return selection.reasoning
+        ? clampReasoningLevel(selection.reasoning, effort)
+        : undefined;
+    default:
+      return undefined;
+  }
 }
 
 type ChatOptionsBase = Parameters<typeof chat>[0];
@@ -330,7 +307,7 @@ export type ChatOptions = Pick<ChatOptionsBase, "threadId" | "reasoning"> & {
 /** 大多数调用的输出上限；probe 这类小请求可显式传更小的值 */
 const DEFAULT_MAX_TOKENS = 16384;
 
-// 非 OpenAI 协议下每次调用都会走到这里；同一个配置对象只告警一次，
+// 不支持 reasoningEffort 的端点每次调用都会走到这里；同一个配置对象只告警一次，
 // 不同配置（包括测试里新建的）互不影响
 const reasoningIgnoredWarned = new WeakSet<object>();
 
@@ -353,9 +330,7 @@ export function createChatOptions(
     config.provider,
     effectiveBaseUrl(config, definition),
   );
-  const capabilities = ADAPTER_CAPABILITIES[selection.form];
-
-  const modelOptions = capabilities.modelOptions(
+  const modelOptions = ADAPTER_MODEL_OPTIONS[selection.form](
     params.maxTokens ?? DEFAULT_MAX_TOKENS,
     params.temperature,
   );
@@ -368,20 +343,17 @@ export function createChatOptions(
   const { reasoningEffort } = config;
   if (!reasoningEffort) return chatOptions;
 
-  if (!capabilities.supportsReasoning) {
+  const reasoning = resolveReasoningLevel(selection, reasoningEffort);
+  if (!reasoning) {
     if (!reasoningIgnoredWarned.has(config)) {
       rootLogger.warn(
-        `reasoningEffort 仅适用于 OpenAI 协议，当前协议 ${definition.protocol} 忽略该配置`,
+        `当前端点不支持 reasoningEffort，忽略该配置（provider: ${config.provider}）`,
       );
       reasoningIgnoredWarned.add(config);
     }
     return chatOptions;
   }
 
-  const reasoning: ReasoningLevel =
-    selection.form === "compatible-responses" && selection.reasoning
-      ? clampReasoningLevel(selection.reasoning, reasoningEffort)
-      : reasoningEffort;
   chatOptions.reasoning = reasoning;
   return chatOptions;
 }
@@ -393,7 +365,7 @@ interface CompatibleAdapterOptions {
   defaultHeaders?: Record<string, string>;
 }
 
-/** 自定义 OpenAI 兼容端点：固定走 Responses API，并声明 reasoning 等级映射 */
+/** 自定义 OpenAI 兼容端点：固定走 Responses API；端点声明了 reasoning 映射时传给适配器 */
 function createCompatibleAdapter(
   model: string,
   options: CompatibleAdapterOptions,
