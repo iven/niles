@@ -5,6 +5,7 @@
 import { isHTTPError, isTimeoutError } from "ky";
 import { MAX_CONTENT_CHARS } from "./content";
 import { http } from "./http";
+import { formatUrlTarget, resolveUrl } from "./url";
 
 const JINA_READER_URL = "https://r.jina.ai/";
 const REQUEST_TIMEOUT_MS = 30_000;
@@ -36,21 +37,14 @@ function reserveRequestSlot(): Promise<void> {
 }
 
 function validateUrl(url: string): URL {
-  let parsed: URL;
-  try {
-    parsed = new URL(url);
-  } catch {
+  const parsed = resolveUrl(url);
+  if (!parsed) {
     throw new Error("无效的 URL");
   }
   if (parsed.protocol !== "http:" && parsed.protocol !== "https:") {
     throw new Error(`不支持的 URL 协议: ${parsed.protocol}`);
   }
   return parsed;
-}
-
-/** 日志和错误中使用的安全目标标签：只保留 host 与 pathname */
-export function formatUrlTarget(parsed: URL): string {
-  return `${parsed.host}${parsed.pathname}`;
 }
 
 function formatReadError(error: Error, parsed: URL): Error {

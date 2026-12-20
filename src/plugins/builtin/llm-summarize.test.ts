@@ -294,7 +294,10 @@ describe("llm-summarize read_url", () => {
       error: "读取网页失败（example.com/fail）：HTTP 429",
     });
     const logs = lines.join("\n");
-    expect(logs).toContain("example.com/fail");
+    expect(logs.match(/example\.com\/fail/g)).toHaveLength(1);
+    expect(logs).toContain(
+      "read_url 失败：读取网页失败（example.com/fail）：HTTP 429",
+    );
     expect(logs).not.toContain("token=secret");
   });
 

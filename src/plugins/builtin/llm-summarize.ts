@@ -11,9 +11,10 @@ import {
 } from "@tanstack/ai";
 import pLimit from "p-limit";
 import { z } from "zod";
-import { formatUrlTarget, readUrl } from "../../lib/jina-reader";
+import { readUrl } from "../../lib/jina-reader";
 import { LEVEL } from "../../lib/level";
 import { handleStreamWithToolCall, MaxTokensError } from "../../lib/llm";
+import { formatUrlTarget, resolveUrl } from "../../lib/url";
 
 import { basePlugin, type Plugin, type PluginContext } from "../../plugin";
 import type { FeedItem } from "../../types";
@@ -186,18 +187,6 @@ function createSummarizeTool() {
   };
 }
 
-function resolveReadUrl(input: string, base: string): URL | null {
-  try {
-    return new URL(input);
-  } catch {
-    try {
-      return new URL(input, base);
-    } catch {
-      return null;
-    }
-  }
-}
-
 function createReadUrlTool(item: FeedItem, context: PluginContext) {
   let calls = 0;
 
@@ -212,7 +201,7 @@ function createReadUrlTool(item: FeedItem, context: PluginContext) {
       }
       calls += 1;
 
-      const target = resolveReadUrl(input.url, item.link);
+      const target = resolveUrl(input.url, item.link);
       if (!target) {
         return { error: "无效的 URL" };
       }
@@ -227,7 +216,7 @@ function createReadUrlTool(item: FeedItem, context: PluginContext) {
         return { content: `<webpage_content>\n${content}\n</webpage_content>` };
       } catch (error) {
         const message = error instanceof Error ? error.message : "未知错误";
-        context.logger.warn(`  read_url ${label} 失败：${message}`);
+        context.logger.warn(`  read_url 失败：${message}`);
         return { error: message };
       }
     },
