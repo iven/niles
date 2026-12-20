@@ -410,10 +410,10 @@ describe("handleStreamWithToolCall", () => {
   it("should return the tool result on a successful tool call", async () => {
     const { result } = await handleStreamWithToolCall({
       stream: streamOf([toolResult(JSON.stringify({ success: true }))]),
-      getResult: () => ({ level: "critical" }),
+      getResult: () => ({ level: 2 }),
     });
 
-    expect(result).toEqual({ level: "critical" });
+    expect(result).toEqual({ level: 2 });
   });
 
   it("should wait for the model to retry after a failed tool call", async () => {

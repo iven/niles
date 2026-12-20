@@ -31,17 +31,17 @@ afterEach(() => {
 });
 
 describe("builtin/deduplicate plugin", () => {
-  it("should return all items as non-rejected in dry run mode", async () => {
+  it("should return all items as non-excluded in dry run mode", async () => {
     const context = makeContext({ isDryRun: true });
     const items = Array.from({ length: 10 }, (_, i) =>
       createTestItem({ guid: `guid-${i}`, title: `Item ${i}` }),
     );
 
     const result = await deduplicatePlugin.processItems(items, {}, context);
-    expect(result.filter((i) => i.level !== "rejected").length).toBe(10);
+    expect(result.filter((i) => i.level !== -1).length).toBe(10);
   });
 
-  it("should mark already-processed items as rejected", async () => {
+  it("should mark already-processed items as excluded", async () => {
     const context = makeContext();
     const items = [
       createTestItem({ guid: "guid-1", title: "Item 1" }),
@@ -50,9 +50,9 @@ describe("builtin/deduplicate plugin", () => {
     ];
 
     const first = await deduplicatePlugin.processItems(items, {}, context);
-    expect(first.filter((i) => i.level !== "rejected").length).toBe(3);
+    expect(first.filter((i) => i.level !== -1).length).toBe(3);
 
     const second = await deduplicatePlugin.processItems(items, {}, context);
-    expect(second.filter((i) => i.level === "rejected").length).toBe(3);
+    expect(second.filter((i) => i.level === -1).length).toBe(3);
   });
 });

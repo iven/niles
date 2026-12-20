@@ -160,12 +160,12 @@ describe("hacker-news processItems", () => {
     ]);
   });
 
-  it("rejected 条目直接短路，不发请求", async () => {
-    const items = [createTestItem({ guid: HN_ITEM_GUID, level: "rejected" })];
+  it("已排除条目直接短路，不发请求", async () => {
+    const items = [createTestItem({ guid: HN_ITEM_GUID, level: -1 })];
     const result = await plugin.processItems(items, {}, createTestContext());
 
     expect(calls).toEqual([]);
-    expect(result[0]?.level).toBe("rejected");
+    expect(result[0]?.level).toBe(-1);
     expect(result[0]?.extra.comments).toBeUndefined();
   });
 

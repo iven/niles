@@ -1,4 +1,5 @@
 import { parseHTML } from "linkedom";
+import { LEVEL } from "../../lib/level";
 import { basePlugin, type PluginContext } from "../../plugin";
 import type { FeedItem } from "../../types";
 
@@ -28,10 +29,12 @@ const plugin = {
     context.logger.start("开始清理内容...");
     const results = await Promise.all(
       items.map((item) =>
-        item.level === "rejected" ? item : processOne(item, context),
+        item.level === LEVEL.EXCLUDED ? item : processOne(item, context),
       ),
     );
-    const count = results.filter((item) => item.level !== "rejected").length;
+    const count = results.filter(
+      (item) => item.level !== LEVEL.EXCLUDED,
+    ).length;
     context.logger.success(`清理完成（${count} 个条目）`);
     return results;
   },

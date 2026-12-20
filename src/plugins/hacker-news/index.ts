@@ -1,5 +1,6 @@
 import { z } from "zod";
 import { http } from "../../lib/http";
+import { LEVEL } from "../../lib/level";
 import { basePlugin, type PluginContext } from "../../plugin";
 import type { FeedItem } from "../../types";
 
@@ -44,7 +45,7 @@ const plugin = {
     context.logger.start("开始抓取 HN 评论...");
     const results = await Promise.all(
       items.map((item) =>
-        item.level === "rejected" ? item : processOne(item, context),
+        item.level === LEVEL.EXCLUDED ? item : processOne(item, context),
       ),
     );
     const total = results.reduce(

@@ -1,3 +1,4 @@
+import { LEVEL } from "../../lib/level";
 import { basePlugin, type Plugin, type PluginContext } from "../../plugin";
 import type { FeedItem } from "../../types";
 
@@ -15,7 +16,7 @@ const plugin: Plugin<ReporterPendingOptions> = {
     const outputPath =
       options.outputPath ?? `output/${context.sourceName}-pending.json`;
 
-    const newItems = items.filter((item) => item.level !== "rejected");
+    const newItems = items.filter((item) => item.level !== LEVEL.EXCLUDED);
     if (newItems.length === 0) {
       context.logger.info("没有新条目需要缓存");
       return;

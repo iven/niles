@@ -54,7 +54,7 @@ const plugin: Plugin<CollectRssOptions> = {
       description: item.description || "",
       guid: item.guid?.value || item.link || "",
       extra: {},
-      level: "unknown" as const,
+      level: null,
       reason: "未分级",
     }));
 

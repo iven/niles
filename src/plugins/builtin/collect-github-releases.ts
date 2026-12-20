@@ -61,7 +61,7 @@ const plugin: Plugin<CollectGithubReleasesOptions> = {
         description: r.body || "",
         guid: r.html_url,
         extra: {},
-        level: "unknown" as const,
+        level: null,
         reason: "未分级",
       }));
 

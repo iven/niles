@@ -1,5 +1,6 @@
 import { parseHTML } from "linkedom";
 import { http } from "../../lib/http";
+import { LEVEL } from "../../lib/level";
 import { basePlugin, type PluginContext } from "../../plugin";
 import type { FeedItem } from "../../types";
 
@@ -13,10 +14,12 @@ const plugin = {
     context.logger.start("开始抓取 meta...");
     const results = await Promise.all(
       items.map((item) =>
-        item.level === "rejected" ? item : processOne(item, context),
+        item.level === LEVEL.EXCLUDED ? item : processOne(item, context),
       ),
     );
-    const count = results.filter((item) => item.level !== "rejected").length;
+    const count = results.filter(
+      (item) => item.level !== LEVEL.EXCLUDED,
+    ).length;
     context.logger.success(`抓取 meta 完成（${count} 个条目）`);
     return results;
   },

@@ -1,5 +1,6 @@
 import { generateRssFeed, parseRssFeed } from "feedsmith";
 import type { Rss } from "feedsmith/types";
+import { LEVEL, LEVEL_LABELS, levelStars } from "../../lib/level";
 import { basePlugin, type Plugin, type PluginContext } from "../../plugin";
 import type { FeedItem } from "../../types";
 
@@ -7,18 +8,15 @@ export function formatItems(
   items: FeedItem[],
   showReason = true,
 ): Rss.Item<string>[] {
-  const matchedItems = items.filter((item) => item.level !== "rejected");
+  const matchedItems = items.filter((item) => item.level !== LEVEL.EXCLUDED);
 
   return matchedItems.map((item) => {
-    let title = item.title;
-    if (item.level === "critical") {
-      title = `⭐⭐ ${title}`;
-    } else if (item.level === "recommended") {
-      title = `⭐ ${title}`;
-    }
+    const title = `${levelStars(item.level)}${item.title}`;
+    const levelLabel =
+      item.level === null ? "" : `[${LEVEL_LABELS[item.level]}] `;
 
     const levelNote = showReason
-      ? `<p><small style="opacity: 0.7;">[${item.level}] ${item.reason}</small></p>`
+      ? `<p><small style="opacity: 0.7;">${levelLabel}${item.reason}</small></p>`
       : "";
 
     return {
@@ -75,9 +73,9 @@ const reporter: Plugin<ReporterRssOptions> = {
       items: allItems,
     };
 
-    const nonRejected = items.filter((item) => item.level !== "rejected");
+    const nonExcluded = items.filter((item) => item.level !== LEVEL.EXCLUDED);
     context.logger.log("");
-    context.logger.success(`处理完成 (${nonRejected.length} 个条目)`);
+    context.logger.success(`处理完成 (${nonExcluded.length} 个条目)`);
     context.logger.log(`  源: ${sourceName}`);
 
     if (context.isDryRun) return;

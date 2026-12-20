@@ -1,12 +1,12 @@
 import { chat } from "@tanstack/ai";
 import { z } from "zod";
+import { LEVEL, levelStars } from "../../lib/level";
 import { handleStreamWithToolCall } from "../../lib/llm";
 import { basePlugin, type Plugin, type PluginContext } from "../../plugin";
 import type { FeedItem } from "../../types";
 
 const digestItemSchema = z.object({
   index: z.number().int().min(1),
-  level: z.string(),
 });
 
 const digestThemeSchema = z.object({
@@ -37,8 +37,8 @@ const DIGEST_SYSTEM_PROMPT = `# 任务：新闻分组整理
 - 分组名称必须是通用领域名称，不能包含公司名、人名、事件名、地名
 - 分组名不能是「XX 与 XX」的拼凑形式（比如「国内教育与劳动政策」），而应该将其归类为「国内政策」
 - 每组新闻数量控制在 5-10 条左右
-- level 为 critical 或 recommended 的条目不能归入「其他」分组，必须给它们找到合适的领域分组
-- level 为 optional 且无法归入任何有意义领域的条目，归入「其他」分组
+- level 为 2 或 1 的条目不能归入「其他」分组，必须给它们找到合适的领域分组
+- level 为 0 且无法归入任何有意义领域的条目，归入「其他」分组
 
 ## 第二步：按主题归类
 
@@ -52,7 +52,7 @@ const DIGEST_SYSTEM_PROMPT = `# 任务：新闻分组整理
 ## 第三步：排序
 
 - 分组内按主题排序，根据主题内新闻的 level 和新闻含金量（大事件、一手新闻等含金量更高）来排序
-- 主题内按 level 排序：critical > recommended > 其余
+- 主题内按 level 排序：2 > 1 > 其余
 
 ## 输出
 
@@ -64,7 +64,8 @@ function buildPrompt(items: FeedItem[]): string {
   const itemsText = items
     .map((item, i) => {
       const source = (item.extra._source as string) || "未知来源";
-      return `#${i + 1} [${item.level}] ${item.title}（${source}）`;
+      const level = item.level === null ? "未分级" : String(item.level);
+      return `#${i + 1} [${level}] ${item.title}（${source}）`;
     })
     .join("\n");
 
@@ -132,13 +133,9 @@ function renderGroupHtml(
     for (const digestItem of theme.items) {
       const item = indexToItem.get(digestItem.index);
       if (!item) continue;
-      const star =
-        item.level === "critical"
-          ? "⭐⭐ "
-          : item.level === "recommended"
-            ? "⭐ "
-            : "";
-      parts.push(`<p>${star}<a href="${item.link}">${item.title}</a></p>`);
+      parts.push(
+        `<p>${levelStars(item.level)}<a href="${item.link}">${item.title}</a></p>`,
+      );
     }
   }
 
@@ -156,12 +153,12 @@ const plugin: Plugin<LlmDigestOptions> = {
     _options: LlmDigestOptions,
     context: PluginContext,
   ): Promise<FeedItem[]> {
-    const nonRejected = items.filter((item) => item.level !== "rejected");
-    if (nonRejected.length === 0) return items;
+    const nonExcluded = items.filter((item) => item.level !== LEVEL.EXCLUDED);
+    if (nonExcluded.length === 0) return items;
 
-    context.logger.start(`开始整理 ${nonRejected.length} 个条目...`);
+    context.logger.start(`开始整理 ${nonExcluded.length} 个条目...`);
 
-    const { tool, getResult } = createDigestTool(nonRejected.length);
+    const { tool, getResult } = createDigestTool(nonExcluded.length);
 
     const stream = chat({
       adapter: context.llm("balanced"),
@@ -169,7 +166,7 @@ const plugin: Plugin<LlmDigestOptions> = {
       messages: [
         {
           role: "user",
-          content: [{ type: "text", content: buildPrompt(nonRejected) }],
+          content: [{ type: "text", content: buildPrompt(nonExcluded) }],
         },
       ],
       tools: [tool],
@@ -201,7 +198,7 @@ const plugin: Plugin<LlmDigestOptions> = {
       );
     }
 
-    const indexToItem = new Map(nonRejected.map((item, i) => [i + 1, item]));
+    const indexToItem = new Map(nonExcluded.map((item, i) => [i + 1, item]));
     const now = context.now;
     const dateStr = now.toISOString().slice(0, 10);
 
@@ -217,7 +214,7 @@ const plugin: Plugin<LlmDigestOptions> = {
         guid: `${context.sourceName}-${dateStr}-${i}`,
         description: renderGroupHtml(group, indexToItem),
         extra: {},
-        level: "unknown" as const,
+        level: null,
         reason: "",
       };
     });
