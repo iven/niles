@@ -238,10 +238,7 @@ describe("createLlmClient", () => {
 describe("chat request body", () => {
   it("should send reasoning, output limit and temperature in the right place", async () => {
     const { body } = await captureRequest(
-      llmConfig({
-        baseUrl: "https://api.deepseek.com",
-        reasoningEffort: "off",
-      }),
+      llmConfig({ provider: "opencode-go", reasoningEffort: "off" }),
       { maxTokens: 16384, temperature: 0.3, threadId: "thread-1" },
     );
 
@@ -261,25 +258,35 @@ describe("chat request body", () => {
     expect(body.temperature).toBeUndefined();
   });
 
-  const reasoningCases: Array<
+  const passthroughCases: Array<
     [NonNullable<LlmConfig["reasoningEffort"]>, string]
   > = [
-    ["minimal", "low"],
-    ["medium", "high"],
-    ["xhigh", "high"],
+    ["off", "none"],
     ["max", "max"],
   ];
 
-  for (const [reasoningEffort, effort] of reasoningCases) {
-    it(`should map reasoning level ${reasoningEffort} to ${effort}`, async () => {
+  for (const [reasoningEffort, effort] of passthroughCases) {
+    it(`should pass reasoning level ${reasoningEffort} through for OpenCode Go`, async () => {
       const { body } = await captureRequest(
-        llmConfig({ baseUrl: "https://api.deepseek.com", reasoningEffort }),
+        llmConfig({ provider: "opencode-go", reasoningEffort }),
         { maxTokens: 512 },
       );
 
       expect(body.reasoning?.effort).toBe(effort);
     });
   }
+
+  it("should not send reasoning to a custom OpenAI endpoint without a declaration", async () => {
+    const { body } = await captureRequest(
+      llmConfig({
+        baseUrl: "https://example.com/v1",
+        reasoningEffort: "high",
+      }),
+      { maxTokens: 512 },
+    );
+
+    expect(body.reasoning).toBeUndefined();
+  });
 });
 
 describe("createChatOptions", () => {
@@ -329,26 +336,11 @@ describe("createChatOptions", () => {
     ).toEqual({ max_output_tokens: 1024, temperature: 0.3 });
   });
 
-  it("should inject reasoning for openai forms when configured", () => {
+  it("should inject reasoning for native OpenAI when configured", () => {
     expect(
       createChatOptions({ provider: "openai", reasoningEffort: "off" }, params)
         .reasoning,
     ).toBe("off");
-    expect(
-      createChatOptions(
-        { provider: "opencode-go", reasoningEffort: "low" },
-        params,
-      ).reasoning,
-    ).toBe("low");
-  });
-
-  it("should pass levels through for the OpenCode Go gateway", () => {
-    expect(
-      createChatOptions(
-        { provider: "opencode-go", reasoningEffort: "xhigh" },
-        params,
-      ).reasoning,
-    ).toBe("xhigh");
   });
 
   it("should omit reasoning when reasoningEffort is not configured", () => {
