@@ -3,7 +3,167 @@
   <channel>
     <title>GitHub 软件版本更新</title>
     <description>基于个人兴趣筛选的 github-releases 内容</description>
-    <lastBuildDate>Mon, 21 Dec 2026 14:59:14 GMT</lastBuildDate>
+    <lastBuildDate>Mon, 21 Dec 2026 22:34:58 GMT</lastBuildDate>
+    <item>
+      <title>Claude Code v2.1.354：默认模型升级到 Opus 5.6 与 Sonnet 5.6，connector 文件收发上线</title>
+      <link>https://github.com/anthropics/claude-code/releases/tag/v2.1.354</link>
+      <description>
+        <![CDATA[<p><small style="opacity: 0.7;">未分级</small></p><h2>新模型：Claude Opus 5.6 与 Sonnet 5.6</h2>
+<ul>
+<li>新增 Claude Opus 5.6（<code>claude-opus-5-6</code>），在多数套餐与提供商上成为默认 Opus 模型：1M 上下文，$4/$20 per Mtok。</li>
+<li>新增 Claude Sonnet 5.6（<code>claude-sonnet-5-6</code>），成为默认 Sonnet 模型：1M 上下文，$2/$10 per Mtok。</li>
+<li>账户中保存的 Opus 5.5 / Sonnet 5.5 选择会迁移到 5.6（Enterprise 需管理员先行开启），设置中的模型 ID 不变；如需回退，使用 <code>/model claude-opus-5-5</code>。</li>
+<li>5.6 上的 effort 默认从 medium 开始：此前为 5.5 保存的 effort 等级或 auto-compact 窗口不会沿用，需通过 <code>/effort</code> 或 <code>/autocompact</code> 重新设置。</li>
+<li>Enterprise 套餐上 5.6 初始为关闭状态，管理员可开启；开启后 <code>opus</code>、<code>sonnet</code> 及已保存的 5.5 选择会改用 5.6，但默认仍为 Opus 5.5。</li>
+<li>Amazon Bedrock 的 Mantle 端点（<code>bedrock-mantle</code>）暂不支持这两个模型；Bedrock 在欧盟、日本、澳大利亚因尚无 5.6 profile 而保留旧版 Opus/Sonnet，可用 <code>ANTHROPIC_BEDROCK_REGION_PREFIX=global</code> 切到 global profile。</li>
+<li>默认 Opus 改为需要数据留存（data retention）的模型，除非组织已确认零数据留存；可用 <code>ANTHROPIC_DEFAULT_OPUS_MODEL</code> 保留 Opus 5.5。</li>
+<li>Claude apps gateway 默认仍停留在 5.5 系列：<code>auto_include_builtin_models</code> 不含 5.6，需管理员在 <code>models</code> 中显式列出。</li>
+<li>Microsoft Foundry 默认模型改为 Sonnet 5.6（可部署 <code>claude-sonnet-5-6</code> 或设置 <code>ANTHROPIC_DEFAULT_SONNET_MODEL</code>）；Google Cloud 的 Agent Platform（Vertex）与 Anthropic 托管的 Claude Models on Google Cloud 也已切到 5.6，并支持 Opus 5.6 的 fast mode。</li>
+<li><code>sonnet</code> 与 <code>opusplan</code> 在多数 Bedrock 区域改为 Sonnet 5.6（原为 4.5），AWS 上的 Claude Platform 也改为 5.6（原为 4.6），这会关闭待办清单（to-do）工具；可用 <code>CLAUDE_CODE_ENABLE_TODO_TOOLS=1</code> 保留。</li>
+</ul>
+
+<h2>新功能</h2>
+<ul>
+<li>可向支持该能力的 connector 发送本地文件（终端、VS Code、桌面应用；<code>-p</code> 不支持）。首次向某 connector 发文件前 Claude 会先询问；Team 与 Enterprise 需由 owner 开启 File transfers。</li>
+<li>可保存 connector 提供的文件，存放在 <code>~/.claude/projects</code> 下的 <code>connector-downloads</code>；同样需 owner 开启 File transfers。</li>
+<li>新增 <code>sandbox.filesystem.ask</code>：沙箱命令无法打开这些路径时，先弹出提示征求允许。</li>
+<li>在终端中恢复会话时，如果该会话仍在桌面应用或其他终端打开，会给出提示，因为两者互相看不到对方的工作。</li>
+<li>当 auto memory 的 <code>MEMORY.md</code> 超过 200 行或 25KB 加载上限时，启动时给出警告并在 <code>/status</code> 中显示一行说明。</li>
+<li>全屏模式下可用鼠标横向滚动宽表格与代码块（第三方提供商除外），设置 <code>CLAUDE_CODE_HORIZONTAL_SCROLL=0</code> 可改为折行显示。</li>
+<li>在 iTerm2 3.7.9 及更高版本中，全屏 transcript 支持图片缩略图（tmux 内和第三方提供商除外）。</li>
+<li>可用 Shift+Up/Down 调整 effort（Apple Terminal 上为 Ctrl+X 然后 <code>=</code> 或 <code>-</code>），仅限云端最新模型，不适用于 Claude apps gateway 或关闭遥测的 Claude API。</li>
+<li>Cloud 会话在回复中途被关闭后，Claude 不再盲目重发工具调用：现在会告知该调用已开始且结果未知。</li>
+</ul>
+
+<h2>改进</h2>
+<ul>
+<li><code>/goal</code> 支持上限提升到 8,000 字符（原为 4,000）；目标达成后 Claude 会更早停止，并说明目标是否仅因「or stop after 20 turns」等限制而结束。</li>
+<li>拒绝 subagent 的某个工具调用后，subagent 更少寻找其他绕行方式。</li>
+<li>因套餐用量上限而暂停、随后恢复的 subagent 会被告知文件可能已变化，减少覆盖用户等待期间所做编辑的情况。</li>
+<li>全屏模式下的沙箱权限提示可直接点击选项，也可按键响应。</li>
+<li><code>/doctor prompt-audit</code> 现会检查已保存的记忆并找出「牺牲语法」这类让写作变差的风格规则。</li>
+<li><code>/claude-api</code> skill 已针对 Opus 5.6 与 Sonnet 5.6 更新，含迁移与提示词指引，并支持在 Linux、WSL、macOS 上单行安装 <code>ant</code> CLI。</li>
+<li>移除了输入框上方的「Sandbox blocked」行：被拦截的站点改为显示在被拦截的命令下方，后台命令结束提示会给出数量。</li>
+</ul>
+
+<h2>行为变更与破坏性变更</h2>
+<ul>
+<li>（破坏性）<code>sonnet</code> 别名：Sonnet 5.6 在 <code>CLAUDE_CODE_EXTRA_BODY</code> 将 thinking 设为 <code>disabled</code> 或 <code>between_tools</code> 时会报错，需去掉该设置或将模型固定为 Sonnet 5.5。</li>
+<li>撤销 2.1.353 中「允许 <code>SubagentStop</code> hooks 阻止结构化输出或读取 <code>last_assistant_message</code>」的改动；请改用针对 <code>StructuredOutput</code> 的 <code>PreToolUse</code> hook。</li>
+<li>MCP 登录流程恢复为在浏览器中完成，去掉 2.1.353 加入的第二个问题。</li>
+<li><code>mcp_tool</code> hooks 改为重试（可能执行两次），而非在服务器重启或断线时直接阻断；设 <code>"onFailure": "block"</code> 可在重试失败后阻断。</li>
+<li>托管 <code>PostToolUse</code> hooks 改写输出后，失败的工具调用仍保持失败状态，无法被改写为成功。</li>
+<li>关闭 beta 或流中断后的 Bedrock 请求改为最多等待 15 分钟并减少重试次数（可用 <code>CLAUDE_CODE_RETRY_WATCHDOG</code> 或 <code>CLAUDE_STREAM_IDLE_TIMEOUT_MS=300000</code> 调整）。</li>
+<li>从 npm 安装的插件需要 npm 7 或更高版本；包裹 <code>npm</code> 的脚本需透传 <code>NODE_OPTIONS</code> 并保持在同一目录。</li>
+<li><code>forceLoginOrgUUID</code> 与 <code>forceRemoteSettingsRefresh</code> 组合下，部分来自其他组织登录的会话不再启动，需执行 <code>claude auth logout</code> 后重新登录。</li>
+<li><code>/rewind</code> 在选取 resume 或 <code>/branch</code> 之前的提示时保留当前权限模式（plan 模式的提示仍会打开 plan 模式）。</li>
+<li>@-mention 会排除部分指向项目外的符号链接；若需附加，可为链接目标文件添加 <code>Read</code> 允许规则。</li>
+<li>状态摘要与 <code>--bg</code> 名称会发送 <code>CLAUDE_CODE_EXTRA_BODY</code> 中设置的 <code>inference_geo</code>（当小模型为 Haiku 4.5 时使用会话模型）。</li>
+<li>开启 <code>OTEL_LOG_ASSISTANT_RESPONSES=0</code> 时，请求 span 上的 <code>response.model_output</code> 也会关闭。</li>
+<li>Linux 上 GNOME 开启「减少动态效果」时，多数动画会静止；可在 <code>/config</code> 中关闭 Reduce motion 恢复。</li>
+<li>Cloud 与 Remote Control 会话在 connector 列表更新时，跳过名为 <code>workspace</code> 等保留名的 connector，需改名后使用。</li>
+<li>Bedrock 上可直接用完整模型 ID（如 <code>claude-opus-5-6</code>）走到 <code>global.</code> profile；若需留在本区域，请在 <code>modelOverrides</code> 中映射到区域 profile。</li>
+<li><code>enforceAvailableModels</code> 在列表允许旧默认模型但不含新模型时，保留旧默认模型，而不是取列表第一项。</li>
+<li>带 <code>model: opus</code>／<code>sonnet</code>／<code>haiku</code> 的 skills 与命令在 Bedrock、Vertex、Microsoft Foundry 上使用会话所在的该系列版本。</li>
+<li>Google Cloud Agent Platform 上的 5.6 模型沿用 5.5 的区域设置（若该区域不支持 5.6 则留在 5.5），除非设置了 <code>VERTEX_REGION_CLAUDE_5_6_OPUS</code>／<code>VERTEX_REGION_CLAUDE_5_6_SONNET</code>。</li>
+</ul>
+
+<h2>主要修复</h2>
+<ul>
+<li><code>claude -p --json-schema</code> 以及带 schema 的 workflow agent，在内容过滤阻止回复时不再误报成功（2.1.353 回归）。</li>
+<li><code>/code-review --base &lt;branch&gt;</code> 不再常去看那个分支而非自身改动（2.1.349 回归）。</li>
+<li>仅限 Read、Grep、Glob 的 subagent 在 auto 模式下不再收到近期消息（2.1.347 回归）。</li>
+<li>删除后台会话时不再连带删除其 worktree 以及另一个已停止会话的未提交更改；worktree／分支不再被遗留；独立 worktree 的后台 subagent 不再编辑主检出。</li>
+<li>经由 sshfs 保存时，若服务器无法写入新内容，保存会失败并保留旧文件，不再清空或损坏文件。</li>
+<li><code>~/.claude/projects</code> 中的损坏链接或文件阻止会话保存时，会在首次保存失败就给出警告并指出所在目录。</li>
+<li>修复若干后台任务生命周期问题：<code>claude -p</code> 在后台 subagent 回报前提前退出、10 分钟后停止后台工作、工作完成后仍不退出、被 SIGTERM 或 Ctrl+C 中断时无输出，以及「No messages returned from query」误报。</li>
+<li>修复 prompt 缓存命中率问题：重启后 <code>claude -p</code> 与 Agent SDK 会话因系统提示中时有时无的图表提示而缓存未命中。</li>
+<li>修复 <code>/usage</code> Stats 的 token 总数虚高 2–3 倍（每条响应只计一次，统计数值会下降，磁盘上仍存有 transcript 的日期会被修正），以及统计漏掉 Workflow agent 和超大 transcript 会话的问题。</li>
+<li>修复登录与鉴权问题：闲置会话在笔记本短暂唤醒时续期导致的意外登出、遗留 <code>.oauth_refresh.lock</code> 文件夹导致 401、登录期间网络错误导致订阅套餐未保存（可能使 Sonnet 成为默认模型）、<code>NODE_OPTIONS=--use-system-ca</code> 在 macOS 上连接失败等。</li>
+<li>修复模型选择与别名相关行为：<code>/model</code> 在第三方提供商上用回车覆盖 <code>sonnet</code>、<code>opus[1m]</code> 等别名；在 Foundry／Bedrock Mantle 选 Sonnet 导致后续会话失败；<code>claude --model default</code> 在默认模型未启用时失败；gateway 只按提供商 ID 列出模型时的请求失败；快速模式关闭后仍在本回合和 subagent 中保持开启。</li>
+<li>修复长回复被截断：Foundry 与 Vertex 上 5 分钟后的 keep-alive 期间回复被截断、Bedrock 上长回答不到达或被重复请求。</li>
+<li>修复图片相关：把图片发给不接受图片的模型后所有消息与 <code>/compact</code> 失败；损坏 PNG 引发 API 错误；图片被从对话中丢弃。</li>
+<li>修复 MCP 相关：使用 Microsoft Entra ID 的 MCP 服务器登录失败、无终端运行 <code>claude mcp login</code> 时被登出、错误响应时显示原始 HTML、会话过期后 <code>mcp_tool</code> hooks 被跳过。</li>
+<li>修复只读配置目录下 SessionStart、Setup、CwdChanged、FileChanged hooks 被跳过；hooks 在 gateway 尚未支持默认模型时无判定。</li>
+<li>修复 auto 模式问题：误拦截安全操作、对经符号链接的 <code>cp</code>／<code>sed -n</code> 请求权限、并行 subagent 重复 Chrome 操作、在跟踪分支众多的仓库中内存增长。</li>
+<li>修复 Bash 工具中 <code>grep</code> 过滤（如 <code>grep -vE '(^#|^\s*$)'</code>）输出错乱、无 <code>~/.bashrc</code>／<code>~/.zshrc</code> 时 <code>module</code>、<code>ml</code>、<code>spack</code> 找不到，以及脚本编辑器（Mac 上的 <code>fnm use</code>）场景。</li>
+<li>修复 <code>claude stop</code>、<code>attach</code>、<code>logs</code>、<code>respawn</code>、<code>rm</code> 不接受 <code>/status</code> 中完整会话 ID 的问题。</li>
+<li>修复 <code>claude agents</code> 中回复框在列表重排时关闭，导致后续内容发到其他会话；以及 <code>/loop</code> 与提醒在两个窗口同时打开时执行两次。</li>
+<li>修复 <code>/goal</code> 在 cloud 与 Remote Control 会话中附带文件时无法设置或丢失文件，以及会话在目标进行中自行重启。</li>
+<li>修复安全相关提示与规则（MCP 拒绝/询问规则缺少警告、规则保存后不生效等）。</li>
+<li>Remote Control：修复启动失败时删除返回会话的 worktree 与未推送提交、从 Remote Control 会话发送的文件在移动端无法打开、会话在 API 错误或用量上限后状态显示错误、以及 <code>ALL_PROXY</code>／<code>NO_PROXY</code> 下的若干代理问题。</li>
+<li>自托管 runner：修复未信任工作区时 split index 下 git 只读命令失败、<code>git --version</code> 失败时误报 <code>found &lt;none&gt;</code>，并让仓库设置被拒的错误信息指明文件与条目（同时变更了默认 Opus/Sonnet，需设置 <code>ANTHROPIC_DEFAULT_OPUS_MODEL</code> 与 <code>ANTHROPIC_DEFAULT_SONNET_MODEL</code>）。</li>
+<li>Linux：修复 Wayland 下已安装 <code>wl-copy</code> 时部分复制文本（证书、Perl 代码）无法粘贴到其他应用。</li>
+</ul>
+
+<h2>VS Code 扩展</h2>
+<ul>
+<li>新界面（new look）新增可选系统通知，当你在其他窗口而 Claude 需要你时提醒（开启 <code>claudeCode.systemNotifications</code>）。</li>
+<li>当 <code>DISABLE_PROMPT_CACHING</code> 或按模型变量（如 <code>DISABLE_PROMPT_CACHING_OPUS</code>）关闭 prompt 缓存时，给出可忽略的警告。</li>
+<li>修复：数字键无法回答消息框中的权限提示（输入数字后按 Enter 确认）；保存终端 diff 以接受时丢失 Claude 的编辑或已输入内容；崩溃或关闭重开时丢失侧边栏未发送的提示；rewind 后 Claude 又在原会话继续回复或重做编辑；rewind 列表缺少 compaction 之前的提示、<code>/compact</code> 后 rewind 或 fork 丢失 skills 与 <code>/goal</code>；首条提示处 rewind／fork 丢失 plan 模式或变成 auto 模式；回答权限提示时聊天跳到末尾、新界面滚动位置错乱；关闭新界面时面板不显示请求正在等待重试。</li>
+<li>改进被拦截命令下的沙箱询问：聚焦时输入的文字进入消息框，询问关闭后不丢失。</li>
+<li>编辑器标签页中的会话历史：Claude 工作时在编辑器标签页打开所选会话会改在新标签页打开，关闭该标签页不再中断工作。</li>
+<li>新界面聊天文字使用主题文本颜色（加粗一档），不再使用加强色。</li>
+</ul>
+
+<h2>其他</h2>
+<ul>
+<li>Code Review 管理设置新增可选的按仓库月度支出上限，可为每个仓库设默认值或单独设限，避免繁忙仓库耗尽整体预算。</li>
+<li>Remote Control：修复电脑休眠数小时后打开某些会话时永久结束的问题，唤醒后可继续。</li>
+</ul>]]>
+      </description>
+      <guid isPermaLink="false">https://github.com/anthropics/claude-code/releases/tag/v2.1.354</guid>
+      <pubDate>Mon, 21 Dec 2026 19:35:06 GMT</pubDate>
+    </item>
+    <item>
+      <title>fish 4.10.0 发布：238 个提交带来语法与补全改进</title>
+      <link>https://github.com/fish-shell/fish-shell/releases/tag/4.10.0</link>
+      <description>
+        <![CDATA[<p><small style="opacity: 0.7;">未分级</small></p><p>fish 4.10.0 发布，自 4.9.3 以来共合并 238 个新提交，由 57 位贡献者完成（其中 36 位为新面孔）。本次版本以行为修正、补全与交互体验改进为主，并伴随数项脚本语法能力的增强。</p>
+
+<h3>重要改动</h3>
+<ul>
+<li><strong>函数调用在管线启动前即捕获定义</strong>：函数调用会先记录其函数定义，因此管线中其他命令删除或重定义该函数不再影响调用结果。例如 <code>function sus; functions --erase sus; end; sus | sus</code> 现在会执行同一个函数两次（<a href="https://github.com/fish-shell/fish-shell/issues/12991">#12991</a>）；同时也避免了前段管线元素修改 <code>$fish_function_path</code> 导致后续自动加载函数失效（<a href="https://github.com/fish-shell/fish-shell/issues/12996">#12996</a>）。</li>
+<li><strong>命令位置支持命令替换</strong>：<code>$(echo echo) hello world</code> 这类写法现在合法（<a href="https://github.com/fish-shell/fish-shell/issues/12829">#12829</a>）。</li>
+<li><strong>以 <code>_DIRS</code> 结尾的变量默认为路径变量</strong>：如 <code>XDG_DATA_DIRS</code>，与 <code>PATH</code> 类变量一致（<a href="https://github.com/fish-shell/fish-shell/issues/12778">#12778</a>）。</li>
+<li><strong><code>functions --query</code> 返回值语义变更</strong>：只要任一指定函数存在即返回 0，与 <code>type -q</code>、<code>command -q</code>、<code>builtin -q</code> 一致；此前返回的是不存在的名称数量（<a href="https://github.com/fish-shell/fish-shell/issues/9855">#9855</a>）。</li>
+<li><strong><code>command</code>/<code>builtin</code>/<code>exec</code>/<code>time</code> 支持 <code>--</code> 分隔符</strong>，例如 <code>command -- -q</code> 可执行名为 <code>-q</code> 的命令（<a href="https://github.com/fish-shell/fish-shell/issues/9941">#9941</a>）。</li>
+<li><strong>新增 <code>gruvbox</code> 配色主题</strong>。</li>
+<li><strong><code>fish_complete_path</code> 不再丢失内置补全</strong>：设置该变量时不会再忘记 fish 自带且此前已加载的补全，修复了 direnv 2.38 与 Nix dev shell 的问题（<a href="https://github.com/fish-shell/fish-shell/issues/13049">#13049</a>、<a href="https://github.com/fish-shell/fish-shell/issues/13084">#13084</a>）。</li>
+</ul>
+
+<h3>交互改进</h3>
+<ul>
+<li>包装命令上的补全选项 <code>--no-files</code> 与 <code>--force-files</code> 现在优先于被包装命令的同类选项。</li>
+<li><code>history clear</code> 改为清空历史文件内容而非删除文件，避免后续 shell 重新导入 bash 历史（<a href="https://github.com/fish-shell/fish-shell/issues/12976">#12976</a>）。</li>
+<li>修复启动早期终端尺寸变化导致初始提示符显示异常（<a href="https://github.com/fish-shell/fish-shell/issues/12995">#12995</a>）。</li>
+<li>修复瞬态提示符（transient prompt）中多行命令缩进错误（<a href="https://github.com/fish-shell/fish-shell/issues/13012">#13012</a>）。</li>
+<li><code>fish_color_valid_path</code> 新增 <code>--reset</code> 选项，可完全覆盖 <code>fish_color_param</code> 而非合并（<a href="https://github.com/fish-shell/fish-shell/issues/13042">#13042</a>）。</li>
+<li><code>funced</code> 不再把通过 <code>functions --copy</code> 交互复制的函数写回原函数的文件（<a href="https://github.com/fish-shell/fish-shell/issues/12305">#12305</a>）。</li>
+<li><code>alias</code> 创建的函数现在标记为定义在 <code>alias.fish</code> 中，<code>functions --details</code> 输出该路径而非 <code>-</code>（<a href="https://github.com/fish-shell/fish-shell/issues/12480">#12480</a>）。</li>
+</ul>
+
+<h3>脚本与语法细节</h3>
+<ul>
+<li><code>echo "$()\x"</code> 这类写法不再是语法错误（<a href="https://github.com/fish-shell/fish-shell/issues/13093">#13093</a>）。</li>
+<li><code>argparse --unknown-arguments required</code> 在提供已知选项规格时能正确消费未知长选项的取值（<a href="https://github.com/fish-shell/fish-shell/issues/13077">#13077</a>）。</li>
+<li>切片中的相邻展开现在合并处理，<code>$foo[$tens$ones]</code> 与 <code>$foo[1$ones]</code> 按合并后的索引选取（<a href="https://github.com/fish-shell/fish-shell/issues/12892">#12892</a>）。</li>
+<li>经 <code>functions --copy</code> 复制的函数，<code>functions</code> 与 <code>type</code> 不再显示原函数的文件名，只显示调用 <code>functions --copy</code> 时的文件名。</li>
+</ul>
+
+<h3>回归修复</h3>
+<ul>
+<li>（自 4.8.0）<code>disown</code> 重新支持 <code>%1</code> 等作业规格展开，且自动加载时不再定义或覆盖 <code>wait</code> 函数（<a href="https://github.com/fish-shell/fish-shell/issues/13113">#13113</a>）。</li>
+<li>（自 4.4.0）<code>backward-kill-path-component</code>（<code>ctrl</code>-<code>w</code>）删除内容重新合并为单个 killring 条目，一次 yank 即可全部恢复（<a href="https://github.com/fish-shell/fish-shell/issues/13154">#13154</a>）。</li>
+<li>（自 4.2.0）修复在 <code>fish_prompt</code> 事件处理器中运行 <code>commandline -f execute</code> 时的崩溃（<a href="https://github.com/fish-shell/fish-shell/issues/13104">#13104</a>）。</li>
+<li>（自 4.0.0）当存在旧式补全匹配（如 <code>-foo</code>）时，不再额外提供短选项补全。</li>
+</ul>
+
+<p>发布包方面，<code>fish-4.10.0.tar.xz</code> 提供 GPG 签名（签名密钥已轮换），<code>fish-4.10.0-linux-*.tar.xz</code> 为对应 CPU 架构的独立可执行二进制。</p>]]>
+      </description>
+      <guid isPermaLink="false">https://github.com/fish-shell/fish-shell/releases/tag/4.10.0</guid>
+      <pubDate>Mon, 21 Dec 2026 16:58:55 GMT</pubDate>
+    </item>
     <item>
       <title>v2.1.353</title>
       <link>https://github.com/anthropics/claude-code/releases/tag/v2.1.353</link>
@@ -2225,48 +2385,6 @@
       </description>
       <guid isPermaLink="false">https://github.com/jonas/tig/releases/tag/tig-2.5.11</guid>
       <pubDate>Thu, 30 Jan 2025 19:35:52 GMT</pubDate>
-    </item>
-    <item>
-      <title>tig 2.5.10 发布：修复状态视图文件名着色、Ctrl-C 行为等多项问题</title>
-      <link>https://github.com/jonas/tig/releases/tag/tig-2.5.10</link>
-      <description>
-        <![CDATA[<p><small style="opacity: 0.7;">[unknown] 未分级</small></p><p>基于 ncurses 的 Git 文本界面客户端 tig 发布 2.5.10 版本。这是一个以问题修复为主的补丁版本，没有新增功能，共改动 13 个文件（+72/−29）。</p>
-<h3>主要修复</h3>
-<ul>
-<li><strong>状态视图着色修复</strong>：修复 <code>stat-*</code> 配置只给状态标记着色、而未作用于文件名的回归问题（2.5.9 引入）。由 xaizek 提交（<a href="https://github.com/jonas/tig/issues/1326">#1326</a>）。</li>
-<li><strong>键位绑定的视图刷新</strong>：修复使用 <code>+[cmd]</code>（连按多次的键序列）绑定命令时不会触发视图刷新的问题（<a href="https://github.com/jonas/tig/issues/1324">#1324</a>）。</li>
-<li><strong>无法从主视图重新打开 blame 视图</strong>：已修复。</li>
-<li><strong>stdin 重定向时的编辑操作</strong>：修复标准输入被重定向时编辑功能失效的问题（<a href="https://github.com/jonas/tig/issues/1330">#1330</a>）。</li>
-<li><strong><code>Ctrl-C</code> 的终止范围</strong>：<code>Ctrl-C</code> 现在只终止当前在前台运行的命令，不会连带影响其他进程（<a href="https://github.com/jonas/tig/issues/1331">#1331</a>）。</li>
-</ul>
-<h3>其他改动</h3>
-<ul>
-<li>修复使用 ncurses 6.5 编译时的警告。</li>
-<li>更新 <code>INSTALL.adoc</code> 与 <code>Makefile</code> 相关配置。</li>
-</ul>
-<p>本次发布主要由 Thomas Koutcher（6 个提交，含版本发布）与 xaizek（1 个提交）完成。</p>]]>
-      </description>
-      <guid isPermaLink="false">https://github.com/jonas/tig/releases/tag/tig-2.5.10</guid>
-      <pubDate>Fri, 10 May 2024 22:08:56 GMT</pubDate>
-    </item>
-    <item>
-      <title>tig 2.5.12 发布：修复 i586 平台上从 diff 视图打开 blame 视图为空的问题</title>
-      <link>https://github.com/jonas/tig/releases/tag/tig-2.5.12</link>
-      <description>
-        <![CDATA[<p><small style="opacity: 0.7;">[unknown] 未分级</small></p><p>tig 发布 2.5.12 版本，这是一个只包含单个缺陷修复的小版本更新。</p>
-<h3>重要改动</h3>
-<ul>
-<li><strong>修复 i586 平台上 blame 视图为空的问题</strong>：在 32 位 x86（i586）平台上，从 diff 视图打开 blame 视图时会显示空白内容，该问题已在本次发布中修正（对应 issue <a href="https://github.com/jonas/tig/issues/1362">#1362</a>）。相关代码改动位于 <code>src/diff.c</code>，仅一行代码。</li>
-</ul>
-<h3>其他改动</h3>
-<ul>
-<li><code>Makefile</code> 更新版本号，<code>NEWS.adoc</code> 补充本次发布的更新日志。</li>
-<li><code>INSTALL.adoc</code> 有少量文字修订（2 处，共 4 行）。</li>
-</ul>
-<p>本次改动共涉及 4 个文件，新增 12 行、删除 4 行，由 Thomas Koutcher 完成。由于以修复为主，没有引入新功能或破坏性变更，建议受该问题影响的 i586 用户升级。</p>]]>
-      </description>
-      <guid isPermaLink="false">https://github.com/jonas/tig/releases/tag/tig-2.5.12</guid>
-      <pubDate>Thu, 06 Feb 2025 18:40:31 GMT</pubDate>
     </item>
   </channel>
 </rss>

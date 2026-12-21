@@ -3,7 +3,88 @@
   <channel>
     <title>Phoronix</title>
     <description>基于个人兴趣筛选的 phoronix 内容</description>
-    <lastBuildDate>Mon, 21 Dec 2026 14:59:43 GMT</lastBuildDate>
+    <lastBuildDate>Mon, 21 Dec 2026 22:34:30 GMT</lastBuildDate>
+    <item>
+      <title>Linux 7.5 让廉价 USB 闪存盘的 FAT32 写入速度提升 2~3 倍</title>
+      <link>https://www.phoronix.com/news/Linux-Faster-Writes-Cheap-Flash</link>
+      <description>
+        <![CDATA[<p><small style="opacity: 0.7;">[可选] 内核针对廉价U盘FAT32写入的性能优化，偏基础设施与存储性能方向，兴趣不明确，可选</small></p>&lt;p&gt;Linux 7.5 内核已合并一项 FAT 文件系统优化，使挂载为 &lt;code&gt;flush&lt;/code&gt; 选项（UDisks 的默认设置）的廉价 USB 3.0 FAT32 闪存盘写入速度提升约 2~3 倍。&lt;/p&gt;
+&lt;p&gt;问题根源在于：在此模式下 FAT 驱动未设置 &lt;code&gt;I_SYNC&lt;/code&gt; 标志来表明该 inode 正在进行回写（writeback），导致后台 flusher 线程可能与 close 时的 flush 同时向同一个 inode 写入，严重拖慢写入性能。已合并的补丁新增了一个辅助函数，确保正确设置 &lt;code&gt;I_SYNC&lt;/code&gt;，避免 close 与 flusher 并发写同一文件。&lt;/p&gt;
+&lt;p&gt;该补丁由 Bryanna Marihugh 在 LLM 协助下编写并提交。实测结果相当直接：向一块 PNY USB 3.0 U 盘（154b:00ed）拷贝 3 GiB 文件，在 v7.4-rc6 上补丁前速度为 6.8~9.1 MB/s，补丁后提升至 17.2~18.0 MB/s；平均写请求大小也从 293 KB 增至 984 KB。高端 USB 闪存盘未见明显变化。&lt;/p&gt;
+&lt;p&gt;相关改动已于近日通过 &lt;a href="https://www.phoronix.com/news/Linux-Faster-Writes-Cheap-Flash"&gt;pull request&lt;/a&gt; 合入 Linux 7.5。&lt;/p&gt;]]>
+      </description>
+      <guid isPermaLink="false">https://www.phoronix.com/news/Linux-Faster-Writes-Cheap-Flash</guid>
+      <pubDate>Mon, 21 Dec 2026 20:06:31 GMT</pubDate>
+    </item>
+    <item>
+      <title>⭐⭐ Git 2.98 发布，距 Git 3.0 仅剩两步</title>
+      <link>https://www.phoronix.com/news/Git-2.98-Released</link>
+      <description>
+        <![CDATA[<p><small style="opacity: 0.7;">[必看] 编程工具 Git 的新版本发布，命中全局配置的“编程工具发布/分享”高兴趣，必看</small></p><p>Git 项目发布了 2.98 版本，接替此前的 2.56 稳定版，成为迈向长期预期的 Git 3.0 的倒数第三个版本（即 2.98 → 2.99 → 3.0）。</p>
+
+<img src="//www.phoronix.net/image.php?id=2022&image=git" alt="Git logo" width="536" height="277" />
+
+<h3>Git 2.98 本身的变化</h3>
+<ul>
+<li><code>git history</code> 子命令新增 <code>squash</code> 子命令，可将一段提交区间折叠为单个提交。</li>
+<li>术语方面的改进（terminology improvements）。</li>
+<li>更新 Unicode 表。</li>
+<li>文档改进，以及若干其他变更。</li>
+</ul>
+
+<h3>Git 3.0 将带来的默认行为变更</h3>
+<p>Git 3.0 是这一系列工作的目标，届时默认配置将有多项重大调整：</p>
+<ul>
+<li>默认改用 SHA256 哈希，以提升安全性；</li>
+<li>默认分支名从 "master" 改为 "main"；</li>
+<li>强制依赖 Rust；</li>
+<li>更安全的裸仓库（bare repository）发现机制；</li>
+<li>默认启用 Reftables；</li>
+<li>移除遗留命令；</li>
+<li>以及大量其他改进。</li>
+</ul>
+
+<h3>后续节奏</h3>
+<p>2.98 之后是 Git 2.99；Git 3.0 相对 2.99 主要是缺陷修复版本，同时切换上述各种 Git 3.0 默认值。对于尚未准备好接受这些默认变更的用户，项目还会提供 2.99.x 修订版本。更多细节可参见 GitHub 博客（GitHub blog）与邮件列表公告（mailing list announcement）。</p>]]>
+      </description>
+      <guid isPermaLink="false">https://www.phoronix.com/news/Git-2.98-Released</guid>
+      <pubDate>Mon, 21 Dec 2026 17:51:08 GMT</pubDate>
+    </item>
+    <item>
+      <title>Linux 7.5 提升 4K 直接 I/O 读取性能</title>
+      <link>https://www.phoronix.com/news/Linux-7.5-Faster-4K-Direct-Read</link>
+      <description>
+        <![CDATA[<p><small style="opacity: 0.7;">[可选] 内核4K直接I/O读取性能改进，偏硬件与性能调优方向，与兴趣不明确相关，可选</small></p><p>在 Linux 7.5 已经带来大型目录列举速度提升 8%~21% 之外，本次合并窗口中的另一项 VFS（虚拟文件系统）改动进一步加快了使用直接 I/O（Direct I/O）时的 4K 读取性能。</p>
+
+<p>具体而言，Linux 7.5 的 VFS Iomap 代码优化了 4K 直接 I/O 的读取路径，在 EXT4 和 XFS 文件系统上都能观察到性能改善。Christian Brauner 在已合并的 pull request 中解释道：简单直接 I/O 读取路径始终只映射单个 extent，在完成时从不需要回调文件系统，因此不必使用体积相对庞大的 <code>struct iomap_iter</code>；改用普通的 <code>struct iomap</code> 并为其配备专用回调结构即可。这样做的代价是 ext4 与 xfs 回调中会有一小部分重复代码。</p>
+
+<img src="//www.phoronix.net/image.php?id=2026&image=linux_75_4k_read" alt="4K 直接 I/O 读取性能基准测试" />
+
+<p>该改动由 Christoph Hellwig 编写，目标是移除死代码并优化 IOmap 的简单 Direct I/O 读取路径，目前代码已合入 Linux Git。</p>
+
+<p>文章下方仅有一条读者评论。</p>]]>
+      </description>
+      <guid isPermaLink="false">https://www.phoronix.com/news/Linux-7.5-Faster-4K-Direct-Read</guid>
+      <pubDate>Mon, 21 Dec 2026 17:39:53 GMT</pubDate>
+    </item>
+    <item>
+      <title>开源 Vino 驱动与 DisplayLink 专利之争：开发者就两项专利向英国知识产权局征询意见</title>
+      <link>https://www.phoronix.com/news/DisplayLink-Vino-UK-IPO-Opinion</link>
+      <description>
+        <![CDATA[<p><small style="opacity: 0.7;">[可选] 涉及开源驱动 Vino 的专利纠纷与法律意见征集，兼有开源项目与行业法务内容，兴趣不明确，可选</small></p>&lt;p&gt;开源 Vino 驱动开发者 Mike Lothian 已就两项与 DisplayLink 相关的专利向英国知识产权局（UK IPO）提交意见征询请求，请其判断这些专利是否有效。今年早些时候，Vino 驱动作为一款面向现代 DisplayLink 硬件的、借助 AI 辅助进行逆向工程的驱动首次亮相，随后 DisplayLink 的所有者 Synaptics 以涉嫌专利侵权为由发出法律威胁，试图阻止该开源驱动。&lt;/p&gt;
+
+&lt;p&gt;Lothian 的回应是推出一版剔除被指侵权代码后的驱动代码，同时警告若 Synaptics 不让 Vino 驱动全速推进，他将把专利提交给 UK IPO 请求意见。他在本月早些时候向 Synaptics 提出这一挑战，两周过去未获任何回复，因此今天正式递交了两份请求：&lt;/p&gt;
+
+&lt;ul&gt;
+&lt;li&gt;&lt;strong&gt;GB2485613&lt;/strong&gt;：存储压缩后的显示数据、并在每次屏幕刷新时解压的做法此前已为人所知，包括 DisplayLink 自己的早期成果。Lothian 请求英国方面判断该专利是否具备新颖性、是否包含创造性步骤。&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;GB2484736&lt;/strong&gt;：用 Haar 变换（一种简单的图像压缩方法）编码并以分组定位方式发送图像瓦片，在他看来只是已有公开技术的显而易见组合。他请求判断该专利是否包含创造性步骤。&lt;/li&gt;
+&lt;/ul&gt;
+
+&lt;p&gt;如果其中任何一项专利被认定无效，UK IPO 有权予以撤销，但在此之前 Synaptics 会有回应或修改专利的机会。更多细节见 Lothian 的&lt;a href="https://www.phoronix.com/news/DisplayLink-Vino-UK-IPO-Opinion"&gt;说明页面&lt;/a&gt;。文章认为结果值得关注，原文获得 6 条评论。&lt;/p&gt;]]>
+      </description>
+      <guid isPermaLink="false">https://www.phoronix.com/news/DisplayLink-Vino-UK-IPO-Opinion</guid>
+      <pubDate>Mon, 21 Dec 2026 17:17:51 GMT</pubDate>
+    </item>
     <item>
       <title>⭐ Linux 7.5 新增原子化「创建并打开目录」支持</title>
       <link>https://www.phoronix.com/news/Linux-7.5-Create-Open-Directory</link>
@@ -841,61 +922,6 @@ GC7000 GPU 最早于 2014 年发布，当时主要宣传其 OpenGL ES 3.1 与 Op
       </description>
       <guid isPermaLink="false">https://www.phoronix.com/news/Linux-7.4-rc7-Released</guid>
       <pubDate>Sun, 13 Dec 2026 22:45:12 GMT</pubDate>
-    </item>
-    <item>
-      <title>⭐⭐ Gravity Linux 宣布全面支持 Apple M4 机型，并覆盖低价版 MacBook Neo</title>
-      <link>https://www.phoronix.com/news/Gravity-Linux-Apple-M4</link>
-      <description>
-        <![CDATA[<p><small style="opacity: 0.7;">[critical] 主题是在苹果 M4 Mac 上运行 Linux 的发行版支持，来源配置中「苹果电脑Linux支持」与「新发行版」均为很感兴趣，属必看内容。</small></p><p>几个月前公布的 <strong>Gravity Linux</strong> 是一个面向 Apple Silicon 设备的新 Linux 发行版，目标是提供比 <a href="https://asahilinux.org/">Asahi Linux</a> 与主线 Linux 内核更好的使用体验，重点覆盖 M4 及更新硬件。与 Aurora Silicon 一样，该项目也借助 AI 来加速推进 Apple Silicon 上的 Linux 支持。项目方在最新更新中宣布，目前已能在其发行版上良好运行所有 Apple M4 级别的设备，此外还支持了低价机型 MacBook Neo。</p>
-<p>图形方面，Gravity Linux 已实现完整的 <strong>Vulkan 1.4</strong> 支持，并声称搭配 FEX（x86-64 应用翻译层）后可提供「3A 游戏级支持」。项目同时重写了音频栈，并引入了全新的图形化安装器。</p>
-<img src="//www.phoronix.net/image.php?id=2026&image=gravitylinux_installer" alt="Gravity Linux installer" />
-<p>官方也列出了已知限制：指纹读取器不可用；MacBook Neo 上的 6GHz Wi-Fi 不稳定；存在部分 USB 问题；HDR 支持不可靠；功耗略高于 macOS。</p>
-<p>在更新的硬件上，团队称 GPU 驱动的逆向工程已全部完成，Vulkan 1.4 支持完整，但因为缺少硬件（例如没有 M5 Pro、M5 Max 笔记本），该版本目前被卡住无法发布。他们预计 M6 的支持也不会拖太久。更多细节可见 <a href="https://gravitylinux.org/">GravityLinux.org 博客</a>。</p>
-<p>本文作者 Michael Larabel 表示自己手头有一台 M4 Mac Mini，近期会尝试安装 Gravity Linux 并做性能对比测试。文章评论数为 2 条，暂无实质性社区讨论。</p>
-<h2>你知道吗？</h2>
-<ul>
-<li><strong>FEX</strong> 是一个用户态 x86-64 指令翻译层，可在 ARM64 Linux 上运行 x86 游戏与程序；在 Apple Silicon 上它通常与 Wine/Proton 组合使用，因此「Vulkan 1.4 + FEX」被宣传为可玩 3A 游戏。</li>
-<li><strong>Asahi Linux</strong> 是当前 Apple Silicon 上最成熟的下游内核与发行版项目，但其 M3/M4 及更新芯片的支持仍处于逐步启用阶段；Gravity Linux、Aurora Silicon 等新项目正是希望填补这一空白。</li>
-</ul>]]>
-      </description>
-      <guid isPermaLink="false">https://www.phoronix.com/news/Gravity-Linux-Apple-M4</guid>
-      <pubDate>Sun, 13 Dec 2026 20:12:02 GMT</pubDate>
-    </item>
-    <item>
-      <title>⭐ Debian 14 &quot;Forky&quot; 默认主题壁纸投票启动</title>
-      <link>https://www.phoronix.com/news/Debian-14-Artwork-Voting</link>
-      <description>
-        <![CDATA[<p><small style="opacity: 0.7;">[recommended] 涉及 Debian 14 新发行版，但具体内容是壁纸美术投票，属于新发行版中较边缘的环节，故为推荐而非必看。</small></p><p>Debian 14「Forky」计划于 2027 年发布，在尚未最终确定的冻结（freeze）日期到来之前，其默认艺术主题（artwork）的投票已经开始。投票期为 12 月 13 日至 12 月 31 日，用于选出将作为 Debian 14 默认主题的方案。</p>
-<p><img src="//www.phoronix.net/image.php?id=2026&image=debian_14_artwork_1" alt="Debian 14 Forky artwork proposal" /></p>
-<p>本次征集到的提案风格多样：既有取材于《玩具总动员》中叉叉（Forky）形象的创意方案，也有更传统的设计，还有一些现代风格的作品。感兴趣者可前往 <a href="https://wiki.debian.org/">Debian Wiki</a> 查看全部提案，投票的具体信息则可查阅 Debian 邮件列表。</p>
-<p><img src="//www.phoronix.net/image.php?id=2026&image=debian_14_artwork_2" alt="Debian 14 artwork proposal" /></p>]]>
-      </description>
-      <guid isPermaLink="false">https://www.phoronix.com/news/Debian-14-Artwork-Voting</guid>
-      <pubDate>Sun, 13 Dec 2026 19:56:31 GMT</pubDate>
-    </item>
-    <item>
-      <title>⭐ 实验性 ReFS Linux 驱动新增初步写入支持</title>
-      <link>https://www.phoronix.com/news/Experimental-ReFS-Write-Linux</link>
-      <description>
-        <![CDATA[<p><small style="opacity: 0.7;">[recommended] 新的 Linux 文件系统驱动项目获得写入支持，属新软件项目/内核技术进展，用户感兴趣。</small></p><p>上月报道过的、借助 AI 与逆向工程实现的微软 ReFS（Resilient File System）Linux 驱动，如今已从只读支持扩展到初步的写入能力。该驱动的主要开发者在 AI 代理（AI agents）的协助下完成了后续开发工作。</p><p>本次更新带来的变化包括：</p><ul><li>新增实验性写入支持，通过挂载选项 <code>-o rw</code> 启用；</li><li>新增 <code>mkfs.refs</code> 工具，可直接在 Linux 上创建 ReFS 文件系统。</li></ul><p>限制仍然不少：写入支持仅适用于 ReFS 3.4 及更新版本，旧版本暂不支持，此外还存在其他若干限制。该驱动目前仍是树外（out-of-tree）代码，可通过 <a href="https://github.com/">GitHub</a> 获取，关于写入支持的更多细节可见相关<a href="https://www.phoronix.com/forums/">论坛讨论帖</a>。原文页面有 11 条评论。</p>]]>
-      </description>
-      <guid isPermaLink="false">https://www.phoronix.com/news/Experimental-ReFS-Write-Linux</guid>
-      <pubDate>Sun, 13 Dec 2026 14:00:41 GMT</pubDate>
-    </item>
-    <item>
-      <title>⭐ AMD FastFlowLM 1.0.16 将 OGA-HIPEP 引入 Linux，为 GPU 加速铺路</title>
-      <link>https://www.phoronix.com/news/AMD-FastFlowLM-1.0.16</link>
-      <description>
-        <![CDATA[<p><small style="opacity: 0.7;">[recommended] AI 大模型推理软件新版本并带来 Linux GPU 加速支持，符合新软件项目/AI 技术进展的兴趣，但硬件侧与 AMD 显卡相关，略降低优先级。</small></p><p>AMD 于周五发布开源软件 <a href="https://github.com/amd/FastFlowLM">FastFlowLM</a> 1.0.16。该软件现已成为 ROCm 的一部分，主要用于在 Ryzen AI NPU 上运行大语言模型（LLM）。Phoronix 认为，2026 年对 Linux 用户来说是令人兴奋的一年：Ryzen AI NPU 终于在 Linux 上变得可用，驱动栈也已完成全面开源；年内 FastFlowLM 还迎来了 v1.0 版本并集成进 ROCm。</p>
-
-<p>本次 1.0.16 版本的最大亮点，是以预览形式为 Linux 用户带来 OGA-HIPEP 支持——此前该功能仅限 Windows。OGA-HIPEP 是今年早些时候在 FastFlowLM 中引入的 GPU 执行后端，面向 Ryzen AI GPU，构建在 ONNX Runtime GenAI（OGA）与 ROCm HIP Execution Provider（HIP EP）接口之上：它可将 ONNX 计算图编译为 MLIR，再下沉为 HIP 内核，从而在搭载 ROCm HIP 的 Radeon / Instinct 硬件上执行。由此，FastFlowLM 在以 Ryzen AI NPU 为主的同时，也补上了一条 GPU 执行路径。</p>
-
-<img src="//www.phoronix.net/image.php?id=2026&image=oga_hipep" alt="OGA-HIPEP" />
-
-<p>Linux 上的 OGA-HIPEP 目前处于预览（preview）级别，配套还提供了新模型 <code>minicpm-v-4.7-oga-hipep:1b</code>。此外，新版本还在更多硬件上支持 Qwen4-35B-A3B，改进推测解码（speculative decoding），并新增对多种面向视觉、语音与决策任务的新模型的支持；Gemma 4 支持也修复了若干问题。下载与详细信息见 GitHub。</p>]]>
-      </description>
-      <guid isPermaLink="false">https://www.phoronix.com/news/AMD-FastFlowLM-1.0.16</guid>
-      <pubDate>Sun, 13 Dec 2026 11:29:21 GMT</pubDate>
     </item>
   </channel>
 </rss>
