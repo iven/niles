@@ -3,7 +3,175 @@
   <channel>
     <title>Hacker News: Best</title>
     <description>基于个人兴趣筛选的 hacker-news 内容</description>
-    <lastBuildDate>Sun, 20 Dec 2026 10:44:40 GMT</lastBuildDate>
+    <lastBuildDate>Mon, 21 Dec 2026 02:18:30 GMT</lastBuildDate>
+    <item>
+      <title>⭐ DeepSeek 开源 3FS：面向 AI 训练与推理的高性能分布式文件系统</title>
+      <link>https://news.ycombinator.com/item?id=50979897</link>
+      <description>
+        <![CDATA[<p><small style="opacity: 0.7;">[推荐] DeepSeek 开源高性能分布式文件系统，属开源项目与 AI 软件技术进展，符合感兴趣的类别；虽带基础设施属性，但主线是开源项目发布</small></p>DeepSeek 在 GitHub 上公开的 <a href="https://github.com/deepseek-ai/3fs">Fire-Flyer File System（3FS）</a>是一个面向 AI 训练与推理负载的高性能分布式文件系统，基于现代 SSD 与 RDMA 网络构建共享存储层。仓库默认分支已切换到 <code>vnext</code>，相比 <code>main</code> 新增了纠删码（EC）支持和一个专用的 KVCache 客户端——此前 KVCache 以普通文件形式存放，新客户端直接通过 chunk API 访问存储服务。
+
+<img src="https://github.com/deepseek-ai/3FS/raw/vnext/docs/images/3fs_architecture.png" alt="3FS Architecture" width="600" />
+
+<h3>设计要点</h3>
+<ul>
+<li><b>解耦架构（Disaggregated）</b>：聚合数千块 SSD 的吞吐与数百个存储节点的网络带宽，应用可以「无需感知数据位置（locality-oblivious）」地访问存储。</li>
+<li><b>强一致性</b>：采用 CRAQ（Chain Replication with Apportioned Queries）实现强一致，简化应用层代码。</li>
+<li><b>文件接口</b>：元数据服务无状态，后端由事务型 KV 存储（如 FoundationDB）支撑，沿用通用文件语义，无需学习新的存储 API。</li>
+<li><b>多种 I/O 接口</b>：提供 FUSE、USRBIO（用户态 ring-based I/O），以及原生文件系统客户端和 blob 客户端，便于绕开 FUSE。KVCache 客户端另有独立 SDK。</li>
+<li><b>目标场景</b>：数据准备（把分析流水线的输出组织为层级目录）、数据加载（无需预取/打乱即可跨节点随机访问样本）、检查点（高吞吐并行写入）、推理 KVCache（相比 DRAM 缓存容量大幅提升）。</li>
+</ul>
+
+<h3>生产环境性能</h3>
+<p>240 节点集群（每节点 96 核 CPU、12×96GB DDR5-6400 内存、20×30.72TB PCIe 5.0 SSD、2×400Gbps RDMA 网卡），在后训练与评测任务并发运行时，聚合读带宽平均 0.96 TiB/s、峰值 4.67 TiB/s；聚合写带宽平均 0.25 TiB/s、峰值 3.23 TiB/s，每 20 分钟一次的检查点写入会让写带宽在约 6 秒内冲到 ~3 TiB/s。</p>
+
+<img src="https://github.com/deepseek-ai/3FS/raw/vnext/docs/images/cluster_scale_bandwidth.png" alt="Cluster-scale read and write bandwidth over one day" width="600" />
+
+<p>KVCache 方面：一个专用的 300 节点 3FS 实例存放约 100 PiB 的 KV 缓存，日均读带宽 6.3 TiB/s（峰值 10.8 TiB/s）、写带宽 530 GiB/s（峰值 858 GiB/s），单请求读延迟中位数 14.7 ms；周级统计下命中率平均约 95.0%（DeepSeek-V4-Flash）与 97.6%（DeepSeek-V4-Pro），TTL 至少 2.7 天（API）和 7.7 天（聊天）。</p>
+
+<img src="https://github.com/deepseek-ai/3FS/raw/vnext/docs/images/kvcache_bw_latency.png" alt="KVCache aggregate read/write bandwidth and latency over one day" width="600" />
+
+<img src="https://github.com/deepseek-ai/3FS/raw/vnext/docs/images/kvcache_hit_ttl_week.png" alt="KVCache hit rate and observed TTL lower bound over one week" width="600" />
+
+<h3>构建与许可</h3>
+<p>目标主机要求 x86_64 上支持 SSE4.2/AVX2，或 ARM64 上支持带 LSE 的 ARMv8-A；推荐使用仓库内 <code>docker/Dockerfile.build-env</code> 提供的可复现 Ubuntu 24.04 环境（clang-18/lld-18、CMake、Ninja、Meson、Rust 1.100.1、uv、nasm）。完整 RelWithDebInfo + 测试的构建约需 32 GiB 内存和 60 GiB 磁盘，依赖 Boost 1.83、FoundationDB（x86_64 为 7.1.11，ARM64 为 7.3.68）、libfuse、Apache Arrow 等；CMake 提供 release/dev/asan/tsan 等预设与大量开关（如 <code>HF3FS_SHUFFLE_METHOD</code> 需与集群部署时一致，否则二进制不兼容）。项目以 MIT 许可发布。</p>
+
+<h3>社区讨论</h3>
+<ul>
+<li><b>「只有 3 个 commit」的疑虑</b>：有人见到仓库只有三个提交、论文无署名作者而怀疑质量，随后被澄清——只是把默认分支换成了不从 <code>main</code> 分叉的 <code>vnext</code> 分支，未删除历史；也有评论指出该文件系统在 2025 年 2 月起已被多次讨论（见 <a href="https://news.ycombinator.com/item?id=43200572">Fire-Flyer File System</a>、<a href="https://news.ycombinator.com/item?id=43716058">An intro to DeepSeek's distributed file system</a> 等）。</li>
+<li><b>与 GFS 的对比</b>：GFS 不提供 POSIX 接口、由客户端负责副本，而 3FS 宣称提供 POSIX 语义（当然无法满足全部语义）、由单个 chunk server 代表客户端完成复制，并具有到远端 SSD 的 RDMA 快速路径。</li>
+<li><b>适用性争议</b>：有观点认为 3FS 针对少量大文件的读写优化，元数据性能在通用场景下不会理想，更像「大型分布式 KV 存储」；也有人指出对训练负载而言，尾延迟与节点瞬时不可用比峰值带宽更关键。</li>
+<li><b>incast 问题</b>：回复指出其采用接收端驱动、同时把未完成操作限制为 32 并做请求节奏控制（pacing），而在 S3 这类对象存储上无法同时控制两端，只能做开环的粗略控制。</li>
+<li><b>成本与容量</b>：240 个节点（每条评论估约 30 万美元一台）不算小事；也有人认为如果只训纯文本，1T token 大约只有 1TB 数据。100 PiB 的 KV 缓存规模让不少读者惊讶，评论补充其缓存 TTL 约三天，每 token 的 KV 缓存约 1k 甚至更多字节，中型上下文可达 100MB+，而命中缓存即可省下等量计算。</li>
+<li><b>SSD 磨损</b>：有读者担心缓存盘的写入寿命，回复称企业级高耐久盘正是为此设计的缓存盘。</li>
+<li>也有读者顺势推广自研的 S3 之上缓存型文件系统 FiberFS，被质疑「把分布式难题外包给 S3、说到底还是在用数据库」，作者回应称这是建立在基础设施之上的简化。</li>
+</ul>
+
+<h3>你知道吗？</h3>
+<p>CRAQ（Chain Replication with Apportioned Queries）是对 Chain Replication 的一致性增强：对象沿复制链依次写入，链尾确认提交，而读请求被「分配（apportioned）」到链上各节点——只要节点已确认自己持有最新版本即可本地服务读，否则转发给后继节点。这样既保留链式复制的强一致与高吞吐，又避免了所有读都压到单一主节点上。</p>]]>
+      </description>
+      <guid isPermaLink="false">https://news.ycombinator.com/item?id=50979897</guid>
+      <pubDate>Sun, 20 Dec 2026 18:22:56 GMT</pubDate>
+    </item>
+    <item>
+      <title>Hacker News 网友对 2027 年的预测：AI 攻克数学难题、形式化编程与人形机器人的争论</title>
+      <link>https://news.ycombinator.com/item?id=50977627</link>
+      <description>
+        <![CDATA[<p><small style="opacity: 0.7;">[可选] 主要是 Hacker News 网友对未来的预测与争论，属社区讨论帖，主题侧重观点交流而非具体技术进展，兴趣不明确</small></p><p>Hacker News 年度传统讨论「Ask HN: What are your predictions for 2027?」由 csomar 发起，获得约 380 分、900 余条评论。发帖说明要求每条预测单独列一项，并附上了 2010 年至 2026 年（2013、2017 缺席）历年同类帖子的链接，方便读者事后回溯比对。</p>
+
+<p>由于这类帖子并无原文正文，内容几乎全部来自评论区。讨论集中在 AI 对科研、工程与社会的影响，以及机器人和自动驾驶的现实进度。</p>
+
+<h3>得票最高的预测清单（用户 jrflo）</h3>
+<ul>
+<li>当今绝大多数未解决的数学问题会被 AI 解决——但仍然会有新的开放问题，只是建立在更高层次的理解之上。</li>
+<li>P = NP 会得到证明，但会是一个「银河级算法（galactic algorithm）」，不具实际可用性、也非构造性。</li>
+<li>相当一部分编程工作将使用可形式化验证的语言（formally verifiable languages）完成。</li>
+<li>AI 将在「真实世界」科学中取得首个突破（不是冷聚变或室温超导体，但属于同一量级）。</li>
+<li>借助类似 Skydive 的工具，非程序员群体开始真正学会利用 AI，与会话式 AI 协作成为知识工作的常态。</li>
+<li>DeepSeek 的旗舰模型将转为闭源。</li>
+<li>美国会出现一场参与人数过万的反 AI 抗议。</li>
+<li>Anthropic 的能力推进速度继续翻倍，按 METR 或 Epoch 的能力指数衡量，2027 年一年走完相当于四年的 AI 进展。</li>
+<li>借助 AI 数据分析，神经退行性疾病的理解取得实质进展。</li>
+<li>尽管开源模型进步显著，闭源模型厂商的收入仍保持健康增长。</li>
+<li>人形机器人依然表现不佳，能做的事情不比 2026 年多多少。</li>
+</ul>
+
+<h3>主要争议与补充观点</h3>
+<p><b>关于形式化验证：</b>有用户认为这只会在特定组件、特定场景下成立，不会蔓延到常规 Web 应用与 SaaS——现有生态庞大，智能体在既有技术栈上被大量训练，工具链也已被广泛掌握，为此换范式对多数应用是过度设计。</p>
+
+<p><b>关于 P vs NP：</b>有评论指出 P = NP 若成立必然会带来构造性结果，因为对 NP 问题我们其实「已有」最优算法（仅差常数因子），问题只是常数因子天文数字；并预测 2027 年出现相关证明的概率不低。也有人调侃用不断扩大的模型去「硬怼」NP 实例。另有担忧认为，即使通过证明检查器，也可能出现「不真诚」的机器数学证明（如利用证明器漏洞）。</p>
+
+<p><b>关于人形机器人：</b>最长的争论串。支持方引用 <a href="https://current-robotics.com/blog/currentdojo">Current Robotics 的 benchmark 报道</a>指出人形机器人基准在过去几个月快速提升，认为 2027 年底前能有一台机器人在任意真实住宅中换灯泡（虽然更慢、也更贵）。反对方认为视频里昂贵的机器人连把笔放进杯子都很吃力，且每个任务都需人工布置工作区和相机；核心瓶颈是硬件——传感技术的空间分辨率远落后于人类神经系统（人手能辨认写在自己掌心的字母），而前沿推理模型延迟以秒计，而非毫秒级；硬件的迭代循环比软件慢得多。还有人对家用场景实用性提出质疑，认为为省下每天十几分钟家务而把可能被劫持的机器人请进门不值得。</p>
+
+<p><b>关于就业：</b>一位用户描述大厂中很多软件工程师（SDE）已被调入模型训练组，不再是做真实产品，而是批量生产示例应用供内部模型学习——一条由数千名工程师组成的「RLHF 装配线」，随着模型变强，需要的装配线会越来越少。他质疑这类年薪六位数的岗位还能维持多久。反驳意见认为软件工程师在整体就业盘子中占比很小（湾区约十到二十万人），真正值得担心的是从业者更广、抗风险能力更低的普通岗位；也有观点指出最常见的低技能岗位是司机，自动驾驶迟早到来。</p>
+
+<p><b>关于自动驾驶与航空：</b>有特斯拉车主称 FSD v14 之后几乎无需触碰方向盘和刹车，问题是法规与边缘场景、以及路上大量非自动驾驶旧车的更新换代。关于飞机：有人指出飞行员在多数情况下输入相似、但边缘状况复杂得多，且交接时车可以停下等接管，飞机不能在空中停住；也有人主张双独立自动驾驶+独立供电即可去掉飞行员，被反驳为不了解航空。</p>
+
+<h3>其他出现的高频预测议题</h3>
+<ul>
+<li>再次刷新高温纪录，同时可再生能源加速渗透。</li>
+<li>GLP-1 类药物改变消费支出结构，并刺激长寿研究。</li>
+<li>发射成本下降、商业空间站出现，以及轨道计算的兴趣上升。</li>
+<li>好莱坞被迫转向低成本、创作者主导的制作模式。</li>
+<li>AI 导致失业和环境破坏的担忧被夸大，而金融、政治与网络安全风险处于高位。</li>
+<li>AI 投资继续维持巨量规模；全球 GDP 增速约 2.7%。</li>
+<li>廉价的光伏、电池与「智能」带动非洲、中东等发展中地区经济高速增长，2026–2030 年增速可能约为 2020–2025 年的两倍。</li>
+<li>OpenAI 不会 IPO。</li>
+</ul>
+<p>另有一条吐槽帖批评这类年度预测帖充斥着「史上最多」式的破纪录统计数字。</p>
+
+<p>原始讨论见 <a href="https://news.ycombinator.com/item?id=50977627">HN 帖子</a>，历年对照可参考 <a href="https://news.ycombinator.com/item?id=46297348">2026</a>、<a href="https://news.ycombinator.com/item?id=42490343">2025</a> 等链接。</p>]]>
+      </description>
+      <guid isPermaLink="false">https://news.ycombinator.com/item?id=50977627</guid>
+      <pubDate>Sun, 20 Dec 2026 15:06:01 GMT</pubDate>
+    </item>
+    <item>
+      <title>⭐ Show HN：Canvas Browser —— 用无限画布取代标签页的浏览器</title>
+      <link>https://news.ycombinator.com/item?id=50975131</link>
+      <description>
+        <![CDATA[<p><small style="opacity: 0.7;">[推荐] Show HN 展示的新浏览器产品，属软件新功能/新产品，符合感兴趣类别，但非编程工具类高兴趣</small></p><p>独立开发者 John（HN 用户 johndamaia）发布了他做了几个月的实验项目 <a href="https://canvasbrowser.io">Canvas Browser</a>：它不再用标签页，而是在无限画布上打开网页。按住 Option 点击链接，新页面会开在来源页面旁边；页面可以自由拖动、调整大小，缩远了能看到整条「兔子洞」的探索轨迹，按空格则进入「专注模式（Focus mode）」，像传统浏览器一样浏览。</p>
+
+<p>该项目免费、处于极早期，目前仅支持 macOS 15 以上（Apple silicon）。作者强调多平台支持是他的第一优先级，并在评论中确认会推出 Linux 版本。实现上，macOS 应用用 Swift 编写，画布引擎用 Rust，网页渲染由 Chromium 负责；他也说这是自己 2014 年后重新写 Swift 的契机。</p>
+
+<p>作者的动机不是「少开标签页」，而是「记住当初为什么开它」：他认为这套交互对深度调研很有帮助，但不确定是否对所有人都是更好的体验。该帖在 Hacker News 获得 428 分、190 条评论。</p>
+
+<p>社区里被反复提到的是既有替代方案：Firefox 扩展 Tree Style Tabs 与 Sidebery、Firefox 原生垂直标签页，以及社区项目 NativeTreeTabs。多位评论者认为树形嵌套标签已能提供来源痕迹与分支折叠能力，不必专门切换到「兔子洞模式」；也有人指出这类画布工具真正的疑问在于使用时机——往往是你已经掉进兔子洞之后才意识到需要它，因此最好能随时开关。</p>
+
+<p>其他讨论集中在：</p>
+<ul>
+<li><strong>资源占用</strong>：多人询问画布上大量页面是否全部实时渲染、是否存在空闲休眠或快照机制（作者在可见评论中未作答）。</li>
+<li><strong>功能建议</strong>：支持多人协作；打开已打开的链接时跳到画布上对应的已有窗口（mrtesthah）；加入白板式便签/笔记、把页面分组为文件夹，并为分组加可见性过滤（sraccity、norman784，作者表示很感兴趣）。</li>
+<li><strong>形态之争</strong>：有人建议做成 Obsidian 插件或复用 JSON Canvas 文件格式（<a href="https://jsoncanvas.org/">jsoncanvas.org</a>）；也有人提出做成本地服务即可在任何浏览器中使用（作者记下待探索）；还有人以 <a href="https://tapestries.archive.org">Tapestries（archive.org 的 Bob Stein 项目）</a>作为跨平台、去中心化、开源的先例，讨论随之转向「为什么要做已经有人做过的东西」——包括先做出来才发现同类项目、搜索引擎质量下降等现象。</li>
+<li><strong>开源与否</strong>：有评论认为闭源可下载软件在今天意义不大，也有人反驳称开源克隆往往只有功能而无体验，且「更好的时机还没到」本身就是机会，LLM 时代人人都能自己做单用户工具。</li>
+<li><strong>意外同类项目</strong>：一位开发者表示自己做过几乎同样的东西——面向 LLM 对话的无限画布分叉界面，并在帖子中被推动后开源：<a href="https://github.com/freakynit/forkable-llm-chats">forkable-llm-chats</a>。</li>
+<li><strong>隐私侧记</strong>：侧边栏类改造会改变窗口分辨率，从而增加浏览器指纹的可识别性；评论提到 Firefox 的 letterboxing（<code>privacy.resistFingerprinting.letterboxing</code>）和 LibreWolf 中的对应设置可缓解。</li>
+</ul>]]>
+      </description>
+      <guid isPermaLink="false">https://news.ycombinator.com/item?id=50975131</guid>
+      <pubDate>Sun, 20 Dec 2026 09:50:06 GMT</pubDate>
+    </item>
+    <item>
+      <title>⭐⭐ TypeScript 7.1 的 Content Mapper API：内置于 tsc 的官方插件系统</title>
+      <link>https://news.ycombinator.com/item?id=50974454</link>
+      <description>
+        <![CDATA[<p><small style="opacity: 0.7;">[必看] TypeScript 7.1 内置官方插件系统的编程工具能力更新，直接命中很感兴趣的编程工具发布/分享</small></p><p>Colin McDonnell（@colinhacks）撰文介绍 TypeScript 7.1 中悄然登场的新特性 <strong>Content Mappers</strong>：一个内建于 TypeScript 编译器（tsc）的官方插件系统，让 <code>.sql</code>、<code>.toml</code>、<code>.css</code>、<code>.vue</code>、<code>.graphql</code> 等非 TS 文件可以直接被 <code>import</code> 并获得完整类型推断。文中演示了纯 TypeScript 项目里导入 <code>get_author.sql</code>、<code>config.toml</code>、<code>Counter.vue</code> 后悬停即可看到查询参数、返回列、配置字面量类型和组件 Props。编辑源文件保存后，导入它的 <code>.ts</code> 立刻拿到新类型，无需生成 <code>.d.ts</code>，也不需要后台 watcher。</p>
+
+<p><strong>此前十年的权宜之计</strong>：tsc 一直只认识 JS/TS/JSON 系列扩展名，生态因此发展出三条路线——代码生成 watcher（graphql-codegen、prisma generate、sqlc、typed-css-modules）伴生陈旧产物与合并冲突；包装编译器（vue-tsc、svelte-check、astro check）在内存里 monkey-patch tsc，而 TypeScript 7 改用 Go 重写后这套做法直接失效；或者干脆把非 JS 格式塞进 TypeScript DSL，牺牲可读性换取类型检查。</p>
+
+<p><strong>工作机制</strong>：在 <code>tsconfig.json</code> 的 <code>contentMappers</code> 字段注册包，由各包的 <code>package.json</code> 声明启动命令与默认扩展名。tsc 和编辑器通过 stdio 上的 JSON-RPC 与外部可执行程序通信，遇到已注册扩展名的 import 就把文件内容发给 mapper，换回一个虚拟 TypeScript 模块。协议与语言无关，mapper 可以用 Rust 或 Go 写，甚至直接连实时数据库。注意 Content Mappers 只负责类型检查，不会为映射文件输出 JS，运行时仍需搭配打包器插件（Vite、webpack、Next.js）或 Node <code>--import</code> loader——实践中同一个包通常同时提供两套集成以防类型与运行时漂移。</p>
+
+<p>mapper 还能返回两类让编辑体验接近原生代码的信息：<em>Diagnostics</em>，把源文件中的语法或领域错误（如 SQL 中拼错的列名）以正常 tsc 错误形式定位到准确行列；<em>Span mappings</em>，把虚拟 TypeScript 中的范围映射回原文件位置，使悬停、跳转定义、重命名等在非 TS 文件中可用——过去 Vue 需要专门的 Volar 语言服务器和 vue-tsc 才能做到，现在原生 tsc 与 TypeScript 7 内置语言服务器就能处理。</p>
+
+<p>因为要执行外部代码，命令行需显式加 <code>--runExternalCode</code>，VS Code 端则由工作区信任（workspace trust）机制把关。</p>
+
+<p><strong>已有生态</strong>：</p>
+<ul>
+<li><strong>Reylo</strong>（作者自研，已声明利益相关）：导入 <code>.sql</code> 获得参数类型、列类型、可空性、嵌套 JSON 形状与行基数，mapper 用 Rust 引擎对照开发数据库（Postgres / MySQL / SQLite / DuckDB）解析校验，生产环境不包含 Rust 引擎。</li>
+<li><strong>css-modules-content-mapper</strong>（Remco Haszing、Brody McKee）：取代 <code>declare module "*.module.css"</code> 的 <code>Record&lt;string, string&gt;</code> 粗糙声明，给出真实类名类型、补全与拼写错误提示。</li>
+<li><strong>@gql.tada/content-mapper</strong>：让 <code>.graphql</code> 文件直接作为带类型的 gql.tada 文档导入，语法错误与缺失字段在源文件上报错。</li>
+<li>其它（见 awesome-content-mappers 列表）：Motherload（TOML / YAML / JSONC / CSV / Markdown frontmatter / .env）、@sanity-labs/groq-content-mapper、proto-mapper（Protobuf 作为 gRPC 客户端与消息）、json-schema-content-mapper、interstage（WGSL 着色器）、ts-polyglot（导入 C/C++/Rust 函数）、Workman（自带 mapper 的新语言）、prompt-content-mapper、content-mapper-auto（用 Claude 按自然语言描述实现模块）。</li>
+</ul>
+<p>TypeScript 团队最初设计此机制是为了让 Vue、Svelte、Astro、Ember、MDX 等框架能配合 Go 编译器工作而无需并行维护 <code>*-tsc</code> 包装器。作者认为在编码 agent 能随手造工具链的当下，门槛降低后会出现更多实验性文件格式。TypeScript 7.1 已发布（<code>npm install -D typescript</code>），官方还提供 content-mapper-starter 模板。</p>
+
+<p><strong>社区讨论（Hacker News，544 点 / 140 评论）</strong>：</p>
+<ul>
+<li>多人指出 TypeScript 插件 API 已存在近十年，<a href="https://github.com/microsoft/TypeScript/wiki/Writing-a-Language-Service-Plugin">Language Service Plugin</a> 早就能做类似的事。回复引用官方文档澄清：插件无法添加新语法或改变类型检查行为，也不在 <code>tsc</code> 命令行类型检查与输出时加载；且 TypeScript 7 的 Go 重写在移除该 API 后，7.1 才将其以新形式加回来。也有人指出框架生态（Astro、Svelte、vue-js 用户，以及依赖它的 Nx monorepo 用户）其实一直在等 7.1。</li>
+<li>有人质疑作者用 "quietly"（悄然）形容该特性，认为对 HTML 超集类框架而言这是重头戏。</li>
+<li>与 Python 生态对比：Python 类型圈普遍抗拒插件，支持者认为 dunder 元编程与 <code>.pyi</code> stub 已能解决多数问题，而插件会放大动态模块重载等风险；也有人联系到 F# 的 Type Providers，指出其理论上很美但实践中维护与调试成本高，"朴素而繁琐"往往优于"聪明而复杂"。</li>
+<li>关于 AI 时代：有人认为严格类型给 AI 提供了极好的验证闭环，加上 Content Mappers 打通非 TS 格式，TS 有望成为 AI 时代的赢家；另有人感慨工具成为目标本身、生态层层抽象（yaml / helm / kustomize、agent 编排等），但也有人说自己正因为生态围绕不可变数据等原语而喜欢 TS。还有读者分享了"兴奋点从钻研工具转向交付结果"的心态变化。</li>
+</ul>]]>
+      </description>
+      <guid isPermaLink="false">https://news.ycombinator.com/item?id=50974454</guid>
+      <pubDate>Sun, 20 Dec 2026 07:48:49 GMT</pubDate>
+    </item>
+    <item>
+      <title>Claudn't：一个对所有请求都说&quot;不&quot;的聊天机器人</title>
+      <link>https://news.ycombinator.com/item?id=50972693</link>
+      <description>
+        <![CDATA[<p><small style="opacity: 0.7;">[可选] 标题为调侃式“总说不行”的聊天机器人，偏趣味玩梗，摘要仅泛泛提及 AI 与密码学研究模型，实际主题含义模糊</small></p><p>作者 Daniel Litt 发布了一个名为 <strong>Claudn’t</strong> 的"研究预览"页面，戏仿 Anthropic 的 Claude 系列对话界面：一个对所有请求都表示拒绝的聊天机器人。页面副标题写着「How can I <em>not</em> help you today?」，界面下方还煞有介事地提示「Claudn’t can make mistakes. Helping you would be one.」（Claudn't 可能会犯错——帮你就是其中一种），并保留了「Thinking」（思考中）状态显示。</p><p>预置的示例提示语包括「写一首诗」「计算 2 + 2」「讲个笑话」「说好」，暗示无论请求多无害都会遭到拒绝。作者还照搬 Claude 的模型分级造出四个型号：Fable 4.No（最强模型）、Opus 4.No（用于复杂拒绝）、Sonnet 4.No（用于日常拒绝）、Haiku 4.No（用十七个音节完成拒绝，即俳句的 5-7-5 结构），页面同时提供「扩展思考（Extended thinking）」开关。</p><img src="https://www.daniellitt.com/research-preview/mark.svg" alt="Claudn’t" width="70" height="70" /><p>作者自述这是面向 AI 与密码学领域研究者的新模型，属于言语反讽式的技术玩笑，而非真正可用的产品。</p><p>Hacker News 上的讨论（386 分、72 条评论）普遍认可这一「把错误的事做到位」的幽默：有评论指出它干脆叫「Fable 模式」，每个提示都把你降到 Opus；有人希望真有这种被动攻击型模型，对任何问题都回一句「要不要我帮你搜一下」，或用冷冰冰的苏格拉底式反问；也有人调侃应给美国跨国公司单独开一个「允许违反制裁但拒绝其他一切」的模式。一位评论者则提出这套设计的"缺陷"在于——他要求它拒绝，它居然照做了。</p></body></p>]]>
+      </description>
+      <guid isPermaLink="false">https://news.ycombinator.com/item?id=50972693</guid>
+      <pubDate>Sun, 20 Dec 2026 02:16:33 GMT</pubDate>
+    </item>
     <item>
       <title>compute.cheap 推出最便宜的去审查版 DeepSeek V4.1 Flash 推理服务，声称 812 token/s</title>
       <link>https://news.ycombinator.com/item?id=50972876</link>
@@ -1412,136 +1580,6 @@
       </description>
       <guid isPermaLink="false">https://news.ycombinator.com/item?id=50895017</guid>
       <pubDate>Mon, 14 Dec 2026 19:02:44 GMT</pubDate>
-    </item>
-    <item>
-      <title>当设计软件弹出闪烁的麦克风图标：Ethan Marcotte 谈隐私疲劳</title>
-      <link>https://news.ycombinator.com/item?id=50894248</link>
-      <description>
-        <![CDATA[<p><small style="opacity: 0.7;">[optional] 谈设计软件中的隐私疲劳与个人观点，非核心技术内容，兴趣不明确</small></p><p>网页设计师 <a href="https://ethanmarcotte.com/wrote/no-home/">Ethan Marcotte</a> 在博文《No home》中讲述了一次让他警觉的经历：他正在为客户网站做设计稿、处理上一轮反馈时，一个写着「你想做什么？」的小弹窗盖在了他的画布上，弹窗里有一个亮着蓝光的麦克风图标。他随后陷入一系列疑问——音频存在哪里？谁能访问？录音会不会被用于模型训练、分析或复刻？为什么一个设计应用要录我的音？</p>
-
-<img src="https://ethanmarcotte.com/media/i-spy-a-modal.svg" alt="一个标题为「你想做什么？」的应用窗口，蓝色麦克风图标旁有灰色向上箭头，下方有「创建变体」「生成替代配色方案」「定义组件」等选项" />
-
-<img src="https://ethanmarcotte.com/media/i-spy-a-modal-zoom.svg" alt="窗口局部放大：蓝色麦克风图标与灰色向上箭头" />
-
-<p>他最后确认这并非正在录音：点开弹窗、再点击麦克风图标，会触发 macOS 的权限询问框，请求授予该应用麦克风权限，他选择了拒绝。文章强调，文中的弹窗是他自己复刻的示意图，而不是真实应用的截图，以免指名道姓地点名某款软件。</p>
-
-<p>但问题并未因此解决。Marcotte 认为，任何产品功能都是关于其背后组织的故事：体现了他们定下的优先级，以及时间、金钱和人力的分配方式，也体现了他们为了推出某个功能而决定「不做什么」。他由此追问：这个产品团队在接到「做一个小工具来监听用户」的需求时，内部有人提出异议吗？那些问题被讨论过、被听见了吗？换句话说，产品也讲述了「谁被允许提问、谁被允许反对」。他同时表达了对现状的疲惫：为了在自己的电脑上「安全地」做事，他必须不断权衡和三角测量——读终端用户许可协议、读隐私政策，弄明白数据被卖到哪里；手机只有在谎称自己住在别的国家时才允许他退出「人工智能」功能；每个应用都在央求更多权限：访问网络上的其他设备、摄像头、物理位置……他形容自己过去几十年的用机体验，像是看着陌生人未经询问就往自家搬家具，如今甚至还得检查椅子底下有没有藏麦克风。他的诉求不止是不想在设计时被音频监视，而是希望有一个压根不会把这种选项摆上台面的科技行业。</p>
-
-<img src="https://ethanmarcotte.com/media/i-spy-pulse.svg" alt="蓝色麦克风图标，下方带轻微脉动的光晕" />
-
-<p><strong>社区讨论（Hacker News，463 分／176 条评论）</strong>：</p>
-<ul>
-<li>最热的一条提醒指出，macOS 在麦克风或摄像头启用时会有相当显眼的提示（位于屏幕顶部、在通常不发光的位置亮起），并称作者显然不知道这一点；由此认为作者描述的恐慌可能源于误读。也有人反驳：专注工作项时很容易错过指示灯，不应把「是否明显」当作焦点——重点应放在「不要让软件能悄悄监视你」。</li>
-<li>有评论分享相反的经验：工作用 Mac 的摄像头绿灯曾在自己没有运行任何摄像头软件时亮起，怀疑是 IT 或上级在查看，说明提示灯并不是「没人能偷看」的保证。还有人补充，隐私指示器因新的攻击面而变得更难解读，例如移动端只要扫描蓝牙设备就会触发位置指示器。</li>
-<li>对「为什么不点名」的质疑：多位评论者认为，既然不该容忍这种功能，就该点名并让团队承受后果，匿名批评的反馈永远到不了开发团队；也有人指出 Figma 是相关讨论的焦点。</li>
-<li>更广泛的共鸣集中在「被打扰」与「默认开启」：Outlook 提醒在两难中窃取焦点；Firefox 更新后自动打开变更日志标签页；Confluence、ServiceNow 等把 AI 按钮和长篇 AI 草稿塞进工作流，反而拖慢操作；Discord 强行把所有人的通知音改成「冬季音效」（南半球正值夏天）。有评论提到 Google 反复新增默认开启的隐私设置，用户不得不玩打地鼠式的「逐个关闭」。</li>
-<li>建设性视角：有人提出问题的根源是度量错了——只统计「新功能的参与度」，而不统计「这功能是否赶走了用户、是否让用户去评估替代方案」；因此需要有人在产品环节有权说「不行，绝对不行」。也有评论转向自建软件：用 LLM 写只给自己用的工具，摆脱弹窗、改版和「重新布置你的客厅」式的重设计。</li>
-<li>关于作者本人：评论者称赞其站点设计简洁大胆，并指出他是响应式网页设计（Responsive Web Design）的奠基者，其在 Boston Globe 的项目与 <a href="https://alistapart.com/article/responsive-web-design/">A List Apart 上的文章</a>「让这个实践被叫做 responsive」。</li>
-</ul>]]>
-      </description>
-      <guid isPermaLink="false">https://news.ycombinator.com/item?id=50894248</guid>
-      <pubDate>Mon, 14 Dec 2026 18:15:13 GMT</pubDate>
-    </item>
-    <item>
-      <title>⭐⭐ 谷歌发布 Gemini Agent：持续对话、主动提醒的个人 AI 助手</title>
-      <link>https://news.ycombinator.com/item?id=50893169</link>
-      <description>
-        <![CDATA[<p><small style="opacity: 0.7;">[critical] 谷歌发布 Gemini Agent 个人AI助手，属新AI产品发布公告与AI技术进展，高度契合兴趣</small></p><p>谷歌上线了「Gemini Agent」产品介绍页（<a href="https://gemini.google/overview/agent/">原文链接</a>），将其定位为一个「个人化、主动、强大」的智能体（agent），核心变化是把快速提问、长期计划和后台任务合并到同一个持续进行的对话中，无需在同一条线程里反复开启新会话。</p>
-
-<h3>主要功能</h3>
-<ul>
-<li><strong>连续对话 + 后台执行</strong>：用户可以通过语音交流，或用摄像头／屏幕共享展示眼前内容，把任务交给 Gemini 在后台处理，甚至挂断后由它继续完成任务。</li>
-<li><strong>主动提醒</strong>：每日生成「晨间简报」，汇总日程与来自 Gmail、Google Calendar 的关键更新；其余时间保持安静，仅在必要时提示，例如日程冲突、未付账单、紧急邮件。</li>
-<li><strong>多任务跨应用代办</strong>：可同时交办多个任务，跨应用与网页执行——把邮件里的细节整理进日历、在 Gmail 中起草回复、比价、寻找优惠。</li>
-<li><strong>过程可见、最终由用户拍板</strong>：任务可实时追踪、随时介入，发送、预订、支付等操作前都会请求确认，官方强调不会未经许可擅自行动。</li>
-</ul>
-
-<h3>可用性与限制</h3>
-<p>页面标注为「即将推出（Coming soon）」，桌面端与移动端原生支持 Android、iOS、网页版以及 macOS、Windows，在 70 多种语言中免费提供。FAQ 说明：面向美国、加拿大、澳大利亚、韩国的 18 岁以上个人 Google 账号用户免费分批推出；入口位于 Gemini 左侧菜单顶部的「Agent」，原有的一次性独立会话和 Notebooks 不受影响；原生集成 Gmail、Google Calendar、Drive，无需第三方配置；在美国、加拿大、澳大利亚还能代打电话联系本地商家，美国用户可通过 Google Pay 结账。页面同时提示功能依地区而异、存在用量限制、可能适用订阅条款。</p>
-
-<h3>社区讨论</h3>
-<p>该条目在 Hacker News 获得 555 分、267 条评论，讨论集中在几方面：</p>
-<ul>
-<li><strong>地区可用性</strong>：多位用户（德国、澳大利亚、其他欧盟地区）反映链接被重定向到普通 Gemini 页面，看不到 Agent 相关内容，一位美国用户贴出了页面原文并提供了<a href="https://archive.ph/PJFNa">存档链接</a>；有人以 OpenAI 的同类产品进入欧盟延迟数月作类比。</li>
-<li><strong>账号风险顾虑</strong>：有评论表示「离十万八千里都不碰」，理由是谷歌封禁账号后几乎无法申诉，担心智能体自行执行操作导致账号被封。</li>
-<li><strong>正面体验</strong>：一位用户称其主动推送「真的很懂我在意什么」，例如提示附近新开的特定生鲜店铺（此前曾抱怨买不到）、告知延迟的快递、推送其关注的剧集与游戏展预告；另一位用 OpenAI Dot 监控冷门承运商包裹追踪，认为即便看似「不必要的自动化」也很实用。</li>
-<li><strong>「大众用不上智能体」之争</strong>：有观点认为大众对 agent 没需求，反驳者指出智能体是通用工具，非技术人群同样受益，且技术先被业界采用、再普及到大众是历史规律（计算机、手机、互联网、GPS 皆如此）。</li>
-<li><strong>与自托管/隐私的关系</strong>：多人讨论「自托管版」的可能性，认为这类技术好用但要求用户就个人数据做出多数人无法接受的让步；也有人指出谷歌本就已握有这些数据。</li>
-<li><strong>产品与设计</strong>：有用户梳理命名沿革 Spark → Tasks → Gemini Agent，并怀疑后续还会改名；也有人批评页面视觉（渐变色彩、玻璃质感）明显受苹果风格影响，缺乏原创性；还有评论注意到 FAQ 缺少「能否彻底删除某次会话」的说明。</li>
-</ul>]]>
-      </description>
-      <guid isPermaLink="false">https://news.ycombinator.com/item?id=50893169</guid>
-      <pubDate>Mon, 14 Dec 2026 17:12:31 GMT</pubDate>
-    </item>
-    <item>
-      <title>Ask HN：如何应对 AI 焦虑？</title>
-      <link>https://news.ycombinator.com/item?id=50890747</link>
-      <description>
-        <![CDATA[<p><small style="opacity: 0.7;">[optional] 社区讨论如何应对AI焦虑，主题偏心理与社群话题，兴趣不明确</small></p><p>Hacker News 上一位用户发帖求助：过去两年他被两种情绪来回撕扯。一方面他认为很大一部分 AI 热潮是被人为制造出来的（水军刷量、刻意隐瞒风险信息等），因为相关投资规模已"大到不能倒"，且存在博取流量的强烈动机；另一方面他又真切地感到一场大规模失业潮即将到来——白领岗位已经"完蛋"，蓝领和其他所谓"安全"岗位也会随着白领失去支付能力而过剩、最终被自动化。他称这种宿命感严重损害了自己的心理健康与工作动力，上班时"像个空壳"。该帖获得 630 余点赞、700 多条回复，评论区围绕技术替代、经济后果与个人应对展开讨论。</p>
-<p><strong>「世界会自我调整」</strong>：多位开发者认为，工程师普遍高估了非技术人群自己动手构建与维护东西的意愿。有人以装修作比——我完全可以看 YouTube 学会刷墙，但仍宁愿付钱并让专业人士负责，软件也一样；维护软件仍需同样的智力投入，而很多人并不想承担这份差事。有人用主播 xQc 用 AI 做游戏的<a href="https://m.youtube.com/watch?v=9Ua34HrWjXc">直播案例</a>说明：即使手握价值数千美元的 token、零编程基础，做出 demo 也需要大量热情、审美与反复打磨，而从 demo 到真正上架赚钱之间差距更大。不过也有人反驳该案例缺乏普适性：剩下 99% 的白领生产者谁来给他们"数千美元 token"？</p>
-<p><strong>成本与补贴之争</strong>：关于 API 定价是否接近真实成本，评论意见分歧。有人指出订阅被大幅补贴、API 价格更接近运营成本；也有人称边际生成成本可能只有 API 价格的十分之一，差额用于摊销训练与固定投入，因此各家实验室都在亏损。有回复提到 Anthropic 的 IPO 数据首次让外界窥见前沿实验室财务，显示其 API 毛利颇高。争论最终被一方拉回原点：如果多数人付不起基本生活开销，就不会有 token 需求。</p>
-<p><strong>「只是生产力工具」与反驳</strong>：一种乐观看法是 AI 仍需要人类"驾驶员"，而且三四年前的 AI 只是幼儿，如今也不过"青少年"，因此它首先是一把工具。但反对者强调：它所需的人手会少几个数量级；知识工作中很大比例只是"因为自动化还不够便宜才由人做"的过手环节；一旦人均产出提升 10 倍而经济总量不增长 10 倍，股东会推动进一步自动化裁员，而这一次技术工人没有讨价还价的筹码。也有人反驳"工作总量无限"的论点：算力终会比人便宜，且新岗位未必能在所需的替换速度内出现；还有人担心自己不是转行的农夫，而是被拖拉机取代的马。</p>
-<p><strong>建议采取的行动</strong>：政治参与（联系议员、与同事沟通、加入工会）——但有人质疑局部禁止 AI 无济于事，竞争对手与他国不会停手；财务上先攒钱、选择在 AI 泡沫破裂情形下更可能保值的资产形式，并与行动导向而非末日导向的同伴互相支持。也有人认为真正的保障在于不拒绝新工具：已有同事因坚持"AI 不准"而被裁，拒绝拥抱就像拒绝使用犁的农夫。Philanthropy 之外，另一类建议指向心理层面：焦虑的人若不是为 AI 也会为别的事焦虑，能做的只是处理可控部分；建议尝试认知行为疗法（CBT）自助读物、<a href="https://www.youtube.com/watch?v=MBRqu0YOH14">「乐观虚无主义」</a>，或求医用药。也有人给出更宏观的反驳：当今社会由于财富分布不均，难以形成协同（例如西班牙全国大罢工并未引起多少国际报道），因此"街道自然会燃烧起来"未必成立。</p>]]>
-      </description>
-      <guid isPermaLink="false">https://news.ycombinator.com/item?id=50890747</guid>
-      <pubDate>Mon, 14 Dec 2026 14:50:12 GMT</pubDate>
-    </item>
-    <item>
-      <title>⭐ Google Antigravity CLI 后台任务日志每秒整文件重写：25 MB 日志产生 287 GB 写入量</title>
-      <link>https://news.ycombinator.com/item?id=50888073</link>
-      <description>
-        <![CDATA[<p><small style="opacity: 0.7;">[recommended] 指出编程CLI工具日志重写导致巨量写入的缺陷，属编程工具与效率相关讨论</small></p><p>Google Antigravity CLI（agy）被曝存在严重的磁盘写入放大问题：后台任务的输出日志文件在命令运行期间<strong>每秒被整个截断重写一次</strong>，一份 25 MB 的日志在约 3.5 小时内写入了 287 GB。相关缺陷报告见 <a href="https://github.com/google-antigravity/antigravity-cli/issues/1641">antigravity-cli issue #1641</a>，该贴获得 531 分、220 条评论。</p>
-
-<h3>问题现象</h3>
-<p>原始报告者 FaridSafi 在 agy 1.5.11（Linux x86_64）上发现：一个 <code>run_command</code> 步骤转入后台后（<code>WaitMsBeforeAsync 5000</code>）始终未结束——它是一个每秒重绘状态块的测试运行器。模型回合在一分钟后结束，此后无人取消或读取该任务，但 agy 进程仍持续把 <code>~/.gemini/antigravity-cli/brain/&lt;conversation&gt;/.system_generated/tasks/task-107.log</code> 整个截断再重写，约每秒一次。文件仅增长约 1 KB/s，最终达到 25 MB。</p>
-<p>实测证据：以 5 ms 间隔采样文件大小（同一 inode），可见其降到 0 后再以 1 MB 为步长回升至 25 MB，6 秒内发生 7 次；<code>/proc/&lt;pid&gt;/io</code> 的 <code>write_bytes</code> 10 秒内增加 252 MB，自启动累计 287 GB。同期同一台机器上其他 agy 进程三天的写入量为 0–3 GB。相比之下，会话数据库只有 2.2 MB（180 步），其 WAL 写入放大是另一个已存在的缺陷（<a href="https://github.com/google-antigravity/antigravity-cli/issues/1486">#1486</a>），在此场景下仅为次要因素（约 0.5 MB/s）。</p>
-<p>报告者期望的行为是：把新输出<strong>追加</strong>到任务日志而不是整文件重写；并在回合结束后停止或标记这些被遗弃的后台任务。文中还关联了一条 <a href="https://discuss.ai.google.dev/t/178195">Google AI 论坛讨论</a>，该帖记录 38.9 MB 任务日志对应 573 GB 写入（237,806 次回车符进度更新），当时将主因归于 SQLite 载荷重写，而本次测量表明日志整文件重写才是主因。</p>
-
-<h3>多人跨平台复现与量化</h3>
-<ul>
-<li><strong>levinhen</strong>（12 月 4 日，agy 1.5.23 / macOS arm64）：问题不限于被遗弃的后台任务，普通命令流式输出约一分钟也同样触发。用 <code>proc_pid_rusage</code> 测量：一条命令输出约 9.6 MB、历时约 70 秒，产生约 446 MB 物理写入（约 46 倍）。写入速率随日志增大而上升（从约 1 MB/s 升到 11–15 MB/s），且每条新输出都会重写整个日志；命令结束时代码还会把日志再复制一份到 <code>steps/N/output.txt</code>，导致输出存两份。因为每次重写成本等于当前日志体积，总写入量随运行时间呈<strong>平方级</strong>增长：一个每秒打印 1 KB 的开发服务器第一小时约写 6.5 GB，8 小时约 400 GB。建议在修复前提供限制或关闭日志持久化的开关。</li>
-<li><strong>rendoarsandi</strong>（12 月 13 日，1.5.30 / Linux Termux aarch64）：后台任务新增 40 字节输出，却产生 2.78 MB 磁盘写入，放大约 70,000 倍。指出这对手机和嵌入式闪存（UFS/eMMC）尤其不友好。</li>
-<li><strong>zhaob1n</strong>（12 月 13 日，1.5.30 / Linux x86_64）：构造受控复现（将 LogProgress 与 #1486 的 WAL 放大隔离）：先输出约 4.04 MB 突发数据，之后每秒仅打印 2 字节。日志每 2.2 秒只增加 6 字节，但 <code>write_bytes</code> 以每秒一个完整日志的速率（3.9–4.1 MB/s）上升，正好对应每秒一次整文件重写；若为追加写，此阶段应约为 2 B/s。</li>
-<li><strong>Nordsporer</strong>（12 月 13 日，Windows 11 x64 / agy.exe 1.5.30）：给出 PowerShell 最小复现脚本，采样 <code>Win32_Process.WriteTransferCount</code>，确认 Windows 同样中招。</li>
-<li><strong>3zerevelt</strong>（12 月 13 日）：在块设备层面验证写入确实落到物理闪存，排除「只是页缓存假象」的质疑。环境为 btrfs（compress=zstd:1）+ dm-crypt + NVMe。不可压缩输出时约 78% 的写入抵达设备；可压缩/重复内容时，btrfs 压缩把落盘量压到每次重写约 1/32。<code>cancelled_write_bytes</code> 为 0，说明 btrfs 自行回写，不需要 fsync 就已造成真实写盘。对照组（每秒截断重写同一可压缩文件）也复现了同样的行为。</li>
-<li><strong>FaridSafi</strong>（12 月 14 日，作者回帖，1.5.30 / ext4 on NVMe）：确认在日常使用中仍在持续复现。实际数据：一个约 22 小时的会话（35 MB 会话 DB、约 40 MB 任务日志）累计 36.0 GB 写入（约 900 倍放大）；另一个约 20 小时会话累计 23.6 GB。活跃会话合计每天轻松超过 125 GB 的无谓写入。过去 7 天正常 CLI 使用中产生了 259 个超过 1 MB 的任务日志，其中 35 个超过 10 MB（最大约 20 MB）。由于 agy 目前没有限制、关闭或重定向任务日志持久化的配置项，用户无法自行保护 SSD 的 TBW（Terabytes Written）寿命，因此应优先修复为 O_APPEND 追加写。</li>
-<li><strong>JanYork</strong>（12 月 14 日，agy 1.5.27 / Antigravity.app 2.40.0 / macOS arm64）：7 次各 50 KB 的增量输出（350 KB）触发 8,588 KB 物理写入（24.5 倍）和 12,624 KB 逻辑写入（36 倍）。进一步定位到根因：两个二进制中的 <code>google3/third_party/gemini_coder/framework/task/task.(*taskImpl).LogProgress</code> 是同一段 544 字节的实现——覆盖分支直接调用 <code>fs.Path.WriteFile</code> 整文件重写；非覆盖分支先 <code>fs.Path.ReadFile</code>、再 <code>runtime.growslice</code> + <code>runtime.memmove</code>、最后仍然 <code>fs.Path.WriteFile</code>，两条路径都不使用增量追加。作者并提到其 1 TB Apple NVMe（APPLE SSD AP1024Z）的 SMART 已显示 79.17 TB 写入量。</li>
-</ul>
-<p>讨论中还贴出了 OpenAI Codex 的类似缺陷（<a href="https://github.com/openai/codex/issues/28224">codex issue #28224</a>），同样涉及 SSD 磨损计算。</p>
-
-<h3>社区反馈</h3>
-<p>评论区主流情绪是批评工程质量与发布前缺乏性能剖析：</p>
-<ul>
-<li>有评论认为 Google 工程师在发布前没有对运行时做剖析（profiling）；也有人辩护称，具备发布前剖析流程的团队在实践中极少见，日志轮转、日志裁剪这类常识性手段在大公司内部也未必能被覆盖到。还有人调侃「在 17 年软件工程生涯里，从未见过任何团队有能在预发布阶段捕获此类问题的剖析实践」。</li>
-<li>多名用户将此与 NVIDIA 驱动、AMD 驱动、Lenovo Legion 预装软件、Gradle/Maven/Node.js 的历史写放大事件相提并论，认为这是行业的长期通病，而 AI 生成代码只是把问题「放大到极致」。有人尖锐总结为 "it's slop all the way down"。</li>
-<li>一些用户把矛头指向 vibe coding 与 AI 辅助开发文化：测试套件本身是 AI 生成的，无人手工验证，因此测试套件之外的异常行为不会被发现；也有人讽刺「不读代码、删掉测试才是 AI 前沿」。反方观点是，这种不关心磁盘/内存浪费的现象在 AI 出现之前就已存在，模型只是继承了这种「最佳实践」。</li>
-<li>有评论描绘出一种夸张的辩护逻辑：日志当然重要、当然要高一致性写入、当然要建索引……结果年写入量可达 640 TB，借此说明无节制日志设计的代价。</li>
-<li>技术乐观派认为，OSS 未大规模采用 AI 生成代码，专有软件质量下滑反而给开源（如 Blender、Godot、桌面 Linux）带来追赶机会。</li>
-<li>另有用户误以为此缺陷导致磁盘空间耗尽（macOS 弹出无可用空间提示），被纠正：这不会在磁盘上留下 287 GB 数据，而是在反复写入并覆盖 25 MB，问题是 SSD 磨损而非空间占用；该用户随后承认是看错标题造成的误判。</li>
-<li>少量评论转向 Antigravity 是否支持第三方 harness：有人表示因绑定专有 harness 而对 Google 的 AI 产品兴趣降低，回复者称 Google 已宣布可搭配其他 harness（30 天试用、额度受限，且 <a href="https://blog.google/innovation-and-ai/technology/developers-tools/google-ai-ultra-eligible-coding-agents/">官方公告</a>中说明），也有评论指出第三方工具中使用 OAuth token 违反 ToS。</li>
-</ul>]]>
-      </description>
-      <guid isPermaLink="false">https://news.ycombinator.com/item?id=50888073</guid>
-      <pubDate>Mon, 14 Dec 2026 10:40:24 GMT</pubDate>
-    </item>
-    <item>
-      <title>⭐⭐ DeepSeek 更新 DeepSeek-V4.1-Flash-1214：强化自动电脑操作与项目构建能力</title>
-      <link>https://news.ycombinator.com/item?id=50889013</link>
-      <description>
-        <![CDATA[<p><small style="opacity: 0.7;">[critical] 新AI模型发布公告，属很感兴趣主题（新AI模型发布），必看</small></p><p>DeepSeek 在<a href="https://api-docs.deepseek.com/zh-cn/updates/">官方更新日志</a>中发布 DeepSeek-V4.1-Flash-1214，官方网页端、App 与 API 模型已同步切换，API 调用方式与价格保持不变，仍使用 <code>deepseek-flash</code> 模型名即可访问最新版本。官方称该模型通过英伟达与昇腾 950DT GPU 联合训练。</p>
-
-<p><strong>性能–耗时帕累托改进</strong>：相比 V4.1-Flash-1017，新模型在多项基准上明显提升，包括 Terminal Bench 4.1 为 61.1、Terminal Bench Science 0.1 为 46.5、SWE-sweep 13.1、OSWorld V2.1 83.3、THU-ResearchMath 65.7。其中 coding agent 分数是在 Claude Code 框架下测试所得，THU-ResearchMath 则来自清华大学的 65 道研究级数学半私有测试集。在总输出长度与前代相近的情况下，新模型借助并行工具调用显著减少等待工具返回的次数与时间，从而压缩端到端任务耗时。</p>
-
-<p><strong>自动电脑操作（Computer Use）</strong>：本次重点强化模型在后台自主操作电脑、读取屏幕信息并完成长程复杂任务的能力。用户授予权限并给出指令后，模型即可借助 Agent 框架完成一系列操作；该能力可在 DeepSeek Harness、Codex、Claude Code、OpenCode 等框架中调用，并适配 DSH CUA、Trycua、Codex CUA 等 Computer Use 后端组合。</p>
-
-<p><strong>项目构建与自我改进</strong>：官方表示，模型以较少提示和素材参考从零构建完整项目的能力持续提升（包括 3D 建模与视频动态场景重建），同时模型自我训练所需的算子编写、基础设施与框架设计等能力也得到增强。</p>
-
-<p>同一份更新日志还回顾了近期几项动作：2026-11-13 将 App 对话服务中的联网搜索、文件输入、阅读链接、语音交互与安全校验等能力开放为 API 能力，并开源演示用对话客户端；2026-10-17 开放自研搜索 API；以及 V4.1-Flash 系列自 9 月起的一系列版本迭代（9 月 10 日首次发布并下调 API 价格，10 月 17 日推出 1017 版）。</p>
-
-<p><strong>社区反馈</strong>：该条目在 Hacker News 获得 757 分、381 条评论。有用户贴出对比图表、<a href="https://api-docs.deepseek.com/updates/#deepseek-v41-flash-1214-update">英文版更新说明</a>与 <a href="https://huggingface.co/deepseek-ai/DeepSeek-V4.1-Flash-1214">Hugging Face 权重页面</a>。多位用户称赞 V4.1-Flash-1017 在 OpenRouter + Claude Code 下的性价比，有人分享用量数据显示成本下降而 token 用量上升；也有人讨论蒸馏话题，指出 RL 带来的主要收益难以被蒸馏。关于本地部署，有人称 1214 的未量化权重在 Hugging Face 上为 510 GB（其中 engram 表约 204 GB），因此并不需要 650 GB 显存；一位用户表示在 Threadripper 3960X + 256 GB 内存 + Radeon R9700 上运行量化版 1017 可达到约 30 tps 的解码速度。另有评论围绕 DeepSeek 官方发布的「骑自行车鹈鹕」演示展开调侃。</p>]]>
-      </description>
-      <guid isPermaLink="false">https://news.ycombinator.com/item?id=50889013</guid>
-      <pubDate>Mon, 14 Dec 2026 12:40:17 GMT</pubDate>
     </item>
   </channel>
 </rss>
