@@ -182,7 +182,8 @@ jobs:
         run: |
           git config user.name "GitHub Actions"
           git config user.email "actions@github.com"
-          git add *.xml *-processed.json *-pending.json *-failures.json
+          shopt -s nullglob
+          git add -- *.xml *-processed.json *-pending.json *-failures.json
 
           echo "Changes to be committed:"
           git diff --cached --stat
