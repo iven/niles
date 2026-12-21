@@ -3,7 +3,82 @@
   <channel>
     <title>GitHub Trending</title>
     <description>基于个人兴趣筛选的 github-trending 内容</description>
-    <lastBuildDate>Mon, 21 Dec 2026 05:25:14 GMT</lastBuildDate>
+    <lastBuildDate>Mon, 21 Dec 2026 14:59:38 GMT</lastBuildDate>
+    <item>
+      <title>⭐ DeepSeek 开源 3FS：面向 AI 训练与推理的高性能分布式文件系统</title>
+      <link>https://github.com/deepseek-ai/3FS</link>
+      <description>
+        <![CDATA[<p><small style="opacity: 0.7;">[推荐] DeepSeek 开源的面向 AI 训练与推理的高性能分布式文件系统，属开源项目与 AI 软件技术进展，用户会感兴趣</small></p><p>DeepSeek 开源了 Fire-Flyer File System（3FS），一个用 C++ 编写的高性能分布式文件系统，目标是为 AI 训练与推理负载提供共享存储层。项目依托现代 NVMe SSD 与 RDMA 网络，把上千块 SSD 的吞吐和数百个存储节点的网络带宽聚合起来，让应用可以"位置无关"地访问存储资源，从而简化分布式应用开发。仓库同时提供<a href="https://github.com/deepseek-ai/3FS/blob/main/docs/3fs_paper.pdf">技术论文</a>。</p>
+
+<h3>核心设计</h3>
+<ul>
+<li><strong>分离式架构（Disaggregated Architecture）</strong>：聚合数千块 SSD 的吞吐与数百节点的网络带宽，计算与存储解耦。</li>
+<li><strong>强一致性</strong>：采用 CRAQ（Chain Replication with Apportioned Queries）实现强一致性，使应用侧代码简单、易于推理。</li>
+<li><strong>标准文件接口</strong>：元数据服务无状态，后端由事务型键值存储（如 FoundationDB）支撑，对外提供通用文件接口，无需学习新存储 API。</li>
+<li><strong>高性能 I/O 接口</strong>：提供 FUSE 与 USRBIO（用户态环形缓冲 I/O）接口，另为需要绕过 FUSE 直连的应用提供原生文件系统客户端和 Blob 客户端。</li>
+</ul>
+
+<p><img src="https://raw.githubusercontent.com/deepseek-ai/3FS/main/docs/images/3fs_architecture.png" alt="3FS 架构图" width="600" /></p>
+
+<h3>典型工作负载</h3>
+<ul>
+<li><strong>数据准备</strong>：把数据分析流水线的产物组织成层级目录，高效管理海量中间结果。</li>
+<li><strong>DataLoader</strong>：支持跨计算节点随机访问训练样本，省去数据集预取和打乱（shuffle）环节。</li>
+<li><strong>检查点（Checkpointing）</strong>：为大规模训练提供高吞吐并行落盘能力。</li>
+<li><strong>推理侧 KVCache</strong>：相比 DRAM 缓存的低成本替代方案，提供更高吞吐和显著更大的容量。</li>
+</ul>
+
+<h3>生产环境性能数据</h3>
+<p><strong>集群规模带宽</strong>：在一个 240 节点的生产集群上（单节点 96 核 CPU、12×96GB DDR5-6400 内存、20×30.72TB PCIe 5.0×4 SSD、2 张 400Gbps RDMA 网卡），运行后训练与评测任务的同时，全天平均读带宽 0.96 TiB/s、峰值 4.67 TiB/s；平均写带宽 0.25 TiB/s、峰值 3.23 TiB/s，其中每 20 分钟出现一次约 3 TiB/s、持续约 6 秒的检查点写入尖峰。</p>
+
+<p><img src="https://raw.githubusercontent.com/deepseek-ai/3FS/main/docs/images/cluster_scale_bandwidth.png" alt="240 节点集群一天的读写带宽曲线" width="600" /></p>
+
+<p><strong>KVCache 服务</strong>：在生产 LLM 推理部署中，一套专用的 300 节点 3FS 实例存储约 100 PiB 的 KVCache。全天平均聚合读带宽 6.3 TiB/s（峰值 10.8 TiB/s），平均写带宽 530 GiB/s（峰值 858 GiB/s），单请求读延迟中位数 14.7 ms。大容量带来了很高的缓存命中率（DeepSeek-V4-Flash 平均约 95.0%，DeepSeek-V4-Pro 约 97.6%），并且 TTL 达到"天"级——API 场景至少 2.7 天、聊天场景 7.7 天。</p>
+
+<p><img src="https://raw.githubusercontent.com/deepseek-ai/3FS/main/docs/images/kvcache_bw_latency.png" alt="KVCache 一天的聚合读写带宽与延迟" width="600" /></p>
+<p><img src="https://raw.githubusercontent.com/deepseek-ai/3FS/main/docs/images/kvcache_hit_ttl_week.png" alt="一周内 KVCache 命中率与观测到的 TTL 下界" width="600" /></p>
+
+<h3>分支说明</h3>
+<p>相比 <code>main</code> 分支，<code>vnext</code> 分支新增了纠删码（erasure coding, EC）支持和一个专门的 <a href="https://github.com/deepseek-ai/3FS/blob/main/src/client/kvcache/lib/README.md">KVCache 客户端</a>：此前 KVCache 以普通文件形式存储，新客户端则通过 chunk API 直接访问存储服务。</p>
+
+<p>仓库还配套提供了原生文件系统客户端、Python USRBIO/FUSE 绑定、Blob KV 客户端、Chunk Engine、WebUI 与各类运维工具的文档，以及基于 <a href="https://github.com/deepseek-ai/3FS/blob/main/benchmarks/fio_usrbio/README.md">USRBIO fio 引擎</a>的压测方式。</p>
+
+<h3>你知道吗？</h3>
+<p>CRAQ（Chain Replication with Apportioned Queries，分摊式查询的链式复制）是 3FS 保证强一致性的关键机制。传统链式复制把所有读请求都压到链尾节点，容易形成读瓶颈；CRAQ 允许链上任意副本直接服务读请求，但会为对象保留多个版本状态（干净 / 脏），若读到"脏"版本则需向链尾回源确认。这样既保留了链式复制在写路径上的简单可靠，又把读负载分摊到整条链上，因此在读多写少的 AI 训练场景中能显著提升读吞吐——这也解释了 3FS 为何能同时给出"强一致"和"TB/s 级读带宽"两项指标。</p>]]>
+      </description>
+      <guid isPermaLink="false">https://github.com/deepseek-ai/3FS</guid>
+      <pubDate>Mon, 21 Dec 2026 14:59:20 GMT</pubDate>
+    </item>
+    <item>
+      <title>DSA：LLM 驱动的多市场股票智能分析系统，每日推送决策仪表盘</title>
+      <link>https://github.com/ZhuLinsen/daily_stock_analysis</link>
+      <description>
+        <![CDATA[<p><small style="opacity: 0.7;">[可选] LLM 驱动的股票分析/决策推送工具，属开源 LLM 应用但主题是证券投资，用户兴趣配置中无明确对应，兴趣不明确</small></p><p><strong>daily_stock_analysis（DSA）</strong>是一个基于 AI 大模型的个人自选股智能分析项目，覆盖 A 股、港股、美股、日股、韩股、台股、澳股（ASX）以及 ETF，可每日自动生成并推送「决策仪表盘」到企业微信、飞书、Telegram、Discord、Slack 或邮箱。项目以 Python 编写，采用 MIT 协议开源，并提供 arXiv 论文引用。其设计目标是让个人用户能够零成本、零服务器地完成定时选股分析。</p>
+
+<h3>核心能力</h3>
+<ul>
+<li><strong>AI 决策报告</strong>：输出核心结论、评分、趋势判断、买卖点位、风险警报、利好催化因素与操作检查清单，而非简单拼接数据。</li>
+<li><strong>多市场数据聚合</strong>：聚合行情、K 线、技术指标、新闻、公告、基本面与研报类辅助数据，但各市场的数据源与能力边界存在差异，作者在文档中单独列出了<a href="docs/market-support.md">市场支持边界</a>。</li>
+<li><strong>Web / 桌面工作台</strong>：支持手动分析、任务进度查看、历史报告与完整 Markdown 阅读、回测、持仓管理、配置管理以及深浅色主题。</li>
+<li><strong>Agent 策略问股</strong>：支持多轮追问，内置均线、缠论、波浪理论、趋势、量化因子、热点题材、事件驱动、成长质量、预期重估等 20 种策略，覆盖 Web、机器人与 API；另支持自定义策略文件与实验性的多 Agent 编排。</li>
+<li><strong>智能导入</strong>：可从图片、CSV/Excel 或剪贴板导入自选股，支持股票代码、名称、拼音与别名的补全。</li>
+<li><strong>自动化与推送</strong>：支持 GitHub Actions、Docker、本地定时任务与 FastAPI 服务，并可推送到六类通知渠道。默认在工作日 18:00（北京时间）自动执行，非交易日跳过，并支持断点续传与强制运行。</li>
+</ul>
+
+<h3>模型与数据源</h3>
+<p>AI 层可接入 Gemini、OpenAI 兼容接口、DeepSeek、通义千问、Claude、Ollama 本地模型，也支持多模型路由与图片识别等高级配置。行情数据源包括 AkShare、Tushare、Pytdx、Baostock、YFinance、Longbridge；新闻搜索支持 SerpAPI、Tavily、博查（Bocha）、Brave、MiniMax、SearXNG；此外还有可选的社交舆情接口，覆盖 Reddit / X / Polymarket，仅限美股。</p>
+<p>项目默认内置 AkShare、Baostock、YFinance 等免费行情源，可零配置运行；但作者明确提示免费源受上游限流、接口变动与网络波动影响，稳定性不保证，长期定时或批量分析建议改用 Tushare、Longbridge 等 token 型数据源。新闻源被强调为影响舆情、公告、事件与催化因素质量的关键因素。</p>
+
+<h3>输出与生态</h3>
+<p>推送示例展示了系统的实用性：仪表盘会给出每只股票的「买入 / 观望 / 卖出」结论与 0–100 分评分，并附舆情情绪、业绩预期、风险点与利好催化等摘要；另有「大盘复盘」模式，汇总主要指数涨跌、涨跌家数与领涨领跌板块。</p>
+<p>项目还面向 Agent 生态做了适配，提供 agent-agnostic 的插件市场入口，可在 Codex 与 Claude Code 中安装 <code>stock_analyzer</code> 技能，并支持只读 MCP（Model Context Protocol）stdio 服务。需要注意的是，该技能只是驱动已部署的 DSA 检出或服务，不自带运行时代码，安装后仍需另行部署和配置。</p>
+
+<h3>其他</h3>
+<p>作者另外开源了选股工具 AlphaSift 作为配套。项目 README 中插入了两家第三方模型 API 中转服务的赞助广告。文末免责声明强调：项目仅供学习研究，不构成任何投资建议。</p>]]>
+      </description>
+      <guid isPermaLink="false">https://github.com/ZhuLinsen/daily_stock_analysis</guid>
+      <pubDate>Mon, 21 Dec 2026 14:59:20 GMT</pubDate>
+    </item>
     <item>
       <title>⭐⭐ jcode：用 Rust 编写的高性能编码智能体框架，主打多智能体并行协作</title>
       <link>https://github.com/1jehuang/jcode</link>
@@ -1497,92 +1572,6 @@
       </description>
       <guid isPermaLink="false">https://github.com/RinDig/icm-architect</guid>
       <pubDate>Sun, 06 Dec 2026 11:45:15 GMT</pubDate>
-    </item>
-    <item>
-      <title>⭐ Strata：让消费级硬件一键跑起大模型的本地推理引擎</title>
-      <link>https://github.com/Niko1221/Strata</link>
-      <description>
-        <![CDATA[<p><small style="opacity: 0.7;">[recommended] 主题为在消费级硬件上本地运行大模型的开源推理引擎，属于AI软件技术进展与开源项目，符合兴趣；但并非新模型发布或编程工具类，故为推荐而非必看</small></p><p><strong>Strata</strong> 是一个用 C++ 编写的开源推理引擎与桌面应用，目标是让普通人的电脑也能本地运行大模型。它采用 MIT 许可、完全免费，无需注册账号，数据留在本地，提供 Windows、Linux、macOS 的一键安装包，也支持命令行方式启动。</p>
-
-<h3>核心特点</h3>
-<ul>
-<li><strong>开箱即用</strong>：桌面版安装后选好模型即可开始对话；首次启动时应用会自动下载适配当前显卡的推理引擎。终端用户可用 <code>strata launch</code> 交互式下载并启动模型。</li>
-<li><strong>广泛的硬件覆盖</strong>：官方明确支持 NVIDIA GeForce RTX 20/30/40/50 系列、AMD Radeon RX 7700/7800/7900 与 RX 9060/9070、AI PRO R9700，RX 6800/6900 为实验性支持；Intel Arc（仅 Linux）、Apple Silicon M1 及更新机型、AMD Ryzen AI Max（Strix Halo）以及 NVIDIA DGX Spark（Linux）也在支持列表内。</li>
-<li><strong>低门槛起步</strong>：官方称多数量化包在 6 GiB 显存的显卡或 16 GiB 内存的 Mac 上即可启动，显存越多速度越快。</li>
-<li><strong>三种使用形态</strong>：桌面 App（聊天、文件操作与实时代码预览同窗）、终端 App（监控模型活动、速度、内存占用与近期请求），以及从源码编译或 Docker 部署。</li>
-</ul>
-
-<p align="center"><img src="https://raw.githubusercontent.com/Niko1221/Strata/main/docs/media/app-chat.png" width="900" alt="Strata 桌面应用：左侧聊天，右侧实时代码预览" /></p>
-
-<h3>支持的模型</h3>
-<p>项目为多个模型提供自家量化包（"Strata packs"），并给出按显存/内存选型的建议，同时推荐优先使用 ISTA-DASLab 的量化版本，其次为 Unsloth 等来源：</p>
-<ul>
-<li><strong>Qwen4-35B-A3B</strong>：分 Compact（11.49 GB，12 GiB 显存）、Balanced（22.64 GB，24 GiB）、Ultra（28.08 GB，32 GiB）三档。</li>
-<li><strong>Qwen3.8-Flash-Next</strong>：ISTA-DASLab（Q2_0、IQ2_XS、IQ3_XXS、IQ3_S，编程场景提供 Coder: IQ1_M）、Unsloth（UD-IQ4_XS 至 Q8_0）、Gyro（内存占用更低但更慢）等多种选择，另有 Swift 1.5、NVFP4、OrcaRouter 等路径。</li>
-<li><strong>腾讯 Hy4-Flash</strong>：按系统内存划分 SQ-64 / SQ-96 / SQ-128 三档，可在 8–16 GiB 显存上运行。</li>
-<li><strong>Qwen3.6-35B-A3B / Ornith-1.5-35B-A3B</strong>：两者架构与引擎路径相同，提供 Unsloth 与 Ornith AI 的多种量化版本。</li>
-<li><strong>Inkling 2 Mini</strong>（Thinking Machines）：SQ-20 / SQ-15 / SQ-10 分别面向 24 / 16 / 12 GiB 显存，4 GiB 显卡即可启动。</li>
-</ul>
-<p>量化包托管在 <a href="https://huggingface.co/strata-engine">Hugging Face 的 strata-engine 组织</a>下，详细的内存选型指引见项目 <a href="https://github.com/Niko1221/Strata/blob/main/docs/MODELS.md">MODELS.md</a>。</p>
-
-<h3>与开发工具的集成</h3>
-<p>通过 OpenAI 与 Anthropic 兼容的 API，Strata 可作为本地后端接入 <strong>Claude Code、Codex CLI、OpenCode、oh-my-pi、pi.dev、Hermes Agent、OpenClaw</strong> 等编码代理工具；运行 <code>strata connect</code> 可查看针对各工具的配置说明。</p>
-
-<p align="center"><img src="https://raw.githubusercontent.com/Niko1221/Strata/main/docs/media/terminal-monitor.png" width="900" alt="Strata 终端应用：显示模型活动、速度、内存与近期请求" /></p>
-
-<h3>生态与可持续性</h3>
-<p>项目通过 GitHub Sponsors 和 Buy Me a Coffee 接受捐赠，用于在更多硬件上做开发与测试；文档区列出 Linger、Olares 等赞助商以及公开支持者名单。工作方式、故障排查与社区基准测试另见 <code>docs/</code> 目录下的多份指南。</p>
-
-<h3>你知道吗？</h3>
-<ul>
-<li>模型名中的 "A3B" 是混合专家（MoE, Mixture-of-Experts）模型的常见命名方式，表示总参数量远大于激活参数量——例如 35B-A3B 意为约 350 亿总参数、每次推理仅激活约 30 亿参数，因此在有限显存下也能跑出较高速度。</li>
-<li>Q4_K_XL、IQ3_XXS、Q2_0 这类名称属于 GGUF 格式的量化等级：Q 系列为传统的 k-quant，IQ 系列采用重要性矩阵（imatrix）做更激进的低比特量化，体积更小、质量损失视等级而定。Strata 的 "SQ" 打包则进一步按目标显存/内存容量重新组织权重分布。</li>
-</ul>]]>
-      </description>
-      <guid isPermaLink="false">https://github.com/Niko1221/Strata</guid>
-      <pubDate>Sat, 05 Dec 2026 13:18:57 GMT</pubDate>
-    </item>
-    <item>
-      <title>⭐⭐ Figma MCP Server 指南：把 Figma 设计上下文接入 AI 编码流程</title>
-      <link>https://github.com/figma/mcp-server-guide</link>
-      <description>
-        <![CDATA[<p><small style="opacity: 0.7;">[critical] 主题为把Figma设计上下文接入AI编码流程的MCP工具指南，直接命中「编程工具发布/分享」这一很感兴趣主题，兼有AI软件技术进展，属必看内容</small></p><h3>概述</h3>
-<p>Figma MCP Server 旨在把 Figma 中的设计信息和上下文提供给生成代码的 AI 代理，让代理能够基于选中的设计稿、组件、变量和布局数据开展开发工作。该仓库本身是使用指南、插件配置和工作流技能集合，而不是 MCP 服务器实现。服务可通过远程 HTTP 接入 VS Code、Cursor、Claude Code、Gemini CLI 等支持 Streamable HTTP 的客户端。</p>
-
-<h3>核心功能</h3>
-<ul>
-  <li><strong>从选中画框生成代码</strong>：选中 Figma 画框后，可让 AI 代理将其转换为代码，适用于产品团队搭建新流程或迭代应用功能。</li>
-  <li><strong>提取设计上下文</strong>：把变量、组件和布局数据直接带入 IDE，适合设计系统和组件化开发流程。</li>
-  <li><strong>通过 <a href="https://help.figma.com/hc/en-us/articles/23920389749655-Code-Connect">Code Connect</a> 复用真实组件</strong>：将 Figma 组件与代码库中的组件关联，减少模型猜测，使生成代码更符合现有实现。</li>
-  <li><strong>写回画布（仅远程服务器）</strong>：AI 代理可直接创建和修改 Figma 原生内容，包括画框、组件、变量和自动布局，并以设计系统作为事实来源。该能力目前处于 Beta，未来将转为按使用量计费，Beta 期间免费。</li>
-  <li><strong>生成占位图片</strong>：缺少合适图片时，代理可调用 Figma 的 <code>generate_image</code>，并告知用户消耗了 Figma AI credits；若 Figma AI 不可用或额度耗尽，代理应先征询用户意见，再使用其他图片提供方并通过 <code>upload_assets</code> 上传。</li>
-  <li><strong>从网页生成 Figma 设计</strong>：支持从 AI 编码代理中捕获、导入或转换网页为 Figma 设计，该功能正在逐步推出。</li>
-</ul>
-
-<h3>使用方式与工具</h3>
-<p>典型流程是在 Figma 中复制画框或图层链接，再提示 AI 客户端实现该设计。客户端无法直接打开该链接，但会从中提取 <code>node-id</code>，供 MCP 服务器定位要返回信息的对象。</p>
-<p>常用工具包括：<code>get_design_context</code> 提供所选内容的 React + Tailwind 结构化表示，作为后续转换的起点；<code>get_variable_defs</code> 提取颜色、间距、排版等变量和样式；<code>get_screenshot</code> 提供视觉参考；<code>get_metadata</code> 在响应过大或被截断时返回高层级节点图。完整工具列表见 <a href="https://developers.figma.com/docs/figma-mcp-server/tools-and-prompts/">Figma 开发者文档</a>。</p>
-
-<h3>最佳实践</h3>
-<ul>
-  <li><strong>为代码生成组织好 Figma 文件</strong>：复用元素使用组件；通过 Code Connect 关联代码库；用变量管理间距、颜色、圆角和排版；使用有语义的图层名称；用自动布局表达响应式意图；用注解和开发资源说明难以从视觉中直接看出的行为与对齐要求。</li>
-  <li><strong>生成代码前先验证布局</strong>：在 Figma 中调整画框尺寸，确认布局行为符合预期。</li>
-  <li><strong>编写明确的提示词</strong>：指定框架或样式系统、文件结构与命名约定、目标路径、优先修改现有文件、采用的布局系统等。例如要求生成 SwiftUI 代码、使用 Chakra UI，或放入指定的 <code>src/components</code> 路径。</li>
-  <li><strong>必要时显式指定工具</strong>：如果输出的是原始代码而非设计令牌，可要求代理获取该画框使用的变量名和值。</li>
-  <li><strong>添加项目级自定义规则</strong>：像给新开发者写项目说明一样，约定布局原语、文件组织、命名模式以及禁止硬编码的内容，以保持输出一致。</li>
-</ul>
-
-<h3>限制与可用性</h3>
-<p>Figma MCP Server 中读取 Figma 数据的工具受速率限制，部分写入 Figma 文件的工具不受限制。Starter 计划用户，或付费计划中拥有 View、Collab 席位的用户，每月最多进行 6 次工具调用；Professional、Organization 或 Enterprise 计划中拥有 Dev 或 Full 席位的用户适用按分钟计算的限制，规则与 Tier 1 Figma REST API 相同。相关的 Agent Skills 目前仍为 Beta 功能。</p>
-
-<h3>额外工作流技能</h3>
-<p>仓库还包含未随 Figma 插件捆绑的独立工作流技能：<a href="https://github.com/figma/mcp-server-guide/tree/main/workflow-skills/video-interaction-mapper">video-interaction-mapper</a> 可将 UI 录屏转换为带注解的 Figma 故事板；<a href="https://github.com/figma/mcp-server-guide/tree/main/workflow-skills/generate-project-plan">generate-project-plan</a> 可将 PRD（可选结合代码库信息）转换为 FigJam 项目计划板。</p>
-
-<h3>你知道吗？</h3>
-<p>MCP（Model Context Protocol，模型上下文协议）是一套让 AI 客户端以统一方式连接外部工具和数据源的协议。Figma MCP Server 以远程 HTTP 服务形式提供，AI 客户端通过它读取 Figma 节点、变量和截图等信息，而不是直接理解整个设计文件。</p>]]>
-      </description>
-      <guid isPermaLink="false">https://github.com/figma/mcp-server-guide</guid>
-      <pubDate>Sat, 05 Dec 2026 13:18:57 GMT</pubDate>
     </item>
   </channel>
 </rss>

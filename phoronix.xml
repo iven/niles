@@ -3,7 +3,121 @@
   <channel>
     <title>Phoronix</title>
     <description>基于个人兴趣筛选的 phoronix 内容</description>
-    <lastBuildDate>Mon, 21 Dec 2026 05:25:30 GMT</lastBuildDate>
+    <lastBuildDate>Mon, 21 Dec 2026 14:59:43 GMT</lastBuildDate>
+    <item>
+      <title>⭐ Linux 7.5 新增原子化「创建并打开目录」支持</title>
+      <link>https://www.phoronix.com/news/Linux-7.5-Create-Open-Directory</link>
+      <description>
+        <![CDATA[<p><small style="opacity: 0.7;">[推荐] Linux 内核新接口：支持一次调用完成目录创建与打开，属于系统软件新功能，符合感兴趣范围</small></p><p>Linux 内核早已支持在创建文件的同时返回其文件描述符，但目录一直需要先 <code>mkdir()</code> 再 <code>open()</code>。Linux 7.5 将新增「一次完成目录创建与打开」的能力，以消除这两步之间的竞态窗口。</p>
+
+<h3>功能与用法</h3>
+<p>在 <code>open*</code> 系统调用中，将 <code>O_CREAT|O_DIRECTORY</code> 标志组合使用，即可创建目录并同时以返回的文件描述符打开它。该组合必须配合 <code>O_EXCL</code>，否则 <code>open*(2)</code> 会以 <code>EINVAL</code> 失败；与 <code>O_CREAT|O_EXCL</code> 行为一致，尾部符号链接不会被跟随，若已存在同名条目则返回 <code>EEXIST</code>。</p>
+
+<img src="//www.phoronix.net/image.php?id=2026&image=dir_create_open" alt="O_CREAT | O_DIRECTORY" />
+
+<p>该特性由 Jori Koolstra 编写，Christian Brauner 在拉取请求（pull request）中做了说明：如今无法在不引入竞态的前提下创建并打开目录。普通文件可借 <code>O_CREAT</code> 拿到描述符，而目录必须先 <code>mkdir()</code>，再打开以调整权限、属主、时间戳、扩展属性等，这中间目录可能被替换为其他东西，此前已出现过此类攻击。调用者虽可通过 <code>fstat()</code> 校验类型、属主和模式，但这容易做错，且无法判断目录由谁创建——同一凭据的另一进程创建的目录与调用者自己创建的看起来完全相同。</p>
+
+<h3>文件系统兼容性</h3>
+<p>无法支持该功能的文件系统会设置 <code>SB_I_NO_ATOMIC_MKDIR</code>，<code>open</code> 在查找之前即以 <code>EOPNOTSUPP</code> 失败。这类文件系统是 <code>-&gt;atomic_open()</code> 文件系统（缺少协议扩展便无法创建目录），以及其 <code>-&gt;mkdir()</code> 会释放父目录 <code>i_rwsem</code> 的 tracefs；ecryptfs 和 apparmorfs 暂时也被禁用。其余所有文件系统现在必须按 <code>porting.rst</code> 中的文档说明，从 <code>-&gt;mkdir()</code> 返回正数 dentry。</p>
+
+<p>该功能已合入 Linux 7.5 内核代码树，正式版本将于 2027 年 2 月发布。</p>]]>
+      </description>
+      <guid isPermaLink="false">https://www.phoronix.com/news/Linux-7.5-Create-Open-Directory</guid>
+      <pubDate>Mon, 21 Dec 2026 13:27:57 GMT</pubDate>
+    </item>
+    <item>
+      <title>⭐ AMD 开源 FastFlowLM 1.0.17：全代码库统一采用 MIT 许可</title>
+      <link>https://www.phoronix.com/news/AMD-FastFlowLM-1.0.17</link>
+      <description>
+        <![CDATA[<p><small style="opacity: 0.7;">[推荐] 开源 AI 推理项目 FastFlowLM 新版本并全量转为 MIT 许可，涉及开源项目与 AI 软件进展，推荐阅读</small></p>AMD 用于在 Ryzen AI NPU 上运行大语言模型的 <a href="https://www.phoronix.com/news/AMD-FastFlowLM-1.0.17">FastFlowLM</a> 于今年早前被纳入 ROCm，如今 1.0.17 版本完成了全代码库的 MIT 许可统一。
+
+<p><img src="//www.phoronix.net/image.php?id=2026&image=fastflowlm_mit" alt="FastFlowLM MIT" /></p>
+
+此前该项目的许可证在源码树中混合了二进制许可与运行时许可；本月早些时候，AMD 已将其"完全开源"，但此前的引擎库（engine libraries）、NPU 内核（NPU kernels）和权重内核（weight kernels）仍以无声的二进制 blob 形式存在于源码树中。随后本次发布通过一个 pull request 清理了相关许可问题，整个代码库现在统一采用 MIT 许可，使授权关系更加简明。
+
+除许可清理外，FastFlowLM 1.0.17 还新增对 17 个模型的支持，其中包括在 Ryzen AI NPU 上运行 Gemma 4 26B。实验性的 OGA-HIPEP 后端也获得更新，以提供最新的 Linux 平台 GPU 加速能力。下载与更多细节见 GitHub 上的 FastFlowLM 1.0.17 发布页。]]>
+      </description>
+      <guid isPermaLink="false">https://www.phoronix.com/news/AMD-FastFlowLM-1.0.17</guid>
+      <pubDate>Mon, 21 Dec 2026 12:37:32 GMT</pubDate>
+    </item>
+    <item>
+      <title>⭐ Linux 7.5 的 VFS readdir 优化让大目录列举快 8~21%</title>
+      <link>https://www.phoronix.com/news/Linux-7.5-Listing-Big-Directory</link>
+      <description>
+        <![CDATA[<p><small style="opacity: 0.7;">[推荐] Linux 内核优化使大目录遍历提速 8~21%，属内核/文件系统效率改进的软件进展</small></p><p>Linus Torvalds 已开始合并 Linux 7.5 内核的早期 pull request，其中包含大量虚拟文件系统（VFS）更新。本周期最受关注的是 readdir（读取目录）相关的改动：它可让列举目录中的文件明显变快，对于包含大量文件的目录，提速可达 21%。</p>
+<p>这次 Linux 7.5 的 VFS readdir pull 中包含来自 Linus Torvalds 本人的代码，用于将目录项（directory entries）从内核缓冲区复制出来。其他 readdir 相关工作还包括：</p>
+<ul>
+<li>不再将 getdents 的返回结果截断到一个页面（page）大小；</li>
+<li>在复制名称的同时查找其中的 "/"，避免对每个名称遍历两次，仅此一项就带来 6~14% 的时间改进；</li>
+<li>不再在 actor 中修改信号（signal）状态；</li>
+<li>让文件系统知晓 actor 不会睡眠，在 Btrfs 上列举含 20 万个条目的目录时观察到 33% 的时间节省；</li>
+<li>将已读取过的目录移到其末尾的固定位置。</li>
+</ul>
+<img src="//www.phoronix.net/image.php?id=2026&image=ls_med" alt="ls" />
+<p>文章引用的总结原文称：「通过这一系列改动，列举大目录快了 8~21%，含 100 个条目的目录快 15%，而空目录的速度与之前大致相当。」</p>
+<p>由于这些优化位于 VFS 层，因此可惠及 Linux 下的各不同文件系统，更多细节见其 <a href="https://www.phoronix.com/news/Linux-7.5-Listing-Big-Directory">pull 请求</a>。</p>]]>
+      </description>
+      <guid isPermaLink="false">https://www.phoronix.com/news/Linux-7.5-Listing-Big-Directory</guid>
+      <pubDate>Mon, 21 Dec 2026 11:22:00 GMT</pubDate>
+    </item>
+    <item>
+      <title>⭐ Darktable 5.8 发布：Wayland 下支持广色域与 HDR，并引入 MCP 服务器</title>
+      <link>https://www.phoronix.com/news/Darktable-5.8-Released</link>
+      <description>
+        <![CDATA[<p><small style="opacity: 0.7;">[推荐] 开源图像软件 Darktable 新版发布，含 Wayland 广色域与 HDR 支持，契合新软件项目与 Linux 桌面技术兴趣</small></p>开源 RAW 照片处理与摄影工作流应用 Darktable 发布 5.8 版本，这是一次以功能更新为主的版本。
+
+<ul>
+<li><strong>Wayland 广色域与 HDR 支持</strong>：这是本次最受关注的改动，依托对显示管线的重写（overhaul）。首个原生后端采用 Wayland 的 <code>color-management-v1</code> 协议，实现广色域与 HDR 协商。开发者强调，预览（更准确地说是软打样 / proofing）现在与导出结果保持一致。由于 GTK3 本身的限制，实现中包含一些「脏」的变通做法，但复杂度被收敛在有限范围内；待 GTK4 迁移完成后有望大幅简化。使用较新 Linux 桌面、具备相应 Wayland 色彩管理支持与合适显示器的用户可受益于此。</li>
+<li><strong>新的色调映射器</strong>：新增面向模拟胶片仿真（analog film simulation）的 tone mapper。</li>
+<li><strong>MCP 服务器</strong>：引入「模型上下文协议（MCP，Model Context Protocol）服务器」，以新的 <code>darktable-mcp</code> 可执行文件形式提供，供 AI / LLM 工作流调用。</li>
+<li><strong>其他</strong>：若干模块改进以及多项界面与交互体验（UI/UX）增强。完整改动列表篇幅较长，可查阅项目 GitHub 上的发布说明。</li>
+</ul>
+
+<img src="//www.phoronix.net/image.php?id=2026&image=darktable_58_med" alt="Darktable 5.8 on Linux" />
+
+<p>来源：<a href="https://www.phoronix.com/news/Darktable-5.8-Released">Phoronix</a>（作者 Michael Larabel，7 条评论）</p>]]>
+      </description>
+      <guid isPermaLink="false">https://www.phoronix.com/news/Darktable-5.8-Released</guid>
+      <pubDate>Mon, 21 Dec 2026 11:18:51 GMT</pubDate>
+    </item>
+    <item>
+      <title>Linux 7.5 合并 Landlock 优化：TSYNC 操作耗时减少约 18 倍</title>
+      <link>https://www.phoronix.com/news/Linux-7.5-Landlock-18x</link>
+      <description>
+        <![CDATA[<p><small style="opacity: 0.7;">[可选] 内核合并的性能优化提交，虽是软件改进但作用于 Landlock 安全沙箱机制，涉及想避开的安全模型方向，兴趣不明确</small></p><p>Linux 7.5 的虚拟文件系统（VFS）代码合并了一项针对 Landlock Linux 安全模块（LSM）的优化。此前已合并的 VFS 改动使目录列表性能提升 8%~21%；此次新增的优化则面向使用 <code>LANDLOCK_RESTRICT_SELF_TSYNC</code> 的非特权沙箱，以及需要向多线程进程的所有线程原子应用 Landlock 规则集的场景。</p>
+
+<p>该改动让 Landlock 的 TSYNC 代码不再使用 <code>exec_update_lock</code>。除性能提升外，它还处理了非特权任务可能触发 hung task 警告或恐慌（当启用 <code>hung_task_panic</code> 时）的问题。</p>
+
+<img src="//www.phoronix.net/image.php?id=2026&image=landlock" alt="Landlock logo" />
+
+<p>性能方面，在 5000 个线程和 64 个并发调用者的测试中，TSYNC 的完成时间从 42~45 秒缩短到 2.4 秒，约减少 18 倍时间。该优化已随此前的拉取请求合并进 Linux Git。</p>]]>
+      </description>
+      <guid isPermaLink="false">https://www.phoronix.com/news/Linux-7.5-Landlock-18x</guid>
+      <pubDate>Mon, 21 Dec 2026 11:07:20 GMT</pubDate>
+    </item>
+    <item>
+      <title>oneDNN 3.15 将 RISC-V 支持从实验性提升为生产就绪</title>
+      <link>https://www.phoronix.com/news/Intel-oneDNN-3.15</link>
+      <description>
+        <![CDATA[<p><small style="opacity: 0.7;">[可选] oneDNN 深度学习库新版发布，但重点是面向 RISC-V 的适配与生产级支持，来源配置对 RISC-V 不感兴趣，综合兴趣中性</small></p><p>Intel 与 UXL 基金会发布了 <a href="https://github.com/oneapi-src/oneDNN">oneDNN</a> 3.15，这是面向深度学习的开源算子库，主要针对 Intel CPU/GPU，同时持续扩展对其他硬件平台的支持。本次发布的最大变化是 RISC-V 处理器支持从实验性（experimental）升级为生产就绪（production rated）级别。</p>
+
+<p>oneDNN 在深度学习生态中占据重要位置，被 TensorFlow、PyTorch、ONNX Runtime 以及 Intel OpenVINO 等项目使用。官方称 RISC-V 支持的运行状况良好，已满足全部生产要求，并在 Sophgo SG2044 与 SpacemiT K3 硬件上进行每两周一次的持续集成测试。</p>
+
+<img src="//www.phoronix.net/image.php?id=spacemit-k3-pico-itx&image=spacemit_k3_7_med" alt="SpacemiT K3" />
+
+<p>其他更新包括：</p>
+<ul>
+<li>针对即将推出的 Nova Lake CPU 的 AVX10.2 新优化；</li>
+<li>面向现有 Intel Core / Core Ultra 处理器的若干 AVX2 新优化；</li>
+<li>通过 AMD ZenDNN 集成，为 AMD Zen CPU 带来新的性能优化；</li>
+<li>GPU 侧继续优化即将发布的 Intel GPU D 系列「Crescent Island」，并提升 Nova Lake P（Xe3P-LPG）集成显卡的性能。</li>
+</ul>
+
+<p>完整更新列表可从 GitHub 上的 oneDNN 仓库获取，Phoronix 表示稍后将放出新的 oneDNN 基准测试。</p>]]>
+      </description>
+      <guid isPermaLink="false">https://www.phoronix.com/news/Intel-oneDNN-3.15</guid>
+      <pubDate>Mon, 21 Dec 2026 10:50:41 GMT</pubDate>
+    </item>
     <item>
       <title>⭐ GNU Linux-libre 7.4 发布，同时发起「Free The Firmware」倡议呼吁逆向更多固件</title>
       <link>https://www.phoronix.com/news/GNU-Linux-Libre-7.4-gnu</link>
@@ -782,125 +896,6 @@ GC7000 GPU 最早于 2014 年发布，当时主要宣传其 OpenGL ES 3.1 与 Op
       </description>
       <guid isPermaLink="false">https://www.phoronix.com/news/AMD-FastFlowLM-1.0.16</guid>
       <pubDate>Sun, 13 Dec 2026 11:29:21 GMT</pubDate>
-    </item>
-    <item>
-      <title>⭐ X.Org 多个 xf86-input 输入驱动发布多年来首个新版本，普遍加入 Meson 构建支持</title>
-      <link>https://www.phoronix.com/news/xf86-input-2026-updates</link>
-      <description>
-        <![CDATA[<p><small style="opacity: 0.7;">[recommended] X.Org 输入驱动多年后首次发布新版本，属 Linux 桌面技术相关的软件更新，用户感兴趣。</small></p><p>长期参与 X.Org 开发的 Oracle Solaris 工程师 Alan Coopersmith 在周末为多个主要 xf86-input 输入驱动发布了新版本，这些驱动均已多年未更新。此次更新的共同重点是新增对 Meson 构建系统的支持，同时伴随手册页格式调整与其他日常维护工作。</p>
-<ul>
-<li><strong>xf86-input-elographics 1.5.0</strong>：面向 Elo 触摸屏的输入驱动，将最低要求的 X.Org Server 版本提升至 2015 年发布的 1.18，改进手册页格式，并可选使用 Meson 构建。</li>
-<li><strong>xf86-input-keyboard 2.1.1</strong>：供不使用 libinput 或 evdev 驱动的用户使用的键盘驱动，主要面向 Solaris、BSD 等平台，现在同时支持 Meson 与 Autoconf 构建。</li>
-<li><strong>xf86-input-mouse 2.0.1</strong>：传统 X.Org 鼠标驱动，同样面向非 evdev/libinput 场景，加入 Meson 构建支持及一些小幅调整。</li>
-<li><strong>xf86-input-synaptics 1.10.1</strong>：Synaptics 触摸板 X.Org 驱动，新增 Meson 构建支持，并针对 GCC 16 编译器下的构建做了调整。</li>
-<li><strong>xf86-input-vmmouse 13.2.1</strong>：VMware 客户机鼠标支持驱动，加入 Meson 构建支持及少量其他调整。</li>
-<li><strong>xf86-input-void 1.4.3</strong>：X.Org Server 的空输入驱动，也获得 Meson 构建支持及基础性变更。</li>
-</ul>
-<p>对于仍计划在 2027 年使用 X.Org Server 的用户——尤其是这些输入驱动使用更广泛的 BSD 与 Solaris 系统——上述更新现已可用。文章同时提到，原本计划在今年发布 X.Org Server 26.1，这将是 xorg-server 五年多来的首个大版本发布，能否在 2026 年内兑现仍有待观察。</p>
-<h2>你知道吗？</h2>
-<p>Meson 是一个用 Python 编写的较新一代构建系统，以速度快和配置语法清晰著称，正逐步取代历史悠久的 Autoconf/Automake 组合。X.Org 生态中大量代码库年代久远，迁移构建系统往往是重启维护的第一步：它降低了新贡献者的参与门槛，也便于与持续集成环境集成。此外，本文涉及的 keyboard、mouse、synaptics 等驱动属于 libinput 之前的「经典」输入路径，在 Linux 桌面上大多已被 libinput 取代，但在 BSD、Solaris 等缺乏完整 evdev 基础设施的平台上仍不可或缺，因此仍有维护价值。</p>]]>
-      </description>
-      <guid isPermaLink="false">https://www.phoronix.com/news/xf86-input-2026-updates</guid>
-      <pubDate>Sun, 13 Dec 2026 11:11:02 GMT</pubDate>
-    </item>
-    <item>
-      <title>Linux 7.4-rc7 将修复 LLC 调度引入的性能回退</title>
-      <link>https://www.phoronix.com/news/Linux-7.4-rc7-Sched-Perf-Fix</link>
-      <description>
-        <![CDATA[<p><small style="opacity: 0.7;">[optional] 主题是 Linux 内核调度器的 LLC 性能回归修复，偏底层内核开发与性能细节，既非桌面技术也非编程效率类内容，兴趣不明确，可看可不看</small></p><p>即将发布的 Linux 7.4-rc7 内核将修复一处与末级缓存（Last Level Cache，LLC）调度行为相关的性能回退，该问题主要影响每个 LLC 域核心数较少（32 核及以下）的小型系统。</p>
-
-<p>据上月的一份缺陷报告，自 Linux 7.2 起出现的这一回退使 CPU 密集型多线程负载相比 Linux 7.1 及更早版本最多慢 12~19%。测试环境为搭载 12 个 Arm CPU 核心的 Orange Pi 6（big.LITTLE 架构），受影响的软件包括 Llama.cpp 等。该修复已进入 Linux 7.4-rc7，并计划回移到 Linux 7.3。</p>
-
-<p>补丁通过扩大 SIS_UTIL 的扫描深度来解决问题。Intel 工程师 Chen Yu 在补丁说明中解释：在此前引入 SIS_UTIL 支持用于 <code>select_idle_capacity()</code> 的提交（61ea17a63719）之后，在 LLC 较小的系统上扫描更多 CPU 对负载更有利——因为多扫描几个 CPU 开销不大，且更倾向于保持工作守恒（work conservation）。因此本次修改让每个 LLC 下核心数少于 32 的系统表现得如同 32 核系统，从而将扫描数量按比例放大。</p>
-
-<p>Phoronix 指出，Intel 服务器通常每个 LLC 拥有超过 23 个核心，而 AMD 则低于 32 核/LLC 这一阈值，因此也可能从中受益；已有 AMD 工程师反馈该补丁带来了若干性能提升案例。</p>
-
-<img src="//www.phoronix.net/image.php?id=2023&image=znver4_512_vectors_med" alt="AMD CPUs" />
-
-<p>该调度修复已随本周的调度器修复拉取请求（pull request）合入 Linux Git。Linux 7.4 稳定版预计于下周日（12 月 20 日）发布。</p>
-
-<h2>你知道吗？</h2>
-<p>调度器的空闲 CPU 扫描深度是一个权衡：扫描太深会浪费调度延迟，扫描太浅则可能找不到真正空闲的核而让任务挤在同一个物理核上争夺缓存。SIS_UTIL 机制会依据当前 CPU 利用率动态收缩扫描范围，这一设计在大规模服务器上很有效，但在 LLC 域较小的消费级或嵌入式平台上，收缩过度反而会削弱把负载摊开的能力——这正是此次回退的成因。</p>]]>
-      </description>
-      <guid isPermaLink="false">https://www.phoronix.com/news/Linux-7.4-rc7-Sched-Perf-Fix</guid>
-      <pubDate>Sat, 12 Dec 2026 20:25:33 GMT</pubDate>
-    </item>
-    <item>
-      <title>⭐ Bcachefs 完成从 C 到 Rust 的转换，实现「100% Rust」</title>
-      <link>https://www.phoronix.com/news/Bcachefs-100p-Rust</link>
-      <description>
-        <![CDATA[<p><small style="opacity: 0.7;">[recommended] Bcachefs 文件系统完成从 C 到 Rust 的重写，属于 Rust 与开源项目主题，来源配置中 Rust 为感兴趣，故推荐</small></p><p>由 Kent Overstreet 主导开发的 Bcachefs 文件系统已完成从 C 语言到 Rust 的移植，在 1.40 版本中正式达成「100% Rust」。</p>
-<p>根据 Bcachefs 1.40 的更新日志，代码库中除内核 Rust 支持中随附的 shim 代码外，已不再包含任何 C 代码。在最初的翻译完成后，开发团队又做了大规模重构，把原先在 C 中手工编写延续传递风格（continuation passing style）的实现改为 Rust 异步形式，以消除 unsafe 代码并清理整体架构。这一改动还带来可移植性上的显著提升：新的 <code>os/</code> 可移植层比过去混乱的 C 头文件兼容方案更易维护，而随着库代码逐步拆分为 nostd crate（不依赖标准库的 Rust 包），该兼容层本身也会进一步缩减。</p>
-<p>除语言层面的转换外，Bcachefs 1.40 还包含磁盘格式更新、纠删码（erasure coding）改进、新增的 <code>journal_replicas</code> 选项以及更少的构建依赖等多项更新。</p>
-<p>Overstreet 在 Patreon 上形容这一长期目标的达成像是维多利亚时代分离元素终于得到氟的那一刻：「先生们，我们现在正身处氟的面前！」</p>
-<p>对最终用户而言，短期内应该不会感受到明显变化，或许只是缺陷更少。转换过程以及随后的压力测试与持续集成（CI）筛出了相当数量的 bug，CI 状态看起来相当干净，即便在转换期间为各种罕见的 fsck 修复路径补充了大量测试之后也是如此。Overstreet 特别指出，他并不认为发现了任何一个真实存在的内存安全类 bug——人们往往最关注 Rust 的借用检查器（borrow checker），但较少被提及的是，良好的类型系统可以让逻辑错误消失、变得无法表达。他强调，底层实际上发生了大量变化。</p>
-<p>文章提到，这算是 Bcachefs 在假期前的一项漂亮成就，作者也希望能尽快安排 Bcachefs 1.40 的性能基准测试。该报道获得 23 条评论。</p>]]>
-      </description>
-      <guid isPermaLink="false">https://www.phoronix.com/news/Bcachefs-100p-Rust</guid>
-      <pubDate>Sat, 12 Dec 2026 15:34:56 GMT</pubDate>
-    </item>
-    <item>
-      <title>⭐⭐ KDE Plasma 6.9 将默认启用自动屏幕亮度，并带来多项优化</title>
-      <link>https://www.phoronix.com/news/Plasma-6.9-Auto-Screen-Bright</link>
-      <description>
-        <![CDATA[<p><small style="opacity: 0.7;">[critical] KDE Plasma 新版本默认启用自动屏幕亮度及优化，KDE 在来源配置中为很感兴趣，属必看内容</small></p>KDE 开发者正在假期前加紧推进 Plasma 6.9 桌面环境，目标是在明年 2 月发布稳定版。"This Week in Plasma" 最新一期汇总了本周的开发进展，Phoronix 摘录了其中若干亮点。
-
-<h3>Plasma 6.9 主要变化</h3>
-<ul>
-<li>便签（Sticky Note）小部件现在允许用户自选便签文字颜色。</li>
-<li>KDE 系统监视器（System Monitor）支持通过进程 PID 搜索进程。</li>
-<li>新增全新的时区选择地图：</li>
-</ul>
-<img src="//www.phoronix.net/image.php?id=2026&image=plasma_69_map" alt="Plasma 6.9 world map" />
-
-<ul>
-<li>KWin 的自动屏幕亮度功能对内置屏幕默认开启。</li>
-<li>修复了 Plasma 与 Discover 中可能出现的崩溃问题。</li>
-<li>Plasma 6.8.5 将改善 KWin 在调整窗口大小时（resize）的性能与效率。</li>
-<li>KWin 现已支持 Wayland Presentation Time v3 协议。</li>
-<li>Plasma 6.9 改为按需加载 AppStream 元数据，而非阻塞启动流程，启动速度因此略有提升。</li>
-</ul>
-
-更多本周 Plasma 6.9 的改动细节可在 <a href="https://www.phoronix.com/news/Plasma-6.9-Auto-Screen-Bright">相关博客文章</a>中查看。该文由 Michael Larabel 于 2026 年 12 月 12 日发布，目前有 6 条评论。]]>
-      </description>
-      <guid isPermaLink="false">https://www.phoronix.com/news/Plasma-6.9-Auto-Screen-Bright</guid>
-      <pubDate>Sat, 12 Dec 2026 11:07:26 GMT</pubDate>
-    </item>
-    <item>
-      <title>微软发布 WSL 3.1：聚焦大量错误修复与多项安全、体验改进</title>
-      <link>https://www.phoronix.com/news/Windows-WSL-3.1-Released</link>
-      <description>
-        <![CDATA[<p><small style="opacity: 0.7;">[optional] WSL 3.1 发布主要为缺陷修复与体验改进，涉及微软与虚拟化/兼容层主题（不太感兴趣），兴趣不明确，故为可选</small></p><p>微软于周五发布了 Windows Subsystem for Linux（WSL，适用于 Linux 的 Windows 子系统）的最新功能更新 WSL 3.1。该版本以修复问题为主，代码库中散布着数十项不同的 bug 修复。</p>
-<p>除错误修复外，WSL 3.1 的主要变化还包括：在 <code>wslc events</code> 中新增 Docker 镜像事件；加固 WSLC 的 localhost 解析；改进 WSLC 启动诊断信息；为 localhost 中继连接启用 <code>TCP_NODELAY</code>；在服务级别启用任意代码防护（Arbitrary Code Guard，ACG）以提升进程安全性；以及其他多项增强。</p>
-<p>此外，WSL 3.1 新增了一个"保持 WSL 虚拟机存活（Keep WSL VM alive）"设置的入口，使其对用户更加显眼：</p>
-<img src="//www.phoronix.net/image.php?id=2026&image=wsl_31" alt="WSL 3.1 setting peek" />
-<p>完整的变更列表可查阅 <a href="https://github.com/microsoft/WSL/releases">GitHub 上的 WSL 发布页面</a>。</p>]]>
-      </description>
-      <guid isPermaLink="false">https://www.phoronix.com/news/Windows-WSL-3.1-Released</guid>
-      <pubDate>Sat, 12 Dec 2026 10:52:46 GMT</pubDate>
-    </item>
-    <item>
-      <title>⭐ Canonical 为 Ubuntu 24.04 LTS 引入后量子密码学（PQC）支持，PPA 已开放测试</title>
-      <link>https://www.phoronix.com/news/Ubuntu-24.04-LTS-PQC-Preview</link>
-      <description>
-        <![CDATA[<p><small style="opacity: 0.7;">[recommended] Ubuntu 24.04 LTS 引入后量子加密支持，涉及发行版与软件新功能/安全技术进展，属感兴趣范围，故推荐</small></p><p>Canonical 宣布正在为已发布两年的 Ubuntu 24.04 LTS 补充后量子密码学（PQC，Post-Quantum Cryptography）支持，并已开放个人软件包档案库（PPA）供测试初始组件。官方表示，由于多国政府建议尽快迁移至 PQC，Ubuntu 的整体过渡进程被加速。</p>
-
-<p>虽然 Ubuntu 26.04 LTS 已内置 PQC 支持，但对于仍在使用 Ubuntu 24.04 LTS 的用户，Canonical 将提供更新后的组件以帮助其完成 PQC 部署。首批提供的是面向 Ubuntu 24.04 LTS 的 OpenSSL 3.5 构建版本，支持 ML-KEM、ML-DSA 与 SLH-DSA 三类算法。</p>
-
-<p>后续计划在该 PPA 中加入 OpenSSH 10 与 GnuTLS；至于 Nettle、libsodium 等其他密码学库，可能也会升级，但目前尚未作出保证。更多关于 PQC PPA 及 Ubuntu 24.04 LTS 后续 PQC 规划的细节，见 <a href="https://discourse.ubuntu.com/">Ubuntu Discourse 讨论帖</a>。</p>
-
-<p><img src="//www.phoronix.net/image.php?id=amd-epyc-9005-ubuntu-2504&amp;image=amd_epyc_ubuntu2504_2_med" alt="Ubuntu 24.04 install" /></p>
-
-<p>原文文末有 1 条评论。</p>
-
-<h3>你知道吗？</h3>
-<ul>
-<li>文中提到的 ML-KEM、ML-DSA 和 SLH-DSA 是由美国国家标准与技术研究院（NIST）标准化的后量子算法，分别对应 FIPS 203（密钥封装）、FIPS 204（数字签名）和 FIPS 205（无状态哈希签名）标准。</li>
-<li>Ubuntu LTS 版本通常在发布后数年继续获得更新，因此将新密码学能力回移到旧版 LTS，可让企业无需进行完整系统升级即可提前为量子计算威胁做准备。</li>
-</ul>]]>
-      </description>
-      <guid isPermaLink="false">https://www.phoronix.com/news/Ubuntu-24.04-LTS-PQC-Preview</guid>
-      <pubDate>Sat, 12 Dec 2026 10:40:17 GMT</pubDate>
     </item>
   </channel>
 </rss>
