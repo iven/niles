@@ -3,7 +3,39 @@
   <channel>
     <title>Phoronix</title>
     <description>基于个人兴趣筛选的 phoronix 内容</description>
-    <lastBuildDate>Mon, 21 Dec 2026 22:34:30 GMT</lastBuildDate>
+    <lastBuildDate>Tue, 22 Dec 2026 03:53:19 GMT</lastBuildDate>
+    <item>
+      <title>Linux 7.5 引入证明子系统，统一收纳信任根驱动</title>
+      <link>https://www.phoronix.com/news/Linux-7.5-Attestation-Subsystem</link>
+      <description>
+        <![CDATA[<p><small style="opacity: 0.7;">[可选] 内核新增证明/认证子系统，涉及硬件安全与内核基础设施，来源配置中硬件安全属避开项、基础设施亦不太感兴趣；但属Linux内核新功能，故给中性0</small></p>Linux 7.5 内核中合并的信任安全模块（TSM，Trusted Security Module）改动引入了初始的证明子系统（Attestation Subsystem），并将新建 drivers/attestation 目录来集中存放各类信任根（ROT，Root of Trust）驱动，包括 TPM、机密计算组件及其他设备内安全硬件，目的是减少碎片化。
+
+<img src="//www.phoronix.net/image.php?id=2026&image=attestation" alt="Attestation Subsystem" />
+
+据内核邮件列表中的说明，Linux 现有的多种证明接口各自绑定单一技术：扩展测量值需要针对 TPM、CCA、TDX、SEV 分别走不同的、无法自动发现的流程，申请签名引用（signed quote）又是另一套接口（含 SPDM）。新的信任根此前几乎没有合适的归宿——理论上可勉强塞进 tsm_report 或 tsm_mr，但 tsm_report 只覆盖报告、tsm_mr 只管测量寄存器，SPDM 则两者都不匹配。
+
+该自述系列的目标是通过统一模型同时支持平台、TEE 和设备信任根，涵盖 TPM2、TDX、SEV-SNP、Arm CCA、FIRME、Caliptra 以及基于 PCI/TSM 的设备，使程序无需了解底层硬件即可扩展寄存器或索取证据。
+
+新增的文档将证明子系统描述为：用于支持所有信任根的驱动，既包括位于 CPU 本地的，也包括通过 SPDM 访问的设备内信任根。典型的信任根是可信平台模块（TPM），但如今存在许多更简单的信任根规范。一般而言，信任根是一种安全保存私钥的硬件设备，能够生成反映其当前状态的签名证据，并且往往带有测量寄存器系统，用以生成由此私钥签名的防篡改日志；复杂的信任根还可提供封装（sealing）等功能。信任根已成为服务器领域的重要安全技术，用于确保供应链未被篡改，并直接确认设备运行的是预期的、未被篡改的固件和软件。]]>
+      </description>
+      <guid isPermaLink="false">https://www.phoronix.com/news/Linux-7.5-Attestation-Subsystem</guid>
+      <pubDate>Tue, 22 Dec 2026 02:00:44 GMT</pubDate>
+    </item>
+    <item>
+      <title>⭐⭐ Linux 7.5 的内核并发检测工具（KCSAN）开始支持 Rust 代码</title>
+      <link>https://www.phoronix.com/news/Linux-7.5-KCSAN-Rust</link>
+      <description>
+        <![CDATA[<p><small style="opacity: 0.7;">[必看] Rust内核代码的数据竞争检测工具，属来源配置感兴趣(Rust)叠加全局很感兴趣(编程工具/效率改进)，且为内核新特性，值得必看</small></p><p>Linux 7.5 的 KCSAN 合并请求为内核并发检测工具「内核并发检测器」（Kernel Concurrency Sanitizer，KCSAN）加入了针对 Rust 代码的插桩（instrumentation）支持，目前在 x86_64 架构上启用，用于发现内核中 Rust 代码本身以及 C 与 Rust 代码之间的数据竞争。</p>
+<h3>背景：Rust 的安全保证为何在内核中打折扣</h3>
+<p>按照设计，safe Rust 通过借用规则（borrowing rules）、trait 以及强制同步原语，能够在编译期彻底排除数据竞争的可能。但作者 Michael Larabel 指出，在 Linux 内核这一实际场景中，Rust 代码并未获得完全的保护：内核 Rust 代码（至少在可预见的未来）仍需依赖大量与 C 代码交互的底层抽象，因此数据竞争防护无法在编译期得到保证。</p>
+<h3>本次改动内容</h3>
+<p>补丁为 x86_64 上的 Rust 代码开启 KCSAN 插桩。如提交说明所述，Rust 的目标之一是避免数据竞争，但在大量底层抽象与 C 侧交互之处验证这一目标是否成立，需要工具支持。该支持可检测：(1) 内核 Rust 代码内部的数据竞争；(2) C 与 Rust 代码之间的数据竞争。</p>
+<h3>后续</h3>
+<p>目前覆盖范围仅限 x86_64 构建，随着时间推移预计会扩展到其他架构。</p>]]>
+      </description>
+      <guid isPermaLink="false">https://www.phoronix.com/news/Linux-7.5-KCSAN-Rust</guid>
+      <pubDate>Tue, 22 Dec 2026 01:35:15 GMT</pubDate>
+    </item>
     <item>
       <title>Linux 7.5 让廉价 USB 闪存盘的 FAT32 写入速度提升 2~3 倍</title>
       <link>https://www.phoronix.com/news/Linux-Faster-Writes-Cheap-Flash</link>
@@ -891,37 +923,6 @@ GC7000 GPU 最早于 2014 年发布，当时主要宣传其 OpenGL ES 3.1 与 Op
       </description>
       <guid isPermaLink="false">https://www.phoronix.com/news/Etnavk-Vivante-Vulkan-Driver</guid>
       <pubDate>Mon, 14 Dec 2026 11:00:15 GMT</pubDate>
-    </item>
-    <item>
-      <title>⭐ PureDarwin 2026.12 发布：中断八年后首个新版本，基于苹果开源 Darwin 代码构建</title>
-      <link>https://www.phoronix.com/news/PureDarwin-2026.12</link>
-      <description>
-        <![CDATA[<p><small style="opacity: 0.7;">[recommended] 基于苹果开源代码的 PureDarwin 新版本发布，隔 8 年首次更新，同时贴合新发行版、新软件项目与开源项目兴趣</small></p><p>社区项目 <a href="https://www.puredarwin.org">PureDarwin</a> 出乎意料地发布了新版本 2026.12。该项目基于苹果开源的 Darwin 发行版构建，其 XNU 内核与 Unix 组件最终构成了 macOS 的基础。这个已有二十年历史的项目在中断八年之后重新发布了新版本。</p>
-
-<p>PureDarwin 2026.12 基于 Darwin 25.5 构建，对应驱动 macOS 26.5 的开源内核与用户态组件。该版本已在 x86_64 硬件以及 QEMU 上测试；ARM 方面为搭载 Snapdragon 8cx Gen 3 的 Lenovo ThinkPad X13s 提供了镜像，另外还支持 NVIDIA Jetson TX1 和 Orange Pi Zero 3/4 等部分 ARM 设备，但此版本尚不支持 Apple Silicon。</p>
-
-<img src="//www.phoronix.net/image.php?id=2026&image=puredarwin" alt="PureDarwin 2026.12" />
-
-<p>图形方面，PureDarwin 通过 neuswc 提供基于 Wayland 的桌面环境，并采用从 Linux 移植的 AMDGPU、i915 和 Nouveau 驱动，NVIDIA R580 驱动也可在 PureDarwin 上运行。WiFi 及其他现代硬件的支持则是 Linux 与 FreeBSD 移植驱动的混合：新的 FreeBSD 驱动兼容层建立在 Haiku 的 FreeBSD 网络兼容代码之上，而对 Linux 驱动的支持则依赖 FreeBSD 的 LinuxKPI。</p>
-
-<p>在应用兼容性上，部分未经修改的 macOS 程序（例如 Mozilla Firefox）可以直接在 PureDarwin 2026.12 上运行，同时编译 PureDarwin 也不再需要苹果 SDK。更多详情参见 PureDarwin.org，感兴趣的读者可以在 GitHub 上获取压缩镜像。作者在实验室的多台 AMD 机器上尝试启动该版本，但 UEFI 引导均未成功。该消息引发 19 条评论。</p>]]>
-      </description>
-      <guid isPermaLink="false">https://www.phoronix.com/news/PureDarwin-2026.12</guid>
-      <pubDate>Mon, 14 Dec 2026 01:41:55 GMT</pubDate>
-    </item>
-    <item>
-      <title>⭐ Linux 7.4-rc7 发布：Torvalds 建议假期「直接忽略那些 LLM 噪音」</title>
-      <link>https://www.phoronix.com/news/Linux-7.4-rc7-Released</link>
-      <description>
-        <![CDATA[<p><small style="opacity: 0.7;">[recommended] Linux 内核 RC 版本发布消息，属于 Linux 桌面/系统技术范畴，用户感兴趣，但只是例行发布预告而非新功能或工具分享。</small></p><p>Linux 7.4-rc7 已按计划发布，这是稳定版 Linux 7.4 内核正式发布前最后一个测试版本。按目前进度，正式版有望于下周日（12 月 20 日）圣诞节前释出，随后将进入 Linux 7.5 的假期合并窗口。据 <a href="https://www.phoronix.com/news/Linux-7.4-rc7-Released">Phoronix</a> 报道，在整个 AI／LLM 加速开发的大环境下，这一版的改动量依然偏重。</p>
-<p><img src="//www.phoronix.net/image.php?id=2026&image=linux_74_rc7" alt="Linux 7.4-rc7 Git tag" /></p>
-<p>本次合并的内容包括：修复一处最后一级缓存（LLC）调度性能回归；若干 FUSE 修复，并促使 Torvalds 呼吁今后对文件／目录名统一长度上限；Torvalds 亲自编写了用于规避控制流推测（control speculation）问题的新核心辅助函数；他还修复了自己 Ath10k WiFi 网卡的一个长期存在问题。此外则是遍布内核各处的常规缺陷与回归修复。</p>
-<p>在 rc7 公告中，Torvalds 表示本周没有任何特别意外之处，「rc7 偏大也不意外」。他指出各处散布着许多小修小补，并猜测其中绝大多数是由各种 AI 工具指出来的——虽然他并未做统计，但认为这一说法并不具争议性。这些改动多为随机的小边界情况，常涉及初始化／清理顺序问题；从短日志看以驱动为主，另有少量文件系统（smb 与 fuse）以及核心内核与网络部分，并包含常规的自检与文档更新。</p>
-<p>他同时重申了例行提醒：假期临近，大家应在假期开始<em>之前</em>把事情收尾，然后干脆休假。如果有些改动赶不上合并窗口开启，就承认并放下；「节假日期间绝对不该发生」。他更直接建议：<strong>「就忽略那些 LLM 噪音吧——直接删掉。无需为此感到愧疚。机器以后会乐此不疲地反复重放这些东西，你不会错过什么重要内容。」</strong>公告末尾他还加了一段面向美国开发者的吐槽：假期不是「圣诞节前后两天」，而是整整两周，应该向欧洲人学一学——在他们的工作日历里不存在「八月」，十二月下旬和一月头几天也没人该完成任何工作。</p>
-<p>更多关于 2026 年最后一个内核版本的有趣改动，可参阅 Phoronix 的 Linux 7.4 功能概览。</p>]]>
-      </description>
-      <guid isPermaLink="false">https://www.phoronix.com/news/Linux-7.4-rc7-Released</guid>
-      <pubDate>Sun, 13 Dec 2026 22:45:12 GMT</pubDate>
     </item>
   </channel>
 </rss>

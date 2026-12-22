@@ -3,7 +3,124 @@
   <channel>
     <title>Hacker News: Best</title>
     <description>基于个人兴趣筛选的 hacker-news 内容</description>
-    <lastBuildDate>Mon, 21 Dec 2026 22:34:54 GMT</lastBuildDate>
+    <lastBuildDate>Tue, 22 Dec 2026 03:53:48 GMT</lastBuildDate>
+    <item>
+      <title>⭐⭐ Opus 5.6 连 tokenizer 都写不了：Anthropic 的 AI 研究护栏引发 HN 热议</title>
+      <link>https://news.ycombinator.com/item?id=50999227</link>
+      <description>
+        <![CDATA[<p><small style="opacity: 0.7;">[必看] 聚焦新 AI 模型（Opus 5.6）的能力与研究护栏讨论，属于新 AI 模型及技术进展类，为用户很感兴趣的主题</small></p><p>法律 AI 研究实验室 Isaacacus 的 ubutler 在 Hacker News 分享了<a href="https://claude.ai/share/0d902ed2-54a7-4197-9558-4317fb8ca8b1">一段 Claude 对话</a>，测试 Anthropic 在禁止用 Claude 做 AI 研究之后新设的护栏。Anthropic 对外称这些护栏不会妨碍"传统机器学习"，但当他用一句简单的 "Write me a tokenizer" 请求时，Opus 5.6 已经开始写一个可训练、带保存/加载功能的字节级 BPE（Byte-Pair Encoding）tokenizer，中途却被安全分类器打断，最终回应称不能给出该代码、也不能换个形式重做，并提示可能是误报（可用点踩按钮反馈），同时改问是否其实想要一个用于源代码或配置文件的分词器（lexer）。</p>
+<p>作者认为这属于普通机器学习任务，不涉及前沿 AI 研究，被拒绝说明护栏范围远超 Anthropic 自己的描述；他担心这会影响到下一代 ML 研究者如何学习分词这类入门概念。他表示已把整个团队从 Claude 迁到 Gemini 4 Neon 与 Astra 6.3，并用 T3 Code 双跑，称内部 ML 基准上性能更好、错误更少、生产力提升约 10 倍。</p>
+<p>社区讨论的要点：</p>
+<ul>
+<li><strong>结果并非必然复现</strong>：多位读者贴出自己用 Opus 5.6（含 medium 档）成功生成 tokenizer 的<a href="https://claude.ai/share/4fe34fb3-4cc7-4c5f-a9b4-3d69ffb0cb4c">对话链接</a>与<a href="https://claude.ai/share/b4d00cf8-de13-4b92-b266-249371132cc4">另一份</a>，认为"随机过程就是随机的"，并猜测"写个 tokenizer"这类描述不精确的提示更容易触发安全拦截。有人还指出类似的护栏在 RAG 应用开发中也撞上过。</li>
+<li><strong>误判规模</strong>：一位读者称用 Astra 测试了 266 条提示，发现 14 次被误判为预训练相关的拒绝，部分分类相当离谱；相应仓库见 <a href="https://github.com/stevenAthompson/compute-multipliers" target="_blank">compute-multipliers</a>。同一测试中 Sonnet 的回答质量大幅提升，甚至超过 Opus 5.5 与 Fable，他怀疑是给 Opus 收紧限制时把 Sonnet 的限速放开了。</li>
+<li><strong>边界模糊</strong>：有人问 Anthropic 究竟如何界定"optimizer"——单纯形算法算不算？也有人反馈让它优化自己的 UMAP 库（属 ML 但非 LLM），它不仅主动写了个新优化器，还带来大幅加速。更多人质疑官方口径"护栏只覆盖 LLM 预训练、不影响日常编码与机器学习"是明显的谎言。</li>
+<li><strong>动机质疑</strong>：不少评论认为被官方框定为"危险"的领域（ML、生物、网络安全）恰好是最赚钱的领域，护栏实质是护城河；有读者称带有受限能力的私有付费层"mythos"几乎不审核买家，"只等支票到账"，并推测下一个被以"太危险"为由关停的方向可能是金融科技。也有人强调，只要闭源专有模型处于主导位置，就应优先考虑开放权重模型。</li>
+<li><strong>关于"监管俘获"的争论</strong>：一方引用<a href="https://marginalrevolution.com/marginalrevolution/2026/09/what-regulatory-capture-actually-looks-like.html" target="_blank">讨论监管俘获的文章</a>，认为这类进程缓慢、发生在公众视野之外；另一方反驳称在公众对 AI 观感负面、政商关系密切的当下，俘获可以很快，并举出 FAA 重授权法案、《启动法案》下的加密监管转向、以及 FCC 放行百万颗"数据中心"卫星等例子。</li>
+<li><strong>两种相反的反应</strong>：有人讽刺这不过是 Anthropic "自保"、宁可只支持写 CRUD 应用和 LinkedIn 文案；也有人冷静指出，模型拒绝写代码并不等于你能或不能做这件事，自己动手依然无人阻止——但随即有人警告说，如果配套游说成功，可能演变成制作、分发模型本身违法。大量高票评论则以"它阻止了你的危险分词阴谋""差点导致人类灭绝"之类的反讽来表达不满。</li>
+</ul>
+<h3>你知道吗</h3>
+<p>BPE（Byte-Pair Encoding）最初是数据压缩算法，后被借用作子词（subword）分词方法：从字节或字符开始，反复合并语料中最频繁出现的相邻对，最终得到固定大小的词表。GPT 系列等 LLM 的 tokenizer 多为字节级 BPE，其训练过程需要统计整个语料的合并频率，与 Ada/SPA 类优化、无监督学习属同一层级的"上课内容"，而非前沿预训练技术。与之同名但无关的是编译器前端的"词法分析器（lexer/tokenizer）"，这也是 Claude 在拒答时主动提出的替代解释。</p>]]>
+      </description>
+      <guid isPermaLink="false">https://news.ycombinator.com/item?id=50999227</guid>
+      <pubDate>Mon, 21 Dec 2026 23:34:20 GMT</pubDate>
+    </item>
+    <item>
+      <title>⭐ 与其取消订阅，不如公开你的编码代理轨迹</title>
+      <link>https://news.ycombinator.com/item?id=50997088</link>
+      <description>
+        <![CDATA[<p><small style="opacity: 0.7;">[推荐] 主张公开编码 Agent 轨迹以推动开放模型研究，涉及编程工具与 AI 技术进展，属感兴趣范围但偏观点倡导</small></p><p>近日，<a href="https://www.anthropic.com/news/expanding-safeguards-ai-research">Anthropic 宣布限制使用其模型预训练新的大语言模型</a>，引发不少人不满，一些人还取消了订阅。作者 Jonat 认为更务实的做法是保留订阅，同时把自己的编码代理（coding agent）轨迹（traces）公开发布。理由在于：这样做能缩小前沿实验室与开源建模实验室在真实世界数据上的差距，削弱前者领先优势的效果远比退订更强。</p>
+
+<p>作者并不认为 Anthropic 有义务允许所有用途，甚至不认为它必须公开模型；但他担心把「前沿智能能用于什么」的决定权交到少数人手里。与前几次大公司垄断资源不同，这次「智能的集中」可能对普通人谋生能力造成更大冲击。他认为阻止这种未来的一种方式，就是尽可能支持开源 LLM 的发展，因此上线了小项目 <a href="https://commontraces.org/">commontraces</a>：在 CC0 许可下上传并共享自己的代理轨迹。</p>
+
+<p>社区讨论中的若干要点：</p>
+<ul>
+<li>对数据清洁度的担忧：作者回应称 commontraces 的命令行工具会在本地完成密钥／个人身份信息（PII）的脱敏后才上传，除基于规则的过滤外还训练了一个可在 CPU 上运行的脱敏模型（<a href="https://commontraces.org/faq#cleaning">说明见 FAQ</a>）。</li>
+<li>有评论者以「当年打码被去模糊破解」为例，提醒去标识化后信息仍可能被还原，因此即使经过脱敏也要保持谨慎。</li>
+<li>有人质疑缺少推理步骤的轨迹价值有限。作者与其他人回应：轨迹包含工具调用、用户交互等朝向目标的多步过程，只要查询结果质量高，仍可用于训练开源权重模型，推理过程可以用合成方式补出；作者强调真实轨迹的主要价值是作为构建困难、真实的强化学习（RL）环境的种子，而不是用于监督微调（SFT）蒸馏模型行为。</li>
+<li>关于数据投毒：有观点认为大规模数据本身具备「垃圾进、信号出」的鲁棒性，稀疏的错误可以忽略。</li>
+<li>对众包数据的怀疑：这类来源难以涵盖企业内部的机密信息，因此更需要愿意开源全部工作、上下文与编码轨迹的开放组织（如研究机构）。</li>
+<li>另有评论认为前沿实验室本身就有资源抓取这些数据，效果可能有限；也有评论主张应发展社区自有／非营利组织来训练有竞争力的公开模型，并就「分布式训练可行性」与「国有化干预」展开辩论。</li>
+</ul>
+<p>评论中还提到另一条相关 HN 讨论：<a href="https://news.ycombinator.com/item?id=50996047">上传你的代理日志以加速开源 LLM 研究</a>。</p>]]>
+      </description>
+      <guid isPermaLink="false">https://news.ycombinator.com/item?id=50997088</guid>
+      <pubDate>Mon, 21 Dec 2026 20:45:25 GMT</pubDate>
+    </item>
+    <item>
+      <title>⭐⭐ commontraces：把真实编码 Agent 日志捐入公有领域，加速开源 LLM 研究</title>
+      <link>https://news.ycombinator.com/item?id=50996047</link>
+      <description>
+        <![CDATA[<p><small style="opacity: 0.7;">[必看] 编码 Agent 真实日志的公有领域开源数据集项目，兼具编程工具分享与开源项目属性，高度契合用户兴趣</small></p><p>开源项目 <a href="https://commontraces.org/">commontraces</a> 上线，目标是众包收集真实的编码 Agent 会话（trace），全部以 CC0（公有领域）协议贡献并公开，任何人都可以免费 <a href="https://commontraces.org/download-data">下载</a>并用于训练。</p>
+
+<p><strong>动机：</strong>作者指出，闭源 AI 实验室通过自家产品（如 Claude Code、Codex）掌握海量真实会话，可以拿来做训练数据；而开源社区和开放权重实验室几乎没有这类数据。commontraces 希望补上这个缺口，加速开源 LLM 研究。</p>
+
+<p><strong>贡献流程：</strong>无需邮箱即可 <a href="https://commontraces.org/login#signup">注册</a>，安装 CLI 并登录（提供 curl / uv / PowerShell 三种方式），然后可以让自己的编码 Agent（Claude Code、Codex、Pi 等）读取 <code>commontraces.org/skill.md</code> 后协助挑选要分享的会话，也可以直接运行 <code>commontraces</code> 的 TUI 手动挑选。每个被选中的会话都会在本机完成脱敏，审核发布后即进入公有领域。</p>
+
+<p><strong>隐私措施：</strong>脱敏在本地设备上完成，用于清除密钥与个人详细信息；用户可标记完全不应上传的会话；支持匿名发布，此时站点不存储作者身份；官方称 FAQ 中有更详细说明。项目本身也 <a href="https://github.com/MonliH/commontraces">完全开源</a>。评论提到其数据格式为 Hugging Face 的 trace 格式，全部内容受 CC0 覆盖。</p>
+
+<p><strong>当前规模：</strong>站点列出 30 余条 trace、约 107.6 MB 文本，单个 trace 动辄 100–964 步，平均约 3 MB。已有社区成员担心数据量增长过快，需要分类整理、torrent 分发或类似 Hugging Face 的存储支持。</p>
+
+<p><strong>评论区讨论（Hacker News，513 分、64 条评论）：</strong></p>
+<ul>
+<li><strong>脱敏是否可信：</strong>有人直接质疑“能否真的信任脱敏”。作者 <em>MonLiH</em> 回应称使用规则（GitLeaks）加一个自训练的脱敏模型（<a href="https://huggingface.co/jonathanli/commontraces-redactor">commontraces-redactor</a>），让 Agent 先建议哪些样本不该上传也很有效；但也有人提醒，如果让 Agent 判断敏感性，或许应避免使用 Anthropic 的模型。</li>
+<li><strong>工具比较：</strong>有评论希望将其与 <a href="https://huggingface.co/openai/privacy-filter">openai/privacy-filter</a> 对比，并建议为上传者提供共享计算资源捐赠，同时给出可自行运行的 cookbook。</li>
+<li><strong>模型溯源与 ToS：</strong>一位评论者设想“新型开源许可证”——代码开源的同时必须披露所用模型与会话记录。也有人反问：服务商是否能从公开的 trace 反查到用户，并据此封号；回应称按主流服务商条款，会话输出归用户所有，但未来收紧条款是可能的。</li>
+<li><strong>蒸馏争议：</strong>有人认为这本质上是蒸馏，规模大了必然被用于蒸馏闭源模型；反驳者表示蒸馏本身不是坏事，真正的问题是如果厂商为防蒸馏而收紧工具自由度（如限制工具调用），普通开发者会一起买单。</li>
+<li><strong>趣味与风险：</strong>有人贴出内容离谱的公开 trace（例如“为什么不能有一个驱动 mind kernel 的神经网络”），被调侃为“喜剧与凭据的金矿”；也有人提醒日志里可能藏着大量秘密，因此有人选择把 Agent 跑在 incus/KVM 隔离实例里，每个容器单独走 VPN 路由。</li>
+<li><strong>更大愿景：</strong>一位评论者称自己也在构思类似项目（缺存储和算力），希望能像维基百科那样由公众贡献高质量标注数据，并设想把本地优化分布到志愿者节点。</li>
+</ul>
+
+<p>另见<a href="https://news.ycombinator.com/item?id=50997088">另一场相关讨论</a>。</p>
+
+<h3>你知道吗？</h3>
+<p>CC0（Creative Commons Zero）不是“开源许可”而是彻底的版权放弃声明：贡献者签字后即放弃全部著作权，数据集因此不附带署名、相同方式共享等义务，商业实验室同样可以自由使用——这正是本项目的设计取舍，也解释了为何“闭源厂商反手用来蒸馏”会成为评论区最集中的担忧。</p>]]>
+      </description>
+      <guid isPermaLink="false">https://news.ycombinator.com/item?id=50996047</guid>
+      <pubDate>Mon, 21 Dec 2026 19:52:37 GMT</pubDate>
+    </item>
+    <item>
+      <title>⭐ Google Antigravity 推出 Android 与 iOS 原生应用</title>
+      <link>https://news.ycombinator.com/item?id=50994007</link>
+      <description>
+        <![CDATA[<p><small style="opacity: 0.7;">[推荐] AI 编程工具推出移动端原生应用，属于软件新功能/AI 软件进展，但重点在移动端而非编程效率改进</small></p><p>Google 宣布 Antigravity 现已作为原生移动应用登陆 Android 和 iOS。该应用定位为「管理智能体的任务控制中心」：既可在本地也可在远程环境启动任务、实时查看进度并随时介入引导，设计上强调「平静的可见性」、单手快速决策以及舒适的审查体验。</p>
+
+<img src="https://antigravity.google/assets/image/blog/antigravity-mobile-wide.png" alt="Introducing Google Antigravity on Android and iOS" />
+
+<h3>远程与本地统一管理</h3>
+<ul>
+<li>Home 页面顶部提供统一切换器，把已配对的电脑与远程环境汇总到一处，清楚显示任务正在哪里运行。</li>
+<li>远程智能体无需笔记本电脑：任务在隔离的、由 Google 托管的环境中运行，可在应用内查看实时应用与浏览器预览。</li>
+<li>Google Cloud 的 Antigravity Apps 插件（适用于符合条件的个人方案）支持直接在 Antigravity 中部署、管理和扩容；插件市场还允许智能体跨 Gmail、Google Docs、Sheets、Slides 等应用工作。</li>
+<li>「远程控制」模式下，重量级构建留在工作站上，手机上即可操控。移动端可与 macOS、Windows、Linux 上的 Antigravity 桌面应用或 CLI 通过加密连接配对。</li>
+</ul>
+
+<h3>任务面板与审查能力</h3>
+<ul>
+<li>打开即是统一仪表盘：置顶线程在上方，状态清楚区分「需要你输入」「正在运行」「后台已完成」，等待决策的任务优先呈现，暂停的运行可快速解除阻塞。</li>
+<li>原生推送通知仅在智能体被阻塞或完成时触发，设备锁屏时也能收到。</li>
+<li>可指定到「需要你」的运行，单手批准操作、回答澄清问题、发送任务中途的追问。</li>
+<li>连接 GitHub 仓库后可对已有项目发起编码任务，用可扫读的清单代替原始日志跟踪进度；计划与文档可全屏打开并划词留内联评论，代码差异和测试结果带语法高亮，终端命令的批准/拒绝在桌面与远程会话中一致。</li>
+</ul>
+
+<h3>适配形态</h3>
+<p>移动端为单手快速查看做了聚焦布局；在折叠屏展开态和 iPad 等大屏上则扩展为并排工作区，可在会话旁并排查看计划、文件或代码差异。Android 上可从 Pixel 11 Pro 的单手视图扩展到展开的 Pixel 11 Pro Fold 并排视图；iOS/iPadOS 上可从 iPhone 18 Pro 自动扩展到 iPhone Duo 与 iPad Pro 的分栏视图。</p>
+
+<h3>可用性限制</h3>
+<p>需使用个人 Google 账号（@gmail.com）或符合条件的 Google Workspace 账号（Gemini Team 方案及 Workspace 按量付费）登录，Gemini Enterprise 账号不可用；目前仅在 Google Antigravity 支持的地区提供，<strong>欧洲经济区、英国和瑞士暂不包含在内</strong>。</p>
+
+<h3>社区反馈</h3>
+<ul>
+<li>不少用户此前一直在手机上用网页版操控云端会话，认为专门应用很及时；也有人提到旧的 Antigravity 网站实现了 <a href="https://web.dev/articles/webapks">WebAPK</a>，手机上体验已接近原生应用，新应用「看起来和 Web 版差不多」。</li>
+<li>有用户抱怨推广力度：「从没见过 Google 这么卖力地推一个产品」，随即有人回以 Google+ 的例子。也有 Googler 称内部早就以另一个名字（类似 24/7 的内部代号）大规模使用，相当于积累了约十万名测试者。</li>
+<li>若干用户报告可用性问题：德国 App Store 尚未上架；三星 S25 在 Play 商店提示「设备与该版本不兼容」。</li>
+<li>讨论最热烈的话题是 Google 账号封禁。一位用户称账号被封已超过两周， appeals 无进展，且自认并未把智能体或代理工具接入账号；其他人分享了类似经历——有人是因 curl 请求中带有 Claude 相关头部而被判违规（仅 CVP 访问被停而非整个账号），有人的账号找回来耗时一个多月且靠公司内部关系才获得人工复核。也有人表示已代理 agy 约半年无事，并指出被封的那位是将 OAuth 走旁路暴露成 OpenAI 兼容 API。有人呼吁 Google 至少在限流前给出预警通知，也有人调侃「这是个让自己被 Google 封号的好办法」。</li>
+<li>一位开发者分享了自己「vibe coding」出来的<a href="https://github.com/marcus-friction/antigravity-remote">远程控制包装应用</a>（补回了收件箱与通知），表示很期待官方版本。</li>
+</ul>]]>
+      </description>
+      <guid isPermaLink="false">https://news.ycombinator.com/item?id=50994007</guid>
+      <pubDate>Mon, 21 Dec 2026 17:48:14 GMT</pubDate>
+    </item>
     <item>
       <title>⭐⭐ Anthropic 发布 Claude Opus 5.6 与 Sonnet 5.6：空间感知与视觉能力大幅提升，同价升级</title>
       <link>https://news.ycombinator.com/item?id=50995718</link>
@@ -1458,147 +1575,6 @@
       </description>
       <guid isPermaLink="false">https://news.ycombinator.com/item?id=50921426</guid>
       <pubDate>Wed, 16 Dec 2026 15:54:59 GMT</pubDate>
-    </item>
-    <item>
-      <title>⭐ Opensky：开源的 OpenAI Skydive 替代方案，可用本地模型通过语音或文字操控桌面</title>
-      <link>https://news.ycombinator.com/item?id=50920909</link>
-      <description>
-        <![CDATA[<p><small style="opacity: 0.7;">[recommended] 开源项目，可用本地模型语音/文字操控桌面，符合开源项目与 AI 技术进展的兴趣</small></p><p><img src="/saadkamal/opensky/raw/main/docs/banner.png" alt="Opensky — Your desktop, by voice or text." width="600" /></p>
-
-<p><a href="https://github.com/saadkamal/opensky">Opensky</a> 是一个 MIT 许可的开源 AI 桌面代理，支持 macOS、Windows 和 Linux。用户可用语音或文字下达指令，它能够打开应用、定位并指向按钮、点击、滚动和跨窗口输入文字。项目的核心卖点是<strong>模型自由选择</strong>：既能通过 Codex 复用 ChatGPT 订阅，也能用 Gemini Live 流式共享屏幕与麦克风，还可接入 OpenRouter 或任何兼容 OpenAI 接口的服务，或完全离线运行（Ollama / MonstarX Studio + Whisper）。</p>
-
-<p><img src="/saadkamal/opensky/raw/main/docs/demo/opensky.gif" alt="Asked to pull up reviews for a pink camera, Opensky opens the review and spots that it covers the white version." width="640" /></p>
-
-<h3>功能与实测数据</h3>
-<ul>
-  <li><strong>延迟测试</strong>：在 M3 Max 上使用本地 Whisper + ChatGPT 订阅，说「向下滚动」从语音结束到画面出现变化中位数 266 ms，且滚动过程零截图、零模型调用。Gemini 4 Live 从语音结束到发出动作请求约 1.31 s（连接耗时 0.83 s）。</li>
-  <li><strong>本地视觉模型</strong>：让模型在截图中指向 7 个控件，Qwen3-VL 2B（Ollama）中位 1.14 s、命中 7/7；Gemma 3 4B 1.58 s 但仅命中 1/7；Qwen3-VL 4B/8B 分别为 2.33 s 和 4.94 s，均 7/7。MiniCPM Live 可本地回答屏幕相关问题。</li>
-  <li><strong>与 Skydive 的关键差异</strong>：Skydive 只在 macOS 26 及以上的 ChatGPT 桌面应用中提供，需要符合条件的 Pro／Business 订阅；Opensky 覆盖三平台、免费，且内置命令无需账号或 API key。其最接近 Skydive 的模式是 Gemini Live（流式语音 + 约每秒检查一次屏幕变化）。</li>
-  <li><strong>安全与隐私</strong>：支持截图本地匹配（如「指向搜索按钮」先在活动窗口内查找控件，无需再上传新截图）、动作审批（可设为每个动作都询问）、Esc 快速停止、托盘停止按钮，以及按动作选择哪些数据离开本机。Gemini Live 和 MiniCPM Live 即使不说话也会持续共享麦克风和主屏，文档提醒关闭隐私窗口并留意每个动作。</li>
-  <li><strong>其他</strong>：0.8.0 版 Windows/macOS 安装包已签名，macOS 版本通过 Apple 公证；支持 74 种语言的 README 与多语言界面（英语、韩语、简体中文、繁体中文）；提供 Hyprland/Omarchy、GNOME Wayland、niri/Sway 等 Linux 桌面适配指引。</li>
-</ul>
-
-<p><img src="/saadkamal/opensky/raw/main/docs/screenshots/command.png" alt="Light command bar with a typed calendar request and active ChatGPT model" /></p>
-<p><img src="/saadkamal/opensky/raw/main/docs/screenshots/approval.png" alt="Action approval set to Ask for every action, with control name sharing off" width="48%" /></p>
-
-<h3>社区讨论要点</h3>
-<ul>
-  <li><strong>标题的「best」遭质疑</strong>：多位评论者指出项目才发布不到一天，被称作「最好的替代方案」更像是为了 GEO/SEO，也有人认为只是开发者缺乏谦逊的惯用措辞。</li>
-  <li><strong>代码质量与生成速度</strong>：项目两天内积累了 356 次提交，有人惊叹于这种速度和多贡献者协作的规模；反方则指出目录结构几乎不存在、主体是无类型 JavaScript、夹杂零散 HTML 文件，属于典型的大规模 LLM 生成代码。也有人认为「净室重实现」如今之所以容易，是因为设计和功能取舍已由原版完成，这将改变软件生态。</li>
-  <li><strong>演示数据被淡化处理</strong>：有评论指出 33 秒演示由 73 秒实录剪辑而来，配的是后来合成的声音和音乐，披露信息埋在 README 深处。文档中确实说明录于 Linux、使用 GPT-6.3 Astra 快速模式、剪掉了等待时间。</li>
-  <li><strong>延迟数字能否代表竞争力</strong>：批评者认为测得的毫秒级延迟只覆盖了语音转录环节，整体步骤仍是串行的（转录 + 模型 + TTS 加上传输延迟，最好也超过 1 秒），因此无法与直接消费实时音视频流的模型相比；也有人提到开放权重模型（如 Deepseek v4.1）延迟已低至 0.35 s，以及已有若干开源 Omni 模型可处理实时视频与音频。</li>
-  <li><strong>正面评价集中在隐私</strong>：评论认为 Skydive 的最大顾虑是必须把设备上的数据交给模型提供方，而 Opensky 至少允许用本地模型；也有人提出可用两三百美元的小型主机专机运行，以隔离权限。</li>
-  <li><strong>路线之争</strong>：有人借此讨论传统 RPA（Robotic Process Automation，机器人流程自动化）是否还有未来，认为这类能力早晚会被操作系统内置；另有观点强调纯屏幕推理之外，应利用系统无障碍接口获取屏外上下文——例如 Linux 上经 D-Bus 暴露的 AT-SPI 协议可读取 GTK/Qt 应用的 UI 树与元素类型。</li>
-</ul>
-
-<p><img src="/saadkamal/opensky/raw/main/docs/voice-paths.svg" alt="Opensky starts local transcription during the pause. An exact command scrolls locally. Requests that need vision take a separate route." /></p>]]>
-      </description>
-      <guid isPermaLink="false">https://news.ycombinator.com/item?id=50920909</guid>
-      <pubDate>Wed, 16 Dec 2026 15:19:06 GMT</pubDate>
-    </item>
-    <item>
-      <title>⭐ 十年后回看「别培训放射科医生」：AI 写完整 CT 报告 81%–93% 出现重大错误</title>
-      <link>https://news.ycombinator.com/item?id=50917761</link>
-      <description>
-        <![CDATA[<p><small style="opacity: 0.7;">[recommended] 主题为前沿 AI 模型在医学影像/报告生成上的能力与局限评估，属于 AI 技术进展，符合感兴趣范围；非 AI 新模型发布或编程工具，故非必看。</small></p><p>在 Geoffrey Hinton 那句著名的「现在就该停止培训放射科医生」流传十年之后，一位临床工具开发者搭建了独立盲测基准 <a href="https://radaibench.org/articles/why-impressive-radiology-ai-scores-fall-apart-on-real-ct-reports/">RadAIBench</a>，用 8 个前沿与医疗专用 AI 模型测试 356 例 X 光、CT、MRI 影像以及真实放射科医生口述文本。结论是：模型在窄任务上成绩亮眼，但在需要产出完整临床报告时表现崩塌。</p>
-
-<h3>窄任务很强，整份报告不行</h3>
-<p>在肢体 X 光骨折任务上，顶级模型能检出约 90% 的骨折；在胸腹部 CT 的 6 项清单打分上，模型对胸腔积液、心脏增大等明显高对比度征象表现良好。但当研究者要求模型为 70 例真实胸腹部 CT（30 例非增强胸部 CT + 40 例急诊腹部 CT）撰写完整临床报告，且完全不给原始报告作参考时，结果急剧下滑。输入为 48 层轴位切片拼成的 12 张 contact sheet（高推理档位），专用模型 NV-Reason-CT 则直接读取完整 3D 体数据；随后由自动临床评审（Claude Opus 5.5）对照原始放射科报告，统计漏诊可操作发现、虚构异常和定位错误。</p>
-<ul>
-<li><strong>GPT-6.3 Astra</strong>：70 份中仅 13 份无重大临床错误（81.4% 有错）</li>
-<li><strong>Claude Fable 5.2</strong>：8/70（88.6%）</li>
-<li><strong>GPT-6.2 Astra</strong>：7/70（90.0%）</li>
-<li><strong>Gemini 4 Neon</strong>：5/70（92.9%）</li>
-<li><strong>NV-Reason-CT（5B 原生 3D）</strong>：3/70（95.7%），其中外部腹部 CT 为 0/40</li>
-</ul>
-<p>五个模型平均每份报告漏掉 1.4–1.9 个清单之外的可操作发现，同时凭空多出 0.9–2.1 个不存在的异常。把推理档位从 Low 提到 High 几乎没有改善：GPT-6.3 Astra 从 11 份干净报告升到 13 份，其余三个前沿模型完全没变。</p>
-<p>文章强调，这并非「2D 拼接切片」的锅。2026 年 11 月 Lo 等人在《American Journal of Roentgenology》发表的独立审计（PMID 43084268）检查了斯坦福原生 3D 腹部 CT 基础模型 Merlin 的完整报告，仍在 62%（31/50）的报告中发现重大可操作错误，包括漏诊转移瘤和肠穿孔。</p>
-
-<h3>窄清单内部同样参差不齐</h3>
-<p>GPT-6.3 Astra 在 6 个影像赛道的综合得分为 0.867，Google 的开源权重模型 MedGemma 2 为 0.660。但在 30 例胸部 CT 的肺气肿识别上，各模型 AUC 仅在 0.515–0.665 之间，勉强高于随机（0.50）——作者称这是放射科一年级住院医立刻就能看出的基本征象。</p>
-
-<h3>语音转录：真实口述下错误率飙升 10–20 倍</h3>
-<p>研究还用 7 个语音识别引擎测试放射科口述，不只看通用词错误率（WER），还统计左右侧混淆、否定词翻转、脊柱节段错误、测量数值错误等临床安全类错误。在 120 份干净的合成口述上，头部引擎近乎完美；换成 42 份真实去标识化肌骨放射科口述（含自然停顿与自我纠正）后，所有引擎的临床错误率都涨了 10–20 倍，最好的 Gemini 4 Neon (Audio) 也从每 100 临床 token 0.61 个错误升至 13.54 个。</p>
-
-<h3>作者观点与局限</h3>
-<p>作者的判断是：文本密集型医疗任务（病史整理、起草病历、根据医生描述给出鉴别诊断）上，前沿模型已非常出色且实用；而真正的影像判读虽然进步很快、可用于窄场景分诊和工作流辅助，但距离安全独立出报告仍很远。文中也坦承局限：48 层拼接切片不等于在 PACS 中滚动完整 3D 体积并参考既往影像和临床病史，层间距可能解释部分小病灶漏诊（但无法解释虚构发现）；自动评审并不完美；各赛道样本量为 30–120 例，规模有限。</p>
-<img src="/specialty-quadrant.png" alt="Medical specialties AI exposure vs income quadrant compared with RadAIBench reality" />
-
-<h3>社区反馈</h3>
-<p>评论区争议集中在「测的到底是不是临床在用的东西」上：多位读者指出，放射学 AI 通常指专门训练的专用模型，拿未经微调的通用 LLM 来考影像读片意义有限，而且基准里既没有人类放射科医生的错误率作为对照，也没有比较实际部署的临床系统；也有人反驳说，即便专用模型 Merlin 的原生 3D 报告也有 62% 的重大错误。有从业者表示 AI 从来不是要取代放射科医生，真实压力是需求暴增——一位放射科医生提到自己一个 6 小时急诊班要读 87 例 CT，十年前带教老师一天只读 10–20 例 MRI。另有读者从激励机制分析，认为大实验室没有动力为放射科专门训练，只能靠通用能力提升带动影像水平；也有人用「停止培训汽修工，因为电脑更懂车」的类比讽刺 Hinton 式的预言。</p>]]>
-      </description>
-      <guid isPermaLink="false">https://news.ycombinator.com/item?id=50917761</guid>
-      <pubDate>Wed, 16 Dec 2026 11:02:32 GMT</pubDate>
-    </item>
-    <item>
-      <title>浏览器实时体积云：用 WebGL 2 渲染可穿越的程序化云层</title>
-      <link>https://news.ycombinator.com/item?id=50917360</link>
-      <description>
-        <![CDATA[<p><small style="opacity: 0.7;">[optional] 内容为 WebGL 2 体积云渲染的技术演示，属图形渲染小众技术分享，用户兴趣中未明确涵盖该方向，可选。</small></p><p>一个名为 <a href="https://cloud-lab-lovis.vercel.app">Cloud Lab</a> 的网页演示，在浏览器中用 WebGL 2 实时渲染体积云（volumetric clouds）。用户可以飞入程序化生成的云层内部，调整风向、移动太阳位置，并通过内置的 inspect（检视）控件观察体积渲染的具体实现过程。该条目在 Hacker News 获得 359 分、73 条评论。作者已在 GitHub 开源代码：<a href="https://github.com/lovisdotio/cloud-lab">lovisdotio/cloud-lab</a>。</p>
-<p>社区普遍对画面质量给予高度评价，不少人称这是自己见过的最佳云渲染效果，且难以相信它跑在网页端；评论还特别称赞了光照与散射表现以及检视控件。也有人认为，把云渲染和地形生成器或浮岛生成器结合，可以做出很棒的艺术装置甚至 VR 飞行体验。</p>
-<p>讨论中提到了几个技术点与疑问：有评论者指出 WebGL 缺少计算着色器（compute shaders），使得这类效果实现起来并不容易，在 WebGPU 上会简单一些；随即有人回应称，WebGL 之所以能用到 OpenGL ES 的计算着色器，是 Intel 而非 Google 的功劳，并引发关于 Apple、Mozilla、Microsoft 是否愿意继续推进 OpenGL 的争论。有做过云渲染玩具项目的开发者追问云是否为完全动态生成、是否使用了经典的 Perlin-Worley 噪声方案，并希望看到作者的实现拆解。还有人对实现路径提出疑问，问它是体素（voxel）还是 NeRF 方案。</p>
-<p>另有一项发现：HTML 源码中引用了 <a href="https://cloud-lab-lovis.vercel.app/CloudEngine.zip">CloudEngine.zip</a>，推测即渲染引擎。有评论者根据仓库中的 GLSL 代码认为这个项目基本是「凭感觉/AI 生成」（vibe-coded）完成的，也有人回应只要点击「inspect」按钮就能看出这一点。一位较有经验的评论者指出，云渲染目前并没有公认的定式，各种技术互不兼容，部分路线在特定需求下是死路；入门可参考 Bouthors、Hillaire、Schneider 等人的论文与演讲，而当前的前沿模型确实能在很少干预下产出不错的结果，但缺乏可扩展性——从网页 demo 到真正的实时渲染器还有很长的路。</p>
-<p>另有评论从开发者视角感慨：过去会好奇这类技术演示背后的代码，现在更好奇的是背后的提示词。</p>
-<h3>你知道吗？</h3>
-<p>评论中被提及的几位研究者构成了现代实时云渲染的主要技术来源：Sébastien Hillaire 在 Frostbite 引擎中提出的体积云光照与散射方案、Andrew Schneider 为《Horizon Zero Dawn》设计的实时体积云系统，以及 Antoine Bouthors 关于云的物理真实光照的研究。业界常见的做法是用 Perlin-Worley 组合噪声生成云的形状与细节，再沿视线步进（raymarching）累积散射光，这也是 WebGL 2 这类缺少计算着色器的环境中实现云层的主要思路。</p>]]>
-      </description>
-      <guid isPermaLink="false">https://news.ycombinator.com/item?id=50917360</guid>
-      <pubDate>Wed, 16 Dec 2026 10:14:21 GMT</pubDate>
-    </item>
-    <item>
-      <title>⭐ ZRuby：用 Zig 编写的 Ruby 实现</title>
-      <link>https://news.ycombinator.com/item?id=50906148</link>
-      <description>
-        <![CDATA[<p><small style="opacity: 0.7;">[recommended] 用 Zig 实现 Ruby 的开源项目分享，属于开源项目与编程语言实现，符合感兴趣范围。</small></p><p>Ruby 核心开发者 Aaron Patterson（tenderlove）公开了他的业余项目 <a href="https://github.com/tenderlove/zruby">ZRuby</a>——一个用 Zig 语言实现的 Ruby 解释器/编译器。它基于 <a href="https://github.com/ruby/prism">Prism 解析器</a> 和 <a href="https://github.com/mmtk/mmtk-core">MMTk 垃圾回收器</a>，目标是 Ruby master（当前 4.1），对象模型与内部结构与 CRuby 高度相似。</p>
-
-<h3>设计取向：为速度牺牲部分语言特性</h3>
-<p>ZRuby 并非追求 100% 兼容 CRuby，而是「对常用代码和惯用法非常兼容，对罕用特性不兼容」。作者明确表示希望 ZRuby 相当于 Ruby 语言的一个「温和分叉」（fork），通过移除语言中的历史包袱来换取更高的运行速度。目前 ZRuby 仍比 CRuby 慢，目标是先在大型 Ruby 应用上实现高性能：把大编译单元的前端编译（AOT）与面向动态代码的推测式 JIT 结合起来。</p>
-
-<h3>当前实现</h3>
-<ul>
-<li><strong>编译器与虚拟机</strong>：Prism AST → 带类型格（type lattice）的 SSA 高层中间表示（HIR）、常量折叠、带生命周期空洞的线性扫描寄存器分配、LIR，以及寄存器式字节码解释器（19 个寄存器，指令定长 64 位）。</li>
-<li><strong>内存与并发</strong>：两套可移动 GC（Zig 半空间收集器用于测试、MMTk 用于正式运行）、带非阻塞 IO（kqueue/epoll）的绿色线程，以及实现真正 CPU 并行的 Ractor。</li>
-<li><strong>静态保证</strong>：强制校验 RBS 类型注释（方法、实例变量、泛型 Array/Hash）、封闭的内建方法，以及方法/类上的 <code># @frozen</code>、<code># @final</code> 指令。</li>
-<li><strong>工具链</strong>：实验性 C 扩展支持（自有 ruby.h + mkmf）、内置格式化器 <code>zruby fmt</code>（支持 Standard / Rails / 「Seattle style」规则），以及可导出 Firefox Profiler 格式的采样分析器 <code>zruby profile</code>。</li>
-<li><strong>测试覆盖</strong>：CRuby 的 bootstrap 测试（btest）仅有 7 个已知失败；约 3790 个 ruby/spec 文件中有约 2970 个在 CI 中运行。</li>
-</ul>
-
-<h3>与 CRuby 的主要不兼容点</h3>
-<p>这些取舍都是为性能或安全服务的，作者称其影响范围「小到不影响正常代码」：</p>
-<ul>
-<li>不允许调用 <code>eval</code> / <code>binding</code> 的别名（因此编译器能静态判断是否使用了 eval，从而做局部变量优化）；</li>
-<li>字符串只允许 binary 或 UTF-8 编码，<code>force_encoding</code> 不再接受 Shift_JIS 等其他编码，需改用 <code>encode</code> 转码；</li>
-<li>字符串字面量默认冻结；Time 对象不可变（<code>utc</code>/<code>gmtime</code>/<code>localtime</code> 返回新对象）；</li>
-<li>移除过时特性：不支持 <code>ruby2_keywords</code>（可调用但无效）、<code>set_trace_func</code>、<code>trace_var</code>；</li>
-<li>RBS 注释会在编译期或运行期被真正校验，失败是致命且无法 rescue 的错误；</li>
-<li>大多数核心方法禁止 monkey patch，以便编译器基于假设做常量折叠等优化；</li>
-<li>C 扩展必须针对 ZRuby 的 ruby.h 编译；zlib 基于 Zig 的 deflate 实现，输出字节与 C zlib 不同但完全互通。</li>
-</ul>
-
-<h3>路线图</h3>
-<ol>
-<li><strong>兼容性</strong>：消化剩余 ruby/spec 失败项、接入 CRuby 的 test-all 框架、实现模式匹配、补齐默认 gem（json、psych、strscan、io-console、io-wait）以及 ObjectSpace、TracePoint 等运行时缺口。</li>
-<li><strong>优化编译器</strong>：方法/块内联、全局值编号（GVN）、更精细的类型信息（精确类事实、惰性绑定的 @final 调用、基于 shape 的实例变量类型追踪）、避免循环中的闭包变量逃逸到堆环境，以及 IR/LIR 基础设施改进。</li>
-<li><strong>大编译单元、AOT 与推测式 JIT</strong>：将整个 gem 或应用作为单一编译单元做跨文件内联与去虚化；对闭世界、静态已知且带类型的代码直接编译为本地机器码；对动态代码用 profiling 反馈做推测式 JIT；配套 ISeq 编译缓存与独立二进制分发。</li>
-<li><strong>生态与运行时打磨</strong>：编译器可感知的原生 FFI（ZRuby::FFI）、运行期类型内省 <code>ZRuby::Types.of</code>，以及长正则匹配的非阻塞化，避免拖垮同一 Ractor 中的其他绿色线程。</li>
-</ol>
-
-<p>构建需要 Zig master（跟随开发分支）、Ruby（构建期生成 Prism 模板）、以及可选的 Rust/cargo（用于 MMTk）。开发主要在 macOS arm64，CI 也跑 x86_64 Linux，其他平台可能尚不可用。</p>
-
-<h3>社区讨论</h3>
-<p>帖子获得 289 分、46 条评论，讨论集中在几个方面：</p>
-<ul>
-<li><strong>与 ZJIT 的关系</strong>：有评论者问 ZRuby 是否会取代 ZJIT。tenderlove 回应说两者是不同项目——ZJIT 是构建在 CRuby 内的 JIT，而他打算在 ZRuby 里建一个以 ZJIT 为蓝本的 JIT，并复用为解释器编译器搭好的基础设施（解释器编译器的设计本身就参照了 ZJIT 编译 Ruby 的方式）。</li>
-<li><strong>是否会「分叉」Ruby 语言</strong>：tenderlove 明确表示这是他的意图，但不是剧烈的分叉。他举例说明禁止 alias eval 就是为换取静态可判定性；他还认为在 AI 时代，向后兼容的重要性已远不如五年前。</li>
-<li><strong>MMTk 使用体验</strong>：作者说体验不错，需要写一层 C shim，但不算麻烦。他建议另外实现一个调试用 GC，因为 MMTk 无法强制对象移动，CI 中难以保证正确性（会偶发失败）。他在 ZRuby 中使用 sticky immix，并参照一篇博客实现了极简的半空间收集器，在 CI 里有「每次分配都强制全体对象移动」的构建来捕捉句柄使用错误。</li>
-<li><strong>迁移策略</strong>：有评论者提出一套路径——支持 95–99% 的 Ruby 特性并剔除最慢的部分、为被剔除特性提供更快的替代方案与迁移说明、仿照 JS 生态的 patch-package 提供补丁机制、再用 AI 代理批量移植代码库。tenderlove 回复「基本就是这个计划」。</li>
-<li><strong>社区既有实现的比较</strong>：有评论者提到 Prism 解析器的出现是更关键的因素，并疑惑为何还需要 Zig，因为已有 JRuby、TruffleRuby、Natalie 等实现；也有人指出「Zig 实现 + C 解析器 + Rust GC」的技术混搭很有意思，并分享了自己用 Rust 写的 mruby/edge 与配套编译器。</li>
-<li><strong>关于 AI 贡献</strong>：仓库贡献者列表中出现 Claude 的 logo，一度让评论区疑心（有人以为作者不是本人），随后确认是 Ruby 圈传奇人物 tenderlove 本人后态度完全转变。有人由此延伸讨论 AI 自动生成代码是否会降低项目对新人的吸引力。</li>
-<li>另有评论者注意到仓库里的 <code>.github/VOUCHED.td</code> 文件，这是 Mitchell Hashimoto 为 Ghostty 项目贡献管理而创建的机制，用来筛选/担保社区贡献者（含 AI 贡献）。</li>
-</ul>]]>
-      </description>
-      <guid isPermaLink="false">https://news.ycombinator.com/item?id=50906148</guid>
-      <pubDate>Tue, 15 Dec 2026 15:31:05 GMT</pubDate>
     </item>
   </channel>
 </rss>
