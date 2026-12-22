@@ -3,7 +3,43 @@
   <channel>
     <title>GitHub 软件版本更新</title>
     <description>基于个人兴趣筛选的 github-releases 内容</description>
-    <lastBuildDate>Tue, 22 Dec 2026 11:27:20 GMT</lastBuildDate>
+    <lastBuildDate>Tue, 22 Dec 2026 19:14:52 GMT</lastBuildDate>
+    <item>
+      <title>Claude Code v2.1.356：仅称缺陷修复与可靠性改进</title>
+      <link>https://github.com/anthropics/claude-code/releases/tag/v2.1.356</link>
+      <description>
+        <![CDATA[<p><small style="opacity: 0.7;">未分级</small></p><p>Anthropic 发布了 Claude Code v2.1.356 版本（2025 年 12 月 22 日）。官方更新说明仅有一条笼统描述：缺陷修复与可靠性改进（Bug fixes and reliability improvements），未披露涉及的具体模块、问题编号或行为变化。</p>
+<p>该版本以不可变发布（Immutable release）形式发布，共提供 13 个构建产物下载；仓库本身只托管问题跟踪与文档，不含源码，因此无法从提交记录中进一步还原改动细节。社区反应清淡，仅有 1 位用户给出表情回应。</p>
+<p>对该版本的实际影响，需待后续版本说明或问题跟踪中的反馈进一步确认。</p>]]>
+      </description>
+      <guid isPermaLink="false">https://github.com/anthropics/claude-code/releases/tag/v2.1.356</guid>
+      <pubDate>Tue, 22 Dec 2026 18:45:18 GMT</pubDate>
+    </item>
+    <item>
+      <title>Devbox 0.23.2 发布：修复 Nix 开发环境中 CONFIG_SHELL 的处理</title>
+      <link>https://github.com/jetify-com/devbox/releases/tag/0.23.2</link>
+      <description>
+        <![CDATA[<p><small style="opacity: 0.7;">未分级</small></p>Devbox 0.23.2 是一个以维护性改动为主的补丁版本，主要变化如下：
+
+<h3>重要改动</h3>
+<ul>
+  <li><strong>修复 Nix 开发环境中的 CONFIG_SHELL 处理</strong>：现在会忽略来自 Nix 开发环境变量中的 <code>CONFIG_SHELL</code>，避免该变量干扰 Devbox 对 shell 的配置（<a href="https://github.com/jetify-com/devbox/pull/3189">#3189</a>）。</li>
+  <li><strong>流程规范化</strong>：文档要求 Pull Request 标题遵循约定式提交（Conventional Commits）规范，以便生成变更记录与版本管理（<a href="https://github.com/jetify-com/devbox/pull/3196">#3196</a>）。</li>
+</ul>
+
+<h3>其他改动</h3>
+<ul>
+  <li><strong>VS Code 扩展工具链调整</strong>：lint 切换至 oxlint，TypeScript 升级到 7.1，并更新其他开发依赖（<a href="https://github.com/jetify-com/devbox/pull/3203">#3203</a>）。</li>
+  <li><strong>测试修复</strong>：解决 <code>devbox_test.go</code> 中 varnamelen 检查导致的 lint 失败（<a href="https://github.com/jetify-com/devbox/pull/3199">#3199</a>）。</li>
+  <li><strong>依赖更新</strong>：Dependabot 批量更新 composer 组（4 项更新，<a href="https://github.com/jetify-com/devbox/pull/3197">#3197</a>）与 go-modules 组（5 项更新，<a href="https://github.com/jetify-com/devbox/pull/3200">#3200</a>）。</li>
+  <li><strong>发布流程</strong>：将 flake 的 <code>lastTag</code> 更新为 0.23.2（<a href="https://github.com/jetify-com/devbox/pull/3207">#3207</a>）。</li>
+</ul>
+
+<p>完整变更对比见 <a href="https://github.com/jetify-com/devbox/compare/0.23.1...0.23.2">0.23.1...0.23.2</a>。</p>]]>
+      </description>
+      <guid isPermaLink="false">https://github.com/jetify-com/devbox/releases/tag/0.23.2</guid>
+      <pubDate>Tue, 22 Dec 2026 17:20:29 GMT</pubDate>
+    </item>
     <item>
       <title>Claude Code v2.1.355：缺陷修复与可靠性改进</title>
       <link>https://github.com/anthropics/claude-code/releases/tag/v2.1.355</link>
@@ -2266,97 +2302,6 @@
       </description>
       <guid isPermaLink="false">https://github.com/tiann/hapi/releases/tag/v0.36.6</guid>
       <pubDate>Mon, 23 Nov 2026 02:33:56 GMT</pubDate>
-    </item>
-    <item>
-      <title>chezmoi v2.74.2 发布：修复 push 命令、git 源目录创建与安装脚本兼容性</title>
-      <link>https://github.com/twpayne/chezmoi/releases/tag/v2.74.2</link>
-      <description>
-        <![CDATA[<p><small style="opacity: 0.7;">[unknown] 未分级</small></p><p>chezmoi（跨平台 dotfiles 管理工具）发布 v2.74.2，本版本以问题修复为主，无新增功能。</p>
-
-<p><strong>重要改动（修复）</strong></p>
-<ul>
-<li><code>push</code> 命令改为无条件推送。此前在本地看起来没有差异时该命令可能跳过推送，导致远端状态与实际不一致；现在会直接执行推送。</li>
-<li><code>chezmoi git</code> 命令不再在源目录（source dir）不存在时自动创建它，避免在配置有误或尚未初始化的环境下静默生成一个空源目录。</li>
-<li>安装脚本（install script）现在能正确处理基于 BusyBox 的发行版，改善在这类精简 Linux 系统上的安装体验。</li>
-</ul>
-
-<p><strong>其他改动</strong></p>
-<ul>
-<li>文档：补充了一些文章链接（<a href="https://github.com/twpayne/chezmoi/commit/e8bad79d80f43b2404b6771e48dd7cf80c1afbfc">e8bad79</a>）。</li>
-</ul>
-
-<p>完整变更列表见 <a href="https://github.com/twpayne/chezmoi/releases/tag/v2.74.2">发布说明</a>。使用 dotfiles 管理日常工作流的用户建议升级，尤其是依赖 <code>push</code> 同步到远端仓库或使用 Alpine 等 BusyBox 系发行版的场景。</p>]]>
-      </description>
-      <guid isPermaLink="false">https://github.com/twpayne/chezmoi/releases/tag/v2.74.2</guid>
-      <pubDate>Sun, 22 Nov 2026 23:36:05 GMT</pubDate>
-    </item>
-    <item>
-      <title>Claude Code v2.1.330：支持 Anthropic 企业组织登录，新增内置图表工具 easel</title>
-      <link>https://github.com/anthropics/claude-code/releases/tag/v2.1.330</link>
-      <description>
-        <![CDATA[<p><small style="opacity: 0.7;">[unknown] 未分级</small></p><p>Claude Code 发布 v2.1.330，新增企业组织登录支持与内置图表工具 easel，并修复了长对话压缩后卡顿、WebFetch 冻结、worktree 误删等一系列问题。</p>
-
-<h3>重要改动</h3>
-<ul>
-<li><strong>支持企业组织登录</strong>：现在可登录在 Anthropic 企业管理控制台（Enterprise Admin Console）中管理的组织。执行 <code>claude auth login</code> 后，Claude Code 会应用该组织的设置，并使用组织指定的云服务商或网关。同时，<code>/login</code>、<code>claude auth login</code>、<code>claude setup-token</code> 显示的 claude.ai 登录链接大幅缩短；若短链接报错或有脚本需要解析链接内容，可用 <code>CLAUDE_CODE_FULL_SIGN_IN_LINK=1</code> 打印完整链接。</li>
-<li><strong>内置图表工具 easel</strong>：这是一个内置 mod，在被要求时以及 MCP 指标结果下方绘制图表。面向 Pro、Max，以及在支持地区可用的 Team 和 Enterprise 用户，支持 macOS 与 Linux。可在 <code>/config</code> 中关闭自动图表。</li>
-<li><strong>自托管 runner 支持指定起始目录</strong>：新增 <code>--start-dir</code> / <code>SELF_HOSTED_RUNNER_START_DIR</code>，让 Claude 在仓库的某个子文件夹中开始工作，而设置与 hooks 的加载方式保持不变。</li>
-<li><strong>MCP 服务器分类更清晰</strong>：<code>/mcp</code> 不再把插件自带的服务器列为内置服务器，而是归入「Plugin MCPs」，<code>--mcp-config</code> 与内置服务器归入「Other MCPs」，服务器详情页会标注所属插件。</li>
-<li><strong>循环任务最长期限延长</strong>：定期计划任务与 <code>/loop</code> 在其会话持续运行期间，可从运行 7 天延长至最多 30 天，并在结束时给出提示（此版本之前创建的任务仍为 7 天）。</li>
-<li><strong>危险的 <code>rm</code> 命令更多需要确认</strong>：针对根目录、用户主目录、顶层文件夹或当前工作目录的更多 <code>rm</code> 命令会请求批准；无人可应答的场景下则直接拒绝。</li>
-<li><strong>Claude Code 与插件相关命令行增强</strong>：<code>claude plugin install --json</code> 结果新增 <code>commandPrinted</code>（安装命令向 stderr 输出时为 true）与 <code>commandFailed</code>（命令报错、被杀或超时时为 true）。</li>
-<li><strong>自托管 runner 可观测性</strong>：<code>/metrics</code> 新增 <code>claude_code_self_hosted_runner_order_to_registered_seconds</code> 与 <code>claude_code_self_hosted_runner_order_to_first_session_seconds</code> 两个指标，分别衡量从工单下发到注册被接受、到首个会话交付的耗时。</li>
-<li><strong>VSCode 扩展新能力</strong>：新增 <code>/fork</code>（在上一条回复后分叉对话）与 <code>/workflows</code>（打开包含运行中 workflow 的 agent 地图）；新增 <code>claudeCode.escapeStopsClaude</code>、<code>claudeCode.pinPrompt</code>、<code>claudeCode.contextUsageThreshold</code> 三个设置项，「Open in Side Bar」命令支持 <code>prompt</code> 参数，会话组菜单支持上移/下移。</li>
-</ul>
-
-<h3>性能与体验改进</h3>
-<ul>
-<li>文件 diff 速度提升；<code>/config</code> 搜索更智能（名称以输入内容开头的设置优先，输入「effort」可找到 Model，输入「dark」或「light」可找到 Theme）。</li>
-<li><code>/resume</code> 不再列出只打开过 <code>/model</code> 等界面便退出的会话；全屏模式下 <code>/plugin</code> 中有错误的插件页会先展示错误信息。</li>
-<li><code>/mcp</code> 与 <code>/plugin</code> 的重连体验改进：服务器仍然失败或需要登录时，详情页保持打开并显示原因。</li>
-<li>Code Mode：Claude 现在知道如何查看图片与 PDF；按 Esc 后，被停止的命令下方显示「Interrupted」而非红色错误；子代理脚本发起数千次工具调用后，终端卡顿时间大幅缩短。</li>
-<li><code>/ultrareview</code> 在 Team 与 Enterprise 套餐下的费用确认会说明当月剩余额度（当剩余额度低于一次评审的通常费用时）；<code>/ultrareview</code> 在 shell 切换到其他仓库后会停止并指出两个文件夹，而不再评审错误代码。</li>
-<li><code>/stats</code> 改为按本地时区而非 UTC 统计新活动。</li>
-<li>自托管 runner：<code>spawn-runner</code> hooks 可并行启动（每个 orchestrator 最多 <code>--hook-concurrency</code> 个，默认 4）；Bash 命令在不需要时跳过文件 diff；checkout hook 以状态码 108 退出时立即停止会话启动；仓库设置检查的 warn 模式不再在首个问题处停止，单个会话最多报告 50 条；启动时磁盘已满的 runner 会先等待空间，一分钟内无会话则以状态码 1 退出。</li>
-<li>其他行为调整：prompt hooks 的 <code>model</code> 字段支持 <code>haiku</code>、<code>sonnet</code> 等别名；<code>deniedMcpServers</code> 中的名称条目仅隐藏指定的 claude.ai 连接器；未识别但含「sonnet」「haiku」的模型名也使用更精简的系统提示；子代理的模型回退会延续到其后启动的分叉与子代理。会话管理方面，<code>claude --teleport</code> 在部分环境下改为打印切换分支的 git 命令而非直接执行。</li>
-<li>回退：2.1.329 中移除的「当 max_tokens 超过模型或网关上限时自动重试」机制已恢复。</li>
-</ul>
-
-<h3>主要修复</h3>
-<ul>
-<li>修复超长对话压缩后 Claude Code 最长冻结数分钟的问题；修复 WebFetch 在部分页面卡死数分钟、在另一些页面返回空结果的问题。</li>
-<li>修复 <code>ExitWorktree</code> 与 worktree 退出对话框会删除另一个正在运行的 Claude Code 会话正在使用的工作树。</li>
-<li>修复多个 Claude Code 进程同时保存用户设置时丢失改动；修复并发执行多个 <code>claude plugin</code> 命令时插件从已安装列表消失、多个任务更新并发时依赖与元数据丢失。</li>
-<li>修复 <code>--continue</code> / <code>--resume</code> 在最后一条消息时间戳缺失或无效时打开空会话或失败。</li>
-<li>修复大量 MCP 工具带有 API 拒绝的输入 schema 时出现「JSON schema is invalid」错误、会话文件体积暴涨。</li>
-<li>修复 Linux 上大仓库（如含 <code>node_modules</code>）中 Bash 命令等待数秒且后续会话不再显示文件 diff 的问题。</li>
-<li>修复 <code>/rewind</code> 在连续执行多个排队提示或叠加技能时恢复错误文件版本；修复在权限提示中补充的文本与图片在命令失败后丢失。</li>
-<li>修复在终端提示框 @ 提及的 claude.ai 连接器与插件服务器的 MCP 资源未被附上。</li>
-<li>修复子代理声明的 MCP 服务器在其中一个子代理结束时被关闭的问题。</li>
-<li>修复完整模式下计划到达时正在输入的其余内容丢失；修复 Ctrl 相关快捷键、Mac 快捷键在 VSCode 各类输入框中失效等多处编辑器问题。</li>
-<li>修复 Claude in Chrome 在短暂连接故障后持续显示「未连接」。</li>
-<li>修复 <code>/context</code> 在 Code Mode 下首次回复前低估系统工具，以及 Code Mode 下多个与脚本、技能加载、文件恢复相关的缺陷。</li>
-<li>修复后台子代理停止后偶尔仍继续运行、后台会话在批准计划后仍沿用旧权限模式等问题。</li>
-<li>修复磁盘已满时留下不完整的 <code>~/.claude.json</code> 备份并挤掉正常备份；修复磁盘已满时 <code>claude -p</code> 输出重定向到文件时静默以 0 退出（现在会报错并以 1 退出）。</li>
-<li>修复若干工具细节：Grep 在模式含换行且未启用多行模式时改为报告被拒绝的模式；Read/NotebookEdit 可处理带 BOM 的 Jupyter notebook；带 HTML 注释的 CLAUDE.md 与记忆文件不再丢失链接引用定义；Mermaid 图表恢复换行；扫描版跨页 PDF 的 <code>Read</code> 分页显示正确。</li>
-<li>修复 <code>claude daemon logs</code> 在 git 仓库中无日志文件时无法退出；修复 <code>/config</code> 中「Project instructions」选择器在 24 行全屏窗口下只显示一个选项。</li>
-<li>修复 <code>claude mcp remove</code> 对 claude.ai 连接器给出无效指引；修复 <code>/install-github-app</code> 与 <code>/design-login</code> 对受限账号只显示通用错误而非暂停通知与申诉链接。</li>
-<li>自托管 runner 相关修复：失败报告丢失或会话被交回同一 runner 时忽略会话、重启后仓库列表变化导致提示缓存与思考内容丢失、磁盘满、缺少 git 凭据时给出更明确的提示、<code>last_poll_age_seconds</code> 在从未成功轮询时显示 0 等。</li>
-</ul>
-
-<h3>VSCode 扩展修复</h3>
-<ul>
-<li>修复副本对话在窗口重载后自行重跑旧提示、分叉对话重复执行原对话的 <code>/loop</code> 计划。</li>
-<li>修复按住 Enter 触发 <code>/rewind</code> 恢复文件、双击 Remove/Delete 未经确认即删除记忆、MCP 服务器或插件市场。</li>
-<li>修复问题卡片按 Enter 发送旧答案、方向键在「Other」答案后失效，以及长按 Enter 发送半截消息。</li>
-<li>修复 Accept/Reject 按钮出现在聊天、终端标签等所有位置（现仅显示在提议的 diff 上），以及移到新窗口后按钮失效。</li>
-<li>修复复制代码块时多加的换行导致粘贴即执行命令；修复整行选择多算一行、文件链接遗漏区间最后一行。</li>
-<li>修复含 <code>#</code>、<code>?</code>、<code>%20</code> 的路径（如 <code>C#</code> 文件夹）漏报未保存改动与新增问题。</li>
-<li>修复会话列表不显示侧边栏聊天会话状态、advisor 调用显示「Unsupported content type」、受限账号登录只给出通用错误等问题。</li>
-</ul>]]>
-      </description>
-      <guid isPermaLink="false">https://github.com/anthropics/claude-code/releases/tag/v2.1.330</guid>
-      <pubDate>Fri, 20 Nov 2026 22:32:56 GMT</pubDate>
     </item>
   </channel>
 </rss>
