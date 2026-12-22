@@ -3,7 +3,32 @@
   <channel>
     <title>Phoronix</title>
     <description>基于个人兴趣筛选的 phoronix 内容</description>
-    <lastBuildDate>Tue, 22 Dec 2026 19:15:12 GMT</lastBuildDate>
+    <lastBuildDate>Tue, 22 Dec 2026 23:49:30 GMT</lastBuildDate>
+    <item>
+      <title>Linux 7.5 让动态调试（dyndbg）快上数倍</title>
+      <link>https://www.phoronix.com/news/Linux-7.5-Dynamic-Debug</link>
+      <description>
+        <![CDATA[<p><small style="opacity: 0.7;">[可选] 内核 dynamic debug 机制的性能优化，属内核开发细节，既非用户关注的新软件项目/桌面技术，也无明确兴趣指向</small></p><p>Linux 7.5 内核中，Dynamic Debug（dyndbg，动态调试）功能获得了显著的性能提升，相关代码已完成合并。dyndbg 允许在运行时动态开启或关闭内核中的调试语句，无需重启或重新编译内核，并支持按文件名、模块名等方式进行配置。</p>
+
+<p>此次改进由内核开发者 Jim Cromie 完成，核心做法是将多键（multi-key）静态分支更新进行批处理。按照补丁系列的说明，效果如下：</p>
+<ul>
+<li>在空闲的裸机桌面上，切换 dyndbg 的实际耗时（wall-clock time）缩短为原来的 1/5～1/6（即提速 5～6 倍）；</li>
+<li>在 2 倍 CPU 负载下提速 2.5～4.9 倍；</li>
+<li>在存在资源争用的虚拟机（VM）中提速 28～62 倍；</li>
+<li>同时，系统范围内用于修改内核代码段（text-poke）的 CAL IPI（函数调用类处理器间中断）数量减少了约 234～253 倍。</li>
+</ul>
+<p>上述数据基于 v7.4-rc6、未启用 lockdep（锁依赖检测）的配置，取 5 次运行的中位数，完整数据见补丁系列的封面信。</p>
+
+<img src="//www.phoronix.net/image.php?id=2026&image=dyndbg" alt="Dynamic Debug usage" />
+
+<p>作者也指出，日常使用动态调试的读者可能只占少数，有需要的人可查阅对应的 locking 拉取请求了解全部细节。</p>
+
+<h3>你知道吗？</h3>
+<p>内核调试语句的开关通常通过「静态分支」（static branch）实现：编译时把跳转指令替换为 NOP，运行时再通过修改内核代码段（text_poke）切换分支方向。由于需要跨 CPU 同步，每次修改都要向其他处理器发送 IPI（处理器间中断）来保证指令缓存一致性，因此一次切换的代价会随内核中涉及的键（key）数量和 CPU 数量增加。这正是批处理多个键的更新能带来数量级收益的原因。</p>]]>
+      </description>
+      <guid isPermaLink="false">https://www.phoronix.com/news/Linux-7.5-Dynamic-Debug</guid>
+      <pubDate>Tue, 22 Dec 2026 21:45:00 GMT</pubDate>
+    </item>
     <item>
       <title>⭐ Linux 7.3 正式成为 2026 年 LTS 长期支持内核</title>
       <link>https://www.phoronix.com/news/Linux-7.3-LTS-Confirmed</link>
@@ -909,25 +934,6 @@ Phoronix 给出的基准测试显示三条路径都有收益：
       </description>
       <guid isPermaLink="false">https://www.phoronix.com/news/Zswap-Batch-Entry-Freeing</guid>
       <pubDate>Wed, 16 Dec 2026 11:15:47 GMT</pubDate>
-    </item>
-    <item>
-      <title>⭐ Fedora 46 拟默认使用 DRM_Log 显示启动信息，进一步淘汰 FBDEV 模拟</title>
-      <link>https://www.phoronix.com/news/Fedora-46-DRM-Log</link>
-      <description>
-        <![CDATA[<p><small style="opacity: 0.7;">[recommended] Fedora 46 发行版默认配置调整（启动日志改用 DRM_Log），属来源配置中很感兴趣的新发行版话题，但偏内核启动细节，故为推荐阅读</small></p>在 Fedora 45 用 <a href="https://www.phoronix.com/news/Fedora-46-DRM-Log">KMSCON 取代传统虚拟终端（VT）的帧缓冲控制台（FBCON）</a>之后，Fedora 46 计划改用 DRM Log（DRM_Log）来显示内核日志，而不再需要启用 FBDEV 模拟。
-
-DRM Log 用于在未使用 Plymouth 等启动画面时显示内核消息（例如开机过程中的日志）。随着 KMSCON 已在 Fedora Linux 上良好替代 FBCON，切换到 DRM_Log 被视为淘汰遗留帧缓冲相关代码的下一步。
-
-变更提案中解释道，Linux 内核提供两种 DRM 客户端：fbdev 模拟（供 fbcon 使用）和 drm_log——后者只显示内核日志，不处理输入或终端功能。既然 fbcon 的所有用途都已被 kmscon 替代，内核便可以将 drm_log 设为默认。该改动可通过内核命令行回退（reversible）。
-
-具体实现上，当前 Fedora 内核已内置 fbdev 模拟与 drm_log，但默认启用 fbdev 模拟。要改为默认使用 drm_log，只需将内核配置由 <code>CONFIG_DRM_CLIENT_DEFAULT="fbdev"</code> 改为 <code>"log"</code>，并在内核命令行添加 <code>console=drm_log</code>。需要注意的是，由于 tty0 这一 fbcon 专用控制台在内核中被硬编码，无法轻易改为 drm_log。
-
-报道认为 DRM Log 更现代、更轻量，直接使用 Direct Rendering Manager 接口，避免了在早期启动日志阶段依赖 FBDEV 模拟和帧缓冲控制台。
-
-该提案仍需 Fedora 工程指导委员会（FESCo）投票通过，但由于它只是一项直接的内核配置调整，且对用户基本不可见，预计将在明年春季随 Fedora 46 落地。]]>
-      </description>
-      <guid isPermaLink="false">https://www.phoronix.com/news/Fedora-46-DRM-Log</guid>
-      <pubDate>Wed, 16 Dec 2026 01:32:42 GMT</pubDate>
     </item>
   </channel>
 </rss>
