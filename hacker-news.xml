@@ -3,7 +3,37 @@
   <channel>
     <title>Hacker News: Best</title>
     <description>基于个人兴趣筛选的 hacker-news 内容</description>
-    <lastBuildDate>Wed, 23 Dec 2026 13:38:57 GMT</lastBuildDate>
+    <lastBuildDate>Wed, 23 Dec 2026 19:56:16 GMT</lastBuildDate>
+    <item>
+      <title>⭐⭐ Anthropic 取消 Claude 5.6 的结构化 JSON 输出保证，失败响应仍照常计费</title>
+      <link>https://news.ycombinator.com/item?id=51022703</link>
+      <description>
+        <![CDATA[<p><small style="opacity: 0.7;">[必看] 主题是 Claude 5.6 这一新 AI 模型版本更新带来的结构化输出保证取消、计费与速率限制变化，属于用户很感兴趣的 AI 模型发布/版本变更公告范畴，且直接关系开发者使用，故列为必看。</small></p><p>Anthropic 悄悄更新了其 <a href="https://docs.claude.com/">Structured Outputs 文档</a>，确认从 Claude 5.6 起不再保证输出符合开发者提供的 JSON schema——这是其 API 最重要的承诺之一被撤销。由于划界依据是版本号而非发布时间，Claude 5.5、Fable 5.2 与 Mythos Preview 不受影响；除非开发者显式路由，否则 schema 请求不会被默认导向新模型。</p>
+
+<h3>失败时的表现相当混乱</h3>
+<p>开发者不得不自己面对这些失败：当 Claude 5.6 未能遵循 schema 时，直接 API 仍把请求标记为成功，只在回复里塞一个 <code>schema_enforcement_failed</code> 标志。应用可能因此收到空响应、写了一半的 JSON，或缺失的工具调用——而排在后面的后续动作也会一并丢失。官方 SDK 既不会自动重试，也不会清晰暴露问题，开发者得逐条检查输出。</p>
+<p>不同平台的处理还不一致：Amazon Bedrock 会直接返回错误，而通过 OpenAI 兼容接口调用的应用会被误报为「达到长度上限」。</p>
+<img src="https://www.notebookcheck.net/fileadmin/_processed_/1/e/csm_Failed-structured-outputs-behave-differently-across-platforms-with-Amazon-Bedrock-returning-a-400-error-while-OpenAI-SDK-compatibility-reports-a-length-limit-and-Batch-results-still-read-succeeded_528856d184.png" alt="各平台在响应不符合 schema 时的差异：Amazon Bedrock 返回 400 错误，OpenAI SDK 兼容层报告长度限制，Batch 结果仍显示 succeeded" width="738" height="240" />
+
+<h3>计费问题</h3>
+<p>Anthropic 明确表示，schema 校验失败的响应同样计费——即便这些坏输出出现在被平台标注为「succeeded」的批处理任务里。更麻烦的是，模型在开始输出 JSON 或工具调用之前生成的「内部」文本也会收费，而这段文本从不会返回给调用方。这些不可见 token 同样占用输出长度上限，因此官方建议把 <code>max_tokens</code> 预算大约翻倍，以免输出被截断。</p>
+<img src="https://www.notebookcheck.net/fileadmin/_processed_/8/c/csm_Billing-rules-for-structured-outputs-on-models-later-than-Claude-5.5-highlighting-charges-for-unreturned-text-and-failed-responses._db12ef08d7.png" alt="Claude 5.5 之后模型的结构化输出计费规则：未返回文本与失败响应均计费" width="738" height="234" />
+
+<h3>即便成功也有新毛病</h3>
+<p>Anthropic 警告新模型可能自行编造缺失字段、忽略明确提供的可选数据，或只输出列表的第一项；更严格的规则会拒绝以前可用的旧格式化写法；提交过多不同 schema 会耗尽组织共享的编译时间配额，在模型真正运行前触发速率限制或过载错误——而且一旦触限，连此前已编译好的 schema 也会被阻塞。流式输出变得更「块状」，停顿可达 30 秒；把结构化输出与内置网页搜索一起使用时，引用信息会完全丢失。</p>
+<img src="https://www.notebookcheck.net/fileadmin/_processed_/1/5/csm_Anthropic-warns-that-Claude-5.6-can-invent-missing-values-stop-lists-after-one-item-and-drop-web-search-citations-in-structured-JSON-responses_70e46fcaf4.png" alt="Anthropic 警告 Claude 5.6 可能编造缺失值、列表只输出一项，并丢失网页搜索引用" width="738" height="434" />
+
+<h3>换来的补偿</h3>
+<p>新模型取消了几项 Claude 5.5 的复杂度限制，单请求严格工具数上限从 20 提升到 256，对固定预设值的遵循也更忠实。Anthropic 承诺不会通过别名或默认回退把 schema 请求悄悄导向新版本，除非开发者主动选择。总体而言，迁移到 Claude 5.6 意味着用「保证格式」换取人工错误检查与更大的 token 余量。</p>
+
+<h3>社区讨论</h3>
+<p>HN 上开发者普遍困惑：这项能力在技术上并不难。多位评论者指出，<a href="https://news.ycombinator.com/item?id=51022703">受限解码（constrained decoding）</a>——在采样阶段就屏蔽掉不符合语法的 token——本可 100% 保证合法 JSON，这也是为何 API 需要你把 schema 作为请求的一部分传入。有人推测新架构（如批处理优化、多 token 预测）让逐 token 约束变难，或新模型赶工上线前结构化输出尚未完工；也有人认为这是对现实的坦白，毕竟即使 99.9% 的可靠性，在数万次请求下失败也会累积。</p>
+<p>关于失败后的处理，多条评论建议本就该自己做 schema 校验并重试（必要时调整 temperature）。有人质疑「重试即再付一次钱」，正是新模型下成本上升的根源。关于是否真的退化，意见分歧明显：一位开发者称 Anthropic 的 schema 遵循「一直就没做对」，还抱怨编译带来的高延迟；反驳者则说自己用 pydantic 走 5.x 模型一直没问题。另有人反驳「OpenAI 每次都对」的说法，称在约 1000 万次 JSON 请求中见过五花八门的失败——模型把 schema 定义本身当作值输出、在枚举字段里吐出上万 token 的换行。</p>
+<p>也有评论认为旧版的严格模式限制本就离谱（仅支持约 20 个字段与可空值），Anthropic 只是拖延已久；如今模型一次性输出合格 JSON 的能力已足够，其余场景本就该用循环兜底。整体情绪偏负面，有人称之为「史上最快到来的退化（enshittification）」。另一位评论者提出另一种猜测：逐 token 约束可能被滥用为越狱手段（预填助手回合再续写），这或许是闭源厂商收手的原因。</p>]]>
+      </description>
+      <guid isPermaLink="false">https://news.ycombinator.com/item?id=51022703</guid>
+      <pubDate>Wed, 23 Dec 2026 13:19:20 GMT</pubDate>
+    </item>
     <item>
       <title>⭐ Tell HN：Claude 的安全护栏阻断开发，用户转向开放权重模型</title>
       <link>https://news.ycombinator.com/item?id=51019938</link>
@@ -1583,31 +1613,6 @@
       </description>
       <guid isPermaLink="false">https://news.ycombinator.com/item?id=50951237</guid>
       <pubDate>Fri, 18 Dec 2026 13:33:32 GMT</pubDate>
-    </item>
-    <item>
-      <title>Ask HN：Hacker News 是否应该拥有自己的 /meet 页面？</title>
-      <link>https://news.ycombinator.com/item?id=50950472</link>
-      <description>
-        <![CDATA[<p><small style="opacity: 0.7;">[optional] HN 社区功能建议讨论，与配置兴趣关联不明显，可选</small></p><p>第三方线下聚会站点 <a href="https://meet.hn">meet.hn</a> 的创建者 sirobg 在 Hacker News（HN）上发起讨论，提议在 HN 站内增设一个 /meet 页面，用于帮助用户发现并组织线下聚会。该帖获得 364 分、165 条评论。</p>
-
-<p>sirobg 表示，他早在 2024 年 9 月就向 HN 管理员 dang 提出过这一想法，当时对方回应称「长期来看持开放态度」。他认为在 AI 热潮之下，好想法比以往更重要，而与他人的交流是产生好想法的关键，结识有趣的新人是其中一环。他还援引一条评论，其中 Zapier 联合创始人提到自己正是通过类似 meet.hn 的网站结识了合伙人。</p>
-
-<p>管理员 dang 在讨论中回应称，这个想法在他心里已经存在多年，他仍然愿意去做，并建议等新的 API 上线后再提一次；他补充说这并非委婉地表示「永远不会」，自己近期一直在积极开发新 API。</p>
-
-<p><strong>反对意见：刻意保持的「摩擦感」是 HN 的价值所在</strong></p>
-<p>不少用户认为 HN 的极简与低互动设计正是其优势。用户 quesera 列举了 HN 的一系列「反参与」特征：没有回复通知、没有私信、没有算法推荐、没有图片和视频、弱化用户名、隐藏投票状态、低价值评论自动消失等，认为这种摩擦抬高了参与门槛，是好事。他提出最可接受的方案是 2600 杂志式的做法：只公布一份城市、地点和固定时间的清单，不含联系方式、报名或任何义务性安排，让交流自然发生。</p>
-<p>其他反对理由包括：担心成为活动组织者的「价值榨取」渠道，难以阻止营销者用聚会链接推广产品；认为 HN 不应再向社交平台方向靠拢；以及「我只来这里读新闻」的立场。</p>
-
-<p><strong>隐私顾虑</strong></p>
-<p>多位用户担心把所在地与 HN 账号、评论和投稿历史公开关联会带来可识别风险。用户 aktenlage 建议本地论坛仅对加入该地区的用户可见，并限制每个账号可加入的地区数量与切换频率；trashcan_man 则提议公开界面只显示活动信息而不暴露用户名，仅向管理员显示提交者，并展示参与人数而非名单。也有人认为用独立账号即可解决，但被反驳称这会削弱达到临界用户量的可能。另有观点指出，聚会地点比居住地更重要，不应像约会应用那样围绕 GPS 坐标画圈。</p>
-
-<p><strong>支持意见与替代方案</strong></p>
-<p>支持者认为线下结识互联网陌生人曾带来重要的友谊和机会，而现有平台（如 Meetup、Luma）中真正有价值的活动难以筛选。用户 sjs382 建议先由用户自发发布「Meet HN:」主题帖，让网站随后适应既有用法，而非自上而下地设计功能；sirobg 回应称自己此前正是这样做的，但 meet.hn 表明实际兴趣人数远多于自发帖数量，因为发帖门槛太高。另有用户建议为聚会列表增加「最后确认时间」字段，避免过期信息损害信任。</p>
-
-<p>讨论中还夹杂着对 HN 氛围的调侃与批评，例如「不如做一个 /avoid 页面」，以及认为 HN 已变成宣传机器的说法。</p>]]>
-      </description>
-      <guid isPermaLink="false">https://news.ycombinator.com/item?id=50950472</guid>
-      <pubDate>Fri, 18 Dec 2026 12:25:18 GMT</pubDate>
     </item>
   </channel>
 </rss>
