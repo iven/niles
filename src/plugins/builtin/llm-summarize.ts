@@ -79,6 +79,7 @@ const SUMMARIZE_SYSTEM_PROMPT_HEAD = `# 角色
 
 **通用要求**：
 - 使用 HTML 格式
+- 直接输出 HTML 标签，不要做 HTML 转义（如使用 <p>、<a>，不要使用 &lt;p&gt;、&lt;a&gt;）
 - 风格要求：报道风格，客观准确，平实陈述，简洁凝练，自然流畅，易于阅读，避免冗余和夸张
 
 **正文**：
