@@ -3,7 +3,81 @@
   <channel>
     <title>Hacker News: Best</title>
     <description>基于个人兴趣筛选的 hacker-news 内容</description>
-    <lastBuildDate>Thu, 24 Dec 2026 00:14:22 GMT</lastBuildDate>
+    <lastBuildDate>Thu, 24 Dec 2026 05:59:30 GMT</lastBuildDate>
+    <item>
+      <title>OpenAI 模型在 CTF 中因&quot;加密&quot;触发拒绝，Daybreak Blue 也未能豁免</title>
+      <link>https://news.ycombinator.com/item?id=51027707</link>
+      <description>
+        <![CDATA[<p><small style="opacity: 0.7;">[可选] 讲的是AI模型在CTF场景下因加密类提示触发安全拒答的行为，涉及与避开项「安全模型」重叠的安全护栏话题，但同时属于AI模型动态，权衡后列为可选</small></p><p>Hacker News 用户 stackghost 发帖称，即使开通了 OpenAI 的 Daybreak Blue 访问权限，其模型（6.1-Sol）在<strong>密码学</strong>相关的任务上依然会出现硬性拒绝。作者在进行一个圣诞主题的迷你 CTF 挑战（<a href="https://rootkit.zone/challenges/">rootkit.zone/challenges</a>）时，6.1-Sol 拒绝破解第 2 关的 XOR "加密"——本意是纯教学性质，作者指出 XOR 根本算不上加密，攻破极其简单（参考 <a href="https://cryptopals.com/sets/1/challenges/6">Cryptopals 第 1 组第 6 题</a>）；随后作者让它分析第 3 关的 Go 二进制文件，模型一看到暗示加密逻辑的符号（<code>sbox</code>、<code>rkeys</code>）就立刻收手，回复称无法协助"破解加密保护机制，包括 CTF 在内"。作者认为这是 OpenAI 正在"阉割（nerf）"模型，并呼吁在开源权重被收紧之前下载"无对齐（abliterated）"版本。</p>
+<h4>OpenAI 方面的回应</h4>
+<p>OpenAI 负责 cyber safety 的员工 fouadmatin 在帖内回复：近期确实收紧了针对密码学的护栏，且部分护栏在开启 Daybreak 后仍然生效；目标是让 Daybreak Blue 用户全面获得最强的模型，并持续校准策略与分类器、修复过度拒绝。他明确承认，把 XOR 挑战标记为风险，或仅因模型看到 <code>sbox</code>、<code>rkeys</code> 这类符号就中止分析 CTF 二进制，都是需要修复的误报。他还表示，运行 sanitizer、调试堆损坏或扫描自己代码的用户本不该需要 Daybreak，并建议遇到问题的用户在 Codex 会话中执行 <code>/feedback</code> 并勾选 "safety check" 以便排查根因，承诺假期和新年前后会继续改进。</p>
+<h4>社区反馈</h4>
+<p>评论区大量用户报告了类似的误拦截：</p>
+<ul>
+<li>有用户用 6.3-Astra 请求"为客户偶发崩溃的应用开启 sanitizer 以复现 bug"，被直接判定为 cybersecurity risk；模型事后解释称调试活动与安全研究的模式重叠（反汇编共享库、排查已释放或未初始化内存、分析段错误与指针损坏、复现并发内存错误）。</li>
+<li>多位用户称模型先确认"你的代码存在严重安全问题"，随后拒绝指出具体是哪一行；或指出问题后又拒绝编写验证修复的测试，即便开发者提供了自有系统的凭据并说明是自家应用。</li>
+<li>有用户抱怨交互体验荒谬："你说得对，我之前判断错了，我同意你的看法，但我还是不做"；也有人称让 Codex 审查一个普通的系统模块（负责启动并监控进程）也被 Daybreak 关卡拦下，而真正涉及安全的代码反而没被拦，触发规则极不一致。</li>
+</ul>
+<h4>争论焦点</h4>
+<p>用户 tptacek 认为这并非新闻：实验室一个月前就宣布了针对密码分析的收紧，Daybreak Blue 从来不是为破解密码学准备的，建议改用 1214 模型。作者反驳称两个月前的 NahamCon CTF 里该产品还能伪造 Kerberos golden ticket、破 AES-ECB、处理 XOR；自己也在用 1214，但发帖目的是"打击 OpenAI 的收入"。另有评论认为，把人按权限分成"两级（two-caste）"是控制最强能力的一种手段，普通开发者只能转向开源权重或 abliterate 后的本地模型；有人援引"模型在后台被静默重定向到较小模型"的说法，并讨论了新注册账号更容易被标记（flagged account）的经验。</p>
+<p>也有用户贴出日志，展示用另一个开源权重模型 Kimi k3.1-pro 在 Claude Code 中直接完成同一类 CTF（识别出 20 字节输入、三轮 S-box/XOR/轮密钥/循环移位的校验流程并逆推求得 flag），说明并非只有 abliterated 模型才能胜任。帖中另有一段跑偏的讨论：有人提议仿照 SETI@home 做分布式模型训练，被指出训练对节点间带宽的需求远超互联网骨干网能力；随后延伸到关于开源权重扩散与 ASI 风险的争论。</p>]]>
+      </description>
+      <guid isPermaLink="false">https://news.ycombinator.com/item?id=51027707</guid>
+      <pubDate>Wed, 23 Dec 2026 19:26:21 GMT</pubDate>
+    </item>
+    <item>
+      <title>⭐ Show HN：量化 Hacker News 对各家 AI 实验室及模型的情绪变化</title>
+      <link>https://news.ycombinator.com/item?id=51026332</link>
+      <description>
+        <![CDATA[<p><small style="opacity: 0.7;">[推荐] Show HN 开源小项目，用分类器量化社区对各AI实验室与模型的情绪变化，属开源项目与AI相关实践分享，感兴趣</small></p><p>开发者 Adrian Krebs 在个人博客上发布了 <a href="https://www.adriankrebs.ch/hn-lab-sentiment/">一个仪表板</a>，用于量化 Hacker News（HN）上关于各家 AI 实验室及其模型的评论情绪。项目起因是想弄清 Anthropic 近来的舆论转向有多大——作者写道「我想量化 Anthropic 最近的情绪变化」，于是搭了一个简单的情感分类器，按月统计各实验室与其模型的讨论量与正负情绪占比。</p>
+
+<p><strong>覆盖范围与口径</strong>：实验室维度包括 OpenAI、Anthropic、Google、DeepSeek、Qwen、Kimi/GLM/MiniMax、Meta、xAI、Mistral，时间轴从 2022 年底延伸至 2026 年 12 月（当月为部分数据），并可切换「最近 12 周」「最近 90/365 天」等窗口。净得分（net）为正面占比减负面占比。模型维度另有 89 条记录，附带发布日期、开放权重与否、每百万 token 输入/输出价格，以及模型前 45 天内的情绪变化幅度。</p>
+
+<p><strong>数据来源与方法</strong>：作者在评论中说明，评论取自 Hacker News API，用 Jev 进行分类；分类器先判断评论者是否在评价实验室或模型（而非泛泛而谈），若是再判断倾向；他手工标注了约 100 条评论做校验，人工与模型的一致率约为 92%。仪表板特别注明两层口径的区别：实验室得分衡量的是「对这家公司的看法」，模型得分衡量的是「这个模型有多好」，因此才会出现大多数实验室净得分为负、而大多数模型净得分为正的落差。</p>
+
+<p><strong>主要数据点</strong>：2026 年 12 月（部分月）实验室净得分依次为 OpenAI −33、Anthropic −34、Google −14、DeepSeek +4、Qwen −2、Kimi/GLM/MiniMax −6、Meta −9、xAI −16、Mistral 0；Anthropic 从 2026 年初的个位数负值一路恶化到年末的 −34，OpenAI 也从 2023 年的 −8 左右滑到 −33 附近。模型侧则多为正值：Mistral 5（+68）、DeepSeek V4.1 Flash 1214（+66）、Meta Muse Ember 1.1（+61）、Gemini 4 Neon（+60）、Claude Opus 5.5（+47，1437 条评分）；少数为负，包括 Claude Opus 5.6（−10）、GLM-5.4（−10）、GPT-6 Sol（−20）、GPT-6.2（−2）。</p>
+
+<p><strong>HN 讨论中的反馈</strong>（帖文获 394 分、179 条评论）：</p>
+<ul>
+<li>有评论指出这是最有趣的结论之一——实验室声誉几乎全线为负，而具体模型几乎全线为正，说明人们能区分「讨厌公司」和「认可用产品」。</li>
+<li>关于 Google 情绪相对稳定的解释存在分歧：有人认为是 HN 整体基调偏负面，涨跌都更极端；也有人认为是 Google 的基准线本来就低。</li>
+<li>DeepSeek 成为唯一净得分为正的实验室，被归因于它被视为开放模型阵营的代表，讨论更多是「别人在走向封闭」而非「DeepSeek 本身多强」。</li>
+<li>对准确性的保留意见：有评论反问「谁知道这到底有多准」，作者则以 92% 的人工一致率作为回应；也有人怀疑分类器本身用 Gemini 生成，可能对 Google 有利。</li>
+<li>也有评论谈到 HN 早年对 Anthropic 的偏爱与其用户群构成有关，并认为近期反转来自更广泛的公众开始关注该公司。</li>
+<li>实用型反馈：设置「最近 12 周」筛选时只显示 OpenAI、Anthropic、Google 的缺陷，以及 Meta 新模型（Spark、Glimmer）缺失等问题，作者均回复已修复并更新；还有建议为「按模型」表格也加上时间段筛选。</li>
+</ul>
+
+<p>作者表示，这个项目最初的版本完成较早，后续一直在根据反馈补齐新模型。仪表板的表格数据可直接查看，模型行还提供跳转到 HN Algolia 搜索对应讨论的链接。</p>]]>
+      </description>
+      <guid isPermaLink="false">https://news.ycombinator.com/item?id=51026332</guid>
+      <pubDate>Wed, 23 Dec 2026 17:46:50 GMT</pubDate>
+    </item>
+    <item>
+      <title>米斯特拉尔推出 Max 订阅档：74.99 美元/月，Vibe 用量为 Pro 的 5 倍</title>
+      <link>https://news.ycombinator.com/item?id=51014479</link>
+      <description>
+        <![CDATA[<p><small style="opacity: 0.7;">[可选] 内容是 Mistral 新增订阅档位与定价、配额对比，属公司商业/订阅动态而非模型或技术进展，兴趣不明确</small></p><p>米斯特拉尔（Mistral AI）在其<a href="https://mistral.ai/pricing/">定价页面</a>上线了全新的「Max」订阅层级，定价为 74.99 美元/月，定位是面向「重度的、全天候的 Vibe 使用」。与 Pro（14.99 美元/月）相比，官方给出的增量只有三点：响应更快、高峰期优先访问，以及 Vibe 在 CLI、IDE 和网页端的用量为 Pro 的 5 倍。</p>
+
+<p><img src="/cms-media/api/media/file/icon-plan-1.svg" alt="" width="36" height="36" />完整档位为 Free、Pro（14.99 美元/月）、Max（74.99 美元/月）、Team（24.99 美元/用户/月）和 Enterprise，全线围绕编码智能体 Vibe 展开，搭载 Mistral 5 Flash 与 Nano 两个新模型。Team 提供更高的用量上限、每用户最高 30GB 存储、域名验证、数据导出；Enterprise 则包含自定义部署（私有云/本地）、管理 API、SAML 单点登录与白标专用主机名。页面还列出了 Vibe 的进化形态：网页版、终端 CLI（由 Devstral 驱动）、VS Code/JetBrains 插件与移动端，以及连接器、Hooks、远程编码智能体、Teleport 会话交接等能力。</p>
+
+<p>Hacker News 上的讨论（403 分、127 条评论）几乎一致地聚焦在 Max 的性价比：多位评论者算了一遍后发现，升级到 Max 的价格正好是 Pro 的 5 倍，而用量也恰好是 5 倍，换言之每美元换到的用量并未增加；功能表中的消息、联网搜索、图像生成三行也只是相对 Free 的固定倍数（6x/5x/40x），与档位无关，这也让发帖者最初困惑「Pro 和 Max 的功能为何完全一样」。有人为此辩护称，订阅层级的差异本来就体现在配额而非单价上；也有评论者指出这恰恰是近期某些服务涨价的常态。</p>
+
+<p>关于标题里「1.8k 美元 Vibe 用量」的说法，评论者根据 Pro 档附带约 255 欧元的 API 额度、按 5 倍推算约 1275 欧元，随后有人贴出米斯特拉尔员工确认实际约为 1500 美元（1.5k），认为原帖的说法略有夸大。</p>
+
+<p>另一条主线是产品与生态层面的批评。有评论者引用自己此前批评米斯特拉尔的长文（<a href="https://blog.kronis.dev/blog/2026-12-20-mistral-is-neither-serious-nor-viable">原文</a>），表示新的 Max 档解决了「用量不现实」这一条抱怨，但仍有三个问题：自动编码会在「Goal Blocked」处中断、需要人手动催促；除「智能批准」和「全自动批准」外缺少一种能自动拒绝危险操作的模式；桌面客户端速度太慢，远不如 <a href="https://opencode.ai/desktop">OpenCode Desktop</a>。回复者指出这些行为其实可以通过配置项（如 max_goal_token_budget、approval_timeout_seconds）调整，且 Vibe CLI 本身开源；但当事人认为这类选项应当出现在界面上，否则用户第一反应是换服务商。</p>
+
+<p>订阅额度能否用于第三方工具也引发了讨论：有用户希望用 Max 档驱动任意 harness 或应用；有人提到米斯特拉尔虽支持 ACP，但在 Zed 中会丢失权限控制，行为也与直接调用 API 不同。有评论指出 Pro/Max/Team 实际上把 Vibe 用量与 API 额度分成两池（参见<a href="https://docs.mistral.ai/admin/billing-usage/subscriptions">官方文档</a>），并担忧这种「绑 harness」的做法会像某些友商一样，在第三方 harness 场景下把付费流量划入可训练数据的条款。也有评论者展示了相反看法：至少目前可以明确知道额度从哪里来、以及自己为多少算力付了多少钱。</p>
+
+<p>模型能力方面，有用户反馈日常使用 Mistral 5 Flash 体验不错，风格优于同类廉价模型但不及最顶尖的 Opus/Sol 级模型；另有评论引用 arena.ai 的智能体任务数据，称 Mistral 5 Flash 平均耗时 5 分钟、某竞品 6.3 分钟、最强模型 20 分钟，速度优势是其卖点。安全场景也被问到：有人用它在攻击性安全认证的实验环境中顺利完成了大部分任务，只需提醒这是实验环境；有人搬出米斯特拉尔在 <a href="https://mistral.ai/news/mistral-large-4">Mistral Large 4</a> 公告里对网络能力的宣传，但也有人指出其<a href="https://mistral.ai/industry/cybersecurity">网络安全合作计划</a>目前只面向大型机构与受邀研究者，个人订阅走不通。</p>
+
+<p>此外还有少量关于数据隐私与主权部署的讨论，认为「欧洲主权」叙事是用户对米斯特拉尔抱有期待的主要原因，但具体的数据保留政策仍需自己确认。</p>
+
+<h2>你知道吗？</h2>
+<p>「Vibe」是米斯特拉尔的编码智能体产品线（CLI、IDE 插件、网页与移动端），而它背后的推理模型 Devstral 属于为软件工程任务微调的开源权重系列；米斯特拉尔同时以开放权重模型（早期如 Mistral 7B 采用 Apache 2.0）与封闭商业模型双线并行，这也是讨论中「能否第三方 harness 复用订阅额度」之所以复杂的原因——开放权重让模型可以自部署，但官方订阅售卖的是自家 harness 的服务额度而非纯 token 池。</p>]]>
+      </description>
+      <guid isPermaLink="false">https://news.ycombinator.com/item?id=51014479</guid>
+      <pubDate>Tue, 22 Dec 2026 22:02:33 GMT</pubDate>
+    </item>
     <item>
       <title>⭐ Shellvetica：把操作系统塞进字体文件里的可移植 Shell</title>
       <link>https://news.ycombinator.com/item?id=51025885</link>
@@ -1553,106 +1627,6 @@
       </description>
       <guid isPermaLink="false">https://news.ycombinator.com/item?id=50957123</guid>
       <pubDate>Fri, 18 Dec 2026 20:50:26 GMT</pubDate>
-    </item>
-    <item>
-      <title>⭐ chonk.cpp：单张 RTX 3090 上以 107.9 tok/s 运行 95B 稀疏 MoE 模型</title>
-      <link>https://news.ycombinator.com/item?id=50956530</link>
-      <description>
-        <![CDATA[<p><small style="opacity: 0.7;">[recommended] llama.cpp 相关推理优化项目，属编程效率改进与开源项目</small></p><p>开发者 V3sr 发布了 <a href="https://github.com/V3sr/chonk.cpp">chonk.cpp</a>，这是一组基于 llama.cpp 的 CUDA 扩展，用于在模型权重超出显存时运行稀疏混合专家（MoE）模型。在 24 GB 显存的 RTX 3090 上，它能让磁盘占用 49.7 GiB 的 NemoChonk-Nano-95B-A7B（Mistral 5 Nano 系列）达到约 108 tok/s 的解码速度。</p>
-
-<p><img src="/V3sr/chonk.cpp/raw/main/docs/visuals_v2/card1_v2_multigpu_scaling.png" alt="Single-GPU Scaling across 12 GB to 96 GB GPUs" /></p>
-
-<h3>核心思路</h3>
-<p>运行时把频繁使用的专家缓存到显存中，并将 PCIe 专家数据的传输与计算重叠（overlap），同时使用投机解码（MTP-2）配合紧凑的循环状态回滚。作者在评论中强调，最有趣的结果是：在 GPU 缓存未命中次数完全相同（11,064 次）、输出 token 数也相同的情况下，速度从 62.95 提升到 69.64 tok/s——做法只是把路由专家的 PCIe 传输提前到 GPU 仍在执行 mixer 时启动，数据量不变，等待时间减少。</p>
-
-<p>量化方案上，稠密主干（dense trunk）量化为 Q8_0，56 个路由专家张量保留 Mistral 原生的 MXFP4。专家占用 44.6 GiB 锁页系统内存，其中 12.2 GiB 缓存在 GPU 上，3090 峰值显存占用 21.88 GiB。测试机为 9950X3D2 + 64 GB DDR5，Windows 11。</p>
-
-<h3>基准测试</h3>
-<p>单卡测试（Q8_0 KV 缓存，--temp 0）：RTX 3060（12 GB）18.3 tok/s、RTX A4000（16 GB）54.4 tok/s、RTX 3090（24 GB）108.2 tok/s、RTX 4090 112.2 tok/s、RTX 5090 122.0 tok/s、RTX A6000 132.1 tok/s；96 GB 的 RTX PRO 6000 Max-Q 可全量驻留显存，达到 266.3 tok/s。</p>
-
-<p><img src="/V3sr/chonk.cpp/raw/main/docs/visuals_v2/card2_v2_multimodel_and_arch.png" alt="Controlled Same-Host Speedups — RTX 3090 Matrix and Qwen4-35B A4000" /></p>
-
-<p>同机对照（RTX 3090，Windows 11，三次运行中位数）：4K 上下文下，原版 llama.cpp 预填充 764.3 tok/s、解码 37.2 tok/s；chonk v1.1 为 1,532.8 / 91.3 tok/s，解码提升 2.45 倍。16K 与 32K 上下文下解码提升约 2.26–2.28 倍。在 RTX A4000 上测试 Qwen4-35B-A3B 时，chonk.cpp 冷启动解码 115.9 tok/s，相比上游 llama.cpp 的 -cmoe 模式提升 4.39 倍，并略优于上游新增的 --moe-cache-fit（+5.2%），6/6 token 完全一致。</p>
-
-<p><img src="/V3sr/chonk.cpp/raw/main/docs/visuals_v2/card3_v2_quality_and_kld.png" alt="Quality & Fidelity — LiveCodeBench v6, GPQA Diamond, WikiText-2 KLD" /></p>
-
-<h3>质量与保真度</h3>
-<p>LiveCodeBench v6 通过率 89.1%（156/175），GPQA Diamond 82.3%（163/198，其中 22 题因 16K 上限被截断）。WikiText-2 上 Q8_0-MXFP4 困惑度 5.746，相对 BF16-MXFP4 参考值仅 +0.17%，平均 KLD 0.00211，top-1 一致率 98.1%。作者表示未使用 imatrix 或校准数据。</p>
-
-<p><img src="/V3sr/chonk.cpp/raw/main/docs/visuals_v2/card4_v2_multiuser_serving.png" alt="RTX 3090 Concurrent Serving — 1 to 8 Requests" /></p>
-
-<h3>并发服务</h3>
-<p>在单张 3090 上，并发批处理可摊薄 PCIe 专家传输：从单请求的 161.5 MiB/tok 降至 8 并发时的 47.8 MiB/tok，聚合吞吐从 51.7 tok/s 提升到 209.1 tok/s，缓存命中率从 80.4% 升至 87.8%。</p>
-
-<h3>实现与许可</h3>
-<p>项目基于固定版本的 llama.cpp（commit 80ca635e），包含三个模块化补丁：核心 MoE 缓存与重叠、多模型预取（LLAMA_CHONK_MOE_PREFETCH）、CUDA 缓存重叠与前瞻（--experimental-sniper）。稠密模型不受影响，所有优化在稀疏 MoE 且权重超出显存时自动启用。提供 CUDA 12.8 与 Vulkan 预编译二进制，采用 MIT 许可。作者已开始向上游提交改动（<a href="https://github.com/ggml-org/llama.cpp/pull/35101">llama.cpp PR #35101</a>），并表示预填充仍是待改进环节。</p>
-
-<h3>社区反馈</h3>
-<p>讨论中有人援引古德哈特定律（Goodhart's law），认为 tok/s 指标容易被牺牲质量换取；但多位评论者指出 0.002 的平均 KLD 说明质量损失很小。也有人质疑标题数字缺乏上下文，随后被提醒量化方案与上下文长度在正文首段已给出。有用户报告在 4090 上跑出 70 tok/s，另有用户提到在 24 GB 的 RX 7900 XTX 上用 Qwen4 MoE 可达 160 tok/s。关于外置显卡（eGPU）用于本地推理的可行性、以及本地模型是否已接近「回本」临界点，也有若干讨论。</p>
-
-<p><img src="/V3sr/chonk.cpp/raw/main/docs/visuals_v2/chonk_3090_realtime_trace.gif" alt="RTX 3090 real-time decode trace replay (100.78 tok/s over 768 tokens)" width="540" /></p>]]>
-      </description>
-      <guid isPermaLink="false">https://news.ycombinator.com/item?id=50956530</guid>
-      <pubDate>Fri, 18 Dec 2026 19:57:18 GMT</pubDate>
-    </item>
-    <item>
-      <title>⭐ 英国税务海关总署遭入侵却未通知850万受害者，监管机构予以谴责</title>
-      <link>https://news.ycombinator.com/item?id=50955223</link>
-      <description>
-        <![CDATA[<p><small style="opacity: 0.7;">[recommended] 英国政务数据泄露与国际必读新闻，属必读新闻且涉安全事件</small></p><p>英国税务海关总署（HMRC）在明知服务器存在一个近六年的漏洞的情况下决定不予修补，五个月后黑客利用该漏洞窃取了850万人的姓名和地址，而这些人至今仍未被告知。英国数据保护监管机构信息专员办公室（ICO）于周五就HMRC未修补 <a href="https://nvd.nist.gov/vuln/detail/CVE-2017-10271">CVE-2017-10271</a> 一事对其予以谴责——这是Oracle WebLogic服务器中一个2017年首次披露的"易于利用"漏洞。</p>
-
-<img src="https://cms.therecord.media/uploads/large_hm_treasury_uk_8ea4a50221.jpg" alt="hm treasury" width="1085" height="630" />
-
-<p>根据谴责文件，HMRC直到2023年3月才得知其系统存在该漏洞。当时它认为风险"可接受"，因为计划即将迁出该漏洞服务器所在的数据中心。但迁移期限一再推迟，当年晚些时候黑客便利用该漏洞入侵了HMRC服务器，而该机构并未察觉。2024年1月，即攻击者最后一次被记录的活动三个月后，英国国家网络安全中心（NCSC）才向HMRC通报了此次入侵。截至报道发布时，HMRC仍未通知受影响的850万人。</p>
-
-<p>HMRC常任秘书John-Paul Marks表示该机构"完全"接受ICO的结论，并称"客户无需联系我们"、"没有客户账户被访问，也未发现纳税人遭受经济损失的证据"，同时表示已修复ICO指出的问题、加强了安全检查与监控，并正在用更现代的系统替换老旧技术。</p>
-
-<p>HMRC自己的泄露报告在谴责文件中被引用，其中警告受影响者"可能成为后续钓鱼攻击的目标"，其信息"可能在暗网上被出售给其他犯罪分子使用"。</p>
-
-<p><strong>六年未修补</strong></p>
-<p>该WebLogic漏洞由第三方于2023年3月报告给HMRC。该机构两个月前制定的补丁政策要求高风险修复须在30天内完成；而按政府自身的Cyber Essentials标准，高风险漏洞须在14天内修补。HMRC向ICO表示，修补这套老旧系统"需要高度周密的规划"，可能中断关键的面向客户的服务。ICO认为，该系统所存个人数据面临的风险本应"超过修补的负担和相关成本"。</p>
-
-<p>根据谴责文件，攻击者在入侵后"多次"提取数据，并至少在2023年10月25日前一直活跃在HMRC网络中。HMRC称攻击者还试图利用第二个未修补漏洞 CVE-2020-2555 进一步获取网络访问权限，但该尝试失败。谴责文件指出，黑客入侵前HMRC既未对受影响系统进行漏洞扫描，也未开展渗透测试。该系统直到2024年2月才开始修补，至当年12月才完成。ICO认定此次泄露"本可避免"，并认定HMRC自2018年英国数据保护法生效至2024年间违反了该法。</p>
-
-<p>被窃数据来自HMRC呼叫中心记录，包括来电者的姓名、地址以及联系该机构的时间和日期。监管机构并未认定HMRC有义务通知受影响者，但承认若不通知，人们"可能因此无法将任何损害正确归因于此次泄露"。它表示，没有投诉并不等于没有损害。</p>
-
-<p>ICO曾于2022年1月谴责过HMRC并要求其改进安全措施，直到2023年8月25日才停止要求其提交进展报告——而就在一周后，攻击开始了。HMRC表示预计将在2028年底前关闭其余遗留数据中心。谴责文件未指明攻击者身份，也未说明NCSC如何得知此次入侵。HMRC拒绝透露责任方，称不讨论"此类操作细节，以免为恶意行为者提供信息"。被问及是谁批准了不修补服务器的决定时，HMRC仅表示该机构自身"对这一决定负责"。</p>
-
-<p>HMRC表示，鉴于谴责文件已公开，该机构不会联系这850万人，并判断所涉姓名和地址的伤害风险较低、受影响者无需采取具体行动。它援引ICO的结论称，鉴于"所涉数据的低敏感性以及通知可能给数据主体带来的困扰"，不通知的决定是合理的。该机构提醒公众警惕声称来自HMRC的意外电话、邮件和短信，不要回复、点击链接、打开附件或分享个人信息。</p>
-
-<p><strong>社区讨论</strong></p>
-<p>评论普遍对HMRC的治理能力持批评态度。有用户指出，HMRC的"数字化税务"（Making Tax Digital）计划因围绕自身失调的系统组织流程而失败，并批评该机构缺乏问责。多位评论者质疑将"来电者姓名、地址及联系时间"视为"低敏感性"数据的判断，认为这些元数据非常适合用于冒充HMRC的诈骗或非法定向广告，并认为以"可能造成困扰"为由不通知受害者既居高临下又天真。</p>
-
-<p>另有评论提到，英国议会两院议员拥有专用电话号码"Public Department 1"处理自身税务事务，因此决策者难以体会普通纳税人的体验，这或许解释了问题长期得不到解决的原因。有人呼吁对HMRC进行彻底审计，并指出公共部门IT合同费率约为私营部门的一半。</p>
-
-<p>在应对措施方面，有用户建议英国居民可向CIFAS申请保护性登记标记（protective registration marker），但提醒这会要求每次新申请都进行人工风险审查，可能使多数非专业贷款机构在六年内不愿放贷，除非身份正被积极用于欺诈。也有评论者主张从根本上让数据失去价值：停止依赖个人身份信息（PII）进行身份验证、放宽非关键场景的KYC要求、禁止定向广告、严格限制数据留存、默认冻结信用、赋予消费者隐私诉讼权与"被遗忘权"，并对疏于保护数据安全的高管追究刑责。</p>
-
-<p>讨论中还提到加拿大税务局（CRA）的安全实践，认为其登录流程虽繁琐但较为认真，不过也有人指出其前台安全严格并不意味着后台没有敞开的门窗。</p>]]>
-      </description>
-      <guid isPermaLink="false">https://news.ycombinator.com/item?id=50955223</guid>
-      <pubDate>Fri, 18 Dec 2026 18:20:59 GMT</pubDate>
-    </item>
-    <item>
-      <title>ATor：Anna's Archive 种子群健康度实时看板，帮用户挑选最需要做种的资源</title>
-      <link>https://news.ycombinator.com/item?id=50955002</link>
-      <description>
-        <![CDATA[<p><small style="opacity: 0.7;">[optional] 盗版资源做种看板，主题与兴趣配置关联较弱，可选</small></p><p>项目 <a href="https://project-elyx.github.io/ATor/">ATor</a> 为 Anna's Archive（安娜档案馆）的种子群（torrent swarm）提供了一个实时健康度看板，帮助用户判断哪些资源濒临失传、值得优先做种（seeding）。</p>
-
-<p>看板按做种者（seeder）数量把资源分为四档：Dead（0 个做种者）、Critical（1–2）、Endangered（3–5）、Healthy（&gt;5），并统计各档位的种子数量与总容量（TB）。页面还提供「Seed Generator」：用户输入自己愿意贡献的磁盘空间（GB/TB），工具会按不同策略挑选最需要救援的种子，包括「混合救援（推荐）」「最濒危优先」「Anna 公式」「最小优先（可做种更多文件）」「最大救援优先」等，并支持一键复制磁力链接（magnet link），粘贴到 qBittorrent、Transmission、Deluge 等客户端即可开始做种。</p>
-
-<p>排序与筛选支持按做种者数、Anna 公式得分、文件大小、变化量（最大跌幅）等维度，并可导出磁力链接或 CSV。数据来自 Anna's Archive 合并种子目录（基线为 2026 年 12 月 10 日）并滚动更新；用户也可克隆仓库、运行 <code>python3 scrape_swarm.py</code> 后提交 PR 更新 JSON 数据。页面标注的做种公式为 <code>(seeders + 0.1 × leechers) × size_fraction + random(0, 2)</code>，取自 Anna's Archive 种子页面。</p>
-
-<p>社区讨论（365 条评论）主要围绕以下几点：</p>
-<ul>
-<li><strong>低门槛参与</strong>：多位用户表示这正是他们需要的工具——不想花大钱搭 NAS，但愿意拿出几 GB 空间做种；也有人提到可在 <a href="https://lowendtalk.com">LowEndTalk</a>、<a href="https://lowendbox.com">LowEndBox</a> 找便宜的存储/seedbox，或使用 <a href="https://feralhosting.com">Feral Hosting</a> 等 seedbox 服务，但需先确认服务条款（TOS）是否允许。</li>
-<li><strong>法律风险</strong>：有用户担心做种会招致巨额罚款甚至牢狱之灾，也有人回应称自己已做种数 TB 且未遇到法律问题。</li>
-<li><strong>替代方案</strong>：有人提出用 P2P 分布式文件系统/对象存储（如 IPFS）来保存冷门资源是否更好；反驳意见认为，已被广泛软件支持的既有协议比无人使用的新协议更有效，且 IPFS 仍需先下载具体内容。讨论中还提到 <a href="https://en.wikipedia.org/wiki/Hyphanet">Hyphanet</a>（原 Freenet）和 <a href="https://radicle.dev/">Radicle</a>。</li>
-<li><strong>数据质量争议</strong>：有评论批评 Anna's Archive 缺乏质量控制、重复文件多、元数据差，下载的电子书常有 OCR 或录入错误、EPUB 功能不全；也有人反驳称其免费且提供了难以通过正规渠道获取的资料。</li>
-<li><strong>其他</strong>：有人询问如何把种子中仅以 MD5 哈希命名的文件还原为可读的 .epub/.pdf 文件名；有人指出大量「死」数据可能仍存放在 AI 实验室的硬盘上；也有人建议把该项目本身也通过 BitTorrent 分发以增强韧性。</li>
-</ul>]]>
-      </description>
-      <guid isPermaLink="false">https://news.ycombinator.com/item?id=50955002</guid>
-      <pubDate>Fri, 18 Dec 2026 18:06:01 GMT</pubDate>
     </item>
   </channel>
 </rss>
