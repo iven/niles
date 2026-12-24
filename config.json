@@ -165,13 +165,18 @@
     {
       "name": "github-trending",
       "title": "GitHub Trending",
-      "context": "GitHub Trending 是 GitHub 每日热门开源仓库榜单。条目内容为上榜仓库的 README 文档。用户关注该项目的背景、核心功能、使用场景、特点等，以了解最新技术热点，因此需要忽略安装说明、配置细节、贡献指南等与项目价值无关的内容。不要把出现在榜单当作发布新闻来描述。",
+      "context": "GitHub Trending 是 GitHub 每日热门开源仓库榜单。条目内容为上榜仓库的 README 文档。",
       "plugins": [
         {
           "name": "github-trending",
           "options": { "limit": 15 }
         },
-        "builtin/llm-summarize",
+        {
+          "name": "builtin/llm-summarize",
+          "options": {
+            "context": "用户关注该项目的背景、核心功能、使用场景、特点等，以了解最新技术热点，因此需要忽略安装说明、配置细节、贡献指南等与项目价值无关的内容。历史项目也可能出现在榜单，因此 RSS 标题不要把出现在榜单当作新闻来描述。"
+          }
+        },
         "builtin/llm-grade",
         {
           "name": "builtin/reporter-rss",
