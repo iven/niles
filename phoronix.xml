@@ -3,7 +3,79 @@
   <channel>
     <title>Phoronix</title>
     <description>基于个人兴趣筛选的 phoronix 内容</description>
-    <lastBuildDate>Thu, 24 Dec 2026 13:43:19 GMT</lastBuildDate>
+    <lastBuildDate>Thu, 24 Dec 2026 19:57:16 GMT</lastBuildDate>
+    <item>
+      <title>⭐ CachyOS 2026 年末性能盘点：Linux 7.4 内核有提升也有部分回退</title>
+      <link>https://www.phoronix.com/review/cachyos-december-2026</link>
+      <description>
+        <![CDATA[<p><small style="opacity: 0.7;">[推荐] 主题是 CachyOS 这一发行版的年末新版本及其性能变化，新发行版属于很感兴趣；但文章重点偏向性能评测对比（不感兴趣），综合给 1</small></p><p>Phoronix 的 Michael Larabel 对 Arch Linux 衍生发行版 <a href="https://www.phoronix.com/review/cachyos-december-2026">CachyOS</a> 的年末更新进行了多页基准测试，重点考察其新版内核和近期软件包升级带来的实际性能变化。</p>
+
+<img src="//www.phoronix.net/image.php?id=cachyos-december-2026&image=cachyos_eoy2026_1_med" alt="CachyOS December 2026" />
+
+<p>CachyOS 本周推出了基于 Linux 7.4 的新内核。除了重新基于最新的上游内核版本外，该构建还加入了新的 AutoFDO（自动反馈导向优化）配置文件、MGLRU-FG 补丁、EEVDF 调度器优化，以及针对发行版内核构建的其他改进。</p>
+
+<img src="//www.phoronix.net/image.php?id=cachyos-december-2026&image=cachyos_eoy2026_2_med" alt="CachyOS December 2026 benchmarking" />
+
+<p>测试使用 Framework Desktop，搭载 AMD Ryzen AI Max+ 395（Strix Halo）SoC，对比了 2026 年 11 月 5 日与 12 月 22 日的 CachyOS 状态。期间软件栈从 Linux 7.3 升级至 Linux 7.4、Mesa 26.2 升级至 Mesa 26.3，并更新了 GCC 16.2 编译器快照、Python 3.14 的一个小版本及其他组件。</p>
+
+<p>文章以开箱即用的默认状态评估性能演进。从标题与导语来看，结果并非单向提升：新内核和软件更新在部分工作负载中带来了性能收益，但在另一些场景中则出现了回退。完整测试数据分布在文章后续的多个页面中。</p>
+
+<img src="//phoronix.com/benchmark/result/cachyos-linux-december-2026-benchmarks/result.svgz" alt="CachyOS Linux December 2026 Benchmarks" width="100%" height="auto" />]]>
+      </description>
+      <guid isPermaLink="false">https://www.phoronix.com/review/cachyos-december-2026</guid>
+      <pubDate>Thu, 24 Dec 2026 15:18:15 GMT</pubDate>
+    </item>
+    <item>
+      <title>⭐ Rust 1.101 发布：支持按函数配置优化策略</title>
+      <link>https://www.phoronix.com/news/Rust-1.101</link>
+      <description>
+        <![CDATA[<p><small style="opacity: 0.7;">[推荐] Rust 新版本发布并带来按函数配置优化级别的新特性，Rust 在来源配置中为感兴趣，故推荐阅读</small></p><p>Rust 1.101 于 12 月 24 日（平安夜）发布为新稳定版。此次更新最受关注的是稳定了按函数粒度的优化策略控制，同时还带来 Cargo 默认编译配置（profile）可配置、<code>trim-paths</code> 路径脱敏等改进。</p>
+
+<h3>按函数配置优化</h3>
+<p>Rust 1.101 稳定了三个形式的属性：<code>#[optimize(size)]</code>、<code>#[optimize(speed)]</code> 与 <code>#[optimize(none)]</code>。</p>
+<img src="//www.phoronix.net/image.php?id=2026&image=rust_101" alt="Rust 1.101 optimize" />
+<ul>
+<li><code>#[optimize(size)]</code>：即使整个程序为性能优化，也尽量压缩该函数体积，适合性能敏感程序中的冷门函数。</li>
+<li><code>#[optimize(speed)]</code>：即使程序以体积为目标，也尽量提升该函数速度，适合体积受限场景下的热点函数。</li>
+<li><code>#[optimize(none)]</code>：跳过大部分优化，便于单独调试某个函数而不拖慢其余代码。</li>
+</ul>
+<p>需要注意，这些属性目前<strong>仅对开启优化的构建生效</strong>，在 <code>-C opt-level=0</code> 下无效果；而且与多数优化相关控制一样，它们只是给编译器的<em>提示</em>，语言层面不保证具体结果——例如标记为 speed 的函数最终代码也可能比标记为 size 的版本更小。</p>
+
+<h3>Cargo 相关变化</h3>
+<ul>
+<li><strong>默认编译配置可配置</strong>：新增 <a href="https://doc.rust-lang.org/stable/cargo/reference/config.html#buildprofile">build.profile</a> 与 <a href="https://doc.rust-lang.org/stable/cargo/reference/config.html#installprofile">install.profile</a> 设置，分别用于大多数构建命令和 <code>cargo install</code>。官方表示正在<a href="https://github.com/rust-lang/cargo/issues/15931">探索让 dev profile 构建更快</a>（例如默认减少调试信息），依赖调试器的用户可把 <code>build.profile</code> 设为 <code>"debug"</code> 以保留完整支持。</li>
+<li><strong>trim-paths 提升隐私与可复现性</strong>：来自 <a href="https://rust-lang.github.io/rfcs/3127-trim-paths.html">RFC 3127</a>，可清洗构建产物中的绝对路径，避免泄露用户名、家目录等信息（也是近十年前提出的<a href="https://github.com/rust-lang/rust/issues/40552">首个请求</a>）。用法示例：在 release profile 中设置 <code>trim-paths = "object"</code>。官方正考虑未来把它设为部分内置 profile 的默认值，并征集与调试器、性能分析器、崩溃上报、覆盖率工具兼容性相关的<a href="https://github.com/rust-lang/cargo/issues/17586">反馈</a>。</li>
+<li><strong>默认通过 git CLI 拉取 git 依赖</strong>：若系统装有 <code>git</code> 则优先调用命令行，从而更好地遵循 SSH 配置与认证设置；未安装时回退到内置实现。未来版本计划强制要求 <code>git</code>，出问题时可临时用 <code>net.git-fetch-with-cli=false</code> 切回，并在<a href="https://github.com/rust-lang/cargo/issues/17227">该 issue</a> 反馈。</li>
+</ul>
+
+<h3>SyncView：无需运行时成本的跨线程共享</h3>
+<p>标准库新增 <a href="https://doc.rust-lang.org/stable/std/sync/struct.SyncView.html"><code>std::sync::SyncView</code></a>。对于内部可变性（interior mutability）类型，通常跨线程共享需要原子操作或互斥锁并付出运行时开销；SyncView 的思路是「只有在真正获得独占访问时才允许访问非 <code>Sync</code> 字段」，由编译器在编译期证明同一时间只有一个线程读取数据。官方示例中的 <code>Inbox</code> 结构体，其 <code>name</code> 可被多线程共享（<code>&amp;Inbox</code>），而消息接收器被包在 <code>SyncView&lt;Receiver&lt;u32&gt;&gt;</code> 中，必须通过 <code>&amp;mut</code> 才能读取内容，因此借助 <code>thread::scope</code> 等机制即可在零运行时成本下保证安全。</p>
+
+<h3>其他</h3>
+<p>本次还稳定了一批 API，包括 <code>String::into_chars</code>、<code>Vec::try_remove</code>、slice 的 <code>split_once</code>/<code>rsplit_once</code>、指针的 <code>try_cast_aligned</code> 与 <code>cast_slice</code>、<code>funnel_shl</code>/<code>funnel_shr</code> 系列、若干 <code>NonZero</code> 转换、细粒度 <code>fmt::Debug*</code> 构建器入口、<code>ffi::CStr::display</code>、Windows 进程相关 trait 以及 loongarch64 的 LSX/LASX 内建函数等；另有一批集合类型的 <code>len</code>/<code>is_empty</code> 可在 const 上下文中使用。详细变更见 <a href="https://blog.rust-lang.org/2026/12/24/Rust-1.101.0/">Rust 官方公告</a> 与 <a href="https://doc.rust-lang.org/stable/releases.html#version-11010-2026-12-24">发布说明</a>。</p>]]>
+      </description>
+      <guid isPermaLink="false">https://www.phoronix.com/news/Rust-1.101</guid>
+      <pubDate>Thu, 24 Dec 2026 14:25:48 GMT</pubDate>
+    </item>
+    <item>
+      <title>Linux 7.5 为文件去重工具改进 FIDEDUPERANGE ioctl</title>
+      <link>https://www.phoronix.com/news/Linux-7.5-File-Dedupe</link>
+      <description>
+        <![CDATA[<p><small style="opacity: 0.7;">[可选] 内核文件去重工具的支持改进，属于通用底层基础设施工作，与用户关注的发行版/桌面技术关联较弱，兴趣不明确，故为可选</small></p><p>Linux 7.5 的 VFS（虚拟文件系统）改进中，为文件去重工具所使用的 FIDEDUPERANGE ioctl 新增了 <code>FILE_DEDUPE_RANGE_REPORT_PROGRESS</code> 标志，该改动已本周合入。</p>
+
+<p><strong>问题所在</strong>：vfs_dedupe_file_range() 会传递 REMAP_FILE_CAN_SHORTEN，因此 generic_remap_checks() 可能把请求长度向下取整到块大小的整数倍，但 ioctl 仍在 <code>bytes_deduped</code> 中返回调用者<em>请求</em>的长度。用户态去重工具（duperemove、bees、rmlint、jdupes）通常是按返回的 bytes_deduped 来推进文件偏移，于是被缩短掉的尾部就被无声跳过。补丁作者 Matthias Goergens 举例：rmlint 2.10.3 在 btrfs（4 KiB 块）上把一个 100000 字节文件与 250000 字节文件（共享前缀）去重时，得到 bytes_deduped=100000、状态为 SAME，但实际只共享了 98304 字节，循环随即结束并误报为已完全去重。</p>
+
+<p><strong>新标志行为</strong>：启用该标志后，当状态为 FILE_DEDUPE_RANGE_SAME 时，bytes_deduped 返回文件系统<em>实际</em>去重的长度；状态为 FILE_DEDUPE_RANGE_DIFFERS 或出错时返回 0。调用方仍按其推进偏移，但需把 0 视为「停止或进一步细分」，而不是原样重试。产生 SAME 且返回 0 的一种情形是小于一个块、且未同时到达两个文件 EOF 的请求，通用范围准备逻辑会把它缩短为零；DIFFERS 时没有可靠的进度或差异偏移可报告，因此把细分交给调用方（rmlint 本就如此）。</p>
+
+<p><strong>为何不改变默认行为</strong>：提交 4a57a8400075（「vf/remap: return the amount of bytes actually deduplicated」）曾尝试直接改变默认返回值，但次日即被回退——已部署的 duperemove 会在状态为 0 时重新排队请求，从而无限重发同一个子块请求。不带新标志时行为保持不变，因此各用户态工具需要更新以利用此标志。</p>
+
+<p><img src="//www.phoronix.net/image.php?id=2026&image=dedupe" alt="" /></p>
+
+<p>该支持随 VFS misc 拉取合入。同期进入 Linux 7.5 的还有：将阻塞在 epoll_wait()、select() 和 poll() 中的任务标记为 TASK_FREEZABLE，使 ARM64 的 thaw（解冻）延迟降低 63%；以及 anon_pipe_write() 的微调，使 UnixBench pipe 测试性能提升约 2%。</p>]]>
+      </description>
+      <guid isPermaLink="false">https://www.phoronix.com/news/Linux-7.5-File-Dedupe</guid>
+      <pubDate>Thu, 24 Dec 2026 13:50:36 GMT</pubDate>
+    </item>
     <item>
       <title>⭐⭐ Mold 3.1 链接器新增 macOS 与 Windows 支持，速度优势显著</title>
       <link>https://www.phoronix.com/news/Mold-3.1-Linker</link>
@@ -875,59 +947,6 @@
       </description>
       <guid isPermaLink="false">https://www.phoronix.com/news/Sandcastle-OS-December-2026</guid>
       <pubDate>Fri, 18 Dec 2026 11:10:34 GMT</pubDate>
-    </item>
-    <item>
-      <title>OpenCL 3.1.3 发布，新增协作矩阵扩展</title>
-      <link>https://www.phoronix.com/news/OpenCL-3.1.3-Released</link>
-      <description>
-        <![CDATA[<p><small style="opacity: 0.7;">[optional] OpenCL规范新版本发布，属技术标准更新，兴趣不明确</small></p><p>Khronos Group 于周四发布 OpenCL 3.1.3，这是该并行编程标准的最新规范更新。相比上一个点版本，此次变更不多，主要是若干细节澄清等维护性内容。</p><p>除这些小幅维护外，OpenCL 3.1.3 引入了一项新扩展：<code>cl_khr_cooperative_matrix</code>。该扩展此前已在 Phoronix 报道过，如今随 OpenCL 3.1.3 规范正式发布。</p><img src="//www.phoronix.net/image.php?id=2026&image=opencl_313" alt="OpenCL 3.1.3 changes" /><p><code>cl_khr_cooperative_matrix</code> 的作用类似于 Vulkan 的 <code>VK_KHR_cooperative_matrix</code>，用于支持机器学习推理和高性能计算（HPC）工作负载。该 OpenCL 支持包含对 SPIR-V 协作矩阵的接受。</p><p>OpenCL 3.1.3 规范更新可在 GitHub 上获取。</p>]]>
-      </description>
-      <guid isPermaLink="false">https://www.phoronix.com/news/OpenCL-3.1.3-Released</guid>
-      <pubDate>Fri, 18 Dec 2026 11:00:08 GMT</pubDate>
-    </item>
-    <item>
-      <title>⭐⭐ Ubuntu 27.04 第二个月度快照镜像开放测试</title>
-      <link>https://www.phoronix.com/news/Ubuntu-27.04-Snapshot-2</link>
-      <description>
-        <![CDATA[<p><small style="opacity: 0.7;">[critical] Ubuntu 新发行版测试快照发布，命中来源配置「很感兴趣」的新发行版主题</small></p><p>Ubuntu 27.04（代号「second T-Rex」）的 Snapshot 2 现已开放测试，这是该版本按月发布的最新月度快照。此类月度快照主要用于检验 Ubuntu 自动化构建流程能否正确生成发布 ISO；此外官方仍持续产出每日（daily）镜像，供希望获取更前沿软件包的用户选择。想体验 27.04 归档中最新软件包的用户，可通过今日的邮件列表公告获取新镜像。</p>
-<p>下一阶段的关键时间节点：2 月底功能冻结（feature freeze）、3 月中旬界面冻结（UI freeze）、4 月初发布 Beta，正式版 Ubuntu 27.04 预计于 4 月 22 日推出。</p>
-<p>文章由 Michael Larabel 于 2026 年 12 月 17 日撰写，目前有 1 条评论。</p>]]>
-      </description>
-      <guid isPermaLink="false">https://www.phoronix.com/news/Ubuntu-27.04-Snapshot-2</guid>
-      <pubDate>Thu, 17 Dec 2026 19:43:26 GMT</pubDate>
-    </item>
-    <item>
-      <title>⭐ systemd 263 发布：首次引入 Rust 代码及多项新特性</title>
-      <link>https://www.phoronix.com/news/systemd-263</link>
-      <description>
-        <![CDATA[<p><small style="opacity: 0.7;">[recommended] systemd新版本发布并首次引入Rust代码，属软件发布与Rust技术进展，符合来源配置对Rust及新版本的兴趣</small></p><p>systemd 263 已作为稳定版发布，是这款 Linux 初始化系统中首个允许以 Rust 语言编写程序的版本——不过目前仅限叶子模块（leaf code），核心库代码尚未用 Rust 实现。该版本包含大量改进与新功能，为 2027 年的 Linux 发行版做准备。</p>
-
-<p>主要变化包括：</p>
-<ul>
-<li><strong>Rust 支持</strong>：systemd 现已支持 Rust 程序，但仅限外围叶子代码，核心库仍是 C。项目明确表示，Rust 将用于新功能开发，而不会为了改而改地重写已有 C 代码。</li>
-<li><strong>实验性伪终端代理</strong>：新增 systemd-ptybrokerd 服务，可代理并持有伪终端（pseudo TTY），使其独立于发起请求的客户端。例如，可以从容器控制台断开连接，稍后重新连接而不必停止容器。</li>
-<li><strong>systemd-manifest 工具</strong>：用于为目录树生成和校验文件清单，默认格式为 UAPI.16 File Manifest。</li>
-<li><strong>systemd-keyring-setup.service</strong>：在启动早期将 X.509 证书注册进内核的 dm-verity、fs-verity 与 BPF 密钥环（keyring），随后对密钥环进行封存。</li>
-<li><strong>日志读取提速</strong>：读取与校验大型 systemd 日志（journal）更快，默认 journalctl 输出约可提速 1.7 倍。</li>
-<li><strong>二进制合并</strong>：systemd-networkd 与 networkctl 合并为单一多调用（multi-call）二进制，以减小安装体积。</li>
-<li><strong>抗量子 DNSSEC</strong>：systemd-resolved 现可校验 ML-DSA-44 签名的 DNSSEC 记录。</li>
-<li><strong>安全相关配置</strong>：system.conf 与 user.conf 新增 SecureBits=，可为服务管理器自身设置安全位；新增单元设置 IOuringFilter=，用于为 IO_uring 操作设置允许列表或拒绝列表；同时收紧规则，防止机器劫持或遮蔽全局 DNS 命名空间中的名字。</li>
-<li><strong>报告能力扩展</strong>：systemd-report 新增硬件温度、可写文件系统剩余空间、SMART 信息以及 NVMe 磁盘健康状态的指标提供者。</li>
-<li><strong>Thunderbolt/USB4 自动授权</strong>：在 IOMMU DMA 保护启用时自动授权 Thunderbolt/USB4 外设，便于在启动早期（如加密磁盘密码输入阶段）使用这类设备。</li>
-</ul>
-
-<p><img src="//www.phoronix.net/image.php?id=2026&amp;image=systemd_263" alt="systemd 263" /></p>
-
-<p>更详细的变更内容见 <a href="https://github.com/systemd/systemd/releases/tag/v263">GitHub 上的发布说明</a>。（原文有 2 条评论，但未提供实质性讨论内容。）</p>
-
-<h3>你知道吗？</h3>
-<ul>
-<li>ML-DSA-44 即 NIST 抗量子数字签名标准 FIPS 204 中的 Dilithium 参数集之一，将其用于 DNSSEC 校验意味着提前为后量子密码迁移做准备。</li>
-<li>在 systemd 项目中，Rust 是渐进式引入的：先在风险较低、依赖较少的叶子代码中使用，而核心库和基础接口仍保持 C 实现，主要是出于兼容性与维护成本的考虑。</li>
-</ul>]]>
-      </description>
-      <guid isPermaLink="false">https://www.phoronix.com/news/systemd-263</guid>
-      <pubDate>Thu, 17 Dec 2026 15:13:01 GMT</pubDate>
     </item>
   </channel>
 </rss>
