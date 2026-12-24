@@ -153,7 +153,7 @@ bun run knip        # 未使用的代码、依赖和导出
 prek run            # git add 之后对 staged 文件跑上述全部检查
 ```
 
-单元测试不联网：需要网络的测试在自己文件里替换 `src/lib/http`，未登记的 URL 直接抛错，样本数据用仓库内的 fixture。`--isolate` 让每个测试文件拥有独立的 global 与 module registry，别的文件留下的 mock 不会延续过来——需要替换模块的测试，`mock.module` 必须写在用到它的那个文件里。需要走完第三方适配器内部请求构造链路时，也可以拦截全局 `fetch`（见 `src/lib/llm.test.ts`），拦截器仍应抛错而不是返回响应，保证测试不联网。
+单元测试不联网：需要网络的测试在自己文件里替换 `src/lib/http`，未登记的 URL 直接抛错，样本数据用仓库内的 fixture。`--isolate` 让每个测试文件拥有独立的 global 与 module registry，别的文件留下的 mock 不会延续过来——需要替换模块的测试，`mock.module` 必须写在用到它的那个文件里。需要走完真实 ky / 第三方适配器请求链路（如验证重试行为）时，也可以拦截全局 `fetch`：拦截器只能返回本地构造的 `Response` 或抛错，不得调用或转发到真实 fetch，保证测试不联网。
 
 ### Token 消耗
 
