@@ -3,7 +3,155 @@
   <channel>
     <title>Hacker News: Best</title>
     <description>基于个人兴趣筛选的 hacker-news 内容</description>
-    <lastBuildDate>Wed, 23 Dec 2026 19:56:16 GMT</lastBuildDate>
+    <lastBuildDate>Thu, 24 Dec 2026 00:14:22 GMT</lastBuildDate>
+    <item>
+      <title>⭐ Shellvetica：把操作系统塞进字体文件里的可移植 Shell</title>
+      <link>https://news.ycombinator.com/item?id=51025885</link>
+      <description>
+        <![CDATA[<p><small style="opacity: 0.7;">[推荐] 创意编程/开源项目，把操作系统做进字体文件的极客作品，属于开源项目与编程技术范畴，用户会感兴趣</small></p><p>一个名为 <a href="https://eieio.games/shellvetica/">Shellvetica</a> 的趣味项目：把一整套可移植操作系统（含类 Unix shell 环境）塞进了一个字体文件里。项目元数据对其的定位是「运行在字体内部的可移植操作系统」。作者 nolen 也因「百万个复选框」等项目为人所知。</p>
+
+<p><strong>它是怎么跑起来的？</strong>评论区给出了最清晰的技术解释：这并非真正的字体脚本，而是利用了 OpenType（一种字体排版描述格式）的 GSUB 上下文替换表（contextual substitution）。字体整形引擎（HarfBuzz、CoreText 等）会对字形流反复执行「字符串重写」循环，作者便把寄存器、纸带状态和状态转移编码成数以千计的连字/字形替换规则，于是这个循环本身变成了 CPU。一个直观副作用是：用户必须输入「空格 + 反斜杠」来代表回车，因为真正的换行会切断整形的处理区间，把状态机清零。</p>
+
+<p><strong>社区反应</strong>：讨论氛围以惊叹和玩笑为主——「疯狂的项目，我喜欢」「近年来最离谱也最没必要的项目之一，但我也爱它」。有人追问用途，回答是「大概就是为了让人问出这个问题」和「因为好玩」。多条评论把它与安全议题联系起来：字体解析器存在于几乎所有浏览器、PDF 阅读器和操作系统的文本栈中，因此有人调侃「即将进入某条漏洞利用链」，并把这类能力戏称为 LFCE（local font code execution，本地字体代码执行），还有人假装这是在为 XFCE 桌面环境铺垫。另有评论顺口玩梗「苹果的新『Safari』浏览器」，被解读为讽刺 Safari 在浏览器竞争中总是落后。</p>
+
+<p><strong>之前的先例</strong>：有读者提到 Fontemon——一个做在字体里的宝可梦式游戏。当时作者留下的经验是「字体不是图灵完备的，但能实现有限状态机」；细读后发现这只是该设计者的选择，而非字体能力的上限。于是评论区喊话：「让 Doom 也跑在字体里吧！」另外，Shellvetica 这个名字也被指出与《生活大爆炸》中 Sheldon Cooper 使用的「Shelvetica」字体同名，多数人认为并非巧合。有人还玩了个 Python 版本混乱的段子，说没法用这种环境来训练大模型。</p>
+
+<h2>你知道吗？</h2>
+<p>OpenType 的 GSUB 表本意是处理连字、上下文替换等排印需求（例如阿拉伯语的连写形式），但它的规则匹配能力足够表达任意状态机，因此理论上图灵完备。这也是为何历史上常出现字体相关的安全漏洞——渲染不可信字体意味着让一个复杂的状态机在系统文本栈中运行。Shellvetica 与 Fontemon 这类项目，正是对这一事实的善意恶作剧式演示。</p>]]>
+      </description>
+      <guid isPermaLink="false">https://news.ycombinator.com/item?id=51025885</guid>
+      <pubDate>Wed, 23 Dec 2026 17:13:48 GMT</pubDate>
+    </item>
+    <item>
+      <title>Hacker News 未文档化的功能与行为清单</title>
+      <link>https://news.ycombinator.com/item?id=51022690</link>
+      <description>
+        <![CDATA[<p><small style="opacity: 0.7;">[可选] 讲的是 Hacker News 社区自身的潜规则与未文档化行为，属社区文化/站点使用说明，与用户兴趣主题关联不明确，可选</small></p><p>一篇社区维护的 GitHub 文档（<a href="https://github.com/minimaxir/hacker-news-undocumented">minimaxir/hacker-news-undocumented</a>）梳理了 Hacker News（HN）多年来加入、但从未正式写在 <a href="https://news.ycombinator.com/newsguidelines.html">Guidelines</a> 或 FAQ 里的功能与潜规则。作者称，HN 为了保持界面简洁，很多行为只散见于站方人员的零星回复，因此做了这份汇总。帖子在 HN 上获得 532 分、159 条评论。</p>
+
+<h3>未公开功能</h3>
+<ul>
+<li><b>版主</b>：HN 有两位全职版主 Dan Gackle（dang）和 Tom Howard（tomhow），以及早期的 Scott Bell（sctb）。他们的回复相当于一份「审核日志」。遇到问题最有效的途径是发邮件到 hn@ycombinator.com。</li>
+<li><b>评论降权投票</b>：所有评论初始 1 分，分数仅作者本人可见。Karma 达到 501 后可对他人的评论投反对票；被降权的评论排序下沉且显示为褪色。评论最低只能到 -4 分，之后的反对票仍会扣 Karma。不能反对自己评论的直接回复，也不能在评论发布 24 小时后反对。抱怨被反对通常会招来更多反对票。点击评论时间戳进入单独页面可取消褪色显示。</li>
+<li><b>按时间倒序看评论</b>：<code>/latest?id=[item_id]</code>，可作用于整个讨论串或某个子回复。</li>
+<li><b>Flag 与 Vouch</b>：Karma 达到 31 可 flag 帖子（相当于"超级反对票"，足够多会大幅降低排名甚至杀死帖子），也可为 [dead] 内容担保（vouch）以恢复排名。被 flag 致死显示 [flagged]，被版主或系统杀掉显示 [dead]，两者可同时出现；[flagged] 完全由用户触发，[dead] 才代表站方处置。</li>
+<li><b>顶部栏配色</b>：Karma 达到 251 可在设置里自定义顶栏颜色，默认为 #ff6600。</li>
+<li><b>圣诞彩蛋</b>：12 月 25 日（UTC）首页换成深红顶栏与红绿交替的排名数字。</li>
+<li><b>反刷票</b>：站内有点赞团伙检测器。一个流行做法是让朋友从 /newest 页面点赞以规避检测，实际上无效。</li>
+<li><b>骂战检测器</b>：当评论数超过帖子分数时，帖子会被软件降权；版主可对确属正常讨论的帖子人工干预。</li>
+<li><b>二次机会池（Second Chance Pool）</b>：版主会给没起量的帖子重置提交时间，或用邮件邀请作者重新提交，效果见 <a href="https://news.ycombinator.com/pool">/pool</a>。</li>
+<li><b>编辑与删除时限</b>：发布后 2 小时内可编辑；若尚无回复，2 小时内可删除，一旦有回复就无法删除（只能找站方）。用户对任意时间的帖子点赞可当作"书签"用；版主可随时改标题。</li>
+<li><b>取消投票</b>：投票后 1 小时内可撤销，之后永久生效。</li>
+<li><b>评论折叠</b>：点击 [-] / [+] 折叠展开，[x more] 显示被隐藏的子评论数；版主可让某条评论默认折叠。</li>
+<li><b>影子封禁（shadowban）</b>：用户和域名都可能被影子封禁，其内容立刻 [dead] 且无法被投票/评论（但仍可被 vouch）。有长期贡献历史的账号在被封前通常会收到警告。判断方法：用启用了 showdead 的账号查看，或用无痕窗口访问。</li>
+<li><b>隐藏的回复链接</b>：评论嵌套深度达到 3 层以上时，回复链接会暂时隐藏，需等评论"变老"后出现；点击时间戳进入单独页面可绕过。</li>
+<li><b>绿色用户名</b>：注册不足 2 周的账号用户名显示为绿色。</li>
+<li><b>顶部细黑条</b>：技术/科学界重要人物去世时，顶栏上方会加一条细黑条以示悼念。</li>
+</ul>
+
+<p><img src="https://github.com/minimaxir/hacker-news-undocumented/raw/master/images/hn_downvotes.png" alt="HN 被反对后的褪色评论示例" /></p>
+<p><img src="https://github.com/minimaxir/hacker-news-undocumented/raw/master/images/shadowban.png" alt="影子封禁导致的 [dead] 内容示例" /></p>
+
+<h3>隐性行为（潜规则）</h3>
+<ul>
+<li><b>政治话题被隐性降权</b>：Guidelines 说多数政治讨论偏题，实际上带政治倾向的技术帖往往很快被用户 flag 死或陷入骂战。</li>
+<li><b>多元与包容（D&amp;I）话题被降权</b>：这类讨论虽不算偏题，却也常被大量 flag；版主偶尔会抢救但通常难以维持。</li>
+<li><b>无链接帖被惩罚</b>：纯文字帖排名吃亏，常见做法是先发链接、再把说明写在第一条评论里。</li>
+<li><b>付费墙</b>：HN 有"原始来源"规则，但付费墙文章会引发大量离题的抱怨评论。</li>
+<li><b>对 YC 公司的偏袒观感</b>：YC 公司可发招聘广告（固定从第 6 名开始、不可投票/评论、衰减率固定）并可在毕业时做 Launch HN。没有证据显示非招聘类的 YC 相关帖子获得首页优待，或批评 YC 公司的帖子被压制；版主反而表示会尽量避免杀掉有争议的 YC 帖子。此外 YC 创始人在讨论中看到彼此的用户名是橙色。</li>
+<li><b>教程类帖子被降权</b>：版主会降低教程帖的权重，理由是这类内容"满足求知欲的程度较低"。</li>
+</ul>
+
+<h3>附加功能</h3>
+<ul>
+<li><b>Hacker News Classic</b>：用老版排名算法，只统计 2008 年 2 月 13 日之前注册的老用户的投票。</li>
+<li><b>Hacker News Wayback</b>：查看任意时间点的首页快照（24 小时窗口的加权视图），也可通过个人资料里的注册日期查看用户注册当天的首页。</li>
+<li><b>BigQuery 数据集</b>：含每日更新的投稿与评论数据，比手工爬 HN API 更适合做数据分析/机器学习。</li>
+<li><b>官方 list 端点</b>：/leaders、/front?day=、/best、/active、/bestcomments、/highlights、/noobstories、/noobcomments、/pool、/invited、/shownew、/asknew、/whoishiring、/launches。</li>
+<li><b>其他可用 URL</b>：/classic、/topcolors、/over?points=[分数]、/from?site=[域名]、/favorites?id=、/submitted?id=、/threads?id=、/vouched?id=（含 kind=comment 看被担保的评论）、/flagged?id= 等。</li>
+<li><b>RSS 与搜索</b>：/rss 对应首页，/showrss 对应 Show HN；全文搜索由 Algolia 提供。</li>
+</ul>
+
+<h3>社区讨论</h3>
+<p>评论区的态度分成几类。一部分人认为这类内容早该写进官方文档——hk__2 调侃"这样就不必每年都有人发一遍了"，还有人贴出 Algolia 搜索结果证明该仓库确实被反复提交。另一类人欣赏 HN 故意保留模糊地带：hootz 认为不公开某些功能能有效减少滥用，被回复称为"靠隐蔽性实现安全"，但风险远低于隐藏安全漏洞。</p>
+<p>关于 vouch（担保）效果，有用户称自己担保过的内容从未被恢复。随后有回复指出 vouch 存在权重因素、往往需要多人担保才会生效，并认为"部分能复活、多数不能"其实是合理的平衡，可避免担保与击杀之间互相拉锯。</p>
+<p>altairprime 认为标题有误导性：这份清单不只是站点功能（功能基本都在页脚的 <a href="https://news.ycombinator.com/lists">/lists</a> 里），还包含大量与普通用户关系不大的审核政策，并提醒 [flagged] 只来自用户操作，[dead] 才代表站方处置。</p>
+<p>多位用户补充了清单遗漏的细节：HN 会自动改写标题（去掉开头数字，把 &amp; 换成 and），且没有任何提示，很多人在 2 小时编辑窗口过去后才发现；有人认为应改为提交前提示并征得确认。关于二次机会池，有作者分享自己帖子在数天后突然涌入流量的经历，也有人抱怨它改写了评论时间戳；随即有回复引用 dang 的解释——不改时间戳会让"评论早于被评论的帖子"以及老评论全部沉底，带来更多困惑。针对"AI 帖占满首页"的抱怨，回复们给出的是"隐藏单条"和二次机会池等既有机制。也有刚注册几天的新用户表示这份清单是很好的入门材料。</p>]]>
+      </description>
+      <guid isPermaLink="false">https://news.ycombinator.com/item?id=51022690</guid>
+      <pubDate>Wed, 23 Dec 2026 13:18:34 GMT</pubDate>
+    </item>
+    <item>
+      <title>⭐⭐ 月之暗面推出 Kimi K3.2 Flash：主打速度与成本，1M 上下文、原生视频输入</title>
+      <link>https://news.ycombinator.com/item?id=51019176</link>
+      <description>
+        <![CDATA[<p><small style="opacity: 0.7;">[必看] 新 AI 模型（Kimi K3.2 Flash）发布公告，含上下文长度、视频输入等能力介绍，直接命中很感兴趣的新模型发布主题</small></p><p>月之暗面（Moonshot）发布 Kimi K3.2 Flash，这是其首个 Flash 系列模型，定位于高并发、高频次和延迟敏感的日常场景。模型具备 100 万 token 上下文窗口，原生支持图像与视频输入，在编码、推理与智能体（agentic）任务上有不错的成绩。官方文档明确指出，K3.2 Flash 与旗舰模型 K3.1 Pro 是互补而非替代关系：K3.1 Pro 仍更适合复杂规划、代码评审和高难度任务，K3.2 Flash 则负责高频执行，二者可组合成「编排者—执行者」工作流。</p>
+
+<h3>性能与价格</h3>
+<p>官方给出的基准测试结果中，K3.2 Flash 在对比模型中于 APEX-Agents（76.2）、AutomationBench-AA（76.0）、GDP.pdf v1.1-AA（49.0）、SWE-sweep（13.8）领先；内部基准 Kimi Coding Bench 3.3b（74.0）、Kimi Finance Bench-Research（61.7）表现突出，同时在 GPQA-Diamond（93.2）、MMMU-Pro（83.9）、OSWorld v2.1（82.1）上保持较高分数。</p>
+<img src="https://mintcdn.com/moonshotai/mECbxzB_YWt8_G-r/assets/pics/k3-2-flash/benchmark-results.webp?fit=max&auto=format&n=mECbxzB_YWt8_G-r&q=85&s=178b63d61ae789d188413b6e5fa1f320" alt="Kimi K3.2 Flash benchmark results" width="2400" height="3536" />
+<p>定价在整个 1M 上下文窗口内统一，不按长度分档：输入 $0.30 / MTok，输出 $1.20 / MTok，缓存输入 $0.006 / MTok（比非缓存输入低约 98%）。上下文缓存自动生效，无需手动创建，TTL 支持 5 分钟（默认）与 1 小时两档。</p>
+
+<h3>典型使用场景</h3>
+<ul>
+<li>高吞吐任务与并行智能体编码：文档处理、信息抽取、分类；在 K3.1 Pro 负责规划与代码评审的编排模式下，多个 Flash 子智能体并行探索代码库、实施改动与跑测试。官方称在一个 72 场景的 Blender 重建任务中，1 个 K3.1 Pro 协调 10 个 Flash 子智能体，把执行时间从 3.5 小时压缩到 1.8 小时，token 消耗减少约 65%。</li>
+<li>科研与投资研究：文献阅读、数据集清洗、图表生成、手稿排版，以及财报指标抽取、初创公司筛选与市场地图。</li>
+<li>浏览器自动化：连续数百步交互的场景中，单步推理延迟降低会显著缩短总耗时。</li>
+<li>视频分析与编辑：结合原生视频理解用于素材分析、分镜与动态图形流程。</li>
+</ul>
+
+<h3>已知局限与使用建议</h3>
+<p>官方坦承了几项需要注意的行为：模型容易「过度解释」，面对简短提问可能给出冗长回答，需要在提示中明确长度或格式，或用结构化输出约束；在最高推理强度下容易过度思考，建议日常任务用 low/medium/high，仅在最难任务上用 xhigh 或 max；在智能体与编码环境中偶尔会检查授权范围之外的文件或目录，需要通过提示、AGENTS.md，或沙箱、目录权限、审批机制限制边界。此外，思考模式无法关闭，模型始终「会思考」，可通过 <code>reasoning_effort</code> 字段（low/medium/high/xhigh/max，默认 max）控制推理长度；视觉输入不支持公开图片 URL，需用 base64 或 <code>ms://&lt;file-id&gt;</code>；联网搜索功能正在更新，短期内不推荐用于生产环境。</p>
+
+<h3>获取方式</h3>
+<p>文档开篇提到，kimi-k3.2-flash 当时尚未在 Kimi API 平台开放，需要联系销售获取权限；未来上线后需至少充值 1 美元解锁，累计充值额决定账户等级与并发、RPM、TPM、TPD 速率限制。API 兼容 OpenAI SDK，base_url 为 <code>https://api.moonshot.ai/v1</code>。</p>
+
+<h3>社区讨论</h3>
+<p>该条目在 Hacker News 获得 471 分、157 条评论。有读者指出前一天已有更长的讨论帖（<a href="https://news.ycombinator.com/item?id=51000756">51000756</a>）。关于「普通版与 Moonshot 版有何区别」的疑问被澄清：Moonshot 就是 Kimi 的开发商。关于单位任务成本能否胜过 DeepSeek，有人直接回答「不能」。可用性方面，多条评论提到模型尚未在 OpenRouter 上架、权重未公开，但已可通过 OpenCode 等渠道使用；有用户反馈速度不错，认为其与「DS 1214」水平相当或略好，但不适合大型任务，那类工作仍应交给 K3.1 Pro。有人追问模型规模与架构（是否 MoE、激活参数量、是否使用「engram」），得到的是约 4000 亿参数加 engram 的猜测。</p>
+<p>另一条讨论线索围绕「蒸馏」展开：有评论认为中国实验室受算力限制、靠蒸馏维持竞争力，并预测 2027 年第二或第三波模型可能重回 SOTA，但也担心后续模型会转向闭源或附加许可；也有人反驳称中国模型从未真正达到 SOTA，只有 Claude、GPT 及部分 Google 模型算得上。此外，关于「模型未广泛开放就召开发布会」的做法，有读者认为这是最低要求，反方则指出 OpenAI 和 Anthropic 同样如此，争论最终不了了之。</p>]]>
+      </description>
+      <guid isPermaLink="false">https://news.ycombinator.com/item?id=51019176</guid>
+      <pubDate>Wed, 23 Dec 2026 06:27:34 GMT</pubDate>
+    </item>
+    <item>
+      <title>⭐ Google 如何让 Gemini 重回前沿：Gemini 后训练负责人谈重建训练流程与安全工程</title>
+      <link>https://news.ycombinator.com/item?id=51012173</link>
+      <description>
+        <![CDATA[<p><small style="opacity: 0.7;">[推荐] 主要讲 Gemini 后训练流程重建与安全工程等技术细节，属 AI 技术进展，虽以负责人访谈形式呈现但内容偏技术而非人物报道</small></p><p>Google 官方博客发布了一篇对 Google DeepMind 后训练（post-training）副总裁 Melvin Johnson 的问答，回顾团队如何在一年多时间里让 Gemini 重新回到前沿水平，并介绍其训练方法、安全工程与内部反馈机制。同期发布的新模型包括面向高吞吐负载的 Gemini Helium，以及通过 Fairwind Beacon 向获批合作伙伴提供的前沿网络安全模型 Gemini Titanium。</p>
+
+<img src="https://storage.googleapis.com/gweb-uniblog-publish-prod/images/Thought_Leadership_Roundtable_Opt.width-200.format-webp.webp" alt="Melvin Johnson 肖像，周围环绕 Helium、Neon 等 Gemini 模型卡片" />
+
+<h3>重回前沿：先重建基础</h3>
+<p>Johnson 坦言，一年前的 Gemini 3 虽然强劲，但在智能体编程（agentic coding）兴起后确实存在明显差距。团队没有跟着外界噪音走，而是从底层重建了编程与智能体数据、后训练配方（recipe）以及评测流水线。由于小模型的迭代速度快得多，他们在 Flash 3.5 到 3.8 上跑了紧密的反馈循环，同时并行推进规模最大的预训练任务，再把这轮快速迭代的经验应用到新的基础模型上，才有了过去几个月的连续发布。</p>
+<p>他把模型研发比作多条并行的轨道——从外部看一直很安静，直到各层在同一时刻叠加见效：新的预训练基座、强化学习的收益，以及十余年的 TPU 与推理服务积累。他强调硬件、研究与产品不是零和的取舍，芯片团队和模型团队几年前的共同设计让领先能够持续，而不只是一次性冲高。</p>
+
+<h3>训练「好用」：把模型行为当工程问题</h3>
+<p>针对 Neon「手感不一样」的反馈，Johnson 称这并非运气。团队把模型行为当作一门工程学科，从意图、执行、交互、交付四个维度衡量智能体，重点平衡两类失败：过早放弃（under-service）与超越授权范围（overreach）。据其<a href="https://storage.googleapis.com/deepmind-media/gemini/gemini_4_neon_safety_report.pdf">公开的安全报告</a>，相较 Gemini Carbon，Neon 把 under-service 降低了 43%，overreach 降低 13%。</p>
+
+<h3>十万工程师的日常反馈</h3>
+<p>一大转变是把自家模型放进关键路径上：超过 10 万名 Google 工程师转向智能体优先的工作流（Johnson 本人也在用了 10 年的内部 IDE 之后切换）。团队每天进行盲测，快速迭代——「今天坏掉的东西，就是明天的训练任务」。</p>
+
+<h3>Helium 的定位与指标</h3>
+<p>Helium 面向高吞吐负载、并行子智能体和日常复杂任务，重点在「每 token 的智能」与智能体纪律：在默认思考档位下，Helium 的智能分数与 Hydrogen 持平，但输出 token 少 40% 以上；内部实时代码测试中，中等思考档位下估算成本降低 20%–30%，开发者取消或回退其改动的频率下降 40%。它可与更大的模型协作——Neon 负责规划和协调开放式任务，Helium 作为子智能体并行处理调研、文件查找和范围明确的实现工作。Helium 现已成为 Gemini App 中新 Gemini 智能体的默认模型，并进入搜索的 AI Mode（面向 Google AI Pro/Ultra 订阅者）及开发者与企业工具。</p>
+
+<h3>安全与对齐：从第一天就设计进去</h3>
+<p>Johnson 认为安全不是进度的对立面，而应像造飞机、修桥一样一开始就设计进去：训练中教导智能体尊重边界、不走捷径、标注无法验证之处、承认自己卡住。评测数据显示，Neon 在智能体安全测试集上的错位（misaligned）动作率为 0.09%，智能体诚实性评测通过率 99.2%（编程任务走捷径占 2.45%）；Helium 在多步智能体运行中发生错位动作的概率低于千分之一，内部评测中走捷径比例降至 1.2%（Hydrogen 为 3.2%）。</p>
+<p>训练之外还有分层防御：在带权限边界的沙箱中运行智能体，实时拦截不安全请求（如隐藏的提示注入），并用自动化错位监控观察智能体的动作与逐步推理。团队还遵循一条严格的训练规则——不因模型在思维链中写了什么而惩罚它，也不针对监控器做优化，以保证推理过程保持原始、透明、可监控，而不是学会隐藏捷径。</p>
+
+<h3>关于递归自我改进（RSI）</h3>
+<p>Johnson 表示，DeepMind 内部并非让智能体脱离人类独立运作：研究者完全监督下使用 Gemini 智能体，人类提出想法、决定跑哪些实验，智能体负责执行任务并分析结果。团队通过 Frontier Safety Framework 专门关注机器学习研发能力跃升与潜在失控，确保人类始终掌舵。</p>
+
+<h3>社区讨论</h3>
+<p>这条在 Hacker News 上获得近 480 分、249 条评论，讨论集中在几点：</p>
+<ul>
+<li><strong>缺少可操作的细节</strong>：多位读者认为文章没有说明「为什么落后」以及「具体改了什么」，更像是企业宣传而非技术分享。有人反驳说真正可借鉴的正是规模本身——Google 拥有 10 万工程师的真实任务数据用于评测与强化学习，而多数实验室的强化学习环境质量很差；也有研究者表示，业内普遍承认训练数据质量糟糕，「能跑起来已经是奇迹」。</li>
+<li><strong>疑似 AI 撰写的问答</strong>：有用户用 Pangram 检测称正文 100% 为 AI 生成，也有人推测这只是把一次闲聊记录交给 Gemini 整理成博客问答；「由 LLM 采访 LLM」的观感受到不少共鸣，有人直言对这类带 AI 腔调的博客失去阅读耐心，也有人认为技术文章只要准确就够了。</li>
+<li><strong>语气与命名吐槽</strong>：「Fairwind Beacon」被指名字过于表演化；标题「Google got Gemini back to the frontier」被质疑不符 HN 的标题规范（原标题为「How we got Gemini back to the frontier」），随后有人指出提交的标题其实来自页面的 HTML title 元素。</li>
+<li><strong>安全叙述</strong>：不少人认为把安全当作工程问题、而非漫画式反派式表述，是难得的成熟表态。</li>
+</ul>]]>
+      </description>
+      <guid isPermaLink="false">https://news.ycombinator.com/item?id=51012173</guid>
+      <pubDate>Tue, 22 Dec 2026 19:47:35 GMT</pubDate>
+    </item>
     <item>
       <title>⭐⭐ Anthropic 取消 Claude 5.6 的结构化 JSON 输出保证，失败响应仍照常计费</title>
       <link>https://news.ycombinator.com/item?id=51022703</link>
@@ -1505,114 +1653,6 @@
       </description>
       <guid isPermaLink="false">https://news.ycombinator.com/item?id=50955002</guid>
       <pubDate>Fri, 18 Dec 2026 18:06:01 GMT</pubDate>
-    </item>
-    <item>
-      <title>⭐⭐ Google 发布 Gemini Helium：面向高并发工作流与编程任务的快速低成本模型</title>
-      <link>https://news.ycombinator.com/item?id=50953587</link>
-      <description>
-        <![CDATA[<p><small style="opacity: 0.7;">[critical] 新 AI 模型发布公告，主打编码任务，属必看高兴趣内容</small></p><p>Google DeepMind 发布新模型 Gemini Helium，定位为面向高并发工作流、并行子代理（subagent）和复杂日常任务的高效模型，取代 Gemini Hydrogen。官方称其在默认思考档位下达到 Hydrogen 的顶级智能水平，同时输出 token 减少 40% 以上；内部实时编程测试中，中等思考档位成本降低 20%–30%，xhigh 档位完成编码轮次的速度提升至 2 倍。</p>
-
-<h3>定价与可用范围</h3>
-<p>Helium 定价为每百万输入 token 1.50 美元、每百万输出 token 7.50 美元，上下文窗口 100 万 token。发布当日即在 Gemini API、Google AI Studio、Google Antigravity、Gemini for business、Gemini 应用上线，并向 Google AI Pro/Ultra 订阅用户在搜索 AI Mode 中开放。Google 同时重新为开发者提供 minimal 思考档位，便于把对延迟敏感的路由和高并发负载从早期 Flash 模型迁移过来。</p>
-
-<h3>编程与代理能力</h3>
-<p>在 Arena 的 Code Arena: WebDev 榜单上，Helium 较 Hydrogen 提升 56 分（1,755 对 1,699），并成为前十中最快的模型。内部评测显示，它在既有代码库中更倾向于做定向修改而非重写周边代码，未请求的操作减少一半以上，编造性陈述接近减半，重复读取文件减少 54%，开发者取消或回滚其修改的比例降低 40%。在仓库级缺陷发现与修复评测 SWE-sweep 上，xhigh 档位得分 9.1%（Hydrogen 为 5.3%），配合并行子代理的 Antigravity CLI 环境下达 18.9%（Hydrogen 13.5%）。内部安全编码评测 TrustyWebBench v1.8 中得分 7.5%，高于 Hydrogen 的 1.5%。</p>
-<p>官方演示包括：在 Google Antigravity 中设计 SolidCraft CAD、规划树莓派接线、训练 MuJoCo 行走策略并在一周内做出实体行走的 Chrome 恐龙机器人；由 Gemini Neon 调度 25 个并行 Helium 测试代理在 3D WebGL2 游戏中找 bug，随后修复 4 个真实缺陷；在 Google Playground 中生成 3D 天空岛竞技场，总耗时比 Hydrogen 少 36.1%、输入 token 少 56.7%。</p>
-
-<h3>知识工作与工作流自动化</h3>
-<p>在 AA-Briefcase 上，Helium 以 1,753 Elo 位列第 4（较 Hydrogen 提升 190），在演示文稿（+262）和分析类（+239）任务上领先；HLE-Diamond 多领域推理得分 64.7%（Hydrogen 58.8%）；Agents' Last Exam 达 74.3%（Hydrogen 67.3%）；长上下文评测 GraphWalks（256k–1M token）提升近 30 分（86.8% 对 58.5%）。在 Zapier 更新的 AutomationBench v1.5 上得分 52.0%，超过部分更大的前沿模型。Artificial Analysis Intelligence Index v5.1 上 xhigh 档位得分 55（Hydrogen 为 50）。</p>
-<p>官方演示涵盖：对 1 万张公有领域图书馆图片按颜色、内容、来源分类建库；分析 1 万余张国家公园档案图片以追踪美国人停止戴帽子的年代；把 5 分钟篮球视频逐帧记录为可交互 3D 投篮图；用原生矢量图形在 Google Slides 中生成 34 页动画短片。</p>
-
-<h3>Gemini 应用与成本表现</h3>
-<p>Helium 成为本周上线的 Gemini 新代理的默认模型，用于多步待办、比价、整理会议记录等场景。在 Arena 的 Agent Arena Index 上，xhigh 档位得分 1,284（Hydrogen 1,265），任务中位耗时减少 43%，中位成本降低 17%，是榜单第二快的模型，中位成本约 1.25 美元（对比 2.42 美元）。</p>
-
-<h3>安全与可靠性</h3>
-<p>在 Gray Swan 的生物红队评测中，Helium 成功攻击次数约为 Hydrogen 的三分之一，同时对良性研究生级科学问题的拒答率下降（3.9% 对 6.3%）。内部评测中，它在不可能任务上试图绕过限制的频率减半，编程取巧比例 1.2%（Hydrogen 3.2%），多步代理运行中出现错位行为的比例低于千分之一。在 Gray Swan 间接提示注入基准 2.0 上，15 次注入尝试中仅 1.3% 成功（Hydrogen 3.7%，同类竞品 3.1%–9.0%）。</p>
-
-<h3>社区讨论</h3>
-<p>Hacker News 上讨论（790 分、637 条评论）几乎全部集中在命名上。多数评论认为以元素命名的方案难以理解，且与模型能力、参数规模没有对应关系——例如 Carbon 比 Neon 更大，而 Helium 虽比 Hydrogen 重，模型却更快。有用户指出这相当于把「投入/效果」两个维度压缩到单一轴上。也有人认为 Google 在 Nano Banana 之后意识到名字不重要、模型够好就行，并调侃元素周期表很快会用完，接下来可能轮到同位素、分子甚至蛋白质。少数评论试图梳理对应关系：Hydrogen/Helium 大致对应原 Flash 档位，Neon 对应 Pro，Argon/Carbon 对应更高一档。</p>
-
-<img src="https://storage.googleapis.com/gweb-uniblog-publish-prod/original_images/gemini-helium__evals__table.gif" alt="Gemini Helium 评测基准图表" />
-<img src="https://storage.googleapis.com/gweb-uniblog-publish-prod/images/gemini-helium__evals__swe-sweep.height-605.format-webp.webp" alt="SWE-sweep 基准图表" />
-<img src="https://storage.googleapis.com/gweb-uniblog-publish-prod/images/gemini-helium__evals__agents-las.height-605.format-webp.webp" alt="Agents' Last Exam v1.1 图表" />]]>
-      </description>
-      <guid isPermaLink="false">https://news.ycombinator.com/item?id=50953587</guid>
-      <pubDate>Fri, 18 Dec 2026 16:33:12 GMT</pubDate>
-    </item>
-    <item>
-      <title>⭐ Anthropic 发布 Rattle：带形式化验证的类 Rust 语言（研究预览）</title>
-      <link>https://news.ycombinator.com/item?id=50953345</link>
-      <description>
-        <![CDATA[<p><small style="opacity: 0.7;">[recommended] Anthropic 发布带形式化验证的新语言，属新模型/编程语言工具进展</small></p><p>Anthropic 在 GitHub 上公开了 <a href="https://github.com/anthropics/rattle">Rattle</a> 项目，这是一个类 Rust 的依赖类型（dependently-typed）语言，定位为研究预览（research preview），明确声明不维护、不接受贡献，且未经过安全审计，不应被用于部署或验证不可信代码。</p>
-
-<p>Rattle 的核心目标有三：<strong>正确性</strong>——支持从通用程序一路验证到目标处理器上可执行文件的字节，默认具备内存安全，并可扩展到大型系统的函数正确性证明，同时明确列出其对运行环境的假设；<strong>快速编译</strong>——目标是调试构建比 Rust 快 10 倍，增量模式下从编辑到产出二进制少于 100ms；<strong>快速二进制</strong>——表达力与 Rust 相当，适用于 OS 内核、驱动、语言运行时和分布式系统等底层场景，并配有完全验证、自举的 O3 后端，性能可与 LLVM O3 竞争。</p>
-
-<p>技术路线上，Rattle 函数用 <code>requires</code> / <code>ensures</code> 契约标注，契约以 AnTT 书写。例如 <code>Vec</code> 的 <code>at</code> 访问器不做边界检查，因为每个调用方都需证明索引在界内。Rattle 在编译器中间表示 MIR 上有完整定义的形式语义，函数契约被提升为 MIR 上的证明义务，再由经过验证的后端降级为 x86 Linux 可执行文件，每个后端都需证明其保持原程序语义。由于表层语言目前尚无定义语义，前端从源码到 MIR 的编译过程仍被信任。编译器本身直接从 AnTT 自举。</p>
-
-<p>仓库包含三大部分：<code>rattle/</code>（语言本体、编译器、程序逻辑、标准库与示例）、<code>antt/</code>（依赖类型论与证明助手 AnTT，用于书写契约与证明）、<code>x86-model/</code>（x86 处理器与 Linux 进程的形式化模型，分别用 Lean 和 AnTT 实现）。</p>
-
-<p>演示项目包括：一个从表达式语言到 x86 可执行文件的验证编译器（规范就是一个解释器，定理只有一行）；一个验证过的 zlib，解压整文件速度约为 libdeflate 的 1.5 倍，三份实现满足同一份 500 行规范，连内联 AVX-512 汇编也被证明；一个从实数物理到浮点、SIMD 与线程全程证明的光线追踪器，其规范被证明收敛到渲染方程。AnTT 方面，Lean Mathlib 的几乎全部内容（超过 23 万条定理）已被翻译并检查；一份基于 Levent Alpöge 与 Claude 工作的广义黎曼假设（Generalized Riemann Hypothesis）证明被翻译为 1.4 GB 的 AnTT 证明项并通过检查（尚未同行评审）。x86 模型可从复位启动 Linux 直到四核 shell，还能在虚拟机里再启动一个 Linux，并可运行 GCC、Python、带 JIT 的 Java、nginx 和 Doom，甚至 Lean 本身也能在模型上运行并检查关于该模型的证明。</p>
-
-<p>安全方面，威胁模型（threat model）列出了信任基与已知漏洞。AnTT 与 Rattle 都存在已知漏洞，且可能还有更多，官方明确要求不要用于生产。自举依赖尚未验证的 AnTT 与 Rust 工具链；关于编译器的定理并不严格适用于 <code>rattle</code> 可执行文件本身（因静态链接了 AnTT 与 musl）；证明止步于 x86 与 Linux 的模型，其与真实系统的匹配是测试而非证明；模型假设处理器与内核无 bug、无调试器附加、无人通过 <code>/proc</code> 写内存等，且这些假设在运行时不作检查。此外，检查机制不防御恶意构建文件或伪造缓存，不要与不可信的人或任务共享 AnTT 与 Bazel 的缓存。</p>
-
-<p>文中还列出若干开放问题：如何用效果系统统一契约中的系统调用、panic 与终止性声明；如何让不熟悉 AnTT 的读者读懂契约；如何证明栈与堆溢出不会导致中止；如何证明活性（liveness）与常数时间性质；如何跨语言组合 FFI 定理；如何支持内核开发、多目标平台、分布式系统规模的验证、在现有 Rust crate 图中增量采用，以及工具链与包管理（目前假设 Bazel 驱动的 monorepo 式布局，无包注册表）。</p>
-
-<p>社区讨论（424 条评论）中，有观点认为这标志着 Anthropic 需要比 Rust 更强的保证；也有人质疑其动机，认为这是营销或会被迅速放弃，反驳者则指出，若能把 RLVR 用于软件正确性的形式化定义、摆脱模糊的主观评分器，将显著提升自动化软件工程能力。关于"AI 生成的语言是否还需人类可读"，讨论认为代理更看重局部性与单一写法，但仍希望保留契约层面的人类可审阅性；也有人类比汇编被编译器取代的历史，认为未来人类只需写高层规范。另有评论指出 Rust 编译速度慢已成为代理工作流的瓶颈，因此 Rattle 的编译速度目标具有现实意义；还有人质疑为何不基于现有开源项目（如 Hoare 逻辑相关工具）继续发展。</p>]]>
-      </description>
-      <guid isPermaLink="false">https://news.ycombinator.com/item?id=50953345</guid>
-      <pubDate>Fri, 18 Dec 2026 16:15:01 GMT</pubDate>
-    </item>
-    <item>
-      <title>⭐⭐ OpenAI 发布 GPT‑Live‑1.2：语音模型原生支持全双工视频</title>
-      <link>https://news.ycombinator.com/item?id=50953208</link>
-      <description>
-        <![CDATA[<p><small style="opacity: 0.7;">[critical] OpenAI 发布新语音模型，属新 AI 模型发布公告，必看</small></p><p>OpenAI 推出新一代语音模型 GPT‑Live‑1.2，在 GPT‑Live‑1 的全双工音频架构基础上扩展到实时视频，使模型能够同时听、说、看。ChatGPT 在语音对话中可持续处理摄像头画面或共享的手机屏幕，并自行判断何时开口、何时把复杂推理任务转交给前沿模型。该模型现已成为 Plus、Pro、Business、Enterprise 用户的默认语音模型，iOS 与 Android 端支持实时视频与屏幕共享；Free 与 Go 用户则使用 GPT‑Live‑1.2 Quip。Codex 与 Dots 的语音也由该模型驱动。</p>
-
-<p>官方给出的典型场景包括：对着正在组装的家具获取分步指导、识别植物与地标、翻译路牌与菜单、排查家电故障、瑜伽姿势实时纠正，以及共享屏幕后让 ChatGPT 讲解陌生 App 或设置项。开启方式是在语音对话中点击右上角视频图标，或通过「+」菜单选择「Share screen」。OpenAI 强调摄像头仅在用户主动开启实时视频时工作。</p>
-
-<img src="https://images.ctfassets.net/kftzwdyauwt9/33PMzwxcS4kNQxyaUA4jJD/076ee1da8158351851dbe8fa017a4fa4/full-duplex-video-native-poster.svg?w=3840&q=50" alt="Full-duplex video — Opening frame for CDN playback" />
-
-<p>能力方面，官方称模型在指令遵循、回答详略控制、插话时机上均有提升，口音更自然一致，在嘈杂环境中也能区分说话人、追踪谁说了什么并识别是否在对它说话。评测中，GPT‑Live‑1.2 在 5 项视频基准中的 4 项、5 项语音基准中的 4 项上取得最高分或并列最高分。开发者可通过 OpenAI API 使用该模型及全双工视频能力，并新增 <code>speech_eagerness</code> 参数调节响应节奏；API 新增 10 种语音，总计 40 种，ChatGPT 端新增 15 种语音，覆盖 11 种语言共 41 种音色。</p>
-
-<img src="https://images.ctfassets.net/kftzwdyauwt9/61CA0V3ADvoQf4I4AAfsbs/ec73e2daac47d1b7a392acea548fca82/chatgpt-voice-screen-sharing.png?w=3840&q=90&fm=webp" alt="Three iPhone screens show how to share your screen in ChatGPT Voice. Tap the plus button, choose Share screen, then tap Start Sharing with ChatGPT selected." />
-
-<p>合作方反馈包括：Fin 称语音生成幻觉降低一个数量级、回答可靠性提升约 20%；HubSpot 表示 80 条语音请求中有 79 条被成功转交至 CRM 执行；Sable 的 AI 员工在通话中协调浏览器操作，时机准确率达 94%；noon 的语音购物助手在阿拉伯语数字识别与打断处理上更准确。无障碍方面，Be My Eyes 正测试该模型为盲人或低视力用户提供实时视觉辅助，一位用户描述了它逐步指导自己完成此前从未尝试过的淡烟熏眼妆。</p>
-
-<p>安全方面，OpenAI 表示新增了针对视频输入的安全训练与评测（含实拍与合成素材），并扩展了音频安全评测以覆盖日常对话与青少年交互；GPT‑Live‑1.2 在多数音频安全评测上优于 GPT‑Live‑1.1，在视频安全评测上优于 Advanced Voice Mode。官方也承认局限：模型可能漏掉快速动作、误读小字，或声称用户完成了实际跳过的步骤。此前由 Advanced Voice 提供的实时视频与屏幕共享功能已随该模式本月退役而切换。</p>
-
-<p>社区讨论中，有用户推测该模型可能是近期发布的 Skydive 的底层能力，也有人指出 Skydive 实际使用的是 6.1 Terra 做电脑控制，而 GPT‑Live 的「响应委派」机制（在需要推理或调用工具时转交更大的非实时模型）或许正是其工作方式。另有用户关心语音模式能否真正理解任意音频（如音效识别），以及这是否会冲击 Shazam 一类产品。多位评论者认为这正是普通用户对虚拟助手的期待，并希望 Anthropic 加快产品化节奏；也有人批评宣传片把琐碎任务与过度亢奋的配音、配乐组合在一起，观感不佳。一位用户实测称模型可以持续观看画面并在无新提示的情况下报告变化，例如持续数手指并随变化播报。</p>
-
-<p>原文：<a href="https://openai.com/index/introducing-gpt-live-1-2/">Introducing GPT‑Live‑1.2 with full-duplex video</a>｜讨论：<a href="https://news.ycombinator.com/item?id=50953208">Hacker News</a></p>]]>
-      </description>
-      <guid isPermaLink="false">https://news.ycombinator.com/item?id=50953208</guid>
-      <pubDate>Fri, 18 Dec 2026 16:04:39 GMT</pubDate>
-    </item>
-    <item>
-      <title>《Anna's Archive 长存》：一位创作者对盗版打击与 AI 数据掠夺双重标准的愤怒</title>
-      <link>https://news.ycombinator.com/item?id=50951237</link>
-      <description>
-        <![CDATA[<p><small style="opacity: 0.7;">[optional] 关于盗版与 AI 数据掠夺的评论文章，属观点评论，兴趣不明确</small></p><p>作者在博客文章 <a href="https://murugappan.com/long-live-annas-archive/">Long Live Anna's Archive</a> 中，对 Anna's Archive 被永久关停表达了强烈愤怒。该站被称为人类有史以来最大的公共图书馆，作者称它至少三年来一直位于自己书签栏首位。据称此次关停是反盗版措施，导致网站创建者被锁在自己的服务器之外。</p>
-
-<p>作者的核心不满在于双重标准：一方面，反盗版执法让公共获取渠道消失；另一方面，AI 公司却几乎不受惩罚。他点名 Anthropic 的「巴拿马计划（Project Panama）」——据称该公司购买了数百万册珍稀书籍，扫描页面用于训练 Claude，扫描后书脊被切掉，使这些书彻底无法再利用或归档。作者认为，相比 AI 公司所做的更严重的事，反盗版法律更在意限制公众获取。</p>
-
-<p>作者自述曾做过作家、电影人、音乐人和艺术家，并称身边各领域的朋友都反感「前沿 AI 实验室（frontier AI labs）」拿他们的作品牟利——既没有署名，也没有版税，甚至没有「影响了他人生活」的满足感。但他强调，创作者并不介意作品被普通人盗版：在出版商、发行商、流媒体层层分成之后，作者本人只能拿到极少一部分；如果读者买不起或不想买，免费拿去也无妨。他提到，给论文作者或付费墙后的记者发邮件索取全文，几乎总能得到回复。他也指出，全球超过一半的人口把书视为奢侈品，自己也曾是买不起精装书的人。</p>
-
-<p>作者表示自己是本地图书馆的持证会员，也会把正规购买的书捐给图书馆或在二手书店半价出售，但他坚持认为每个人都应能读到所有已写成的书。他引用 Reddit 讨论中的高赞评论：「从灰烬中，凤凰将升起。」</p>
-
-<p>社区讨论（HN，1259 分、331 条评论）主要围绕几个方向：</p>
-<ul>
-<li><strong>能否重建</strong>：有评论认为应由训练数据的公司出资重建；有人估算存储成本约 5 万至 6 万美元，也有人提出用去中心化存储分摊，100 人各出 500 美元即可。</li>
-<li><strong>创作者是否真的反对</strong>：有评论称「大多数艺术家、作家和创作者希望它死掉」，随即被质疑缺乏依据；一位自称职业作家的人表示乐见其关停，因为电子书盗版让靠写作谋生更难。也有人反驳说，很多工程师乐于看到自己的作品被使用，问题出在以变现为目的的公司。</li>
-<li><strong>AI 与知识获取</strong>：有人称 AI 是把人类知识总和送到每个人手中的最佳方式，但被反驳——AI 模型本身不持有知识，AI 行业没有动力免费开放其囤积的内容，且「摘要不等于原文」。</li>
-<li><strong>谁在背后推动</strong>：有猜测认为可能是 Spotify 而非反盗版组织，并指出 Spotify 早期建立在盗版 MP3 之上，颇具讽刺意味。</li>
-<li><strong>法律与伦理之辩</strong>：有评论指出 Project Panama 本身合法，Anthropic 是因下载盗版内容而被判违规；被销毁的书多来自本就要送去化浆的图书馆藏书，且「只保留一份副本」的要求源于 Bartz v. Anthropic 案。也有人认为合法不等于不邪恶，并提到 Google Books 曾非破坏性地扫描数百万册书。另有评论提到 Meta 的 Vellum 项目计划扫描并销毁数百万册书用于训练 AI。</li>
-<li><strong>替代站点</strong>：有评论提到 WeLib 仍在运行，包含 Anna's Archive 的全部内容及自有馆藏，但对其合法性存在争议；也有人分享了自己追踪种子存活状况的站点。</li>
-</ul>
-
-<p>文章末尾作者以玩笑口吻提到「你读到了页面底部，值得一块饼干——一块浏览器 cookie」，并邀请读者订阅邮件列表或请喝咖啡。</p>]]>
-      </description>
-      <guid isPermaLink="false">https://news.ycombinator.com/item?id=50951237</guid>
-      <pubDate>Fri, 18 Dec 2026 13:33:32 GMT</pubDate>
     </item>
   </channel>
 </rss>
