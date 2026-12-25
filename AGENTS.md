@@ -27,7 +27,7 @@ src/
   plugins/
     builtin/              # 通用插件：collect-*、deduplicate、clean-text、fetch-*、
                           #   llm-grade、llm-summarize、llm-digest、reporter-*、schedule
-    cnbeta/ hacker-news/ zaihuapd/ zhihu/ producthunt/ github-trending/   # 站点插件
+    cnbeta/ hacker-news/ zaihuapd/ zhihu/ producthunt/ github-trending/ raft-blog/   # 站点插件
 docs/plans/               # 历史设计文档
 .github/workflows/        # fetch-rss（定时抓取）、pr-check（PR 检查）
 config.json               # 唯一的运行时配置
