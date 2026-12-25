@@ -3,7 +3,46 @@
   <channel>
     <title>Phoronix</title>
     <description>基于个人兴趣筛选的 phoronix 内容</description>
-    <lastBuildDate>Fri, 25 Dec 2026 13:36:13 GMT</lastBuildDate>
+    <lastBuildDate>Fri, 25 Dec 2026 19:47:05 GMT</lastBuildDate>
+    <item>
+      <title>⭐ Ruby 4.1 发布：ZJIT 更快、内存更省，并加入后量子密码支持</title>
+      <link>https://www.phoronix.com/news/Ruby-4.1-Released</link>
+      <description>
+        <![CDATA[<p><small style="opacity: 0.7;">[推荐] 编程语言 Ruby 新版本发布，含 JIT 性能与内存改进等软件更新内容，符合对编程工具发布/新软件项目的兴趣，故推荐</small></p><p>Ruby 4.1 于 12 月 25 日发布，延续每年圣诞推出新功能版本的惯例。这一版本在 Ruby 4.0 基础上进一步改进 JIT 引擎、降低内存占用，并在标准库中加入后量子密码（PQC）支持，同时带来 Ractor 并行执行、Windows 平台和 Ruby Box 等多方面改进。下载与完整说明见 <a href="https://www.ruby-lang.org/en/news/2026/12/25/ruby-4-1-0-released/">Ruby 官方发布公告</a>。</p>
+
+<h3>ZJIT 迈向生产可用</h3>
+<p>在 Ruby 4.0 中作为 YJIT 下一代方案引入的 ZJIT，如今被认为可用于生产环境。按 12 月 22 日的 <a href="https://rubybench.github.io/">rubybench</a> 数据，在排除微基准后的 49 项基准中，ZJIT 有 30 项快于 YJIT，但在最接近真实应用的 16 项上平均约慢 3%，因此官方建议用户两者都试，选更适合自己应用的那个。新版本让 ZJIT 能内联小方法及传给它们的块（例如把 <code>each</code> 与其块编译成单个循环），并针对 <code>super</code>、带块／splat／关键字参数的方法调用做直接调用优化。</p>
+<p>启用方式为 <code>--zjit</code>；在 Rails 应用中官方建议设 <code>config.yjit = false</code>，并在初始化器里调用 <code>RubyVM::ZJIT.enable</code>，避免只为启动阶段编译大量代码。ZJIT 支持 macOS、Linux、BSD 的 x86-64 与 arm64，构建需要 Rust 1.85.0 或更高版本。</p>
+
+<img src="//www.phoronix.net/image.php?id=2026&image=ruby_41_med" alt="Ruby 4.1" />
+
+<h3>内存占用进一步降低</h3>
+<p>在 railsbench 基准中，Ruby 4.1 占用 96 MB 内存，比 Ruby 4.0 少 16%，是自 Ruby 3.2 以来内存最省的一个版本。主要原因是更紧凑地存储指令序列（Ruby 内部的代码表示形式）；GC 的槽位尺寸从 5 种增加到 12 种以减少对象浪费，小哈希体积从 160 字节降至最低 64 字节；启用 JIT 时，fork 式 Web 服务器还能在进程间共享更多内存。</p>
+
+<h3>后量子密码支持扩展到标准库</h3>
+<p>Ruby 此前已可通过 <code>openssl</code> gem（配合 OpenSSL 3.5 及以上）使用 NIST 标准化的 PQC 算法 ML-KEM（FIPS 203）、ML-DSA（FIPS 204）和 SLH-DSA（FIPS 205），Ruby 4.1 将这一支持扩展到默认 gem 与捆绑 gem。具体包括：</p>
+<ul>
+<li>openssl 库新增 <code>OpenSSL::PKey::PKey#encapsulate</code> 与 <code>#decapsulate</code>，用于 ML-KEM 这类密钥封装机制（KEM）；</li>
+<li>RubyGems 改用 ML-DSA 对 gem 签名：<code>gem cert --build</code> 默认生成 ML-DSA-65 密钥（OpenSSL 不支持时回退到 RSA），<code>gem install -P HighSecurity</code> 可验证这类签名，gem 服务器也接受 ML-DSA 客户端证书；</li>
+<li>dRuby 的 drbssl 协议支持 PQC，双方均使用 OpenSSL 3.5+ 时默认启用 X25519MLKEM768 这类混合密钥交换，并新增可直接传入 <code>OpenSSL::SSL::SSLContext</code> 的 <code>:SSLContext</code> 选项以便配置多证书或密钥交换组。</li>
+</ul>
+<p>官方强调 PQC 使用是可选的，经典算法仍可继续使用；具体默认行为沿用底层 SSL 库的设置。</p>
+
+<h3>Ractor 并行执行显著加速</h3>
+<p>Ruby 4.1 引入 Ractor-local GC，默认 GC 现在按 Ractor 独立运行：每个 Ractor 在各自线程上回收自己的堆，无需暂停其他 Ractor，只有必要时才进行全局暂停式回收，从而移除了 Ractor 扩展性的一大障碍。官方 JSON 解析基准显示，16 个 worker 时 Ruby 4.1 的 Ractor 比 Ruby 4.0 快 8.6 倍（0.96 秒对 8.27 秒），并在 8 个及以上 worker 时快于 fork 进程。Ractor 规范也做了改进，例如类只能由创建它的 Ractor 修改、<code>Ractor.new</code> 块可读取指向可共享对象的外层局部变量、接收支持 <code>timeout:</code> 等。配合更具扩展性的 M:N 线程调度器，<code>Ractor.new</code> 不再打印 "experimental" 警告，但 Ractor 仍属实验性特性。</p>
+
+<h3>Windows 支持与其他改动</h3>
+<ul>
+<li>使用 Microsoft Visual C++（mswin）构建的 Windows 版 Ruby 现在支持 YJIT，官方在 x64 与 arm64 上发布 MSVC 构建的二进制包；64 位 mswin 上 String、Array、MatchData 长度可超过 2 GiB（C 扩展需重新编译）；arm64 Windows 进入 CI 测试，支持用 clang-cl 构建；超过 260 字符的路径不再需要 <code>LongPathsEnabled</code> 注册表项。</li>
+<li>Ruby Box（Ruby 4.0 引入的实验性特性）修复了大量行为不一致的缺陷，功能本身无重大变化，仍为实验性。</li>
+<li>新增能力示例：<code>autoload_relative</code>、<code>Class#descendants</code>、<code>Dir.mkdir(parents: true)</code>、<code>File.unlink(recursive: true)</code>、<code>Range#clamp</code>、<code>Integer#bit_count</code>、<code>MatchData#integer_at</code>、<code>ENV.fetch_values</code>、<code>Proc#refined</code>、String 位运算，以及 <code>pack</code>/<code>unpack</code> 的 LEB128 支持；调试器 <code>rdbg</code> 增加面向编码代理的 <code>--batch</code> 与 <code>--break</code>（含只打印不停下的 <code>log:</code>）。</li>
+<li>性能方面：默认 GC 改用 bump pointer 分配器；<code>error_highlight</code>、<code>did_you_mean</code>、<code>syntax_suggest</code> 改为首次显示错误时才加载以缩短启动时间；Windows 上 <code>sleep(0.001)</code> 约为 1.5 毫秒而非 15.6 毫秒；YJIT 支持通过 <code>RubyVM::YJIT.max_compile_time_ns=</code> 设置编译时间预算。</li>
+<li>兼容性变化：所有 Regexp 实例冻结、<code>Symbol#to_s</code> 返回冻结字符串、移除 <code>ObjectSpace._id2ref</code>、<code>to_set</code> 不再接受参数、<code>ruby2_keywords</code> 已弃用（计划于 Ruby 4.4 移除）、prism/tsort/win32-registry 变为捆绑 gem、net-ftp 与 net-pop 不再捆绑，并移除了 20 个已停止支持的平台代码。</li>
+</ul>]]>
+      </description>
+      <guid isPermaLink="false">https://www.phoronix.com/news/Ruby-4.1-Released</guid>
+      <pubDate>Fri, 25 Dec 2026 14:00:00 GMT</pubDate>
+    </item>
     <item>
       <title>⭐⭐ SVT-AV2 v0.1 发布：AV2 编码器首个正式版本</title>
       <link>https://www.phoronix.com/news/SVT-AV2-0.1</link>
@@ -964,21 +1003,6 @@
       </description>
       <guid isPermaLink="false">https://www.phoronix.com/news/KDE-Plasma-6.9-More-Multi-GPU</guid>
       <pubDate>Sat, 19 Dec 2026 01:51:12 GMT</pubDate>
-    </item>
-    <item>
-      <title>Wine 12.0-rc3 发布：修复 50 个 Bug，含一个 19 年前的旧问题</title>
-      <link>https://www.phoronix.com/news/Wine-12.0-rc3-Released</link>
-      <description>
-        <![CDATA[<p><small style="opacity: 0.7;">[optional] Wine发布新版本修复bug，属软件新功能但主题兴趣不明确</small></p><p>Wine 12.0 的第三个候选版本（Wine 12.0-rc3）已发布，距离正式版又近了一步。该版本在过去一周内修复了 50 个已知 Bug，涵盖范围广泛。按计划，每周的候选版本将持续发布，直到 Wine 12.0 稳定版就绪，预计时间在 1 月某个时候。</p>
-
-<p>本次修复中最年长的问题可追溯至 2007 年，距今 19 年：数字音频工作站软件 Propellerhead Reason 的应用菜单无法正常工作。该问题实际上已在 10 月底通过 win32u 代码修复，但直到本周才确认对应的 Bug 报告已被解决。</p>
-
-<p>其余 49 项修复涉及 MSYS 相关问题、Adobe Creative Cloud 安装问题、游戏控制器问题、Ubisoft Connect 问题、《Guild Wars》中 Alt + Tab 失效、《Sony Vegas 13》无法启动、《Euro Truck Simulator》在 XWayland 下的问题，以及大量其他次要问题。</p>
-
-<p>在 Wayland 方面，还修复了键盘菜单导航问题、e-Racer 的激活问题，以及 Steam 客户端在 XWayland 下的一个问题。完整的修复列表可在 WineHQ.org 上查看。</p>]]>
-      </description>
-      <guid isPermaLink="false">https://www.phoronix.com/news/Wine-12.0-rc3-Released</guid>
-      <pubDate>Fri, 18 Dec 2026 23:55:18 GMT</pubDate>
     </item>
   </channel>
 </rss>
