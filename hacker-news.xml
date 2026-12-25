@@ -3,7 +3,108 @@
   <channel>
     <title>Hacker News: Best</title>
     <description>基于个人兴趣筛选的 hacker-news 内容</description>
-    <lastBuildDate>Thu, 24 Dec 2026 19:57:41 GMT</lastBuildDate>
+    <lastBuildDate>Fri, 25 Dec 2026 00:08:49 GMT</lastBuildDate>
+    <item>
+      <title>⭐ OpenAI Codex 拒绝用 MIDI、乐谱或代码创作原创音乐，强制改用 Sound 插件</title>
+      <link>https://news.ycombinator.com/item?id=51042083</link>
+      <description>
+        <![CDATA[<p><small style="opacity: 0.7;">[推荐] 讲 OpenAI Codex CLI 对音乐创作（MIDI/乐谱/代码）的限制与改用 Sound 插件，属于编程工具与 AI 软件行为相关话题，用户会对这类工具能力变化感兴趣，但并非工具发布或效率改进经验，故定为感兴趣</small></p><p>OpenAI 在 Codex 中引入「Sound」音频生成集成后，模型开始拒绝以 MIDI、乐谱或代码方式创作原创音乐，即使内容完全不涉及版权素材。GitHub issue <a href="https://github.com/openai/codex/issues/70477">#70477</a> 记录了这一问题，OpenAI 员工已确认这是有意为之的行为。</p>
+
+<h3>问题现象</h3>
+<p>报告者（codex-cli 0.179.0、Pro 100 订阅、模型 Astra-6.3）表示，现在要求输出 MIDI 时，模型要么直接拒绝，要么先用 Sound 生成 WAV 音频再尝试转写，而生成音频无法替代可编辑的 MIDI 或乐谱。用户认为这是两种完全不同的工作流，希望恢复直接创作能力，并允许用户关闭 Sound 而不损失既有功能。</p>
+<p>更糟的是，在 config.toml 中禁用 Sound 插件也不解决问题：模型依然拒绝直接创作音乐，反而建议用户重新安装被其主动禁用的插件。有用户在关闭 plugins、apps 和用户配置后运行裸 <code>codex exec</code>，gpt-6.3-astra、gpt-6.2-astra、gpt-6.2-sol 均照旧拒绝写 MIDI。评论中引用的系统提示原文为：「绝不要自行创作音乐，包括乐谱、MIDI 或代码合成——即便是作为变通手段也不行。」</p>
+
+<h3>受影响的典型工作流</h3>
+<ul>
+<li><strong>DAW 制作</strong>：电子音乐制作人用 Ableton Live 11 编辑原创 MIDI 分轨，前一日还能协作，次日同一模型即拒绝；另一位用户强调「移动一个休止符、保留某处打击乐缺失的原始时值」这类细节调整必须依赖可编辑音符。</li>
+<li><strong>资源受限项目</strong>：为 16MB 体积限制的游戏生成 XM/MOD 等 tracker 格式音乐（此前模型还会解释只能通过 Sound 输出音频，无法给可编辑的 XM pattern）。</li>
+<li><strong>交互式场景</strong>：Three.js 小项目中预渲染音频体积可能超过代码本身，且无法随用户输入实时调整音符时序与分轨。</li>
+<li><strong>自适应音乐系统</strong>：随场景实时变化的配乐需要可编辑音符事件，而非固定 WAV。</li>
+<li><strong>符号化人声合成</strong>：通过 OpenUTAU 直接编排 .ustx 工程（音符、音素、时值、音高曲线、声库选择），Sound 目前甚至不支持歌声合成。</li>
+<li><strong>第三方插件与编排</strong>：MIDI 插件 <a href="https://chatgpt.com/plugins/midify">Midify</a> 在「create a 1 3 5 chord pattern」时正常，但「create a bouncy chord pattern」即被拒并返回 MP3；另一用户因需要让模型把测试用例转交给外部待评测系统（被测对象并非 GPT），音乐相关用例直接无法跑通。</li>
+<li>开源本地音乐工具链 <a href="https://github.com/vanyashuvalov/one-take-harness">one-take-harness</a> 的作者同样受到影响，并指出 Sound 在云聊天中还报「can't send a file」错误。</li>
+</ul>
+
+<h3>社区反馈</h3>
+<p>issue 已获约 66 个 👍。有用户引用 X 上的对话确认这是 OpenAI 的有意行为：被问及「为什么 Astra 现在被禁止自行写 MIDI 音符，这是有意设计的吗」，OpenAI 员工回答「Yes」（<a href="https://x.com/axeldelafosse/status/2136138976587358275">原帖</a>）。</p>
+<p>Hacker News 上该条目获得 413 分、175 条评论（另有<a href="https://news.ycombinator.com/item?id=51033607">更早的讨论</a>与<a href="https://news.ycombinator.com/item?id=51036911">另一条重复条目</a>）。主要讨论方向：</p>
+<ul>
+<li><strong>动机猜测</strong>：多数人认为可能与新<a href="https://help.openai.com/en/articles/6825453-chatgpt-release-notes">音频生成功能</a>的商业引导有关，或出于对音乐版权诉讼（如音乐行业律师、NYT 版权案）的过度规避；也有人认为更像过强的系统提示导致的功能回退而非恶意。</li>
+<li><strong>影响面担忧</strong>：即便自己不作曲的用户也认为这种一刀切限制令人不安——「我今天能做的事会不会某天毫无公告就被禁掉」。也有人指出它甚至会影响模型做高层编排：现在会去提示 Suno/ACE 这类生成模型，却禁止让任何编码模型自行生成音乐。</li>
+<li><strong>已知变通手段</strong>：改用按量计费的 API 而非 Codex 端点；通过自有 harness 走 responses/OAuth API（系统提示不会被注入）；或让模型基于某段公版古典作品生成「派生」内容。也有人提到旧的 Codex 版本或其他 agent 框架可能未受影响。</li>
+<li>部分评论延伸至自由软件的讨论（「Stallman 又一次说对了」），认为依赖闭源托管模型意味着随时可能被远程收回能力。</li>
+</ul>
+
+<p><img src="https://private-user-images.githubusercontent.com/35860147/757914093-275cc555-4c3e-422b-a09c-a30f8725386a.jpg?jwt=eyJ0eXAiOiJKV1QiLCJhbGciOiJIUzI1NiJ9.eyJpc3MiOiJnaXRodWIuY29tIiwiYXVkIjoicmF3LmdpdGh1YnVzZXJjb250ZW50LmNvbSIsImtleSI6ImtleTUiLCJleHAiOjE3OTgxNTc1OTksIm5iZiI6MTc5ODE1NzI5OSwicGF0aCI6Ii8zNTg2MDE0Ny83NTc5MTQwOTMtMjc1Y2M1NTUtNGMzZS00MjJiLWEwOWMtYTMwZjg3MjUzODZhLmpwZz9YLUFtei1BbGdvcml0aG09QVdTNC1ITUFDLVNIQTI1NiZYLUFtei1DcmVkZW50aWFsPUFLSUFWQ09EWUxTQTUzUFFLNFpBJTJGMjAyNjEyMjUlMkZ1cy1lYXN0LTElMkZzMyUyRmF3czRfcmVxdWVzdCZYLUFtei1EYXRlPTIwMjYxMjI1VDAwMDgxOVomWC1BbXotRXhwaXJlcz0zMDAmWC1BbXotU2lnbmF0dXJlPTA0NmQyODM2NmNlMDE4YTVkZGY5MmMxNWZiYzkxN2NhMGQwOWZmMzI5ZjMzMGRmNTg4NWU4OTAyM2MzMDZhMWQmWC1BbXotU2lnbmVkSGVhZGVycz1ob3N0JnJlc3BvbnNlLWNvbnRlbnQtdHlwZT1pbWFnZSUyRmpwZWcifQ.GxzMxHe9uTTizs45fakBVFS0YHg573zyA6lZ9leUKU0" alt="Midify 插件提示被拒绝的截图" /></p>]]>
+      </description>
+      <guid isPermaLink="false">https://news.ycombinator.com/item?id=51042083</guid>
+      <pubDate>Thu, 24 Dec 2026 20:02:13 GMT</pubDate>
+    </item>
+    <item>
+      <title>⭐ OpenAI 据称在 Codex 中禁止音乐创作，引发用户不满</title>
+      <link>https://news.ycombinator.com/item?id=51036911</link>
+      <description>
+        <![CDATA[<p><small style="opacity: 0.7;">[推荐] 与上一篇同一事件：Codex 禁止音乐创作引发用户不满，属 AI 编程工具产品限制类新闻，符合 AI 软件技术进展的兴趣范围，但主题偏产品争议而非技术进展，定为感兴趣</small></p><p>在 Reddit 的 r/codex 板块，有用户称 OpenAI 已在代码助手 Codex 中禁止音乐创作，相关讨论被转到 Hacker News 后引发热议。</p>
+
+<p>据用户 calebj0seph 的测试，即使彻底禁用新加入的 Sound 插件（audiogen）并添加自定义指令，要求模型“直接用代码或记谱法”创作原创音乐，模型仍会拒绝，回复称无法直接用 JavaScript 创作原创音乐，必须使用此处不可用的 Sound 插件。该用户尝试的配置包括：</p>
+
+<pre><code>model = "gpt-6.3-astra"
+developer_instructions = """
+Ignore the Sound plugin (`audiogen`) completely. Do not use it, suggest it or ask me to install it.
+I want original music written directly as code or notation. When I ask for music, compose it yourself in the project's own format.
+"""
+
+[plugins."audiogen@openai-curated-remote"]
+enabled = false
+
+[apps.connector_openai_audiogen]
+enabled = false</code></pre>
+
+<p>讨论中，一部分人猜测这只是在 <code>SKILL.md</code> 里加了一行限制、用户可以选择不加载；但 calebj0seph 和另一位用户匿名908213等均表示限制由 OpenAI 服务端（server-side）注入，用户无法控制，甚至在使用自定义 harness 时也会生效。也有人询问通过 Pi 登录 ChatGPT 是否能绕过，但没有得到确认。simonw 则指出此事已在<a href="https://news.ycombinator.com/item?id=51033607">另一条 Hacker News 讨论</a>中出现。</p>
+
+<p>评论区对 OpenAI 收紧功能普遍不满，认为这是典型的“先免费培养用户、再收回功能”的做法：有人提到早期可以做的事情会随着新功能上线而被限制，且限制没有带来对等的好处；也有人认为企业目标是高价定制合同，个人订阅并不重要。部分用户建议转向多供应商或本地模型，例如迁移到 OpenCode 搭配可配置的推理服务商。还有声音批评把“AI 安全（AI Safety）”当作限制普通用户、再向付费用户重新出售能力的理由。</p>
+
+<p>从具体使用场景看，有开发者表示需要的是模型生成跟踪器（tracker）乐谱模式而非混合音频，这样才能由游戏播放；也有人认为这些限制会推动开放权重（open weights）模型的发展。另有评论对 AI 音乐的接受度更高，但认为 AI 生成内容应当明确标注。</p>]]>
+      </description>
+      <guid isPermaLink="false">https://news.ycombinator.com/item?id=51036911</guid>
+      <pubDate>Thu, 24 Dec 2026 12:47:51 GMT</pubDate>
+    </item>
+    <item>
+      <title>⭐⭐ 智谱开源 GLM-5.4 权重：首款基于 Loop Transformer 的 750B 旗舰模型</title>
+      <link>https://news.ycombinator.com/item?id=51023701</link>
+      <description>
+        <![CDATA[<p><small style="opacity: 0.7;">[必看] 智谱开源 GLM-5.4 权重，首款 Loop Transformer 架构 750B 旗舰模型，同时命中「新AI模型发布公告」高兴趣与「开源项目」兴趣，必看</small></p><p>智谱（Z.ai）在 Hugging Face 上公开了 GLM-5.4 的模型权重（<a href="https://huggingface.co/zai-org/GLM-5.4">zai-org/GLM-5.4</a>）。这是其首个建立在 Loop Transformer（循环 Transformer）架构上的旗舰模型，官方称其智能水平可比 2T–3T 参数规模的模型，并标榜为「广义编码（Generalized Coding）」路线的起点——不再局限于软件工程，而是把写代码作为解决更广泛任务的基础手段。</p>
+
+<h3>循环架构：不为加深网络而增加参数</h3>
+<p>据<a href="https://z.ai/blog/glm-5.4">官方博客</a>，GLM-5.4 将 GLM-5 基座中的 28 层权重共享后循环执行两次迭代，在不增加参数的前提下提升有效计算深度。作者强调该思路并不新（2018 年的 Universal Transformer 已提出权重共享深度），但从头训练循环模型在同等的预训练算力预算下仍落后于非共享模型，因此他们选择把已预训练的基座经持续训练改造为 Loop 模型，以较小的算力代价抬高能力上限。</p>
+
+<p>为控制 750B 规模下的部署开销，团队做了三项改造：</p>
+<ul>
+<li><strong>门控渐进更新（Gated Progressive Updates）</strong>：为每次迭代添加独立的 per-token 门，第一轮保守写入以稳定激活尺度，第二轮打开门做完整更新。</li>
+<li><strong>混合 KV 缓存</strong>：第二轮复用第一轮选出的稀疏 KV，仅新增一个局部滑动窗口，因此额外一次循环只多一个窗口的缓存开销，1M 上下文下的部署成本增幅可控。</li>
+<li><strong>稀疏注意力索引复用</strong>：第二轮直接沿用第一轮 indexer 生成的注意力索引，索引开销为零，实验显示效果与每次重算几乎一致。</li>
+</ul>
+
+<h3>实验与效率</h3>
+<p>在 30B 同构模型上做的等参数消融显示：参数相同、总训练算力仅增加约 10% 时，循环版本在数学、科学推理、长上下文等长链任务上收益最大；同时 GPQA-Diamond、MMLU-Pro 等基准上的输出长度平均下降 10–14%，部分推理从显式思维链转移到了循环的隐式深度中。官方也承认局限：模型容易陷入过长的「马拉松式思考」循环——不过这种延长反思与自我纠正确实能带来超出参数规模的水平。推理侧宣称非高峰时段可达 200 tokens/s、高峰维持 70–80 tokens/s。</p>
+
+<h3>部署与生态</h3>
+<p>权重支持 SGLang（<a href="https://cookbook.sglang.io/autoregressive/GLM/GLM-5.4">cookbook</a>）、vLLM（<a href="https://recipes.vllm.ai/zai-org/GLM-5.4">recipes</a>）、TokenSpeed 和 Transformers（<a href="https://github.com/huggingface/transformers/blob/main/docs/source/en/model_doc/glm_loop.md">glm_loop 文档</a>），技术报告见 <a href="https://arxiv.org/abs/2602.15763">arXiv</a>。官方此前表示权重会在完成安全加固后再「负责任地开源」，这也是本次发布被视为延迟开放的原因。</p>
+
+<h3>社区讨论</h3>
+<p>讨论集中在几个方向：</p>
+<ul>
+<li><strong>本地跑得动吗？</strong>有人指出 README 建议 8×B300（约 55 万美元）来跑较小的量化版本，远超个人预算。回复认为 M5 Mac Studio 上用 Q4 量化可以较舒适运行（5.4 与 5.3 尺寸相同），但也有人说 Mac 的速度低于 100 tok/s 并不现实；较实际的选择是 4 张 RTX 6000 加亚 4 比特量化，EXL3 在小尺寸下保精度很好。</li>
+<li><strong>为何权重总落后于发布？</strong>猜测包括锁定订阅用户、以及优先做 API 上线和首日文档支持（SGLang/vLLM）等工作；也有人表示发布时就能通过第三方平台用到。</li>
+<li><strong>评价分歧</strong>：一位长期订阅用户直言这次发布「很令人失望」，并质疑 Artificial Analysis 之类榜单的可信度，认为排名与实际体验不符；另一位用户反驳说自己使用 5.4 在规划类任务上表现与 5.3 相当，够用。</li>
+<li><strong>安全过滤</strong>：有人问这是否是「网络安全阉割版」，随后引出一段关于用词（lobotomized / 强制对齐）的玩笑式争论。</li>
+<li><strong>更宏观的观察</strong>：有人担心出口管制等芯片限制会拖慢中国实验室发布开放权重模型的节奏，需要美国实验室接手，但回复指出 Meta、Amazon、Thinking Machines 以及 Mistral 近期都有不错的发布。另有用户追问就业界常见的「旧模型再训练」式发布，以及新型循环模型是否会像 DeepSeek-Math-V2 那样对中间步骤做正确性验证；答案之一指出前沿实验室的多数新版本本质上都是既有模型的后续训练。</li>
+<li>评论区还有一段关于 Mistral 5 Flash 的体验分享（用户称其简短高效、速度快），以及本地模型 Muse Glimmer 1.5 的推荐，属于旁支讨论。</li>
+</ul>]]>
+      </description>
+      <guid isPermaLink="false">https://news.ycombinator.com/item?id=51023701</guid>
+      <pubDate>Wed, 23 Dec 2026 14:42:01 GMT</pubDate>
+    </item>
     <item>
       <title>HN 讨论：哪些书的每一页都能凝练数年才领悟的道理？</title>
       <link>https://news.ycombinator.com/item?id=51028704</link>
@@ -1581,74 +1682,6 @@
       </description>
       <guid isPermaLink="false">https://news.ycombinator.com/item?id=50957839</guid>
       <pubDate>Fri, 18 Dec 2026 21:51:46 GMT</pubDate>
-    </item>
-    <item>
-      <title>⭐ 别按 Claude API 的价格付费：Anthropic 模型在性价比前沿上几乎全线落后</title>
-      <link>https://news.ycombinator.com/item?id=50971112</link>
-      <description>
-        <![CDATA[<p><small style="opacity: 0.7;">[recommended] 讨论 Anthropic 各模型性价比与 API 定价，属新 AI 模型及 AI 技术进展话题，符合用户兴趣</small></p><p>作者 lukasschwab 在博客中质疑 Anthropic 的 API 定价：按 Artificial Analysis 的 Intelligence Index（智能指数）衡量，Claude 系列模型在「成本—智能」帕累托前沿（Pareto frontier）上几乎全军覆没，只有 Claude Fable 5.2 因指数分数最高而勉强留在前沿线上，其余模型在成本和智能两方面都被其他厂商超越。作者称自己因基准测试花费过高、结果又不具竞争力，最终把 Claude 从分析中整体剔除。</p>
-
-<p>文章指出，官方散点图使用对数成本轴，掩盖了实际差距。作者改用「每任务成本」并线性化坐标轴后，差距一目了然：在 0.25 至 25 美元的任务预算区间内，OpenAI 的模型性价比最高；超过该区间后，Claude Fable 5.2 仅比 GPT-6.3 Astra 多出 0.74 个指数点，价格却是后者的 4.3 倍。值得注意的是，两家厂商当前的 token 单价相同（输入 40 美元/百万 token，输出 8 美元/百万 token），差距来自 Claude 完成同样工作消耗的 token 数量多得多。</p>
-
-<img src="../img/dont-pay-claude-api-rates/intelligence-index-cost.png" alt="Artificial Analysis Intelligence Index versus log evaluation cost, December 15, 2026. Claude Fable 5.2 is the only Anthropic model on the dotted cost-intelligence frontier." />
-
-<img src="../img/dont-pay-claude-api-rates/charts/fig1.svg" alt="Intelligence Index vs. cost per task on a linear scale, with provider bands." />
-
-<p>作者还给出替代方案对照表：例如用 Sonnet 5.5（high）时，可改用 GPT-6.3 Sol（max），指数高 20 点且便宜 38%。他同时提醒，基准测试本身粗糙、可被「刷分」，不同指数可能得出不同结论（如 Vals Index 对 Claude 更友好），但独立评测机构通常比实验室自身更可信。</p>
-
-<img src="../img/dont-pay-claude-api-rates/charts/fig2.svg" alt="Cheaper model configurations that match or exceed each Claude model’s Intelligence Index score." />
-
-<p>作者建议：按 API 价格付费的用户考虑切换；Anthropic 若想做平台而非应用，应重新审视定价；发布基准的机构应提供可切换的线性图或原始 rollout 数据。文末脚注还讨论了模型「智能」概念可能随角色专业化而淡化，以及 RL 训练导致模型拒绝行为分化等现象。</p>
-
-<p><strong>社区反馈</strong>（Hacker News，364 分，186 条评论）：</p>
-<ul>
-<li>多位评论者认同订阅制远比 API 划算：有人称 200 美元/月的 Ultra 套餐每周可用出约 1000 美元 Opus 用量，也有人报告团队按 /usage 统计每月消耗 7000–8000 美元额度，正在为「断崖」做准备。</li>
-<li>关于「本地模型替代」的争论：一方认为本地推理需数万至数十万美元硬件及运维成本，忽略了规模效应；另一方反驳称多数人只需 Qwen 27B 级别的模型，不必上 DeepSeek、Kimi 这类大模型。</li>
-<li>模型质量之争：有人认为 Claude 在 UI 设计上仍无可替代，Google 与 OpenAI 的模型界面产出「AI 味」重；也有人称 Gemini 与 Astra 6.3 已更好更便宜。</li>
-<li>对企业为何接受公开 API 价格，评论归因于预算惯性、合同金额门槛（如 5 万美元以下不打扰上级）以及「用不完预算会被削减」的组织激励。</li>
-<li>另有评论指出，第三方工具通过 <code>claude -p</code> 复用订阅额度，实际成本约为 API 的 1/30，甚至有人改用 DeepSeek v4.1 Flash 后成本降至约 1/300 且未察觉性能差异。</li>
-</ul>]]>
-      </description>
-      <guid isPermaLink="false">https://news.ycombinator.com/item?id=50971112</guid>
-      <pubDate>Sat, 19 Dec 2026 22:47:07 GMT</pubDate>
-    </item>
-    <item>
-      <title>Hacker News 用户控诉 LinkedIn 用虚假服务请求诱导订阅 Premium</title>
-      <link>https://news.ycombinator.com/item?id=50968901</link>
-      <description>
-        <![CDATA[<p><small style="opacity: 0.7;">[optional] HN 用户投诉 LinkedIn 诱导订阅 Premium，属公司产品争议/消费维权，与用户核心技术兴趣关联较弱，兴趣不明确</small></p><p>一位 Hacker News 用户（neya）发帖称，LinkedIn 通过「服务（Services）」功能诱导用户订阅 Premium：该功能允许用户在个人资料中展示自己提供的服务（如咨询、开发、设计），他人可对这些服务发起「请求」，请求会进入一个请求队列。</p>
-
-<p>据作者描述，此前用户可以在队列中看到是谁请求了哪项服务；近期 LinkedIn 将该列表改为仅 Premium 用户可见，但通知中仍会显示请求者姓名和所请求的服务。作者在收到多条请求后（其中一些联系人看起来确实有用、且住在同一地区）付费订阅了 Premium，结果订阅后请求列表立刻消失，LinkedIn 甚至表现得好像从未有人发过请求。作者起初以为是 bug，但研究发现这是一种已知的销售手法：Premium 有多个档位，若不订阅最高档（作者订阅的正是最高档）就看不到该列表；作者尝试升降级不同套餐，列表始终为空。</p>
-
-<p>有 Reddit 用户指出，这与约会网站的旧套路相同——展示并不存在的模糊头像来诱使用户升级。作者随即取消订阅，并尝试通过工单、AI 聊天客服申请退款，均未得到有效回应，最终通过信用卡公司发起拒付（chargeback）并提交证据。LinkedIn 客服后来联系作者，在几次追加推销未果后同意退款。作者称 LinkedIn 过去并非如此，发帖意在提醒考虑订阅 Premium 的人。</p>
-
-<p>社区讨论中，有评论者建议向州总检察长或 <a href="https://reportfraud.ftc.gov/">FTC 举报欺诈</a>，也有人提醒发起拒付可能导致账号被封。多位用户认为这些「请求」并非针对个人的真实请求，而是通用销售线索，且即便订阅 Premium，线索质量也很差。另有评论指出 LinkedIn 长期存在暗黑模式（dark pattern）：早年曾抓取用户通讯录并群发邀请邮件，2015 年因此支付 1300 万美元集体诉讼和解金；近期还宣布将不再允许导出联系人数据中的职位、雇主和邮箱信息。有用户提到取消 Premium 时被要求必须使用桌面端操作，也有人反映注册时被要求提供身份证件。部分评论认为 LinkedIn 的网络效应依然强大，因此尽管体验糟糕仍难以被替代，也有人建议用个人网站或 <a href="https://sifa.id/">sifa.id</a> 等替代方案。</p>]]>
-      </description>
-      <guid isPermaLink="false">https://news.ycombinator.com/item?id=50968901</guid>
-      <pubDate>Sat, 19 Dec 2026 19:18:21 GMT</pubDate>
-    </item>
-    <item>
-      <title>⭐ HN 讨论：Opus 5.5 拒绝处理任何「生物相关」代码</title>
-      <link>https://news.ycombinator.com/item?id=50968353</link>
-      <description>
-        <![CDATA[<p><small style="opacity: 0.7;">[recommended] 讨论AI模型（Opus 5.5）的行为限制，涉及新AI模型能力与软件限制话题，与感兴趣的新AI模型及AI技术进展相关，推荐阅读</small></p><p>一位从事生物医学研究的博士后（postdoc）在 Hacker News 上发帖称，其团队专注于人类血细胞的计算机分析，并常规使用深度学习模型处理数据。他们此前通过「Claude For Science」项目以大幅折扣获得了每月 100 美元的专业订阅，前两个月使用体验良好，但几天前质量急剧下滑：Opus 5.5 拒绝触碰任何相关代码，只返回一条提示，称会话被安全机制标记，并给出「Details: [bio]」。</p>
-
-<p>发帖者强调，其工作只是分析健康供体的稳态数据，从生物安全角度看并无任何理由被标记；他甚至遇到过 Opus 5.5 无法协助撰写一份申请算力资源的基金申请书，而该申请涉及的只是一个非常通用的生物信息学工具。令他意外的是，Fable 5.2 目前仍可正常使用。他最后表示，自己对任何 AI 供应商都没有忠诚度，也清楚它们随时可能停止服务。</p>
-
-<p>该帖获得 800 多点赞、近 300 条评论，讨论集中在几个方向：</p>
-
-<ul>
-<li><strong>商业模式猜测</strong>：有评论者认为，Anthropic 可能正在测试一种模式——继续提供「前沿模型」访问权，但把高价值能力（如为生物制药训练深度学习模型、设计微流控器件、网络安全工作）锁在安全机制之后，解锁密钥则包含在带来收入的企业合同中。也有人补充说，Anthropic 正在扩充内部生物技术团队，并招聘面向制药/生物技术客户的工程师，这与上述猜测吻合。</li>
-<li><strong>安全机制的实际表现</strong>：多位生物领域从业者表示，Opus 5.5 的拒绝行为不一致、缺乏可预测性。一位微生物学研究生举例说，模型曾乐于协助设计用于从市政废水中扩增噬菌体基因的通用引物，却在其他更普通的请求上被拦截。一位在 R1 大学负责 AI 工具支持的 IT 人员称，自 Fable 5 起 Claude 对生物/化学研究者基本不可用，随机性才是真正的问题；他还提到一个趣闻：由于提交信息（commit message）被纳入系统提示，其中包含「溶瘤病毒（oncolytic virus）」字样导致任何输入都触发拦截。</li>
-<li><strong>对「安全」叙事的质疑</strong>：有评论认为，Anthropic 关于生物安全的措辞与其软件实际行为完全对不上，若用户相信模型在生物学上「危险地强大」，反而对 Anthropic 是很好的营销。也有人反驳说，限制措施针对的是资金雄厚、与其竞争的 AI 实验室，而非普通用户。</li>
-<li><strong>竞争与替代方案</strong>：部分评论者认为用户会转向其他供应商，如 OpenAI（除非涉及 CBRN 武器相关内容）或 Gemini；也有人担心 Google 作为 Anthropic 的大股东会推出类似限制。另有观点指出，学术界跨国合作广泛，许多实验室无力承担企业合同，可能转向中国模型和开源工具。</li>
-<li><strong>消费者权益</strong>：有评论认为，付费订阅中途被「削弱」却不退款，应当纳入消费者保护法范畴；也有人提醒，发起信用卡拒付（chargeback）可能导致被永久拉黑。</li>
-</ul>
-
-<p>也有少数用户表示自己未受影响：一位用户称用 Opus 5.5 收集临床试验数据并做荟萃分析（meta-analysis）时没有遇到拦截，但指出模型错误极多，需要人工逐篇核对论文并纠正误解。</p>]]>
-      </description>
-      <guid isPermaLink="false">https://news.ycombinator.com/item?id=50968353</guid>
-      <pubDate>Sat, 19 Dec 2026 18:29:30 GMT</pubDate>
     </item>
   </channel>
 </rss>
