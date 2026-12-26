@@ -3,7 +3,43 @@
   <channel>
     <title>Phoronix</title>
     <description>基于个人兴趣筛选的 phoronix 内容</description>
-    <lastBuildDate>Sat, 26 Dec 2026 18:01:41 GMT</lastBuildDate>
+    <lastBuildDate>Sat, 26 Dec 2026 21:43:27 GMT</lastBuildDate>
+    <item>
+      <title>Linux 7.5 中的 NTFS 驱动新增 O_TMPFILE 支持并带来大量修复</title>
+      <link>https://www.phoronix.com/news/Linux-7.5-NTFS</link>
+      <description>
+        <![CDATA[<p><small style="opacity: 0.7;">[可选] 内核 NTFS 文件系统驱动新增 O_TMPFILE 支持及修复，属内核/底层存储开发，未涉及用户高兴趣的桌面技术、新发行版或 Rust，也无避开项，兴趣不明确，故为可选</small></p><p>正在开发中的 Linux 7.5 内核为 NTFS 读写驱动加入了 O_TMPFILE 支持，同时合并了大量缺陷修复。该驱动由 Namjae Jeon 持续维护，目前活跃度已超过内核中的另一款 NTFS3 驱动。</p>
+
+<p><strong>主要新特性</strong></p>
+<ul>
+  <li>为普通文件新增 O_TMPFILE 支持：可创建匿名的、未命名的临时普通文件（用于临时草稿等用途），若之后未链接到可见的目录树中，文件会被自动删除。</li>
+</ul>
+
+<p><strong>挂载与权限行为变更</strong></p>
+<ul>
+  <li>对于没有存储 Linux 权限位（$LXMOD）的文件和目录，恢复文档中记载的默认值：fmask=0177、dmask=0077；需要旧行为的挂载可指定 umask=0。</li>
+  <li>无论 sys_immutable 挂载选项如何，$Extend 及其直接子项都被设为不可变。</li>
+  <li>仅允许 inode 属主或具备 CAP_FOWNER 的调用者修改 system.* 扩展属性；仅在 NTFS 只读标志发生变化时更新 POSIX 写权限位。</li>
+</ul>
+
+<p><strong>稳定性与数据一致性修复</strong></p>
+<ul>
+  <li>修复文件创建时的 POSIX ACL 继承，并在 inode 被回收后重新加载 ACL 以进行权限检查；支持读回大于 PATH_MAX 的 ACL。</li>
+  <li>修复文件扩展与通过共享映射写入之间的竞态：在增大 i_size 之前，先对包含旧文件末尾的 folio 写保护并清零新暴露的尾部。</li>
+  <li>短写后回滚文件大小并清零未写入的尾部，避免陈旧数据暴露；缩小文件时先将新尺寸写入磁盘再释放簇。</li>
+  <li>修复从 folio 中途开始的同步属性写入的起始扇区与长度问题，避免索引记录小于 folio 时目录索引损坏。</li>
+  <li>避免对驻留文件做缓冲写入时读取同一文件映射所导致的递归加锁；修复访问目录命名流时的死锁。</li>
+  <li>unlink 前刷新脏属性，使打开中的文件仍可读取扩展属性；创建失败时清理缓存的属性 inode，并将属性查找与回写错误传播给调用者。</li>
+  <li>在 LZNT1 解压过程中检查输入输出边界，遇到解码错误即停止；修复页大小超过压缩单元大小时压缩文件最后一页的读取问题。</li>
+  <li>校验更新序列数组（USA）与压缩单元；挂载时检查根 inode 是否为目录。</li>
+  <li>修复仅大小写不同的 POSIX 名称进行大小写不敏感查找时出现的伪 EIO 错误，查找会继续搜索完全匹配项。</li>
+</ul>
+
+<p>此外，Baolin Liu 作为新的代码审查者加入了该驱动。完整的 NTFS 补丁列表可通过 <a href="https://www.phoronix.com/news/Linux-7.5-NTFS">该 pull request</a> 查看。</p>]]>
+      </description>
+      <guid isPermaLink="false">https://www.phoronix.com/news/Linux-7.5-NTFS</guid>
+      <pubDate>Sat, 26 Dec 2026 19:55:00 GMT</pubDate>
+    </item>
     <item>
       <title>⭐ Linux 7.5 的 HID 子系统合并：新增罗技与惠普 HyperX 无线耳机驱动</title>
       <link>https://www.phoronix.com/news/Linux-7.5-HID</link>
@@ -1024,28 +1060,6 @@
       </description>
       <guid isPermaLink="false">https://www.phoronix.com/news/SVT-AV2-Available</guid>
       <pubDate>Sat, 19 Dec 2026 14:39:05 GMT</pubDate>
-    </item>
-    <item>
-      <title>Linux 7.5 的 Btrfs 带来更多性能增强</title>
-      <link>https://www.phoronix.com/news/Linux-7.5-Btrfs</link>
-      <description>
-        <![CDATA[<p><small style="opacity: 0.7;">[optional] Btrfs文件系统性能增强，偏Linux内核性能优化，兴趣不明确</small></p><p>Linux 7.5 合并窗口即将开启，SUSE 工程师 David Sterba 已提交该版本的 Btrfs 功能更新拉取请求，其中包含多项性能改进。</p>
-<p>主要变化包括：</p>
-<ul>
-<li>异步数据校验和计算（async data checksum calculation）选项正式脱离实验状态，其性能影响因工作负载和 CPU 而异。</li>
-<li>改进挂载时对可能降级为读写挂载的检查效率。</li>
-<li>碎片整理（defrag）速度略有提升。</li>
-<li>重写高度碎片化文件后，空闲空间位图（free space bitmap）的回收更快。</li>
-<li>新增启发式策略，将新文件放置到不同的分区（zone），以提升并行写入性能并减少分区回收需求。</li>
-<li>defrag ioctl 现支持 IDMAPPED 挂载。</li>
-<li>新增对标准化 FS_IOC_GETFSUUID ioctl 的支持，用于读取文件系统 UUID。</li>
-<li>为可配置的条带长度（stripe length）做准备，并为最高压缩级别提供专用的 Zstd 压缩工作区。</li>
-<li>此外还包含若干缺陷修复与代码清理。</li>
-</ul>
-<p>更多细节可参见该拉取请求。原文有 5 条评论。</p>]]>
-      </description>
-      <guid isPermaLink="false">https://www.phoronix.com/news/Linux-7.5-Btrfs</guid>
-      <pubDate>Sat, 19 Dec 2026 13:24:15 GMT</pubDate>
     </item>
   </channel>
 </rss>
