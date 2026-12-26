@@ -3,7 +3,167 @@
   <channel>
     <title>GitHub Trending</title>
     <description>基于个人兴趣筛选的 github-trending 内容</description>
-    <lastBuildDate>Sat, 26 Dec 2026 05:44:26 GMT</lastBuildDate>
+    <lastBuildDate>Sat, 26 Dec 2026 12:53:31 GMT</lastBuildDate>
+    <item>
+      <title>⭐ Google OR-Tools：开源组合优化求解套件</title>
+      <link>https://github.com/google/or-tools</link>
+      <description>
+        <![CDATA[<p><small style="opacity: 0.7;">[推荐] 开源库/编程工具类项目（组合优化求解套件），符合「开源项目」「编程工具」兴趣，但非 AI 或效率经验类内容，故为感兴趣</small></p><p>OR-Tools（Google Optimization Tools）是 Google 开源的组合优化软件套件，定位为快速、可移植的运筹学（Operations Research）工具集，用于求解各类组合优化问题。项目以 C++ 实现，并提供 Python、C#、Java 的封装接口。</p>
+
+<p>套件包含的求解器与算法：</p>
+<ul>
+<li>两个约束规划求解器：CP* 与 CP-SAT（后者基于 SAT 求解器）。</li>
+<li>两个线性规划求解器：基于单纯形的 Glop，以及一阶方法求解器 PDLP。</li>
+<li>面向商业与其他开源求解器的封装，包括混合整数求解（MPSolver 与 MathOpt）。</li>
+<li>装箱（bin packing）、集合覆盖（set covering）、背包（knapsack）等组合算法。</li>
+<li>旅行商问题（TSP）与车辆路径问题（VRP）算法。</li>
+<li>图算法：最短路径、最小费用流、最大流、线性求和指派（linear sum assignment）。</li>
+</ul>
+
+<p>代码目录按功能划分，<code>ortools</code> 下涵盖 base（基础工具）、algorithms、graph、linear_solver（线性求解器封装）、glop、pdlp、lp_data（线性模型数据结构）、constraint_solver（约束与路径求解）、sat、bop（基于 SAT 的布尔求解器）等模块；每个模块均附带示例（samples），<code>examples</code> 目录另有 C++、.NET、Java、Python、Jupyter Notebook 及 FlatZinc 的完整示例集。</p>
+
+<p>官方学习路径是 <a href="https://developers.google.com/optimization/introduction/get_started">开发者指南的入门教程</a>，完整文档见 <a href="https://developers.google.com/optimization/">developers.google.com/optimization</a>。项目以 Apache License 2.0 授权，社区通过 <a href="https://discord.gg/ENkQrdf">Discord</a> 交流，贡献代码需先签署贡献者许可协议（CLA）。</p>
+
+<p>该项目在 GitHub 上约有 1.5 万颗星、2600 余次 fork。</p>]]>
+      </description>
+      <guid isPermaLink="false">https://github.com/google/or-tools</guid>
+      <pubDate>Sat, 26 Dec 2026 12:53:10 GMT</pubDate>
+    </item>
+    <item>
+      <title>⭐ Future AGI：开源自托管的 LLM 与 AI Agent 评估、观测与自我改进平台</title>
+      <link>https://github.com/future-agi/future-agi</link>
+      <description>
+        <![CDATA[<p><small style="opacity: 0.7;">[推荐] 开源的 LLM/AI Agent 评估与观测平台，属于 AI 软件技术进展与开源项目，兴趣明确但非新模型发布，定为感兴趣</small></p>Future AGI（future-agi/future-agi）是一个开源、可自托管的端到端平台，用于评估、观测和改进大语言模型（LLM）与 AI Agent 应用。仓库用 Python 编写，采用 Apache 2.0 许可，目前约 6,156 stars、791 forks。
+
+<p><b>核心思路</b>：模型本身并不知道上周哪些回答出了错，也无法在用户看到前验证一个修复方案是否奏效、是否弄坏了别的地方。Future AGI 围绕 Agent 构建了一个自我改进的闭环：真实用户与生产流量进入 <b>Trace</b> 逐步记录每次运行 → <b>Evaluate</b> 给每次运行打分并说明通过或失败的原因 → <b>Simulate</b> 用模拟用户在测试环境中重放失败场景 → <b>Improve</b> 通过 Epoch 等机制尝试修复，只有在完整跑通且不破坏原有通过用例时才被保留 → 通过的改动经 <b>Ship</b> 审批后，由网关与护栏在生产环境中保护，新一轮流量再次进入循环。</p>
+
+<p><b>五大功能模块</b></p>
+<ul>
+<li><b>Trace &amp; Monitor（追踪与监控）</b>：记录每一次 LLM 调用、工具调用和 Agent 步骤的输入、输出、token、成本与延迟，并以图的形式展示 Agent 执行路径。基于 OpenTelemetry 构建，内置 50 多个框架的适配，也支持带录音的语音通话。此外提供会话与终端用户聚合、生产流量的自动实时评估、仪表盘、告警，以及 Error Feed（把失败的 trace 归类为问题、分析原因并建议修复）和 Insights（对 trace／会话／用户做分类统计）。其中还提到 Instant Eval：直接向 Jev 提问，无需先构建评估器。</li>
+<li><b>Evaluate &amp; Label（评估与标注）</b>：提供三类评估方式，按需选择——<b>Agent as a judge</b>（由 Agent 评判器多步调查后给出判定与理由，适合长流程、需要查证的任务，支持在规则中直接写 <code>{{trace}}</code>、<code>{{span}}</code>、<code>{{session}}</code> 等方式引用整个对象，无需变量映射，并可开启网络搜索与知识库核验）、<b>LLM as a judge</b>（模型单次对照标准给出判定与理由，适合忠实性、语气、安全性、指令遵循等可由文字描述的质量）、<b>代码评估</b>（在沙箱中运行 Python 或 JavaScript，适合 JSON 合法性、正则、BLEU／ROUGE、相似度等确定性检查）。该模块还包括数据集、实验、标注、CI 中的评估，以及复合评估与 Jev。</li>
+<li><b>Simulate &amp; Test（模拟与测试）</b>：在围绕 Agent 搭建的测试世界中，用文本或语音的模拟用户与人格、场景来演练，也可从真实流量生成场景，用于调试失败。</li>
+<li><b>Improve（改进）</b>：通过 Epoch 与提示词优化寻找能修复失败的改动，并在上线前证明其有效。</li>
+<li><b>Protect（网关与护栏）</b>：面向生产流量的统一网关，提供统一模型 API、路由与回退、护栏、缓存、密钥与预算管理、日志与分析、影子实验，以及对 MCP（Model Context Protocol）与 A2A 的支持。</li>
+</ul>
+
+<p>围绕这一闭环，平台还提供提示词管理、Agent Playground、知识库、Falcon AI、MCP 服务器和团队工作空间等构建能力。这些模块共享同一批 trace、数据集与评估，因此可以从任意一部分开始，之后再按需扩展。</p>
+
+<p><b>使用与集成</b>：既可使用免费云服务，也可用 Docker 在本机自托管（安装脚本生成密钥并执行数据库迁移，随后在 localhost:3000 登录）。SDK 覆盖 Python、TypeScript、Java、Go、C#，并提供平台 SDK 与网关 SDK；支持通过 <code>fi-instrument</code> 或一行初始化实现零代码自动追踪，无需在业务代码中引入追踪相关的 import。</p>
+
+<p>该项目进入 GitHub Trending 当日榜单前 10，属于 LLM 可观测性与评估工具这一持续升温的细分方向；其自我托管 + Apache 2.0 的组合，是不少团队在评估平台选型时关注的点。</p>]]>
+      </description>
+      <guid isPermaLink="false">https://github.com/future-agi/future-agi</guid>
+      <pubDate>Sat, 26 Dec 2026 12:53:10 GMT</pubDate>
+    </item>
+    <item>
+      <title>面向 Claude Code 与 Codex 的 LinkedIn 营销技能包：12 个技能帮你写帖、评论和规划发布节奏</title>
+      <link>https://github.com/sergebulaev/linkedin-skills</link>
+      <description>
+        <![CDATA[<p><small style="opacity: 0.7;">[可选] 虽以 coding agent 技能包形式发布，但实际用途是 LinkedIn 营销内容创作，与用户关注的编程/AI 技术主题关联薄弱，仅作可选</small></p><p>这是一个面向 LinkedIn 营销的开源技能包（skills），为 Claude Code 与 Codex 提供 12 个可自动激活的技能，用于撰写 LinkedIn 帖子、评论与回复。核心流程是：先出草稿、等用户确认后才发布，号称无需编程。项目采用 MIT 协议，另附同团队面向 X、Instagram、YouTube、TikTok、Threads、Facebook 的同类技能包。</p>
+
+<h3>核心技能</h3>
+<ul>
+<li><b>Post Writer</b>：依据 20 种「2026 年」钩子公式（首语重复、讣告体、同比转折、好奇心缺口、情绪冷开场、受控 A/B、伪二选一等）起草帖子，附「创始人版」角度库；会用 <code>[MY TAKE]</code> 标记缺失的个人观点，而不代你编造；支持语音备忘转帖子、人机合写（由模型补 <code>[FIND]</code>/<code>[EXPAND]</code>/<code>[CHART]</code>）等模式。</li>
+<li><b>Comment Drafter</b>：从帖子 URL 起草评论。</li>
+<li><b>Reply Handler</b>：处理 LinkedIn 两级评论平铺结构的回复；也可扫描整条讨论线，过滤低价值内容后批量起草。</li>
+<li><b>Post Audit</b>：发布前按算法规则与 AI 检测特征审查草稿。</li>
+<li><b>Humanizer</b>：去除「AI 味」——按段落密度评分的 2026 版 AI 高频词、reveal bridge、断裂短句堆叠、三重排比、表演式真诚等，对破折号设上限而非一律禁用。附带 AI 表情密度打分、多检测器（GPTZero、Originality.ai、ZeroGPT、Sapling、Copyleaks）差异测试、规则解释参考；还支持建立个人评分标准（rubric）、在干净上下文中评稿、从你的改稿中学习规则。作者坦承不保证骗过检测器。 </li>
+<li><b>Hook Extractor</b>：逆向拆解爆款帖的钩子公式，输出可填充的空白模板。</li>
+<li><b>Content Planner</b>：生成 7 天内容计划（主题、形式、钩子、发布时间、评论目标）。</li>
+<li><b>Engagement Monitor</b>：跟踪评论线程中的作者回复并在 6–24 小时窗口内起草跟进；也拉取某帖的点赞者与评论者，按 ICP 匹配度分组（同行 / 仰慕对象 / 潜在客户）。</li>
+<li><b>Profile Optimizer</b>：重写标题、About、精选与经历部分，适配「2026 年转化模式」。</li>
+<li><b>Employee Advocacy</b>：规划团队 LinkedIn 项目——14 天启动、发布节奏、品牌治理、ROI 跟踪。</li>
+<li><b>Repurposer</b>：把 Tweet、长推、YouTube 视频、博客、newsletter 改写为原生 LinkedIn 帖：重写折叠线前的钩子、扩写到 900–1300 字符区间、把链接移到首条评论、再过一遍 Humanizer。</li>
+<li><b>Interviewer</b>：访谈式采集角色、带真实数字的凭据、转折点、伤痕、立场等，存入「故事库」供其他技能调用，避免写作中途反复向用户要数据。对于从未发过帖的新人也适用，因为它依赖职业经历而非历史存档。</li>
+</ul>
+
+<h3>面向创始人的专项设计</h3>
+<p>作者认为创始人的真实约束不是曝光量，而是少数高价值读者（下一位投资人、下一位关键员工、可能成为案例的设计合作方），因此关卡围绕「与这撮人建立信任」而非展示量：提供 10 个创始人叙事角度模板（重定价品类、内容到管线、一个人的受众、稀缺机会的算术、不光彩的赌注、授权的边界、设计的偶遇、逃避句测试等）、4 个结构性钩子公式（受控 A/B 轶事、伪二选一溶解、轶事接证据的桥接、曲线分岔收尾），以及「信念 / 公开构建 / 算术 / 证据」的创始人版内容计划。</p>
+
+<h3>社区技能与可选扩展</h3>
+<ul>
+<li><b>社区技能</b>：遵循同一套声音规则与审批卡流程的外部技能，例如 <a href="https://github.com/smfardeen7/linkedin-skills/tree/add-linkedin-outreach-skill/skills/linkedin-outreach">linkedin-outreach</a>（按 10 个场景模板起草 300 字符的加好友附言与通过后的跟进序列，仅出草稿，因为 LinkedIn 没有邀请或私信 API）。</li>
+<li><b>可选：Apify 读数据</b>：四个技能（Comment Drafter、Reply Handler、Hook Extractor、Engagement Monitor）可通过 Apify 的无 cookie actor 读取帖子正文、评论线程、自己近期评论以及点赞/评论者，按每条结果 $1–$5 计费；填 <code>APIFY_TOKEN</code> 即可，无 token 时退回请用户粘贴文本。在 claude.ai 上则改用 Apify 的 MCP 连接器，作者提醒必须保留 <code>?actors=</code> 过滤参数，避免 agent 拿到可任意调用其他付费 actor 的完整端点。作者估算日常使用每月不超过 2 美元，仍在免费额度内。</li>
+<li><b>可选：Publora 自动发布</b>：默认只出草稿供复制粘贴，接入 Publora 后可直接由 Claude Code 或 Codex 发布到 LinkedIn（以及可选的 X、Threads）。</li>
+</ul>
+
+<p>安装方式覆盖 Codex CLI、claude.ai 网页版插件、Claude Desktop、OpenClaw、Claude Code（含 symlink 镜像与 Windows 下的目录联接替代方案）、Hermes Agent，以及通用的 <code>npx skills add</code>。作者还提到，Claude 技能/插件需要付费 Claude 订阅并开启代码执行。</p>
+
+<h3>「你知道吗？」</h3>
+<p>项目里一个有意思的工程细节是 Claude Code 的 Windows 兼容问题：仓库用 <code>.claude/skills/</code> 下的符号链接镜像让 Claude Code 自动发现 12 个技能，但 Windows 上若未开启开发者模式或未设置 <code>core.symlinks</code>，这些符号链接会检出为 12 个单行文本文件，导致一个技能都加载不上；仓库给出的替代做法是用 <code>mklink /J</code> 建立目录联接，无需管理员权限。此外，Humanizer 附带的「多检测器差异测试」反映了一个现实：不同 AI 检测工具对同一文本的判定往往互相矛盾，这也是作者不承诺「通过检测」的原因。</p>]]>
+      </description>
+      <guid isPermaLink="false">https://github.com/sergebulaev/linkedin-skills</guid>
+      <pubDate>Sat, 26 Dec 2026 12:53:10 GMT</pubDate>
+    </item>
+    <item>
+      <title>⭐ MinerU：把复杂 PDF 与 Office 文档转为 AI 可用的 Markdown/JSON</title>
+      <link>https://github.com/opendatalab/MinerU</link>
+      <description>
+        <![CDATA[<p><small style="opacity: 0.7;">[推荐] 将复杂 PDF/Office 文档转为 AI 可用数据的开源工具，契合 AI 技术进展与开源项目兴趣</small></p><p>MinerU 是 OpenDataLab 开源的文档解析工具（Python），目标是把复杂的 PDF、扫描图片和 Office 文档转换为可直接供大模型使用的 Markdown 或结构化 JSON。README 将其定位为 AI/Agent 工作流中的文档读取层：提取正文、表格、公式与图片，支持长文档分节读取，并可回溯引用原始页面或区块。</p>
+
+<p>核心能力包括对扫描件和文档图片的 OCR、跨页表格与公式的拼接还原，以及输出机器可读的结构化结果。用户既可以调用在线演示站点（HuggingFace、ModelScope、mineru.net 以及 Colab 笔记本），也可以在本地部署；解析档位分为 flash、basic、standard、advanced 四档，官方提供了档位选择指南以权衡质量、速度与资源占用。</p>
+
+<p><strong>MinerU 4.5 主要更新：</strong></p>
+<ul>
+<li>
+<p><strong>真实场景覆盖更广、精度更稳</strong>：新增对超长、超宽及拉页（foldout）文档的支持，并能自动校正扫描件与照片的倾斜和透视畸变。官方给出的成绩为 OmniDocBench 1.6 上 95.71，Real5-OmniDocBench 上 95.07，Wild-OmniDocBench 上 91.85，在两项真实场景基准上均超过其称为近期 SOTA 的 PaddleOCR-VL-1.8（Real5 94.67、Wild 91.18）。</p>
+</li>
+<li>
+<p><strong>Basic 档位以一半模型规模超越 MinerU 2.5</strong>：Basic 在 OmniDocBench 1.6 上达到 93.07，表格解析能力显著增强，同时小模型包整体仍控制在约 400 MB。默认基础包下，Windows/Linux 的 ONNX GPU 推理比 4.4 快约 3 倍，Mac Torch GPU 快约 2 倍，ONNX CPU 快 1.3 倍以上。</p>
+</li>
+<li>
+<p><strong>核心包更精简、全格式离线预览、多语言检索</strong>：WebUI 被拆分到可选的 mineru-webui 包，核心 wheel 从 3.8 MB 缩减到 1.1 MB；PDF 图像裁剪默认使用无损 WebP；Doclib 新增多语言全文检索（FTS v5）。</p>
+</li>
+</ul>
+
+<p>项目在 GitHub 上已有约 8.6 万 star、7000 余名 fork 用户，并附有多篇论文（MinerU、MinerU 2.5、MinerU 2.5 Pro）与 Discord、微信社区入口，热度与维护活跃度都较高。</p>]]>
+      </description>
+      <guid isPermaLink="false">https://github.com/opendatalab/MinerU</guid>
+      <pubDate>Sat, 26 Dec 2026 12:53:10 GMT</pubDate>
+    </item>
+    <item>
+      <title>⭐⭐ Pi Web：为 pi 编码代理提供 Local 浏览器界面</title>
+      <link>https://github.com/agegr/pi-web</link>
+      <description>
+        <![CDATA[<p><small style="opacity: 0.7;">[必看] 为编码代理提供浏览器界面的编程工具发布，直接命中「编程工具发布/分享」高兴趣主题</small></p>
+<p><strong>Pi Web</strong> 是开源 AI 编码代理 <a href="https://github.com/earendil-works/pi">pi coding agent</a> 的本地浏览器界面。它直接复用 pi 的本地配置与会话文件（默认位于 <code>~/.pi/agent</code>，或由 <code>PI_CODING_AGENT_DIR</code> 指定），因此终端和网页两侧的会话、模型、设置与登录状态完全共享，可以在浏览器中浏览并继续已有对话、执行 agent 回合、配置模型与插件、查看项目文件。</p>
+
+<h2>核心功能</h2>
+<ul>
+  <li><strong>会话工作区</strong>：按项目分组浏览、恢复、重命名、导出与删除对话，并显示运行状态、上下文占用、费用和上下文压缩（compaction）详情。</li>
+  <li><strong>两种分叉方式</strong>：<code>New session</code> 从某条历史消息创建独立的会话文件；<code>Edit from here</code> 则在当前会话内建立分支。</li>
+  <li><strong>引用其他会话</strong>：在输入框中输入 <code>#</code> 选择一段对话，把其受限长度的记录作为历史上下文带入当前消息。</li>
+  <li><strong>项目文件工具</strong>：浏览与上传文件、查看 Git diff，预览源码、Markdown、图片、音频、PDF 和 DOCX（支持自动刷新）。</li>
+  <li><strong>Git worktree</strong>：可在侧边栏切换工作树检出，同时把同一仓库的会话保持归组。</li>
+  <li><strong>网页端配置</strong>：管理服务商登录与 API Key、模型、模型测试、插件包与 skills，无需离开 Pi Web。</li>
+  <li><strong>多语言界面</strong>：英语、简体中文、繁体中文、韩语、俄语、阿拉伯语，初始跟随浏览器语言，可在 设置 → 通用 → 语言 中切换。</li>
+</ul>
+
+<img src="https://raw.githubusercontent.com/agegr/pi-web/main/docs/screenshot2.png" alt="Pi Web 展示带有结构化 Markdown、工具调用与项目导航的 pi 会话" />
+
+<h2>部署与使用</h2>
+<p>项目以 TypeScript 编写（Next.js 应用），提供三种入口：</p>
+<ul>
+  <li><strong>桌面应用</strong>：macOS（Apple Silicon / Intel，需 macOS 13.5+）与 Windows（x64 / Arm64，Windows 10 或 11）安装包，无需命令行即可打开。</li>
+  <li><strong>npm 运行</strong>：<code>npx @agegr/pi-web@latest</code>，需 Node.js 22.19.0 及以上，默认监听 <code>http://127.0.0.1:30141</code>，并提供 <code>pi-web version/status/stop/open/update</code> 等子命令。</li>
+  <li><strong>Docker</strong>：每个版本发布镜像至 <code>ghcr.io/agegr/pi-web</code>。</li>
+</ul>
+<p>命令行选项与环境变量涵盖端口、绑定主机、自动打开浏览器、PWA 名称、版本检查、反向代理允许的主机名、iframe 嵌入来源、worktree 目录后缀等；模型请求遵循 <code>HTTP_PROXY</code>/<code>HTTPS_PROXY</code>/<code>NO_PROXY</code>。</p>
+
+<h2>扩展能力</h2>
+<p>为 pi CLI 编写的插件可原样在 Pi Web 中运行。Pi Web 还引入「网页卡片（Web cards）」机制：扩展可把工具调用与命令渲染为聊天中的卡片或侧栏标签页，同时保留 CLI 的 TUI 体验。官方给出两个示例插件 <code>@agegr/pi-ask-user</code>（多选题卡片）和 <code>@agegr/pi-tic-tac-toe</code>（与 agent 对弈棋盘）。另外提供集成钩子（Integration hooks），允许嵌入 Pi Web 的应用替换会话行的上下文菜单，或由服务端扩展阻止空闲会话被关闭。</p>
+
+<h2>安全与注意事项</h2>
+<ul>
+  <li>由于 agent 能在本机执行命令，任何能访问 Pi Web 的人都可操控你的电脑。开启远程访问时应设置密码（<code>PI_WEB_PASSWORD</code>，API 客户端使用用户名 <code>pi</code> 的 Basic Auth）；密码本身不加密连接，公网访问需配合 HTTPS 反向代理或 VPN，并把代理主机名加入 <code>PI_WEB_ALLOWED_HOSTS</code>。</li>
+  <li>纯 HTTP 下浏览器连接数上限约为 6，会话、终端、预览较多时会排队等待，可通过 HTTP/2 提供服务。</li>
+  <li>文件浏览器仅展示 Pi Web 已知的项目目录，不会暴露整个磁盘；空闲会话默认 10 分钟关闭。</li>
+</ul>
+<p>项目采用 MIT 许可。</p>]]>
+      </description>
+      <guid isPermaLink="false">https://github.com/agegr/pi-web</guid>
+      <pubDate>Sat, 26 Dec 2026 12:53:10 GMT</pubDate>
+    </item>
     <item>
       <title>⭐⭐ DSH Go：把 DSH、Claude Code、Codex 等编程 Agent 装进口袋的跨平台社区客户端</title>
       <link>https://github.com/ccch1mneyyy/dsh-Go</link>
@@ -1358,157 +1518,6 @@
       </description>
       <guid isPermaLink="false">https://github.com/qbittorrent/qBittorrent</guid>
       <pubDate>Mon, 14 Dec 2026 15:33:20 GMT</pubDate>
-    </item>
-    <item>
-      <title>⭐ OpenAI Cookbook：OpenAI API 官方示例代码与实战指南合集</title>
-      <link>https://github.com/openai/openai-cookbook</link>
-      <description>
-        <![CDATA[<p><small style="opacity: 0.7;">[recommended] OpenAI API 官方示例与实战指南合集，属于 AI 软件技术进展与编程实践内容，值得阅读但非必看</small></p><p><strong>OpenAI Cookbook</strong> 是 OpenAI 官方维护的示例代码与指南仓库，用于演示如何用 <a href="https://platform.openai.com/docs/introduction">OpenAI API</a> 完成各类常见任务。README 本身非常精简，核心内容托管在独立站点 <a href="https://cookbook.openai.com">cookbook.openai.com</a>，仓库则承担示例代码（多为 Jupyter Notebook）的存放与更新。</p>
-
-<p><strong>主要特点</strong></p>
-<ul>
-<li><strong>官方示范性质</strong>：示例由 OpenAI 团队维护，展示 API 的推荐用法与最佳实践，是开发者上手新模型能力时的重要参考。</li>
-<li><strong>以 Python 为主</strong>：绝大多数示例使用 Python 编写，但 README 明确指出其中的思路和概念可迁移到任何编程语言。</li>
-<li><strong>运行方式</strong>：需要 OpenAI 账号及 API Key，通过名为 <code>OPENAI_API_KEY</code> 的环境变量提供；在 VS Code 等 IDE 中也可在仓库根目录创建 <code>.env</code> 文件，Notebook 会自动读取。</li>
-<li><strong>项目规模</strong>：约 7.8 万星标、1.3 万分支，是 GitHub 上关注度最高的 AI 应用类仓库之一，采用 MIT 许可证。</li>
-</ul>
-
-<p><strong>使用建议</strong></p>
-<p>由于 README 仅为入口说明，实际阅读应以官网 cookbook 为准——其中的指南按主题组织，便于检索具体任务的实现方式；仓库还提供了<a href="https://cookbook.openai.com/related_resources">来自网络的其他工具、指南与课程资源清单</a>，可作为延伸学习的索引。</p>]]>
-      </description>
-      <guid isPermaLink="false">https://github.com/openai/openai-cookbook</guid>
-      <pubDate>Mon, 14 Dec 2026 15:33:20 GMT</pubDate>
-    </item>
-    <item>
-      <title>scrcpy：把 Android 设备画面与声音投射到电脑并用键鼠控制的轻量开源工具</title>
-      <link>https://github.com/Genymobile/scrcpy</link>
-      <description>
-        <![CDATA[<p><small style="opacity: 0.7;">[optional] Android 屏幕投射与键鼠控制工具，属于通用效率工具，与用户高兴趣方向关联较弱，可选</small></p><p>scrcpy（读作 "screen copy"）是一款用 C 编写的开源工具，可将通过 USB 或 TCP/IP 连接的 Android 设备画面与音频显示在电脑上，并用电脑的键盘鼠标进行操作。它不需要 root，也无需在设备上安装任何应用，支持 Linux、Windows 和 macOS。当前版本为 v5.1。</p>
-
-<p>项目官方仓库仅有 <a href="https://github.com/Genymobile/scrcpy">Genymobile/scrcpy</a> 一处，README 特别提醒：不要从名称含 scrcpy 的第三方网站下载发行包。</p>
-
-<h3>设计取向</h3>
-<ul>
-<li>轻量：原生实现，只显示设备画面</li>
-<li>性能：依设备而定可达 30~120fps，画质 1920×1080 或更高</li>
-<li>低延迟（约 35~70ms）与约 1 秒的启动显示时间</li>
-<li>无侵入：不会在 Android 设备上留下任何安装内容</li>
-<li>无账号、无广告、无需联网；软件自由开源</li>
-</ul>
-
-<h3>主要功能</h3>
-<ul>
-<li><a href="doc/audio.md">音频转发</a>（Android 11 / API 30 及以上）</li>
-<li><a href="doc/recording.md">录屏与录音</a>、<a href="doc/video.md">可调画质</a></li>
-<li><a href="doc/virtual-display.md">虚拟显示器</a>：可创建独立于设备本屏的新显示空间并在其中启动应用</li>
-<li>在<a href="doc/device.md#turn-screen-off">设备屏幕关闭</a>的情况下继续投屏</li>
-<li>电脑与设备<a href="doc/control.md#copy-paste">双向复制粘贴</a></li>
-<li><a href="doc/camera.md">摄像头投射</a>（Android 12 及以上），并可在 Linux 上通过 <a href="doc/v4l2.md">V4L2</a> 将设备摄像头作为电脑摄像头使用</li>
-<li>物理<a href="doc/keyboard.md#physical-keyboard-simulation">键盘</a>与<a href="doc/mouse.md#physical-mouse-simulation">鼠标</a>模拟（HID）、<a href="doc/gamepad.md">手柄</a>支持</li>
-<li><a href="doc/otg.md">OTG 模式</a>：不投屏、纯键鼠控制，且无需开启 USB 调试</li>
-</ul>
-
-<h3>使用前提与常见问题</h3>
-<p>设备需至少 Android 5.0（API 21），且通常要<a href="https://developer.android.com/studio/debug/dev-options#enable">开启 USB 调试</a>。部分机型（尤其是小米）可能报出需要 INJECT_EVENTS 权限的错误，此时需额外打开「USB 调试（安全设置）」这一独立选项并重启设备，否则键盘鼠标控制不生效。</p>
-
-<h3>典型用法</h3>
-<ul>
-<li>指定 H.265 编码、限制分辨率与帧率、关闭音频并以物理键盘控制：<code>scrcpy --video-codec=h265 --max-size=1920 --max-fps=60 --no-audio --keyboard=uhid</code></li>
-<li>在虚拟显示器中启动应用：<code>scrcpy --new-display=1920x1080 --start-app=org.videolan.vlc</code></li>
-<li>录制摄像头画面到 MP4：<code>scrcpy --video-source=camera --video-codec=h265 --camera-size=1920x1080 --record=file.mp4</code></li>
-<li>Linux 上把前置摄像头暴露为系统摄像头：<code>scrcpy --video-source=camera --camera-size=1920x1080 --camera-facing=front --v4l2-sink=/dev/video2 --no-playback</code></li>
-<li>纯键鼠控制：<code>scrcpy --otg</code>；手柄控制：<code>scrcpy --gamepad=uhid</code>（简写 <code>-G</code>）</li>
-</ul>
-<p>常用技巧包括降低分辨率以显著提升性能（<code>scrcpy -m1024</code>）、右键映射为返回键、中键映射为 Home 键、Alt+f 切换全屏，更多快捷键见<a href="doc/shortcuts.md">快捷键文档</a>。项目还提供 <a href="doc/connection.md">连接</a>、<a href="doc/control.md">控制</a>、<a href="doc/window.md">窗口</a>、<a href="doc/tunnels.md">隧道</a> 等多篇用户文档，以及 <a href="FAQ.md">FAQ</a>、常见问题排查与 Reddit/Bluesky/Twitter 社区渠道。</p>]]>
-      </description>
-      <guid isPermaLink="false">https://github.com/Genymobile/scrcpy</guid>
-      <pubDate>Mon, 14 Dec 2026 15:33:20 GMT</pubDate>
-    </item>
-    <item>
-      <title>⭐ Shannon：开源自主 AI 渗透测试智能体，只报告被真实利用验证的漏洞</title>
-      <link>https://github.com/KeygraphHQ/shannon</link>
-      <description>
-        <![CDATA[<p><small style="opacity: 0.7;">[recommended] 面向安全测试的开源 AI 智能体，属 AI 软件技术进展与开源项目范畴，且以「真实利用验证」为特色，实用性强，符合兴趣</small></p><p><img src="./assets/github-banner-light.png" alt="Shannon, AI Pentester for Web Apps and APIs, by Keygraph" /></p>
-<p><strong>Shannon</strong> 是由 <a href="https://keygraph.io/?utm_source=github&amp;utm_medium=referral&amp;utm_campaign=shannon_oss_2026q4&amp;utm_content=readme_intro">Keygraph</a> 开发的自主 AI 渗透测试工具，面向 Web 应用及其底层 API。它的核心工作方式是：先分析目标应用的源代码，梳理出潜在攻击路径，再通过浏览器自动化和命令行工具对运行中的应用发起真实漏洞利用，只有拿到可复现的概念验证（PoC）的漏洞才会被写进最终报告——即其主张的「没有利用，就没有报告（No exploit, no report）」。本仓库是可在本地命令行直接运行的完整开源版。</p>
-
-<h3>解决什么问题</h3>
-<p>借助 Claude Code、Cursor 等工具，团队的代码发布频率大幅提高，但渗透测试往往一年才做一次，于是剩下 364 天都可能在无感知地向生产环境推送漏洞。Shannon 试图把渗透测试左移进软件开发生命周期（SDLC），以按需、自动化的方式对每个构建版本或发布版本运行测试。</p>
-<p>项目明确表示<strong>不替代人类渗透测试专家</strong>：专家能理解业务、以出人意料的方式串联攻击链，这是当前模型难以企及的。Shannon 真正覆盖的是人力无暇顾及的「长尾」——大量内部应用、API 和快速迭代的服务。它适合在预发布（staging）环境上随着发布节奏运行，把专家时间留给更需要组织层面判断的风险。</p>
-<p>名字来自信息论之父克劳德·香农（Claude Shannon）：渗透测试本质上是一个信息问题，每次探测都在降低系统状态的不确定性，好的工具应当最大化每次请求带来的信息增益，并把这些知识片段拼成攻击路径。</p>
-
-<h3>主要能力</h3>
-<ul>
-<li><strong>深度代码分析</strong>：在把候选攻击路径交给实弹测试代理之前，先绘制架构、信任边界、接口、数据流与关键资产。</li>
-<li><strong>自主执行</strong>：侦察、分析、利用、报告全流程由单条命令驱动。</li>
-<li><strong>交互式终端体验</strong>：简化扫描配置并展示智能体进度与结果，不暴露底层编排日志。</li>
-<li><strong>认证态测试</strong>：支持配置凭据、登录流程、TOTP、邮件认证、重点测试区域以及测试规则约定。</li>
-<li><strong>OWASP 导向的覆盖</strong>：针对可利用的注入、XSS、SSRF、认证与授权缺陷进行测试。</li>
-<li><strong>可恢复工作区</strong>：扫描中断后可继续，无需重做已完成的部分。</li>
-<li><strong>多格式报告</strong>：输出带证据的 PDF 与 Markdown 报告，以及 JSON 和 SARIF 2.1.0（利用模式下默认启用 SARIF）。</li>
-<li><strong>模型无关与自带密钥（BYOK）</strong>：支持 Anthropic、OpenAI、xAI、AWS Bedrock、兼容 API 与 LLM 网关，也可通过 Ollama、vLLM、LM Studio 使用本地模型；Keygraph 不经手用户的模型流量。</li>
-<li><strong>隐私设计</strong>：全部在你自己的基础设施中运行，结果存储在本地。</li>
-</ul>
-
-<h3>使用方式与运行机制</h3>
-<p>通过 <code>npx @keygraph/shannon@latest setup</code> 用交互式向导配置凭据，随后执行 <code>npx @keygraph/shannon@latest start -u &lt;目标地址&gt; -r &lt;仓库路径&gt;</code> 启动扫描。运行时会从 Docker Hub 拉取 worker 镜像，在本地启动所需基础设施，将目标仓库以只读方式挂载进临时容器，并把结果写入本地工作区。前置条件包括 Docker（worker 容器）、Node.js 22+ 以及模型提供方凭据。此外也支持直接使用 ChatGPT Plus/Pro、Claude Pro/Max 等订阅方式，而非 API 计费。</p>
-<p><img src="./assets/shannon-demo.gif" alt="Shannon running an autonomous pentest" /></p>
-<p>仓库还提供了与 Doyensec《AI 应用安全测试平台对比》研究中同一应用版本（Photoview 2.4.0）的独立复现结果，公开了 DeepSeek v4 Flash、Grok 4.6、Claude Opus 5 三种模型下的报告 PDF 与 SARIF 文件，并附有方法论、局限与成本的说明。</p>
-
-<h3>CI/CD 集成</h3>
-<p>官方提供 <a href="https://github.com/KeygraphHQ/shannon-action">GitHub Actions</a> 与 <a href="https://gitlab.com/KeygraphHQ/shannon-ci">GitLab CI/CD</a> 组件，可在已部署的预发布或开发环境中持续运行。两者都会分析已检出的源码仓库并对运行中的目标发起攻击，保留 PDF、Markdown、SARIF 报告以及扫描/智能体日志作为流水线产物，支持 PR、发布和定时扫描，并能区分「评估未完成」与「扫描完成但无发现」。可配置在 Shannon 实际利用到等于或高于指定严重度的漏洞时使流水线失败——仅靠代码分析得出的假设不会触发失败，严重度门禁只统计 <code>status: exploited</code> 的发现项。GitHub Action 还支持将发现项上传至 GitHub Code Scanning。要求目标为私有仓库、runner 具备 Docker 与 Docker Compose v2、可访问预发布目标，并将模型凭据存入 Actions secret。</p>
-
-<h3>版本与许可</h3>
-<p>开源版采用 AGPL-3.0 许可，用户只需自付模型费用，适合个人开发者和小团队；同一套 Shannon 也支撑 Keygraph 的商业版 Pro 与 Enterprise，以及社区计划。</p>
-
-<h3>安全与限制</h3>
-<p>项目明确警示：Shannon 会真实执行漏洞利用，只能用于自己拥有或已获书面授权的应用与环境，禁止对生产系统使用。Anthropic 与 OpenAI 对网络安全类负载设有实时防护机制，可能在扫描中途中断，官方建议在首次运行前先完成针对合法安全测试者的验证流程；xAI 模型近期开始拒绝对网络安全类任务作答且不提供验证计划，因此暂不支持。最新动态还包括可由讨论区了解的直接扫描 Git worktree、针对慢速模型端点调整扫描限额，以及在扫描前检测 OpenAI 访问权限是否缺失等改进。</p>]]>
-      </description>
-      <guid isPermaLink="false">https://github.com/KeygraphHQ/shannon</guid>
-      <pubDate>Mon, 14 Dec 2026 00:46:57 GMT</pubDate>
-    </item>
-    <item>
-      <title>Kronos：把 K 线当作语言的开源金融基础模型</title>
-      <link>https://github.com/shiyu-coder/Kronos</link>
-      <description>
-        <![CDATA[<p><small style="opacity: 0.7;">[optional] 本质是金融量化/K线预测基础模型，虽为开源且带 AI 属性，但主题偏金融交易，与关注方向关联不明确</small></p><p><a href="https://github.com/shiyu-coder/Kronos">Kronos</a> 是面向金融市场 K 线（OHLCV，即开盘、最高、最低、收盘、成交量）序列的开源基础模型。项目称其为首个开源的金融 K 线基础模型，训练数据覆盖全球 45 家以上交易所，目标是应对金融数据高噪声、非平稳等特征。</p><p>与通用时间序列基础模型不同，Kronos 采用两阶段框架：</p><ul><li><strong>专用分词器：</strong>将连续的多维 K 线数据量化为层次化离散 token；</li><li><strong>自回归 Transformer：</strong>在这些 token 上预训练，以统一模型支持多种量化任务。</li></ul><p>模型基于 decoder-only 架构，已发布多个规模版本：Kronos-mini（4.1M 参数，上下文长度 2048）、Kronos-small（24.7M，512）、Kronos-base（102.3M，512）；499.2M 参数的 Kronos-large 尚未开源。预训练权重可通过 Hugging Face 获取，项目还提供 BTC/USDT 未来 24 小时的<a href="https://shiyu-coder.github.io/Kronos-demo/">在线预测演示</a>。相关论文已发布在 <a href="https://arxiv.org/abs/2508.02739">arXiv</a>，项目公告称其已被 AAAI 2026 接收。</p><p>在实际使用中，KronosPredictor 接收历史 K 线数据及历史、未来时间戳，输出开盘、最高、最低、收盘、成交量、成交额预测；成交量和成交额数据可选。它支持通过温度、top-p 和采样次数进行概率式预测，也支持多组时间序列的批量并行预测，适合多资产、多周期的预测场景。项目同时提供基于 Qlib 的微调与回测示例，以中国 A 股日频数据演示从数据准备、分词器微调到预测器微调以及 top-K 策略回测的完整流程。</p><p>需要注意，作者明确表示该回测流程只是微调演示，并非生产级量化交易系统。模型输出属于原始预测信号，真实策略还需组合优化、风险因子中性化等处理，才能提取更纯粹的 alpha（超额收益）。</p>]]>
-      </description>
-      <guid isPermaLink="false">https://github.com/shiyu-coder/Kronos</guid>
-      <pubDate>Mon, 14 Dec 2026 00:46:57 GMT</pubDate>
-    </item>
-    <item>
-      <title>Blackbird：覆盖 600+ 平台的用户名与邮箱 OSINT 检索工具</title>
-      <link>https://github.com/antoniaci/blackbird</link>
-      <description>
-        <![CDATA[<p><small style="opacity: 0.7;">[optional] OSINT 用户名与邮箱检索工具，属开源安全类小工具，既非 AI 模型也非编程效率改进，兴趣程度一般</small></p>Blackbird 是一个用 Python 编写的开源情报（OSINT）工具，核心用途是输入一个用户名或电子邮箱，快速在 600 多个社交与网络平台上检索是否存在对应账号，并可将结果导出用于进一步分析。
-
-<h3>核心功能</h3>
-<ul>
-<li><b>双维度检索</b>：支持 <code>--username</code> 按用户名搜索，也支持 <code>--email</code> 按邮箱搜索，一次运行即可批量比对大量站点。</li>
-<li><b>数据来源</b>：完全集成社区项目 <a href="https://github.com/WebBreacher/WhatsMyName">WhatsMyName</a> 的 600+ 站点清单，借助社区持续维护的规则提高准确度、压低误报率。</li>
-<li><b>结果处理</b>：提供智能过滤（smart filters）以减少噪声，并支持导出为排版完整的 PDF 与 CSV 文件，便于存档或写报告。</li>
-<li><b>单一命令行入口</b>：所有功能通过一个 CLI 完成，从检索到导出、再到 AI 分析均为自动化流程。</li>
-</ul>
-
-<h3>内置 AI 画像（免费）</h3>
-<p>项目集成了一个 AI 引擎，会对「命中站点」这一信息进行分析，输出关于目标用户的行为特征与技术画像，帮助使用者在更短时间内形成整体判断。其设计上有几点值得注意：</p>
-<ul>
-<li>隐私方面只发送站点名称，不上传任何敏感数据；</li>
-<li>使用完全免费，仅设有一个每日公平用量上限；</li>
-<li>启用方式为先用 <code>--setup-ai</code> 生成 API key，再在检索时加上 <code>--ai</code>；</li>
-<li>使用 <code>--pdf</code> 导出时，AI 分析结论会一并写入 PDF。</li>
-</ul>
-
-<h3>项目情况</h3>
-<p>作者为 Lucas Antoniaci（GitHub 账号 p1ngul1n0），语言为 Python，目前在 GitHub 上约有 1.08 万星标、1668 次 fork。另有第三方安装器 OTinstaller 可供使用，社区反馈的安装问题由该安装器自身的 issue 跟踪。</p>
-
-<h3>使用边界</h3>
-<p>README 中明确声明该程序仅供教育用途，未获授权不得使用；作者不承担因直接或间接使用该工具所造成的数据丢失、系统损坏等后果的责任。实际使用时应结合当地法律与目标平台的条款，只对自有资产或获得明确授权的目标进行检索。</p>
-
-<h3>你知道吗？</h3>
-<p><b>反用户名搜索（reverse username search）</b>的原理并不复杂：对每个平台，工具按其账号 URL 规则拼接出形如 <code>site.com/&lt;username&gt;</code> 的链接并发起请求，然后根据响应状态码、页面中的特定字符串（如「用户不存在」）、头像或页面的存在与否来判定账号是否注册。不同站点的判定逻辑差异很大，这也是此类工具普遍存在误报的原因——WhatsMyName 这类社区数据集的价值，正在于为每个站点维护一份经过人工校验的判定规则，并随平台改版持续更新。</p>]]>
-      </description>
-      <guid isPermaLink="false">https://github.com/antoniaci/blackbird</guid>
-      <pubDate>Mon, 14 Dec 2026 00:46:57 GMT</pubDate>
     </item>
   </channel>
 </rss>
