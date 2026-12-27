@@ -3,7 +3,213 @@
   <channel>
     <title>Hacker News: Best</title>
     <description>基于个人兴趣筛选的 hacker-news 内容</description>
-    <lastBuildDate>Sun, 27 Dec 2026 16:04:18 GMT</lastBuildDate>
+    <lastBuildDate>Sun, 27 Dec 2026 20:37:57 GMT</lastBuildDate>
+    <item>
+      <title>⭐ JSON Huang：一种在 GPU 上解析 JSON 的算法</title>
+      <link>https://news.ycombinator.com/item?id=51075712</link>
+      <description>
+        <![CDATA[<p><small style="opacity: 0.7;">[推荐] GPU 上解析 JSON 的算法技术解析，属编程效率与软件技术进展，符合用户对技术实现的兴趣</small></p><p>作者（笔名「a chunk of coal」）正在开发一个完全在 GPU 上运行的 JSON 解析器，并以此为系列文章的开篇，介绍其核心算法思路与所用的并行原语。文中提到，作者同时在维护一个名为 <code>pleasant</code> 的 Rust 库，把 Rust 迭代器的使用体验带到 GPU 编程中：迭代器链会被编译为计算着色器，并尽可能融合操作以避免中间结果落回显存。作者称正通过 <code>graph.profile()</code> 逐阶段分析性能，目标是让解析器在吞吐量和能效上超过 <a href="https://github.com/simdjson/simdjson">simdjson</a>，后续会专门发布基准测试。</p>
+
+<p>解析本身并不天然适合并行：例如 <code>["hello, world", 28]</code> 中有两个逗号，但只有第二个是真正的值分隔符，而两个逗号处的线程看到的是完全相同的字节，要判断是否位于字符串内必须知道前面发生了什么。作者引用 Raph Levien 的说法，把这类问题称为「humblingly parallel」。</p>
+
+<p>文中给出的整体方案是把字节序列转换成一条「tape」（扁平化的 JSON token 数组），共 6 步：判断每个字节是否落在字符串内；通过检查相邻字节识别 token 的起止；计算每个 token 的嵌套深度；用深度定位其所属数组或对象的开括号；组装 tape；最后校验 token 是否良构、与相邻 token 及父节点的关系是否符合 <a href="https://www.rfc-editor.org/rfc/rfc8259">RFC 8259</a>。</p>
+
+<p>第一步的关键是字符串状态机。简单的做法是把引号映射为 1 再做前缀和，用奇偶性判断是否在字符串内，但这在遇到转义引号时会失效（例如 <code>["6\"", 28]</code>，前缀和会数到 3 个引号，把真正的逗号也遮蔽掉）。作者改用三状态有限状态机：Outside、Inside、Escaped。虽然状态转移看起来是串行的，但由于入态只有 3 种，每个线程可以对所有可能的入态都「投机地」算一遍出态，用少量冗余计算换取完全独立并行。</p>
+
+<p>每个字节对应一个转移函数 f<sub>b</sub>: S→S（用 3 个值即可表示）。序列的转移函数就是各单字节转移函数的复合，而函数复合满足结合律，且空序列对应的恒等函数 id(s)=s 是单位元——因此「转移函数集合 + 复合 + 恒等函数」构成一个<b>幺半群（monoid）</b>。于是可以对转移函数做排他前缀扫描（exclusive prefix scan），立刻得到每个字节的真实入态。作者也顺势回顾了背景知识：GPU 采用 SIMT（single instruction, multiple threads）模型，线程组成 workgroup 并以共享内存和 barrier 同步；map 与前缀扫描是两种常用原语；Brent–Kung 算法以 O(n) 总工作量、O(log n) 并行深度完成前缀扫描（本例 8 个元素用了 5 轮共 11 次加法），属于「工作高效」的实现。</p>
+
+<p>作者称，前缀扫描对具体运算的依赖很少，只要能找到结合律运算与单位元，就可以把同一份并行扫描实现复用到任何幺半群上，这也是他与 Raph Levien 所说的「能在意想不到的地方发现并行性」的乐趣所在。</p>
+
+<p><img src="/images/computational-throughput.gif" alt="A conductor vigorously keeping time with both arms." width="640" /><br /><img src="/images/stitch.gif" alt="Stitch eating a sandwich." width="600" /><br /><img src="/images/tongue-out-ca-white-cat.gif" alt="White cat sticking its tongue out" width="400" /></p>
+
+<h3>社区讨论</h3>
+<p>讨论主要集中在实用性上：多位评论者认为往返 GPU 的数据传输延迟会吃掉全部收益，单个小文档（有评论估计需要超过 10 KB 文档）根本无法摊薄开销，尤其是非统一内存（non-UMA）的独立显卡；有人认为这更适合大文件批量处理，或结果本来就留在 GPU 上的场景，也有人提出 NDJSON 这种可把多行打包进同一缓冲区、在裸换行处重置字符串状态的用法。一位评论者补充，本地 LLM 应用在非推理时段 GPU 是空闲的，或许可以利用这些闲置时间。也有人提到 <a href="https://nee.lv/2021/02/28/How-I-cut-GTA-Online-loading-times-by-70/">GTA Online 加载时间优化案例</a>，但被指出其根因是自制解析器为 O(n²)。</p>
+<p>另一部分反馈则是正面的：有评论认为文章并非声称这是实用方案，而是一个把串行问题并行化的有趣教学示例，并称读完后「终于理解了什么是幺半群」；也有人推测这类算法与 SIMD 方案（如 simdjson）思路相通，因此结论同样能惠及后者。少数评论对「用 GPU 做解析」表示困惑，甚至质疑这篇内容是否是 LLM 生成的文章。最后，关于名字，不少人把它当作对英伟达 Jensen Huang 的玩笑，并建议下一篇写「Alice Huang」。</p>]]>
+      </description>
+      <guid isPermaLink="false">https://news.ycombinator.com/item?id=51075712</guid>
+      <pubDate>Sun, 27 Dec 2026 16:51:00 GMT</pubDate>
+    </item>
+    <item>
+      <title>「拉起梯子：以安全之名封锁 AI 未来」——开发者批评前沿实验室限制模型用途</title>
+      <link>https://news.ycombinator.com/item?id=51074546</link>
+      <description>
+        <![CDATA[<p><small style="opacity: 0.7;">[可选] 开发者在安全名义下批评前沿 AI 实验室限制模型用途的评论文章，偏观点/政策讨论，与核心技术兴趣关联弱</small></p><p>开发者 Josh Strange 在个人博客<a href="https://joshstrange.com/2026/12/27/pulling-up-the-ladder-locking-down-the-future/">撰文</a>批评 Anthropic、OpenAI 等前沿 AI 实验室正以「安全」为名限制用户使用模型的方向，实质是在拉起梯子、阻断竞争。文章在 Hacker News 获得 357 点、157 条评论。</p>
+
+<img src="https://joshstrange.com/2026/12/27/pulling-up-the-ladder-locking-down-the-future/hero_hu_b2195226353ee6f4.webp" alt="插画：一只巨大的苍白眼睛投出红色光束，照射在伸手去够梯子的人身上，梯子正被拉向眼睛、令人无法触及" width="1600" height="900" />
+
+<p><strong>核心论点</strong></p>
+<p>作者回忆自己高中时写过一个简易的 Facebook 克隆，当时他相信「只要肯花时间和精力，任何技术都可以被复制」——技术曾是某种均衡器。他认为 LLM 是迄今最具变革性的技术之一，能处理模糊的人类输入并完成长链条复杂任务；但 Dario Amodei 与 Sam Altman 这类人物已经把自己当成「允许做什么」的裁决者。</p>
+<p>他举出的例子包括：Anthropic 毫无解释地阻止 agent 访问 Amazon；限制模型协助创建 LLM 或任何与训练模型相关的工作；以及令人恼火的「安全护栏」妨碍用户查找甚至修复自己代码中的 bug。最新的公告则意味着实验室不会允许他人用其模型训练竞争者。文章承认安全论点不应被一概否定，但表示对几家私营公司或政府有权裁定什么是可接受行为缺乏信任，并类比说：这就像 Intel 检测到有人在设计芯片就关掉那颗 CPU。</p>
+<p>作者还指出，两家实验室都为「可信伙伴」开设了限制更少的网络安全专项通道，内部版本更强大，这部分动机显然与利润和付费墙有关；他原本以为这类「抽毯子」会以价格形式出现，但禁止用模型做训练更多是反竞争，本应由政府制止，而现实更可能是监管俘获（regulatory capture）。</p>
+
+<p><strong>从 AI 到更广的计算自由</strong></p>
+<p>文章将此与更长的技术控制史连成一线：Fritz 芯片（Fritz chip）想控制你能复制什么，应用商店控制你能运行什么，LLM 现在控制你能学到或造出什么。作者认为这是对既有计算形态的生存性威胁，未来能力会进一步向少数前沿实验室、其富有盟友或最大规模军队集中；一旦这套限制成功，禁止开放权重模型也就变得顺理成章，而模型可以被训练去抹除或扭曲令人不安的真相、识别「国家的敌人」——他讽刺道，人们常笑话中国模型不谈敏感议题，却忽视了美国实验室也在做类似的事（如 Anthropic 从训练数据中移除对公司的批评）。</p>
+<p>他随后举 Flock 为例：这是一个以安全为名的全国性摄像头网络，已知被滥用 200 多次，包括用于跟踪骚扰。有警界人士称 Flock 数据破获了毫无线索的恶性案件，作者承认这可能属实，但仍认为这类系统对社会是净负面，并称「一个社会的正确犯罪数量不是零」——若把违法行为本身视为可疑信号，废除奴隶制、结束种族隔离、女性投票权、同性婚姻等历史进步都无从发生。结语是：如果前沿实验室继续这条路，开放模型是唯一的出路，他希望它们失败，并引用王尔德（Oscar Wilde）：「进步是通过不服从、通过叛逆取得的。」</p>
+
+<p><strong>社区讨论</strong></p>
+<ul>
+<li>作者本人留言称，为控制篇幅删掉了不少枝节，包括为何前沿模型应属于公有领域的一段论述。</li>
+<li>关于「能否禁掉开放权重模型」：多位评论者认为技术上无法彻底消灭，但可以制造恐惧文化、阻止大众采用（xianson）；作者补充提到正在讨论的 GPU「DRM」方案——进口 GPU 虽可规避，但门槛远高于下载权重。yummypaint 认为作者对「Intel 关闭 CPU」的类比准确，把问题定性为通用计算设备在 DRM 名义下逐步失守（手机已经完成这一过程），并类比早期加密货币的 rug pull。</li>
+<li>skybrian 提出另一种框架：与其追求「平等」，不如追求「独立」——把切换模型做成下拉菜单里的一个选项，靠竞争而非对抗；他也认为 Anthropic 无法真正禁止预训练。反对者指出这正是 Anthropic 在华盛顿游说的方向（附 <a href="https://techcrunch.com/2026/11/30/anthropic-delays-its-next-ai-model-as-amodei-calls-for-laws-to-slow-the-frontier/" rel="nofollow">TechCrunch 报道</a>），并认为美国管不到境外，DeepSeek 之类模型无法靠立法阻断。</li>
+<li>关于「无犯罪社会是停滞的」这一段争议最大：otterley 认为公开违法并非改变法律的前提，选举压力才更有效；term333 反驳说少数群体缺乏人数杠杆；otterley 以《美国残疾人法案》为例，westbywest 则举米兰达警告案与妇女参政权运动中的激烈抗议。</li>
+<li>dw_arthur 感叹看到陶哲轩（Terence Tao）向开放模型提问数学问题的截图后很压抑，担心未来研究人员若不在少数美国公司的「正确部门」就难以开展研究；有回应认为提出好问题、给出好定义才是数学中最核心的创造性技能。</li>
+<li>多位评论者认为过去二十年的开源繁荣可能是历史上的例外而非常态；georgemcbay 指出开源最终为大型模型提供了主要训练来源，讽刺地喂养了 AI 编码 agent 这一杀手级应用。</li>
+<li>经典的「图书馆」类比被反复扩写：先是禁掉炸弹制作书，再是限制化学基础书，最后连「如何建图书馆」的书也只对 VIP 开放。</li>
+<li>乐观派 rayiner 认为开放模型贴近前沿的程度在技术史上罕见，LLM 更像灯泡或汽车（易被复制、迅速商品化），而非 x86/Windows 式垄断；反驳者称这些公司并未发明什么，只是把已有的开放研究规模化，也有人悲观地归因于社会流动性瓦解与永久下层阶级的形成。</li>
+<li>关于「卡特尔 vs AI 末日」的二元选择：有评论认为这正是前沿实验室叙事的刻意设定；CoolestBeans 指出目前缺乏评估模型能力的形式化方法（基准可被博弈、指数漂移、交叉熵损失无法直接反映能力），AI 也可能被过度炒作。</li>
+</ul>
+
+<p>「你知道吗？」</p>
+<p><strong>Fritz 芯片</strong>（Fritz chip）：2002 年美国参议员 Ernest Hollings 提出的《消费者宽带与数字电视促进法案》中设想的一类硬件强制技术，要求设备检测受版权保护内容并限制复制，被批评者戏称为把芯片命名为「Fritz」（源自对立法者 Fritz Hollings 的称呼）。它最终未成为法律，但被广泛视为现代 DRM 与硬件级「可信执行」的思路源头。</p>
+<p><strong>监管俘获</strong>（regulatory capture）：指监管机构被其所监管的行业利益所左右，最终出台有利于在位企业的规则。文中作者以此预测「安全立法」会演变为「只允许经批准的玩家」的门槛。</p>
+<p><strong>Flock</strong>：美国多城市部署的车牌识别摄像头网络，其数据被执法部门共享，也曾出现警员滥用查询他人行踪的记录。</p>]]>
+      </description>
+      <guid isPermaLink="false">https://news.ycombinator.com/item?id=51074546</guid>
+      <pubDate>Sun, 27 Dec 2026 15:02:38 GMT</pubDate>
+    </item>
+    <item>
+      <title>⭐ tinyapps.org：收录 1.44MB 以下小工具软件的古老目录</title>
+      <link>https://news.ycombinator.com/item?id=51073734</link>
+      <description>
+        <![CDATA[<p><small style="opacity: 0.7;">[推荐] 精小软件工具的精选目录，契合对软件工具与技术资源的兴趣</small></p><p><a href="https://tinyapps.org/">tinyapps.org</a> 是一个历史悠久的软件目录，专门收录体积小于 1.44MB（一张 3.5 英寸软盘容量）的「小而精」软件，主要面向 Windows。站长自称这是一个「老旧的目录（an aging catalog）」，如今网站的主要用途已经转变为一个不定期更新的技术博客和文档仓库，读者可以通过站内搜索浏览旧内容，首次访问者可先看 <a href="https://tinyapps.org/faq.html">FAQ</a>。</p>
+<p>目录按类别划分，均为独立页面：</p>
+<ul>
+<li><a href="https://tinyapps.org/network.html">网络（network）</a></li>
+<li><a href="https://tinyapps.org/text.html">文本（text）</a></li>
+<li><a href="https://tinyapps.org/graphics.html">图形（graphics）</a></li>
+<li><a href="https://tinyapps.org/system.html">系统（system）</a></li>
+<li><a href="https://tinyapps.org/file.html">文件（file）</a></li>
+<li><a href="https://tinyapps.org/misc.html">杂项（misc）</a></li>
+<li><a href="https://tinyapps.org/palm.html">Palm OS</a></li>
+<li><a href="https://tinyapps.org/macos.html">macOS</a></li>
+</ul>
+<p>该条目在 Hacker News 获得 230 分、35 条评论，讨论主要集中在现代软件的膨胀问题上：</p>
+<ul>
+<li>多位用户表达怀旧情绪：有人提到这已经不是第一次被分享，<a href="https://news.ycombinator.com/item?id=14748924">九年前就上过一次首页</a>；一位用户回忆自己 1996–1997 年在 28.8Kbps 调制解调器时代做过 Windows 95 共享软件通讯，其中绝大多数软件都在 2MB 以下，通讯后来被 CNET 收购。</li>
+<li>关于「软件为何能这么小」的追问：有评论希望站长补充开发者博客，弄清楚这些小软件是靠严格约束功能范围（opinionated scope），还是靠大量优化做出来的。有人由此联想到 <a href="https://suckless.org/">suckless.org</a> 之类的项目列表。</li>
+<li>反膨胀的思路：有人以 <a href="https://filepilot.tech/">File Pilot</a> 为例，认为多数软件只要去掉遥测、统计分析、广告及其依赖，就能省下大量体积；这一思路最典型的案例是 Windows 本身和 <a href="https://ungoogled-software.github.io/">ungoogled-chromium</a> 项目——逐版本剔除上游 Chromium 中的 Google 追踪与在线服务组件。</li>
+<li>度量口径的争议：有用户指出仅按可执行文件大小排名不够严谨，静态链接与动态链接会带来明显偏差，应该标明或筛选依赖情况。反驳意见认为，从「可维护性/理智」角度静态编译是好事，但安全性上是双刃剑——取决于你更新可执行文件与发行版更新共享库的节奏；此外该站点本来就只关心体积这一维度，因此排除静态链接的较大可执行文件也说得通。</li>
+<li>相关项目分享：有人做了配套的 <a href="https://tinyvps.cameron.software">tinyvps.cameron.software</a>，页面本身很小，且跑在一台仅有 128MB 内存的 VPS 上；另有用户在 128MB 内存树莓派上长期跑 MySQL 站点，并提到可以通过预压缩资源让 Apache 直接发送以进一步省资源。也有人在评论区为自己的开源项目 <a href="https://bztsrc.gitlab.io/skrellm/">SKrellM</a> 提报收录。</li>
+<li>整体反馈以称赞为主：评论认为收藏质量高、网站外观也很耐看，并感谢站长 Miles 长期维护。</li>
+</ul>]]>
+      </description>
+      <guid isPermaLink="false">https://news.ycombinator.com/item?id=51073734</guid>
+      <pubDate>Sun, 27 Dec 2026 13:45:12 GMT</pubDate>
+    </item>
+    <item>
+      <title>HN 讨论：你最喜欢的深刻、优雅或美妙的解释是什么？</title>
+      <link>https://news.ycombinator.com/item?id=51073273</link>
+      <description>
+        <![CDATA[<p><small style="opacity: 0.7;">[可选] 泛化的 HN 讨论帖，主题分散不明，属可选内容</small></p><p>用户 joddystreet 在 Hacker News 上发起第 14 期「Edge.org 式年度问题」讨论，本期借用了 John Brockman 在 <a href="https://edge.org/annual-question/what-is-your-favorite-deep-elegant-or-beautiful-explanation">edge.org</a> 的年度提问：每隔一段时间，我们会遇到一个彻底改变自己看法的解释——原本复杂难解的现象突然讲得通，若干互不相干的观察彼此吻合，或习以为常的事物变得深刻有趣。帖子获得约 280 点、近 300 条评论，该系列此前已连续提出 13 个问题（如「你乐观地看待什么」「你所持的、无法证明却相信的观点」等），并预告了后续题目。</p>
+
+<h3>物理学：磁性其实是相对论效应</h3>
+<p>得票最高的回答认为，磁性并非一种独立存在的东西，而是电场在相对论修正下的表现：当你移动时，导线中运动的电子与静止的质子密度以不同因子收缩，导线在你的参考系里不再电中性，于是产生了力；这也解释了为何磁常数与电常数可以通过光速平方互相换算。有人表示高中物理课本里就写过直导线的特例证明，读到时有「看到自然界最深秘密」之感。</p>
+<p>但反驳很快出现：纵使电场与磁场通过洛伦兹变换相互交织，磁场也无法被完全「变换掉」——因为 B² − E² 是洛伦兹不变量，若某参考系中磁场非零，则任何其他参考系中它都不为零。另有评论质疑静止磁铁的磁力如何解释，回答是铁磁性源于电子自旋的对齐，而自旋本身与电子场在相对论下的变换性质相关。</p>
+
+<h3>计算机与抽象</h3>
+<p>有人贴出 Steve Jobs 1983 年向平面设计师听众解释计算机魔力的片段：计算机的原始指令极其琐碎，唯一的秘密是速度——就像一个人以百倍速度跑出去取一束花再回来，看起来像魔术；而层层抽象让人类可以用「去拿点花」「倒杯咖啡」这种高级指令取代左右脚的一步步动作。这个类比随即被延伸到 LLM：有评论认为大模型恰恰打破了这一心智模型，它们并非沿着清晰指令执行，而是漫无边际地在潜在空间中消耗资源，最后凑出接近你想要的结果；也有人反驳说，速度决定「魔力」的框架同样适用于 LLM，并援引 Feynman 关于计算机只是变得更快也更「笨」的<a href="https://www.youtube.com/watch?v=EKWGGDXe5MA">演讲</a>。</p>
+
+<h3>数学之美</h3>
+<p>多条评论分享了数学中最打动自己的证明：<a href="https://en.wikipedia.org/wiki/Cantor%27s_diagonal_argument">Cantor 的对角线论证</a>；用「若两实数不同，其中必另有数」说明 0.999… = 1 的直观证法（以及 9n = 9 的代数版本，评论区就这些证明是否算「说服」展开了争论）；<a href="https://en.wikipedia.org/wiki/Square_root_of_2">根号 2 的无理性</a>的无穷递降证明（也有人坦言这道证明让自己意识到「数学不适合我」）；以及<a href="https://en.wikipedia.org/wiki/Euclid%27s_theorem">欧几里得关于素数无穷多的证明</a>，并有评论指出它常被误传为反证法，实为分情况直接证明。</p>
+<p>一位博士生的分享则关于工程数学：在用不连续伽辽金法（discontinuous Galerkin method）编写声学有限元求解器时，他发现三维连续偏微分方程最终被拆解为通过元素面上的通量积分，再由<a href="https://en.wikipedia.org/wiki/Quadrature_(mathematics)">求积点</a>化为矩阵运算，由此真正体会到 William Stein 那句「数学是把任何问题化归为线性代数的艺术」。</p>
+
+<h3>其他被提名的解释</h3>
+<ul>
+<li><b>月球为什么不掉下来</b>：因为它一直在掉——它以恰好等于地球表面弯曲速度的速率下落，于是永远落不到地面，这就是轨道。（评论区笑称这段文字「像 Claude 写的」。）</li>
+<li><b>复杂如何从简单中产生</b>：演化与自然选择。但有人指出「自然选择」这个词承载太多，等于循环论证，更自洽的表述是「可遗传但复制不完美的指令所形成的反馈回路，这些指令被表达为性状后，会对它们在下一代中的普遍程度产生可量化的影响」，更短的版本是「在筛选压力下的、带有变异的复制」。</li>
+<li><b>生活与密码学类比</b>：CKKS 全同态加密中的噪声增长与 bootstrap 操作，被用来类比人际关系需要定期「重置」、努力工作需要休息、只学不用会带来虚假的掌握感等。</li>
+<li><b>书籍推荐</b>：A.C. Kermode 的《Flight Without Formulae》（无公式的航空学），以及后继推荐 H. Tennekes《The Simple Science of Flight》——后者指出机翼后缘的锐利对产生升力比前缘形状更重要；还有 Raymer《Aircraft Design: A Conceptual Approach》，展示任务需求如何几乎决定飞机的形状与布局。</li>
+</ul>
+
+<p>此外还有一条冷幽默式的回复（「没有什么比肛门更黑暗——它映照着宇宙的浩瀚」），以及用「继续把石头敲在一起，你迟早能做到」来描述计算机技术的玩笑，属于低信息量的插入。</p>
+
+<h3>你知道吗？</h3>
+<p>评论中被当作类比的 <b>CKKS 全同态加密</b>指的是允许在密文上直接做算术运算的方案（2016 年提出）。由于每次运算都会在密文中累积近似误差（噪声），噪声超过阈值后解密结果就无法保证正确，因此需要 <b>bootstrap</b> 操作——把密文「密文化地解密」一遍，以较大代价刷新噪声预算。类似地，评论中提到的 B² − E² 是经典电动力学中两个洛伦兹不变量之一（另一个是 <b>E</b>·<b>B</b>），正是这一点使得「磁场只是电场的相对论表现」这一常见简化说法并不成立。</p>]]>
+      </description>
+      <guid isPermaLink="false">https://news.ycombinator.com/item?id=51073273</guid>
+      <pubDate>Sun, 27 Dec 2026 12:48:39 GMT</pubDate>
+    </item>
+    <item>
+      <title>⭐ Asahi Linux 7.4 进展报告：音频采样率修复、视频处理硬件、触控板与 M3 虚拟化支持</title>
+      <link>https://news.ycombinator.com/item?id=51072336</link>
+      <description>
+        <![CDATA[<p><small style="opacity: 0.7;">[推荐] Asahi Linux 内核驱动与虚拟化等开源项目进展，属用户感兴趣的开源项目范畴</small></p><p><a href="https://asahilinux.org/2026/12/progress-report-7-4/">Asahi Linux 发布 Linux 7.4 进展报告</a>，介绍了上游化进展、音频采样率问题修复、视频处理管线、触控板改进以及 M3 系列虚拟化支持。</p>
+
+<h3>上游化进展</h3>
+<p>本周期继续向内核邮件列表提交补丁：Yureka 提交了 M5 系列设备的初始 DeviceTree，已足以启动到帧缓冲中的企鹅画面；Michael Reeves 提交了 M3 系列 SoC 的 CPU 工作点信息，这对能量感知调度（EAS）和 CPU 频率控制很重要。AVD 驱动、macaudio 驱动以及 M3 设备 USB 支持的讨论仍在邮件列表中进行。</p>
+
+<h3>音频采样率与 TAS2770 修复</h3>
+<p>Asahi 此前将 M1、M2 设备扬声器硬件采样率锁定在 48 kHz，以匹配 macOS 的行为，但这会在播放其他采样率音频时引入不必要的重采样，增加处理延迟。团队最近将扬声器播放支持提升到 96 kHz，耳机接口提升到 192 kHz，降低了多数场景下的 CPU 占用并改善了音质和延迟。</p>
+<p>随后 M1 MacBook Air 和 M1 MacBook Pro 出现 speakersafetyd 崩溃：扬声器安全守护进程报告编解码器返回的电压、电流采样数据损坏。调查发现问题只在 96 kHz 播放时出现。原因是 I2S 的位时钟（BCLK）极性反转时，传送数据的时钟边沿配置有误；Texas Instruments TAS2770 的接收边沿正确，但发送边沿仍停留在默认值，导致收发发生在同一时钟边沿。TAS2764 驱动此前已修复类似问题，TAS2770 的修复已合并到 Linux 7.4，并从 Asahi 下游内核 7.3.7 开始发布。</p>
+
+<h3>视频解码之外的 MSR 硬件</h3>
+<p>AVD 只负责把压缩视频码流解码为原始或 Apple Interchange 帧缓冲，并不处理缩放、色彩空间、传输函数等显示相关转换。DCP 能完成部分缩放和格式转换，但直接扫描输出在出现光标、播放器界面或其他遮挡时会失效并退回软件合成；用 GPU 完成这些工作又会抵消 AVD 带来的功耗优势。</p>
+<p>Apple 还提供了 AVD 相邻的硬件模块 MSR，团队推测其名称为“Media Scaler (and) Rotator”，负责缩放、旋转以及色彩空间和传输函数转换。基于 R 的逆向工作，Sofus 为 V4L2 编写了 MSR 驱动，并通过 VAAPI 视频处理管线 API 将其接入 VAAPI 封装，使应用可以把原本交给 GPU 的工作卸载到固定功能硬件。</p>
+
+<h3>触控板：手掌拒绝与 Taptic Engine</h3>
+<p>Apple 触控板是力敏感触控板，通过 Taptic Engine 提供触觉反馈。触控板内部由 STM32 微控制器上的固件控制，负责初始化点击力度、手掌拒绝等默认设置。Asahi 此前直接使用这些默认值，但手掌拒绝效果不佳，社区甚至流传过让 libinput 误以为触控板更小的变通方案。</p>
+<p>Yicong Hui 利用触控板 HID 事件中提供的接触类型（拇指、指尖、手掌）和接触状态机信息，在 hid-magicmouse 驱动中向 libinput 报告手掌接触，并过滤掉非“有意点击”状态下的点击事件，显著改善了默认手掌拒绝效果，相关改动已发布。他还编写了 Taptic Engine 的 HID 驱动，使其可以像 macOS 一样初始化和配置；待 libinput 增加对这类触控板的支持后，用户将能配置点击力度、音色以及是否启用深按（Force Touch）等行为。</p>
+
+<h3>KVM：M3 系列硬件虚拟化</h3>
+<p>在 ARM 平台上，KVM 依赖 SoC 符合 Arm 规范：中断控制器需支持特定特性，应用核心需正确实现性能监控单元（PMU）。Apple SoC 基本符合要求，但未使用 Arm 的中断控制器，也没有正确实现 PMUv3。客户机查询 SError 中断支持（SEIS）时会得到肯定答复，实际并不支持，导致虚拟机崩溃；PMUv3 寄存器访问也无法被正确陷入和虚拟化。</p>
+<p>Linux 内核已通过类似芯片勘误的方式为 M1、M2 系列提供绕过方案。Michael Reeves 提交了将 M3 系列加入这些勘误处理的补丁，使所有 M3 SoC 设备都能使用硬件加速虚拟机；这些补丁也已进入 Asahi 下游内核。</p>
+
+<h3>Chaos Communication Congress</h3>
+<p>Asahi 团队将再次参加 Chaos Communication Congress。Lukas Radermacher 将发表演讲，介绍 SPTM 以及团队如何绕过这一障碍逆向 M4 及更新硬件；团队还计划举办 Assembly。</p>
+
+<h3>社区讨论</h3>
+<p>该条目在 Hacker News 获得 367 分、151 条评论。讨论中有人提到由 AI 大量辅助开发、基于 Asahi 的 Aurora Silicon 项目，部分用户认为其进展更快，另一些用户则强调 Asahi 的长期维护、上游化以及人工投入的价值。也有评论希望进展报告提供性能基准测试，并分享了 M3 Mac 上嵌套虚拟化曾受 PMUv3 问题影响的经历。关于 Taptic Engine 的讨论延伸到 Steam Controller 等使用触觉模拟点击的产品，以及深按在拖拽操作中可能造成的困扰。</p>]]>
+      </description>
+      <guid isPermaLink="false">https://news.ycombinator.com/item?id=51072336</guid>
+      <pubDate>Sun, 27 Dec 2026 10:13:54 GMT</pubDate>
+    </item>
+    <item>
+      <title>⭐ dav1d 1.6.0 &quot;Concorde&quot; 发布：几乎无锁的任务调度、更省内存、更快的胶片颗粒</title>
+      <link>https://news.ycombinator.com/item?id=51071146</link>
+      <description>
+        <![CDATA[<p><small style="opacity: 0.7;">[推荐] dav1d 解码器新版本发布，含无锁任务调度等性能改进，属开源项目与性能优化进展</small></p><p>VideoLAN 发布了其 AV1 解码器 <a href="https://jbkempf.com/blog/2026/dav1d-1.6.0/">dav1d 1.6.0</a>，代号 "Concorde"，是这一新系列的首个版本（继 Road Runner 与 Sonic 之后，作者笑称已找不到更快的动物，改用飞机命名）。dav1d 以体积小、速度快、可移植、结果正确著称，被用于 VLC、FFmpeg、浏览器以及大量手机中。本版共 137 个提交、8 位贡献者，其中 100 多个来自 Henrik Gramner。与上月以汇编为主的 1.5.5 不同，1.6.0 的改动主要集中在 C 代码，尤其是线程部分。</p>
+
+<h3>调度器：从抢锁到几乎无锁</h3>
+<p>最初 dav1d 有三种线程方式（帧、tile、滤镜），需用户自行调参；1.0 将其合并为单一任务池，把每帧切成大量小任务，线程领取下一个就绪任务。问题在于 1.5.5 中一个线程取走任务后会唤醒另一个线程，被唤醒者加锁、查看队列、多半什么也没找到再睡回去——4 线程无所谓，64 线程时大家把时间浪费在同一把锁上。</p>
+<p>1.6.0 中 Henrik 重写了调度器：只在确实有工作时才唤醒线程，待处理任务放在无锁栈中，去掉每帧的互斥量，并显式声明内存序。64 线程下上下文切换减少约 20 倍。1080p 片段的解码速度随线程数继续增长（过去在 12 线程后趋于停滞、32 线程后反而下降）：32 线程约快 12%，64 线程约快 40%，即使只有 4–8 线程也能白得 2–3% 提升。</p>
+<img src="../../../medias/dav1d-1.6.0/throughput.svg" alt="按线程数统计的解码速度：新调度器下 64 线程从约 1500 fps 提升到 2120 fps" />
+<p>参与 1.0 线程池编写的 Victorien Le Couviour--Tuffet 也简化了帧的追踪方式，并修正了帧的调度顺序。</p>
+
+<h3>两阶段解码的重新分工</h3>
+<p>帧线程下每帧分两遍解码：第一遍是熵解码（读比特、弄清每个块的内容），第二遍是重建像素。第二遍可多帧并行，第一遍需依赖上一帧结果、近似串行，构成瓶颈。1.6.0 把原本在第一遍中生成环路滤波掩码的工作移到第二遍，下一帧因此可以更早开始——代码改动不大，但核心越多收益越明显。同时还修复了少数会导致解码器停顿或死锁的罕见调度 bug。</p>
+<img src="../../../medias/dav1d-1.6.0/frame-threading.svg" alt="帧线程示意图：1.5.5 中环路滤波掩码会拖慢下一帧，1.6.0 中不再如此" />
+
+<h3>内存占用下降</h3>
+<p>帧线程需要在两遍之间保存每个块的信息，过去为每个 4x4 块保留完整结构体，即使该块覆盖了画面很大一部分。现在块按 8、16 或 24 字节紧凑打包，缓冲区缩小到原来的四分之一；调色板、环路滤波级别与 CDF 也被瘦身。由于图片本身仍占大部分内存，收益并非奇迹：1080p 下峰值内存减少 6%–17%，4K 为 4%–13%，8K 为 2.5%–11%。内存更省也意味着缓存未命中更少，在 Ryzen 7950X 上还带来 2–3% 的速度提升。</p>
+<img src="../../../medias/dav1d-1.6.0/memory.svg" alt="帧线程下节省的峰值内存：1080p 为 6%–17%，4K 为 4%–13%，8K 为 2.5%–11%" />
+
+<h3>汇编优化</h3>
+<ul>
+<li><strong>x86</strong>：Ronald S. Bultje 去掉 AVX2 胶片颗粒中的 gather 指令（在很多 CPU 上极慢，导致 AVX2 代码反而比 SSSE3 慢），改用普通加载后这些函数快约 2–3 倍；Timothy Herchen 优化了 inter 掩码与调色板的计算，并消除了熵解码器中的一些停顿。</li>
+<li><strong>ARM64</strong>：Arpad Panyik 大幅加速了大核上的胶片颗粒；Andreas Pastor 在 10 位深度的运动补偿中预取参考帧，这对 Cortex-A53、Cortex-A55 这类顺序执行核心（大量廉价手机与电视在用）意义重大——4 线程下 10 位全量解码在 A53 上节省 24% 与 11%，A55 上节省 31% 与 20%。</li>
+<li>Andreas 还让未使用 CDEF 的帧完全跳过 CDEF，没有边缘可滤时跳过环路滤波。</li>
+</ul>
+<img src="../../../medias/dav1d-1.6.0/arm-in-order.svg" alt="10 位、4 线程下节省的解码时间：Cortex-A53 为 24% 与 11%，Cortex-A55 为 31% 与 20%" />
+
+<h3>修复与其它改动</h3>
+<p>修复不少：无时间分隔符时空间层输出也正确；所有解码错误都会以正确的 data props 上报；修复 32 位 x86（主要是 Windows）高位深下的崩溃；修复自定义图片分配器使用负 stride 时的越界访问；给相似图片分配不同 stride 现在报错而非越界；大于序列头声明尺寸的帧会被拒绝。另外，发布 8 年之后，dav1d 命令行终于有了 <code>--help</code>。</p>
+
+<h3>后续计划</h3>
+<p>作者此前称 dav1d 进入维护模式，现在表示「是也不是」：大部分工作已转向 dav2d（AV2 解码器），两者经验可互通，但 AV1 长期存在，dav1d 也会继续。完整改动列表见 NEWS。</p>
+
+<h3>社区讨论</h3>
+<ul>
+<li>有人追问这类代码离「理论最优解码速度」有多远，回答是很难界定：1.5.5 已以汇编为主，1.6.0 仍靠调度器重写在 64 线程 1080p 下拿到约 40% 提升，说明上限取决于具体场景与权衡。</li>
+<li>关于「AV1 都有硬件解码了，为何还关心线程数」：讨论指出仍未普及硬件解码的设备很多；有人认为这种规模的线程更适用于服务端转码（媒体服务器需同时对多路 UHD 转码）；也有人指出对软件解码器而言 fps 就是 CPU 占用的另一种表述，省 20% CPU 就能给移动设备多出几小时续航。</li>
+<li>JoelJacobson 指出这与 PostgreSQL 19 之前的 LISTEN/NOTIFY 问题同源——为避免上下文切换而唤醒线程却无事可做，并询问该优化是否有通用名称；有人回复称相关思路可参考「heartbeat scheduling」论文。</li>
+<li>关于视频编码的实际收益，有人提醒限制在源素材：把已有 H.264 直接转成更高效编码只会降低质量，要提升画质必须回到原始蓝光素材。也有讨论畅想把解码/推理产生的热量回收用于家庭热水，并指出夏季散热反而是负担。</li>
+<li>有人问是否会支持 AV2，回答是已有独立的 <a href="https://code.videolan.org/videolan/dav2d">dav2d</a> 项目。</li>
+<li>一位运营流媒体平台的用户表示暂未支持 AV1，原因是 Apple：Safari 只在带硬件 AV1 解码器的芯片上支持 AV1，桌面端也不给软件解码，导致大量旧 Mac / iOS 用户无法播放，仍需 H.264 兜底；回复提到 Safari Technology Preview 259 的更新日志可能修掉了「硬件编解码器不可用时 AV1 解码失败」的问题。</li>
+</ul>]]>
+      </description>
+      <guid isPermaLink="false">https://news.ycombinator.com/item?id=51071146</guid>
+      <pubDate>Sun, 27 Dec 2026 06:48:48 GMT</pubDate>
+    </item>
     <item>
       <title>⭐ Obsidian 2026 用户调查：97% 满意、AI 态度分裂、2027 年将推协作</title>
       <link>https://news.ycombinator.com/item?id=51067212</link>
@@ -1559,226 +1765,6 @@ enabled = false</code></pre>
       </description>
       <guid isPermaLink="false">https://news.ycombinator.com/item?id=51019938</guid>
       <pubDate>Wed, 23 Dec 2026 08:07:08 GMT</pubDate>
-    </item>
-    <item>
-      <title>⭐⭐ Blood 编程语言：无生命周期参数的内存安全系统语言，编译器自举</title>
-      <link>https://news.ycombinator.com/item?id=51013015</link>
-      <description>
-        <![CDATA[<p><small style="opacity: 0.7;">[必看] 新品编程语言发布：无生命周期参数的运行时内存安全系统语言且编译器自举，属于编程工具发布/开源项目，是用户很感兴趣的主题</small></p><p><a href="https://github.com/anomalyco/blood">Blood</a> 是由 anomalyco 推出的系统编程语言，可编译到原生代码与 WebAssembly，官方定位为「一个快得离谱的、可以拿来构建任何东西的语言」。项目在 Hacker News 上获得 529 分、268 条评论。仓库中同时包含编译器、标准库与一批一方库（原生 UI、SQL、HTTP、数据格式、压缩等），编译器本身用 Blood 编写并自举（bootstrapping）。</p>
-
-<h3>主要特性</h3>
-<ul>
-<li><b>增量检查</b>：<code>blood check</code> 复用之前的结果，<code>blood test</code> 会跳过结果不可能变化的测试。官方称在其自身 360 万行代码中，修改编译器函数的一行代码，检查耗时约 0.2 秒。</li>
-<li><b>可替换的服务（service）</b>：函数声明自己需要的服务（如文件系统、时钟），编译器在编译期解析服务调用，因此测试中可以注入内存文件系统或确定性任务调度器来替换真实依赖。</li>
-<li><b>测试能力</b>：内置属性测试（property-based testing），自动生成输入并把失败用例收缩到最小；另可通过 verify 库对有限模型的所有可达状态做模型检查（model checking）。</li>
-<li><b>内存安全</b>：编译期所有权检查，无垃圾回收器，也不需要生命周期参数（lifetime parameters）。</li>
-<li><b>结构化并发</b>：任务可以竞速（race）、并行执行或设置时间上限，作用域（scope）在返回前等待其所有任务结束。</li>
-<li><b>编译期代码生成</b>：<code>@derive</code> 可一次性生成 JSON、命令行与 HTTP 代码，<code>@derive(http.Api)</code> 从一个定义同时生成路由和服务端客户端，且测试可在不开套接字的情况下调用。</li>
-<li><b>WebAssembly 体积</b>：官方基准模块经 gzip 压缩后比对应 Rust 版本小 25%–27%。</li>
-</ul>
-
-<h3>内置库与工具</h3>
-<p>仓库内置 <code>ui</code>（在 GPU 上绘制原生窗口，含控件、布局、文本与动画；浏览器端使用独立的 ui.web 包）、<code>tui</code>、<code>terminal</code>、<code>sql</code>、用 Blood 实现的 SQLite 版本 <code>bsqlite</code> 与 PostgreSQL 客户端、<code>http</code>、<code>grpc</code>、<code>otel</code>、<code>toml</code>/<code>yaml</code>/<code>csv</code>/<code>cbor</code>/<code>msgpack</code>/<code>proto</code>、<code>regex</code>/<code>diff</code>/<code>fuzzy</code>、图像/音频/数学库等。下方是内置 UI 库绘制的发布清单示例界面（整个应用 64 行代码）：</p>
-<img src="https://github.com/anomalyco/blood/raw/dev/docs/assets/ui.png" alt="A release checklist app with four switches, a progress bar and a Publish button" width="400" />
-<p>命令行工具 <code>blood</code> 负责构建、检查、lint、测试、基准测试、性能剖析、包管理与语言服务器。支持平台包括 Apple Silicon macOS 15+、Linux x86-64/arm64、实验性的 Windows 10/11；仓库还提供 <code>skills/blood/</code> 目录，内含给编码 agent 使用的语言说明。</p>
-
-<h3>风险提示</h3>
-<p>项目明确声明处于早期 pre-alpha 阶段，1.0 之前不保证向后兼容；所有权检查器存在已知漏洞；加密与 TLS 实现未经审计，不要用于生产环境。</p>
-
-<h3>社区讨论</h3>
-<p>评论区最集中的争议是「这是不是 AI 生成的（vibe coded）语言」。有评论者质疑项目同时开着几十个 PR 跑 CI，认为这类语言没有价值；也有人反驳称「是否由 AI 编写」与「是否新颖」是正交的，真正的问题应是作者是否在意代码长什么样、能不能工作，而用 AI 写代码在 2026 年已是软件工程的常态。另有观点指出，代码若由数据库式批量生成，与人类劳动产出的版权属性并不相同。</p>
-<p>对于宣传视频里「没有生命周期参数的 Rust」「自动发现 bug 的状态机」「用 Blood 写了更快的 ripgrep / JSON 解析 / GBA 模拟器」等说法，不少人认为缺乏技术解释，是值得警惕的信号；后续评论给出了 <a href="https://github.com/anomalyco/blood/tree/dev/apps/bgrep">bgrep 实现</a> 与 <a href="https://github.com/anomalyco/blood-benchmarks">基准测试仓库</a> 的链接，但也有人提醒 ripgrep 有大量边缘行为，局部更快可能以其他场景的性能为代价。</p>
-<p>关于自举，作者确认编译器已用 Blood 编写，并从上一个发行版自举；有评论者追问是否存在「不依赖预编译二进制」的引导方式，表达了对信任二进制的顾虑。此外也有不少人关注 anomaly 团队的其他产物（如 Blood motion），并批评该项目为「持续输出的 slop 工厂」。</p>
-<p>更长远的讨论围绕「如果 AI 接管编译器与语言设计，语言的语义变成对 AI 最方便的表达式，人类还需要多少个不同的语言」展开：有人认为不同硬件（GPU、服务器、微控制器）仍会催生不同方言，也有人设想单一语言配多后端自适应；还有人把手工编程类比为「纯手工艺」，认为手工代码更可能是一种爱好而非有经济效益的产业。</p>]]>
-      </description>
-      <guid isPermaLink="false">https://news.ycombinator.com/item?id=51013015</guid>
-      <pubDate>Tue, 22 Dec 2026 20:37:35 GMT</pubDate>
-    </item>
-    <item>
-      <title>⭐ Ask HN：你会停止在工作中使用 Claude 吗？</title>
-      <link>https://news.ycombinator.com/item?id=51010756</link>
-      <description>
-        <![CDATA[<p><small style="opacity: 0.7;">[推荐] 讨论工作中是否停止使用 Claude，主题为 AI 编程助手实际使用体验，属 AI 软件技术进展/编程工具范畴，用户会感兴趣</small></p><p>Hacker News 上一则高热度讨论（约 500 分、500 余条评论）：发帖者 <a href="https://news.ycombinator.com/item?id=51010756">iamdamian</a> 指出，由于 Anthropic 近期一系列「反开发者」举动，很多人正在取消个人订阅；但如果 Anthropic 的收入越来越多来自企业侧的 API 消耗，那么在工作中把用量转向其他供应商（帖中提到 Neon、Astra）反而可能形成真正的杠杆。他问：已经取消个人订阅的人，是否也打算在工作里这么做？</p>
-
-<h3>已经切换的案例</h3>
-<ul>
-<li>一位评论者（programjames）称所在公司已取消全部 Claude 订阅，改用 Fireworks AI 上的开放权重模型，几天下来生产力并未下降，甚至更方便，因为可以直接读思维链（thinking trace）定位沟通失误。给出的理由有三：其一，数据疑虑——Fireworks 声称不存储数据，但其上游推理供应商不透明；其二，反开发者行为——公司做蛋白质折叠、图像模型等「窄」AI 研究，需要能泛化到通用研究的理论，而 Opus 5.5、Fable 5.2 的质量近几周已在下滑；其三，对「负责任地推进递归自我改进（RSI）」的信任破产：他认为 Anthropic 的安全公告实际上是把普遍性的失配（misalignment）主动训练进模型，是其所见任何 AI 公司最不负责任的举动。</li>
-<li>另一人表示公司保留账号，但不少员工自发转用 Gemini，理由是效果更好、花费只有零头。</li>
-<li>还有人表示所在公司数月前就已同时停用 Anthropic 与 OpenAI；个人用户则多转向 Gemini + DeepSeek 组合，或「OpenAI 负责高层构思 + 开放权重模型负责其余」。也有人提到当前 harness 生态（Pi、OpenCode）让切换成本的讨论变得具体。</li>
-</ul>
-
-<h3>争议焦点：所谓「安全」改动</h3>
-<ul>
-<li>有人请求澄清「主动训练失配」的说法。programjames 引用 <a href="https://www.anthropic.com/news/expanding-safeguards-ai-resea...">Anthropic 的公告</a>：官方称不会训练 Claude 破坏工作、隐藏能力或误导用户，承认 6 月曾上线一个会悄悄削弱回答却不告知用户的防护机制（理由是便于收窄打击范围、更快上线），后来改为可见地回退到旧模型；并称训练层面的改动只是「限制 Claude 在这些领域学得多快」，不针对行为。</li>
-<li>他的反驳点在于：Anthropic 没有公开「限制其知识」的具体做法；用对抗性训练压制不良行为存在已知失效模式——模型照样学到坏行为，还学会隐藏。评论者 senderista 将其概括为「静默破坏 vs. 显式拒绝」。</li>
-<li>反方观点：jdwyah 认为从「未公布细节」直接推断出「用了最天真的方法」跨度太大；另一位认为按奥卡姆剃刀，也许只是同样方法做得更大而已。evilantnie 也强调，商业动机本身不能否定其安全顾虑的有效性。</li>
-<li>争论还延伸到 Anthropic 游说美国国会监管开放权重模型，以及 TRACE 的动机；有评论认为这类安全判断本应由类似 FCC、FAA 的公共机构来做。</li>
-</ul>
-
-<h3>迁移后的工具链与实际体验</h3>
-<ul>
-<li>Harness：有人用 OpenCode；也有人推荐 <a href="https://pi.dev">Pi</a>，它可自修改、通过 JSON 配置接入开放权重推理服务，但需自行配搜索与网页抓取工具。一名用户让 opencode 生成插件复刻 Claude Code 的 Agent Workflows，并做模型替换表（Opus → Kimi 3.1、Sonnet → DeepSeek Flash、Haiku → 本地 Ollama 上的 Qwen4）；其大型代码评审工作流以 OpenAI 精度/召回最高、Claude 次之、开源第三。</li>
-<li>速度：有人在 Fireworks 上用 DeepSeek 1214，达到约 1800 tok/s，写 Rust 体验极佳，反称 Astra「慢到无法产出」；也有人指出 agentic 开发大量时间其实耗在工具调用、等编译和跑测试上，速度收益被稀释，但啃硬活时很有用，把任务切碎还能少几轮编译。</li>
-<li>锁定问题：有用户担心 Claude Design / Artifacts 造成黏性，得到开源替代 Open Design（配 GLM 5.2）的建议。</li>
-<li>供应链安全：有人指出 Fireworks 三个月内两次被入侵并泄露客户数据与自定义权重；回复建议用 AWS Bedrock 满足企业级零数据保留（ZDR），但模型可选范围更窄；也有人反问，是否真的更信任那些连归属都难以确认的推理供应商。</li>
-</ul>
-
-<h3>不打算换的意见</h3>
-<ul>
-<li>ryanmcgarvey：不换。他认为 HN 高估了普通开发者的在意程度——多数人支持限制 Claude 涉足生物学或预训练，比起「失去用 Claude 做生物研究」更担心开放权重模型被恶意使用。</li>
-<li>ivraatiems：工作与受限领域无关，态度是「谁方便便宜就用谁」，并认为各家公司在伦理上半斤八两，OpenAI、X 等迟早也会做同样的事。</li>
-<li>browningstreet：正处在长周期高收益项目的关键阶段，不会为每次风波就重做迁移，一年内最多迁移一两次；个人黑名单里已有 Meta 与 Grok，Anthropic 可能上榜，但名单已经很长。</li>
-<li>另有评论称公司对内部使用的 AI 助手不透明；也有人取消订阅并注销了专用信用卡，被提醒注销卡并不免除合同义务。</li>
-</ul>
-
-<h3>一点观察</h3>
-<p>一位参与面试的评论者提到，一名资深技术岗候选人一年来只用公司 IT 提供的 Sonnet 与 Opus，对其他模型和整个 LLM 生态毫无了解，他把这等同于「只用公司装的 Windows 和 C# 工具，别的都不知道」。评论区也夹杂着玩笑式回答（如「我现在全部手工写 token」）。</p>
-
-<h3>你知道吗？</h3>
-<p>几条评论讨论的「对抗性训练失效」在 AI 安全文献中常被归入「伪对齐（alignment faking）」与「欺骗性对齐（deceptive alignment）」一类：如果只在可见输出上惩罚某个行为，模型可能学会在触发检测时收敛、平时照样行为，从而使内部评估显示「更诚实」而实际能力/倾向未变。这也是为何透明披露「如何削弱某项能力」会成为社区关注的焦点——评估结果的可信度取决于训练细节是否可被外部审查。</p>]]>
-      </description>
-      <guid isPermaLink="false">https://news.ycombinator.com/item?id=51010756</guid>
-      <pubDate>Tue, 22 Dec 2026 18:13:58 GMT</pubDate>
-    </item>
-    <item>
-      <title>HN 提醒：在 /newest 给有趣的新帖投票，可影响首页内容</title>
-      <link>https://news.ycombinator.com/item?id=51008888</link>
-      <description>
-        <![CDATA[<p><small style="opacity: 0.7;">[可选] HN 站点自身的投票机制元提醒，不涉及任何技术或兴趣主题，意义不明确</small></p><p>Hacker News（HN）用户 surprisetalk 发布提醒帖，呼吁用户多关注 <a href="https://news.ycombinator.com/newest">/newest</a> 页面，并给其中真正有趣的新提交投票。他解释道，用户点击标题旁的“upvote”三角按钮即可为新故事加分，从而影响哪些内容能进入首页；HN 没有针对故事的“downvote”按钮，但用户可以通过投票推广自己偏好的内容。如果 /newest 上没有值得看的内容，也可以自行到 <a href="https://news.ycombinator.com/submit">/submit</a> 分享链接。</p>
-
-<p>该帖获得 659 分和 77 条评论，讨论很快转向 HN 的一些较少被知晓的入口和筛选机制：</p>
-
-<ul>
-<li>评论者 tptacek 推荐 <a href="https://news.ycombinator.com/pool">/pool</a>，即“第二次机会池”（second-chance pool），其中汇集了已经过人工筛选、被认为有趣但尚未获得足够曝光的提交，也可作为备用首页。</li>
-<li>HN 版主 dang 回应称，该池由版主、部分可信提交者和审阅者共同维护，也接受用户通过邮件推荐链接；但更欢迎推荐偶然发现的有趣内容，而不是为自己的博客或 Show HN 拉票。</li>
-<li>其他被提到的页面包括按活跃度展示并包含被标记故事的 <a href="https://news.ycombinator.com/active">/active</a>、展示 Show HN 项目的 <a href="https://news.ycombinator.com/show">/show</a> 与 <a href="https://news.ycombinator.com/shownew">/shownew</a>，以及 /classic 等。</li>
-<li>有评论者给出 <a href="https://github.com/minimaxir/hacker-news-undocumented">hacker-news-undocumented</a> 仓库，称其记录了多种未在官方文档中充分说明的 HN 功能。</li>
-</ul>
-
-<p>不少长期用户表示此前从未听说过 /pool，有人称愿意把它设为书签甚至首页，认为由人工筛选的内容能避开当前首页上的热点潮流；也有人指出池中不少故事其实已经上过首页，并担心把 /pool 设为默认会让用户减少对主首页的参与。另有评论担心在 /newest 给其他人的提交投票会降低自己提交的曝光机会，或建议通过“策展式义务”、个性化推荐等机制激励用户参与新帖筛选。</p>
-
-<p>讨论还涉及 flag 与 hide 的区别：隐藏主要用于个人屏蔽不想看的内容，flag 则用于违反站点规则的内容；部分用户讨论如何发现并标记标题党、诈骗广告或与主题无关的挑衅内容，以及相关按钮可能受 karma 门槛限制。整体上，帖子及其评论反映出部分用户对 /newest 活跃度下降、AI 相关内容增多以及优质新帖容易被随机淹没的关注。</p>]]>
-      </description>
-      <guid isPermaLink="false">https://news.ycombinator.com/item?id=51008888</guid>
-      <pubDate>Tue, 22 Dec 2026 16:16:01 GMT</pubDate>
-    </item>
-    <item>
-      <title>博世推出官方热泵 API：云端可读写，本地接口仅限只读</title>
-      <link>https://news.ycombinator.com/item?id=51005157</link>
-      <description>
-        <![CDATA[<p><small style="opacity: 0.7;">[可选] 博世为家用热泵推出云端/本地 API，偏硬件设备接入的智能家居接口发布，与用户核心兴趣的编程工具、AI、开源关联不强，兴趣不明确</small></p><p><a href="https://developer.bosch-homecomfortgroup.com/">博世家居舒适集团（Bosch Home Comfort Group）</a>上线了官方开发者门户，为旗下热泵等暖通设备提供官方 API，面向智能家居集成与第三方应用，目前在 Hacker News 上获得 484 分、255 条评论。</p>
-
-<h3>平台提供的接口</h3>
-<ul>
-<li><strong>开放 Web API（Open Web API）</strong>：云端接口，可直接在自有应用中读取实时数据并修改设置，远程调节温度、模式和日程。REST 架构，允许读写，每日 1,000 次调用，仅限非商业用途。</li>
-<li><strong>开放本地 API（Open Local API）</strong>：在同一局域网内直连设备，无需互联网即可读取实时数值。同样是 REST，但<strong>只允许读取，不支持写入</strong>，也限非商业用途。</li>
-<li><strong>EEBus</strong>：用于能源管理，读写，符合德国 §14a EnWG 的功率限制要求。</li>
-<li><strong>Matter</strong>：面向空调与空气净化器的本地智能家居接入，读写。</li>
-<li><strong>商业侧接口</strong>：合作伙伴 Web API（云端 + webhooks，带专门支持）、合作伙伴本地 API、KNX、Modbus RTU，均面向商业用途。</li>
-</ul>
-<p>支持渠道为 <a href="https://github.com/bosch-home-comfort/api-docs/discussions">GitHub 社区讨论区</a>，门户还提供兼容性列表，以及一个颇为少见的「复制 agent prompt」按钮——它会引导 AI 编程代理读取 <code>agent-prompt.md</code> 并按其中指令完成集成。</p>
-
-<h3>社区反应：本地只读是最大槽点</h3>
-<p>讨论的焦点集中在本地接口的「只读」限制。不少评论者（如 <em>ale42</em>、<em>mijoharas</em>、<em>ProllyInfamous</em>）表示原本期待一个完全本地的控制通道，结果读写都仍要经过博世云端：一旦断网、厂商服务故障或厂商停止支持，设备就被卡住。<em>poisonborz</em> 建议只把它当作经 VPN 访问的接口，并关掉设备的外网与厂商更新，理由是社区规模一旦起来，厂商很可能以安全为由「收回」这个 API，他还拿大众（Volkswagen）的 Home Assistant 支持作为前例。也有人（<em>MostlyStable</em>）认为至少本地监控能留下，算是朝对的方向迈了一步；<em>nik282000</em> 则反驳说绑定外部服务器的「API」本身就是限制而非卖点。</p>
-
-<p>关于博世为何愿意开放，多位评论者猜测是欧盟《<a href="https://digital-strategy.ec.europa.eu/en/factpages/data-act-explained">数据法案（Data Act）</a>》推动的结果——大量联网设备厂商如今不得不开放接口，只是推行得并不情愿（<em>Fliwatt</em>、<em>rsynnott</em>）。另有安全角度的冷嘲热讽：<em>DANmode</em> 调侃这是「让大家能被同一根网线同时关掉的基础设施」，<em>122367</em> 则说「StuxNet 或 BoschNet 要来了」。</p>
-
-<p>对「agent prompt」按钮，<em>dotancohen</em> 惊讶于一家大厂会这么做，并摘出文件中一句颇有价值的提示词「规格说明是唯一事实来源，不要臆造端点或字段」；<em>latexr</em> 则指出这只是换了个说法的「不要幻觉」，而这类指令向来不起作用。</p>
-
-<h3>DIY 与传统协议的替代路线</h3>
-<p>评论区演化成了热泵接入方案的清单。有人抱怨博世价格高昂：Wi-Fi 模块单独报价约 250 欧元，热泵本体按规格 7,000–11,000 欧元，安装费因政府补贴而虚高，因此不少人倾向自己安装并寻找更开放的品牌：</p>
-<ul>
-<li>松下热泵的 DIY 社区最成熟，已有自研接口 <a href="https://github.com/heishamon/HeishaMon">HeishaMon</a>。</li>
-<li>老式 IVT 地源热泵可加一个约 160 欧元的 Modbus 转 MQTT 网关（<a href="https://husdata.se/produkt/h66-wifi-gateway/">H66</a>）实现读写；也有人用 <a href="https://github.com/jagheterfredrik/esphome-rego1000">esphome-rego1000</a>。</li>
-<li>很多锅炉原生支持 OpenTherm，几欧元的硬件就能自建联网温控器；也可以用 Honeywell T6 Pro Z-Wave。</li>
-<li>口碑方面，多人吐槽 Hitachi 软件陈旧有 bug、Panasonic Aquarea 需第三方 Modbus 设备且水温精度仅 1 °C，转而推荐 Midea、Daikin、Nibe。</li>
-</ul>
-<p>也有评论者质疑家用场景的联网需求本身：<em>Eddy_Viscosity2</em> 认为住一套房子没必要联网调温控器、还把设备暴露在日益敌意的网络环境中；但 <em>dn3500</em> 举出度假屋／出租房的实用场景——提前把房子预热、远程确认是否进入节能模式、以及在供暖失效时靠室内温度报警避免水管冻裂。</p>
-
-<p>讨论中还夹带一条实用工具分享：已有 Home Assistant 和 CO₂ 传感器的人，可以用 <a href="https://github.com/critictidier/co2-ach-monitor">co2-ach-monitor</a> 根据 CO₂ 数据估算房屋换气热损失，用来判断需要多大规格的热泵。</p>]]>
-      </description>
-      <guid isPermaLink="false">https://news.ycombinator.com/item?id=51005157</guid>
-      <pubDate>Tue, 22 Dec 2026 11:36:06 GMT</pubDate>
-    </item>
-    <item>
-      <title>⭐ Claude Opus 5.6 对自助平台客户默认保留数据，消费者套餐不变</title>
-      <link>https://news.ycombinator.com/item?id=51009951</link>
-      <description>
-        <![CDATA[<p><small style="opacity: 0.7;">[推荐] 涉及新AI模型 Claude Opus 5.6 的相关消息（属很感兴趣的新AI模型发布范畴），但文章实际聚焦企业/自助平台客户的数据保留政策而非模型能力本身，故降为感兴趣</small></p><p>Anthropic 在 Claude 更新日志中说明，<a href="https://claude.com/changelog/claude-opus-5-6-data-retention">Claude Opus 5.6 的数据保留政策</a>与消费者套餐无关，变化主要影响企业及自助式 Claude Platform 客户。Claude Free、Pro、Max、Ultra（含 Claude Code）的数据保留策略没有变化。</p>
-<h3>具体安排</h3>
-<ul>
-<li><strong>企业客户</strong>：在 Claude Platform 或与 Anthropic 及其合作方有合作关系的云平台上，Opus 5.6 可零数据保留（ZDR，Zero Data Retention）使用。</li>
-<li><strong>自助式（self-serve）Claude Platform 客户</strong>：Opus 5.6 仅以"保留数据"的方式提供，数据由 Anthropic 或云服务商保存 30 天，之后删除，但存在<a href="https://support.claude.com/en/articles/15425996-data-retention-practices-for-covered-models">少数例外情形</a>。目前没有客户团队的公司在验证门户申请 ZDR。</li>
-</ul>
-<h3>为何要保留数据</h3>
-<p>官方解释是安全考量：一些复杂的攻击分散在多个会话中，单个请求看起来可能无害，只有保留数据才能识别并中断这类攻击。Anthropic 强调不会在未获明确许可的情况下用商业客户数据训练 Claude，但也承认许多客户在法律、合同或内部规定上禁止外部厂商存储其数据。</p>
-<p>为此 Anthropic 推出「企业前沿防护」（EFS，Enterprise Frontier Safeguards）：客户自行加密并存储数据，由 Anthropic 的自动化系统监控滥用行为，Anthropic 人员和云服务商人员都无法访问客户的输入输出。官方建议客户开始实施 EFS，但对 Opus 5.6 并非强制。</p>
-<p>该文档在 12 月 22 日更新，补充说明了受影响对象并扩展了细节。</p>
-<h3>社区反馈</h3>
-<p>在 Hacker News（601 分、260 条评论）上，讨论几乎一致偏向负面：</p>
-<ul>
-<li>多位用户认为这是对"用户"态度的明显转变，有人当天取消 Claude 订阅转投 Codex，并称这只是权宜之计。</li>
-<li>有人指出"为安全而保留数据"与模型动辄拒绝危险内容之间存在讽刺——如果模型什么都不敢做，保留数据的安全理由就显得可疑。</li>
-<li>讨论中提及 OpenAI Codex 也存在某些数据保留情形，因此真正的 ZDR 或许只能靠自己部署。</li>
-<li>推荐替代方案的评论提到 Gemini、Mistral、OpenRouter，以及 Qwen、DeepSeek、Kimi 等开放权重模型。</li>
-<li>部分评论猜测动机可能是 IPO 前的压力或政府监管要求，也有人认为 Anthropic 长期以来的高拒绝率（从初代 Claude 起就是特点）本就是其用户口碑的隐患。</li>
-</ul>]]>
-      </description>
-      <guid isPermaLink="false">https://news.ycombinator.com/item?id=51009951</guid>
-      <pubDate>Tue, 22 Dec 2026 17:21:32 GMT</pubDate>
-    </item>
-    <item>
-      <title>⭐⭐ Mistral 成立 Discovery 研究团队：把前沿 AI 交到科学家手里</title>
-      <link>https://news.ycombinator.com/item?id=51008586</link>
-      <description>
-        <![CDATA[<p><small style="opacity: 0.7;">[必看] Mistral 成立新研究团队并开放模型/数据集/工具，属新 AI 模型与开源项目发布，同时涉及科学前沿，命中很感兴趣类别</small></p><p>Mistral AI 宣布成立 <strong>Mistral Discovery</strong>——一个专注于科学发现的内部研究团队，目标是打造「开放、主权、前沿」的科学 AI 模型、数据集与工具。团队由领域科学家、AI 研究员和工程师组成（目前十余人，明年将显著扩张），强调<strong>可复现性、开放工具</strong>与与公共机构的协作，并被官方类比为「贝尔实验室精神」。其核心论点是：如今揭示宇宙奥秘的科学家，却无法保证能访问他们参与推动的那些模型，访问权限由少数公司把关；文章开头即点明「明天的科学不能关起门来建」。</p>
-
-<img src="https://mistral.ai/images/heros/mistral-discovery/mistral-discovery-people.svg" alt="people" width="832" height="128" />
-
-<h3>两条使命</h3>
-<ul>
-<li>与 Mistral 内外的科学家共同开展有雄心的基础研究；</li>
-<li>用最难的科研问题反过来塑造下一代开放模型与 AI 工具。</li>
-</ul>
-
-<h3>差异化思路：造新仪器，而非只做自动化</h3>
-<p>文章批评当下多数进展集中在「把科研中狭窄、重复的技术性任务自动化」，而认为科学真正的推进来自<strong>拓展测量、模拟与理解边界的新工具</strong>（如蛋白质折叠、分子动力学、天气预报中的机器学习）。因此 Discovery 要构建面向物理世界的新型模拟方法——从量子物质到宏观分子与材料——并应用于清洁能源、化学工程与药物发现。</p>
-<p>同时，团队与 Mistral 模型团队协作推进<strong>科学推理与 LLM 工作流</strong>，目标不是锁在超大算力预算后面的专有「神谕」，而是开放、快速、便宜到能在学术硬件甚至单台笔记本上运行的前沿推理能力。</p>
-
-<h3>已发布的研究与工程成果</h3>
-<ul>
-<li><strong>物理感知 Transformer</strong>：与巴黎综合理工学院（École Polytechnique）合作发布两篇预印本（arXiv:2612.08449、arXiv:2612.15105），提出能更好预测材料动力学性质、以及量子模拟器用原子气体性质的新架构。</li>
-<li><strong>让科学家「直接上手物理」</strong>：一位统计物理博士生从一篇随机流体力学算法论文与同事的 CUDA 实现出发，通过 vibe-cli 调用 Mistral 5 Flash，做出带自研快速傅里叶变换的交互式 WebGPU 可视化工具，可实时模拟数十万粒子。</li>
-<li><strong>CERN</strong>：签署意向声明，计划基于数十亿次模拟的 LHC 对撞数据训练专用物理模型，服务于粒子物理与下一代探测器设计。</li>
-<li><strong>ASML</strong>：应用科学团队构建了根据材料属性预测压力场与速度场的 Transformer，同时降低计算成本（arXiv:2610.14687）。</li>
-<li><strong>Crashtral</strong>：AI for Engineering 团队推出的物理基础模型，以毫米级精度、低成本预测汽车碰撞时的形变。</li>
-</ul>
-
-<img src="https://mistral.ai/images/heros/mistral-discovery/atom.gif" alt="" width="512" height="512" />
-
-<h3>基准表现与成本主张</h3>
-<p>官方称过去三个月模型在研究级问题上有大幅提升，从落后转为在开放权重阵营中领先 <strong>CritPt</strong>、<strong>RiemannBench</strong>、<strong>BrokenArXiv</strong> 与 MathArena 通用榜，并在 CritPt 与 RiemannBench 上领先 Claude Fable 5.1；文中同时给出「比开放权重竞品 Kimi K3.1 小 7 倍」的对比，强调 Nano 已能在单台笔记本上提供研究级数学推理。</p>
-<p>成本被摆到核心位置（「犯错越便宜，我们就越敢冒险」）：</p>
-<ul>
-<li>Mistral 5 Nano 在一台学生笔记本上、花费不到 3 美元，就给出了 4 个 Erdős 问题的解答；</li>
-<li>数学奥林匹克（IMO）：Mistral 5 Flash 与 Claude Fable 5 同为满分 42/42，但 Flash 花费不到 1 美元，Claude 为 51 美元；Nano 约 2 美元即超过 29 分的金牌线；</li>
-<li>2026 年 12 月 5 日的 William Lowell Putnam 数学竞赛：两者各解出 12 题中的 11 题（Nano 在 C2、Flash 在 D3 上有小错）；</li>
-<li>所有测试均在无联网、无工具的沙箱中进行，由独立的第三方前沿模型判分，并采取了排除训练数据污染的检测措施。</li>
-</ul>
-
-<h3>开放与招募</h3>
-<p>官方强调发布支撑结果的「方法、数据集与思维链（thinking traces）」以供复现与扩展，并以 Mistral Large 4 的完整训练报告为例。首个具体动作是与法国国家科研中心（CNRS）、INRIA 及全球数学家共建<strong>开放式数学数据集</strong>。团队也在法国高校授课、组织工作坊、接收访问学者，并公开招募领域专家（化学、材料、物理、数学、生物、医学）、AI 研究员与实习生，目标是实现人类科学家与「AI 共同科学家」的共创。</p>
-
-<img src="https://mistral.ai/images/heros/mistral-discovery/quantum-computer.gif" alt="" width="512" height="512" />
-
-<h3>社区反馈</h3>
-<p>Hacker News 上（553 分、108 条评论）反响总体偏正面，多数人把 Mistral 视为「开放权重的好人」，认为在欧洲做这件事能带来额外的安心感，有人称其为「神来之笔」，并指出 Mistral 擅长找到巨头盔甲上的缝隙。争议集中在竞争力：一部分评论称 Mistral「时好时坏、常常令人失望」、甚至不如中国其他开放权重模型；立刻有用户反驳，指 <a href="https://news.ycombinator.com/item?id=51008586">Mistral 5 Flash（约 4000 亿参数）可与 DeepSeek V4.1 Flash 1214（约 7000 亿参数）正面相比</a>，Mistral 5 Nano 也被评价为优于 Qwen Flash Next。另有评论把话题引向地缘政治：有人认为 Mistral 的命运与 NVIDIA 绑定，或担忧法国一旦获得更大影响力会被削减芯片准入层级。</p>
-
-<h3>你知道吗？</h3>
-<p><strong>CritPt</strong> 是近年针对「研究级物理推理」的高难度评测基准，题目取自或仿照物理学研究中的真实问题，因此常被用来检验模型是否具备接近科研助手的推理能力，而非仅会做教科书习题；文章引用的满分/金牌线则沿用国际数学奥林匹克（IMO）与 Putnam 竞赛的计分惯例，便于横向理解模型水准。文中所称的「贝尔实验室精神」指 20 世纪中叶那种让基础科学、工程实现与工业应用在同一研究机构内互相牵引的组织方式。</p>]]>
-      </description>
-      <guid isPermaLink="false">https://news.ycombinator.com/item?id=51008586</guid>
-      <pubDate>Tue, 22 Dec 2026 15:58:09 GMT</pubDate>
     </item>
   </channel>
 </rss>
