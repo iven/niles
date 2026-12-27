@@ -3,7 +3,33 @@
   <channel>
     <title>Hacker News: Best</title>
     <description>基于个人兴趣筛选的 hacker-news 内容</description>
-    <lastBuildDate>Sat, 26 Dec 2026 21:43:52 GMT</lastBuildDate>
+    <lastBuildDate>Sun, 27 Dec 2026 01:28:04 GMT</lastBuildDate>
+    <item>
+      <title>⭐⭐ Ask HN：为什么突然流行「不要读代码」？关于审读 LLM 生成代码的激烈讨论</title>
+      <link>https://news.ycombinator.com/item?id=51063238</link>
+      <description>
+        <![CDATA[<p><small style="opacity: 0.7;">[必看] 主题是 AI/LLM 生成代码的审读方式与开发流程实践，直接对应「编程效率改进经验」这一很感兴趣的主题，且属于技术社区的编程实践讨论。</small></p><p>Hacker News 上的一则 Ask HN 讨论（270+ 评论）围绕近半年流行的「编程已死」「不要读代码，直接 prompt LLM」等论调展开。发帖者 pacarvalho 的核心观点是：<strong>代码是程序行为最精确的规范，自然语言无法提供等价替代</strong>，即便不亲手写代码，读代码仍是建立正确心智模型的最佳方式。他给出三点理由：</p>
+<ol>
+<li>对熟悉代码库的专家而言，读代码与读文档耗时相当，没必要再去看语义含混的自然语言描述；</li>
+<li>「真实系统」（团队构建、其他团队依赖）要求维护者具备强心智模型，而决策中的细微差别完整地体现在代码里，文档中常被略过；</li>
+<li>不审读产出，就无法反馈、无法培养新人，也无法让工程师（或「LLM 操作员」）进步。</li>
+</ol>
+<p>他特别补充：不要把「从汇编到高级语言」类比为「从高级语言到 prompt」——编译是相对确定的，不引入未定义行为，LLM 则是在替人做决策而非代劳繁琐工作。同时他也坦承，自己今天 99% 的代码由 LLM 写成，但仍会详细阅读所有相关部分。</p>
+
+<h2>讨论的主要焦点</h2>
+<p><strong>为什么「可推理」比「确定性」更关键。</strong> layer8 指出，真正的差别不在于编译器是否确定，而在于能否依据源码推断程序行为：编译器即便输出不确定的机器码，只要符合语言语义，仍可精确推理；而 LLM 的输入与输出之间不存在这种精确语义关系，不读代码就只能模糊猜测行为。bitwize 的一句话被广泛引用：「prompt 就是一段程序，只不过每条语句都是未定义行为。」</p>
+<p><strong>反方：实践中本就没人能完全理解代码。</strong> Muromec 认为语言语义提供的保证在实践中难以兑现，尤其是异步与并发场景，很多程序员对自己写的代码也只能模糊推理；「vibe coding」本质上是接受对全局的失控，转而依靠接口、回归测试等「卡口」来强制约束。pipes 描述了自己的折中做法：让 AI 写规格（但 AI 生成的规格人类几乎无法消化），自己只聚焦于可理解的验收标准和集成测试，逐个跑通；代价是「慢得要命」，好处是影响范围可控。florkbork 认为这正是正确取向——LLM 不让你更快，而是让你检查得更细致。</p>
+<p><strong>「不读代码」一方的现实理由。</strong> something2 表示自己已不再读代码，原因并非理念：让另一个 AI 把代码概括成流程图比人读更快（除非排错）；代码库变动过快，熟悉代码库的专家身份已无法维持；公司现在期望 5–10 倍的产出。他同时确认了原帖第三点——这份工作已从手工艺变成流水线，他不再享受，并怀疑「良好编码风格」的意义正在下降（例如复杂的正则，LLM 读起来比人快得多）。hn_throwaway_99 讲了自己用 Claude Code 做个人项目的经历：模型写代码的质量令人惊讶，逐行审读从未发现过问题，真正有效的是穷举测试用例；结论是「通读全部代码对最终产品没有增益」。</p>
+<p>pacarvalho 回应：这取决于软件类型——个人项目历来就不需要 code review；而对于被他人依赖的系统，审查的功能是建立心智模型、共享代码库知识、降低错误规格上线的风险与培养新人，即便在 AI 之前，代码审查也很少是靠它发现代码级 bug。</p>
+<p><strong>激励与组织层面。</strong> closeparen 认为动机很直白：LLM 产出速度远超人类阅读速度，跳过阅读能带来巨大提速，「如果能蒙混过关的话」，因此投资人和高管才在鼓吹这套叙事。trueno 转述一位刚从 Anthropic 面试回来的朋友的话：公司内部声称已 12 个月没人手写代码，并多次强调这一叙事；但他本人仍遇到大量「糟糕决策与 slop」，怀疑存在统一的宣传口径甚至水军发帖。317070 给出一种解释：在这些地方迭代极快，代码最多用几个月就被重写，团队唯一在意的是 eval 分数，流程本身对 AI 产生的 bug 有免疫力。m0saic-dev 描述了一种「适应后生存」的路径：公司只为 prompt 付费、不为读代码付费，于是团队建成了「只有 agent 的仓库」，人类只提交设计文档——出问题时也无人可归咎。也有评论认为这更像是环境的畸形而非合理工程（daveguy）。</p>
+<p><strong>更激进的设想。</strong> gkoberger 提出：为什么我们认为「代码」必须是确定的？ Cryptographic 和深科技确实需要，但大部分业务逻辑人类几百年来靠人实时执行也没什么问题；他预测未来会分成「交给确定性代码」与「交给实时 LLM」两类场景，且 AI 终将写出人类看不懂、但对机器更友好的代码。该论点遭到反驳：mpalmer 称这是对软件用途的「极端简化」；sky2224 强调编译器消费的代码必须是确定的，「按钮不能周一输出一头大象、周二输出一个动物园」；cadamsdotcom 则举出自己让模型生成 PDF 解析函数、把运行时错误回灌给模型的实例，认为「高质量的 LLM 指令并非未定义行为」。</p>
+<p><strong>「代码即负债」的经典立场。</strong> 有资深从业者感慨：几十年来反复学到的教训是每一行代码、每一层抽象都有真实成本，如今却为补贴订阅和「每任务 vibe 出几十万行代码」而全盘抛弃；也有评论批评行业内弥漫的营销话术与流量叙事，并期待泡沫破裂。另一批评论则提醒，HN 本身就是个极端样本，其观点未必代表整个软件行业（20k、sph）。</p>
+<p>关于 CPU 是否确定性的分支（snaccident、flopsamjetsam、nickmonad）最终澄清：分支预测只影响执行速度，不影响体系结构可见的语义；rerdavies 则提醒 ARM 弱内存模型下，依赖未定义行为的异步代码在实践上几乎一定是错的。</p>
+<p>原帖：<a href="https://news.ycombinator.com/item?id=51063238">Ask HN: What is with the whole stop reading code posts?</a>（273 分，270 条评论）</p>]]>
+      </description>
+      <guid isPermaLink="false">https://news.ycombinator.com/item?id=51063238</guid>
+      <pubDate>Sat, 26 Dec 2026 16:42:17 GMT</pubDate>
+    </item>
     <item>
       <title>⭐⭐ Epoch AI：前沿 AI 能力平均约 11 个月后抵达笔记本级开源模型</title>
       <link>https://news.ycombinator.com/item?id=51062875</link>
@@ -1737,28 +1763,6 @@ enabled = false</code></pre>
       </description>
       <guid isPermaLink="false">https://news.ycombinator.com/item?id=50999227</guid>
       <pubDate>Mon, 21 Dec 2026 23:34:20 GMT</pubDate>
-    </item>
-    <item>
-      <title>⭐ 与其取消订阅，不如公开你的编码代理轨迹</title>
-      <link>https://news.ycombinator.com/item?id=50997088</link>
-      <description>
-        <![CDATA[<p><small style="opacity: 0.7;">[推荐] 主张公开编码 Agent 轨迹以推动开放模型研究，涉及编程工具与 AI 技术进展，属感兴趣范围但偏观点倡导</small></p><p>近日，<a href="https://www.anthropic.com/news/expanding-safeguards-ai-research">Anthropic 宣布限制使用其模型预训练新的大语言模型</a>，引发不少人不满，一些人还取消了订阅。作者 Jonat 认为更务实的做法是保留订阅，同时把自己的编码代理（coding agent）轨迹（traces）公开发布。理由在于：这样做能缩小前沿实验室与开源建模实验室在真实世界数据上的差距，削弱前者领先优势的效果远比退订更强。</p>
-
-<p>作者并不认为 Anthropic 有义务允许所有用途，甚至不认为它必须公开模型；但他担心把「前沿智能能用于什么」的决定权交到少数人手里。与前几次大公司垄断资源不同，这次「智能的集中」可能对普通人谋生能力造成更大冲击。他认为阻止这种未来的一种方式，就是尽可能支持开源 LLM 的发展，因此上线了小项目 <a href="https://commontraces.org/">commontraces</a>：在 CC0 许可下上传并共享自己的代理轨迹。</p>
-
-<p>社区讨论中的若干要点：</p>
-<ul>
-<li>对数据清洁度的担忧：作者回应称 commontraces 的命令行工具会在本地完成密钥／个人身份信息（PII）的脱敏后才上传，除基于规则的过滤外还训练了一个可在 CPU 上运行的脱敏模型（<a href="https://commontraces.org/faq#cleaning">说明见 FAQ</a>）。</li>
-<li>有评论者以「当年打码被去模糊破解」为例，提醒去标识化后信息仍可能被还原，因此即使经过脱敏也要保持谨慎。</li>
-<li>有人质疑缺少推理步骤的轨迹价值有限。作者与其他人回应：轨迹包含工具调用、用户交互等朝向目标的多步过程，只要查询结果质量高，仍可用于训练开源权重模型，推理过程可以用合成方式补出；作者强调真实轨迹的主要价值是作为构建困难、真实的强化学习（RL）环境的种子，而不是用于监督微调（SFT）蒸馏模型行为。</li>
-<li>关于数据投毒：有观点认为大规模数据本身具备「垃圾进、信号出」的鲁棒性，稀疏的错误可以忽略。</li>
-<li>对众包数据的怀疑：这类来源难以涵盖企业内部的机密信息，因此更需要愿意开源全部工作、上下文与编码轨迹的开放组织（如研究机构）。</li>
-<li>另有评论认为前沿实验室本身就有资源抓取这些数据，效果可能有限；也有评论主张应发展社区自有／非营利组织来训练有竞争力的公开模型，并就「分布式训练可行性」与「国有化干预」展开辩论。</li>
-</ul>
-<p>评论中还提到另一条相关 HN 讨论：<a href="https://news.ycombinator.com/item?id=50996047">上传你的代理日志以加速开源 LLM 研究</a>。</p>]]>
-      </description>
-      <guid isPermaLink="false">https://news.ycombinator.com/item?id=50997088</guid>
-      <pubDate>Mon, 21 Dec 2026 20:45:25 GMT</pubDate>
     </item>
   </channel>
 </rss>
