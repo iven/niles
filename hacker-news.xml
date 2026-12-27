@@ -3,7 +3,118 @@
   <channel>
     <title>Hacker News: Best</title>
     <description>基于个人兴趣筛选的 hacker-news 内容</description>
-    <lastBuildDate>Sun, 27 Dec 2026 01:28:04 GMT</lastBuildDate>
+    <lastBuildDate>Sun, 27 Dec 2026 08:44:34 GMT</lastBuildDate>
+    <item>
+      <title>⭐ 用程序化花卉图案无重叠地填充任意形状</title>
+      <link>https://news.ycombinator.com/item?id=51065904</link>
+      <description>
+        <![CDATA[<p><small style="opacity: 0.7;">[推荐] 程序化生成互锁花卉图案填充任意形状的新算法，属图形学/生成式艺术的技术分享，与技术进展和软件新功能相关，故感兴趣</small></p><p>MIT Media Lab 的 Lingdong Huang 发表了一个<strong>程序化生成算法</strong>，可以用相互咬合、互不重叠的花卉与枝叶图案填满任意形状的区域，并给出了在字体排版（typography）上的应用。作者认为，装饰性纹样通常共享三项特征：高空间频率（元素均匀分布，既不成团也不留空）、平面性（主要元素铺展在二维表面、尽量不重叠）、可塑性（可随时用于填充任意形状区域）。这些特征在人看来只是本能，但对程序而言是不错的挑战。
+
+<figure><img src="https://dam-prod.media.mit.edu/thumb/2026/07/20/Screenshot%202026-07-20%20at%209.39.54PM%20copy.png.1400x1400.png" alt="用程序化花卉图案填充的形状示例" /></figure>
+
+<h3>生成流程</h3>
+
+<p><strong>布点与划分</strong>：先用泊松圆盘采样（Poisson disk sampling，采用 Mitchell 的 best candidate 算法）生成分布较均匀的随机点，作为装饰元素（花、叶）的「锚点」；再对这些点求 <a href="https://www.media.mit.edu/projects/non-overlapping-floral-patterns/overview/">Voronoi 图</a>，每个单元即为对应元素的边界，天然保证不重叠。</p>
+
+<p><strong>藤蔓必须绕行</strong>：难点在于枝叶之间需要藤蔓或枝干连接，若直接连接采样点（site）就会穿过花叶。作者选择让藤蔓沿着 Voronoi 单元的轮廓行走，效果比改用 Delaunay 三角剖分（在三角形内放花叶、沿三角边放藤蔓）更自然。</p>
+
+<p><strong>拐角均匀化</strong>：Voronoi 单元顶点（「Voronoi 拐角」）的间距并不均匀，会让藤蔓产生扭结与不自然张力。解决办法是对这些拐角再求一次 Voronoi 图（Voronoi of Voronoi），再施加若干轮 Lloyd 松弛（Lloyd relaxation），使单元接近等边多边形。</p>
+
+<figure><img src="https://dam-prod.media.mit.edu/thumb/2026/07/21/Screenshot%202026-07-21%20at%201.03.50PM.png.1400x1400.png" alt="Voronoi 单元轮廓与藤蔓生成示意" /></figure>
+
+<p><strong>藤蔓骨架</strong>：在拐角之间建立生成森林（spanning forest）。策略是基于深度优先搜索，在每个节点从可行边中挑转角最不剧烈的一条；也可对某个转向略带偏置，得到盘旋纠缠、类似脑珊瑚的纹样。路径无法继续或在转角超过阈值时，就开一条新路径（尽量从尚有未访问邻居的已访问节点分叉）。参数可调，以换取更平滑的弯、更长的连续段或更少的树。</p>
+
+<p><strong>平滑</strong>：用样条插值藤蔓上的点。Catmull-Rom（C1 连续）实现最简单但形状最不自然；自然三次样条（保证 C2 连续）与 Hobby 样条效果都不错，前者更贴合原始折线，后者曲率方差更小而倾向画出更大的「弧」，有时会侵入单元内部过多。</p>
+
+<p><strong>按形状裁剪</strong>：把 Voronoi 单元裁剪到目标边界形状（矩形，或带孔洞的任意多边形）。作者没有用通用裁剪算法，而是近似求单元边与边界边的交点、加上落在边界内的顶点，再取这些点的<strong>凸包</strong>作为裁剪后的单元——实现简单、代码体积小，且保持凸性对后续步骤有利。裁剪在 Lloyd 松弛之前进行，边界点固定不动。</p>
+
+<figure><img src="https://dam-prod.media.mit.edu/thumb/2026/07/21/Screenshot%202026-06-22%20at%2011.25.03PM.png.1400x1400.png" alt="用凸包近似裁剪后的 Voronoi 单元" /></figure>
+
+<h3>把哪个单元变成花、哪个变成叶</h3>
+
+<ul>
+<li><strong>花</strong>：对每个藤蔓端点，查看以它为顶点的单元，按「面积最大」和「端点切线与「端点—采样点」连线夹角最小」两项打分——直观上花的头部要大、且不能把脖子往反方向拧。最优单元被占用，不再重新分配。</li>
+<li><strong>叶</strong>：对每个空闲单元，逐一查看属于其边的藤蔓段，找出与该段距离最远的单元顶点；谁的「最远顶点」更远就用哪段藤蔓。树叶多呈长形，这样可沿单元主方向摆放，叶子大致被「藤蔓段 + 最远顶点」构成的三角形界定。</li>
+</ul>
+
+<p><strong>让花比叶大</strong>：均匀采样会让所有单元尺寸相近，但设计中往往需要更大的花。做法有三处修改：（1）在 best candidate 采样时给部分点更高「权重」，使后续点远离它，权重高的点得到更大的 Voronoi 单元（替代方案是更复杂但更通用的幂图／Power diagram）；（2）在拐角的 Lloyd 松弛中改用受力模拟——拐角受到指向质心的「推力」和来自权重点的「斥力」，小步长 + 简单欧拉积分即可；（3）建生成森林时，新路径尽量从权重点的拐角出发、也在权重点拐角处结束，于是权重单元自然变成花，未被「祝福」的花候选则降级为「小花／花苞」，剩余无法分配的单元成为「落瓣」——最终每个单元是叶、花、苞、瓣四者之一。</p>
+
+<h3>渲染与成品</h3>
+
+<p>类型、朝向与包围形状确定后，具体画法交给创作者：例如从花心向四周发射大量射线与单元边界求交，只保留足够长的射线用来生长花瓣，以最大化空间利用；用贝塞尔曲线描绘叶与花瓣；随机化花瓣的重叠顺序以更显自然。</p>
+
+<figure><img src="https://dam-prod.media.mit.edu/thumb/2026/07/21/Screenshot%202026-06-23%20at%2011.59.14AM.png.1400x1400.png" alt="渲染完成的纹样" /></figure>
+
+<h3>应用与代码</h3>
+
+<ul>
+<li><strong>字库转换</strong>：程序可把任意输入字体转成布满花卉的装饰字体，作者转换了几款开源字体，颜色用 OTF 格式的 COLR 表实现，并提供在线版字体转换器。</li>
+<li><strong>压力测试</strong>：对 1-bit 动画「Bad Apple」的每一帧运行该算法。</li>
+<li><strong>实现语言</strong>：作者为创意编程开发的新语言 Dither，源码以预设演示、字体演示、视频演示三份形式公开。</li>
+</ul>
+
+<figure><img src="https://dam-prod.media.mit.edu/thumb/2026/07/21/Screenshot%202026-07-21%20at%206.24.51PM.png.1400x1400.png" alt="花卉装饰字体" /></figure>
+
+<h3>社区反馈</h3>
+
+<p>Hacker News 上以赞叹为主，认为这是「看论文最有趣的一次」；也有人指出这类纹样让人想起 William Morris 的墙纸与织物。有读者回忆起作者早前的 <a href="https://fab.cba.mit.edu/classes/863.21/CBA/people/lingdong/site/06-3d-print.html">3D 玫瑰花球</a>项目。针对 Bad Apple 演示，有人指出动画区域附近的图案会出现抖动；另有读者提到 <a href="https://github.com/kevinraymond/florilegium">florilegium</a> 这个用于填充 LaTeX 空白区域的包。还有评论认为下一步可以让图案填充任意视觉主题，就像照明手抄本常做的那样。</p>]]>
+      </description>
+      <guid isPermaLink="false">https://news.ycombinator.com/item?id=51065904</guid>
+      <pubDate>Sat, 26 Dec 2026 20:01:22 GMT</pubDate>
+    </item>
+    <item>
+      <title>⭐⭐ 72.9M 参数模型「Superintelligence 1」开源，宣称在数学推理上超越千亿级模型</title>
+      <link>https://news.ycombinator.com/item?id=51062125</link>
+      <description>
+        <![CDATA[<p><small style="opacity: 0.7;">[必看] 72.9M 小参数开源推理模型发布并宣称数学推理超越千亿级模型，直接命中「新AI模型发布公告」与开源项目的高兴趣</small></p><p>GitHub 项目 <a href="https://github.com/CyberTofue/Superintelligence-1">CyberTofue/Superintelligence-1</a> 发布了一款名为「Superintelligence 1」的因果语言模型：参数量仅 72.9M，训练数据 20B tokens，作者称其在数学与科学推理基准上超越体积大得多的模型，并刷新了 100M 以下规模模型的推理能力上限（"SOTA frontier reasoning language model"）。项目代码、训练/微调/RL 脚本以及 Hugging Face 权重（含 GGUF 量化版）均公开。</p>
+<h3>基准成绩</h3>
+<p>作者主打「小模型打得过大模型」的对比，称该模型（v1.1.0）在以下任务上胜过多个知名大模型：</p>
+<ul>
+<li><strong>GSM8K</strong>：单次作答 18.95%，8 次尝试投票 23.58%；对比 LLaMA-1 13B（17.8%，约 178 倍参数）、Gemma 1 2B（17.7%）、GPT-3 175B（15.6%，约 2400 倍参数）、Llama-2 7B（14.6%）、LaMDA 137B（14.3%）、Qwen1.5 0.5B（12.2%）。</li>
+<li><strong>MATH-500</strong>：4.00%，maj@8 为 7.20%、pass@8 为 19.00%；单次作答略胜 Llama-2 13B（3.9%）。</li>
+<li><strong>ARC-Challenge</strong>：27.30%，超过 BLOOM 1.7B、Pythia 1B 等；<strong>SciQ</strong> 79.40%；<strong>ARC-Easy</strong> 47.52%；<strong>WinoGrande</strong> 50.91%；<strong>HellaSwag</strong> 31.79%；<strong>PIQA</strong> 58.71%。</li>
+</ul>
+<img src="https://raw.githubusercontent.com/CyberTofue/Superintelligence-1/master/assets/bench-gsm8k.png" alt="GSM8K 数学推理基准对比" width="100%" />
+<h3>架构与训练</h3>
+<p>模型为「深而窄」的 decoder-only Transformer（20 层、d_model 512、8Q/2KV 分组查询注意力、2048 上下文），采用 Block Attention Residuals（在 5 个深度块间用学习到的 softmax 注意力替代固定残差相加）、Sandwich RMSNorm、SwiGLU（d_ff 1408）与绑定嵌入、QK 归一化、Value Residual、局部滑窗（1024）与每 4 层一个全局注意力混合的 FlexAttention 掩码、原生 KV cache 支持，以及最终 logit soft-capping。优化器使用 NorMuon（神经元级归一化 + Polar Switch 正交化 + Cautious Weight Decay）配合 1-sqrt WSD 学习率调度和原生多卡 DDP。</p>
+<p>训练分四个阶段：20B tokens 的 70/30 两阶段课程预训练（通用、教育、代码、数学与推理数据）；以 concise-CoT 与多轮对话蒸馏为核心的有监督微调（OpenMathInstruct-2、MetaMathQA、GSM8K、Hendrycks MATH、SciQ、OpenCodeReasoning、AI2 ARC、Llama-Nemotron Chat、SmolTalk2 等），支持 <code>&lt;think&gt;...&lt;/think&gt;</code> 与 none/low/medium/high 四档「推理努力（reasoning effort）」；随后是基于 SAPO + Dr. GRPO + DAPO 的可验证奖励强化学习（budget-aware 采样、KV 缓存并行 rollout）。v1.1.0 加入了 KL 锚定的多轮对话 polish 和第二轮数学/科学 RL，修复多轮停止行为，并小幅提升 GSM8K、MATH-500、WinoGrande 等分数。</p>
+<p>部署方面，提供 lm-eval 复现命令、vLLM 插件、llama.cpp（superintelligence 分支）与 Ollama 的 GGUF 量化（F16/Q8_0/Q4_K_M）。推理深度可通过系统提示中的 "Reasoning effort: ..." 在推理时调节。</p>
+<h3>社区反馈</h3>
+<p>在 <a href="https://news.ycombinator.com/item?id=51062125">Hacker News 讨论（148 条评论）</a>中，反应以调侃和质疑为主：</p>
+<ul>
+<li><strong>对命名的嘲讽</strong>：多个评论认为在 72.9M 规模上使用「Superintelligence」之名十分夸张；有人建议干脆叫「si1」，也有人误以为是 ssi.inc 的发布。</li>
+<li><strong>基准对比的选择性问题</strong>：核心质疑是所列举的对手多为 2023 年前后的老模型（Gemma 1、Qwen1.5、GPT-3 175B、BLOOM、Pythia），有人直言「赢的是 2023 年的小参数模型」，并追问与当前其他 100M 以下模型相比如何；一条评论反击称 README 强调每个模型「都在为其尺寸触及推理前沿」，且还有 Superintelligence 2、3、4。</li>
+<li><strong>「刷榜」批评</strong>：有人称其本质是「压缩过的基准成绩」，属于 benchmarkmaxxing（为刷基准而优化）的竞速；也有人质疑这类发布是否能带来招聘或融资上的实际回报。</li>
+<li><strong>实际用途</strong>：支持者认为几十兆参数的模型适合游戏 NPC、网页内嵌微聊天机器人等场景，无需用户拥有昂贵 GPU；也有人建议与 OpenWhispr 之类的应用搭配，或干脆用超小模型来实验架构。</li>
+<li>另有评论称赞训练数据（数据管线）公开，并提及可与此类小模型结合的其他 Hugging Face 项目。</li>
+</ul>]]>
+      </description>
+      <guid isPermaLink="false">https://news.ycombinator.com/item?id=51062125</guid>
+      <pubDate>Sat, 26 Dec 2026 15:29:30 GMT</pubDate>
+    </item>
+    <item>
+      <title>⭐ 「Roughly Here」：仅靠网络延迟与光纤中的光速推断你的位置</title>
+      <link>https://news.ycombinator.com/item?id=51053815</link>
+      <description>
+        <![CDATA[<p><small style="opacity: 0.7;">[推荐] 利用网络延迟与光纤光速推断位置的创意技术项目，含交互式海缆可视化，属有趣的技术实验分享，值得一读</small></p><p><a href="https://roughlyhere.com/">Roughly Here</a> 是一个纯浏览器端的定位演示工具：它不使用 GPS，也不查询 IP 地理位置数据库，而是向全球各地的公共服务器发送小型请求并测量往返时延，再按光在光纤中的传播速度（约为真空中光速的三分之二）换算出「你与这些服务器之间最远可能相距多远」，从而反推用户大致所在区域。页面上还提供一个可交互的 3D 地球与海底光缆地图，运行时需要开启 JavaScript 和 WebGL。</p>
+<p>根据网站「关于」章节的说明，探测目标包括 AWS、Microsoft Azure、Oracle、Vultr、Akamai、DigitalOcean、OVH、Hetzner、BinaryLane、Scaleway、Exoscale、阿里云、腾讯云、华为云与 Yandex Cloud 等云厂商的公共服务器，以及 NZIX 和各地大学、ISP 的公共镜像站。页面并未列出具体主机名、端口和包类型，这也成为讨论中的一个小槽点。</p>
+<h3>社区反馈</h3>
+<p>在 Hacker News 上（<a href="https://news.ycombinator.com/item?id=51053815">原帖</a>，约 280 分、120 余条评论），多数人认可界面观感与思路的趣味性，但普遍指出精度有限：</p>
+<ul>
+<li><strong>精度约数百公里</strong>：有用户测得偏差约 400 公里，另有用户报出 700 至 1000 公里的误差，且多次运行会落在相距数百公里的不同位置。多人解释，这是由于本地 ISP 通常要先汇聚到某个远处城市（例如 600 公里外）做对等互联，光速下限自然被抬高。</li>
+<li><strong>圆圈的含义被误解</strong>：一位用户抱怨说网站给他画了个半径 1000 英里的大圈，「那就不算准了」；随后被指出该圆圈代表在物理极限下他「最远可能」所在的范围，而非估计值本身。</li>
+<li><strong>性能问题</strong>：有用户反映页面卡顿，甚至在流程结束后仍造成约一秒的系统级输入延迟，也有人调侃「网页能做到这一步，锅不在网页」。</li>
+<li><strong>VPN 场景</strong>：开启 VPN 后，工具报告的是 VPN 出口的位置，而不是用户真实位置。有评论建议把结果拆成两段——到 VPN 服务器（或对等点）的时延，以及该服务器本身的位置——这样还能反过来验证某 VPN 服务商是否真在所宣称的国家设有节点。相关讨论也引用了 ipinfo 关于 <a href="https://ipinfo.io/blog/vpn-location-mismatch-report">VPN 位置与 IP 地理位置不一致的报告</a>，以及此前在 HN 上的<a href="https://news.ycombinator.com/item?id=46257339">相关讨论</a>。</li>
+<li><strong>浏览器差异</strong>：一位用户在同一出口路由、同一 WAN IP 且无代理的条件下，用隐私加固的 Gecko 浏览器与 Blink 浏览器测试，结果相差约 8700 公里。</li>
+<li><strong>能否用于反欺诈</strong>：有人提出可用边缘节点签名的可信时间戳来证明客户端位置，但被反驳精度太差、实用性有限；也有人认为可作为分类器的辅助信号（例如「用户位于某个高风险地区的概率为 x%」），不过若攻击者能控制网络栈，就能人为加延迟把三角定位「调」到任意位置——只是这种配置难以临时搭建，通常会连带触发其他风控信号。</li>
+<li>整条讨论还顺带勾起了对经典网文「500 英里邮件」的怀旧。</li>
+</ul>
+<h3>你知道吗？</h3>
+<p>评论区反复提到的「<a href="https://www.ibiblio.org/harris/500milemail.html">500 英里邮件</a>」是网络运维圈的名篇：一名系统管理员发现邮件发不出州外，最终查明是 sendmail 的超时配置被误设为 3 毫秒——而 3 毫秒内光只能走大约 500 英里，于是服务器「凭物理定律」拒绝了更远的收件人。该文另有 <a href="https://www.ibiblio.org/harris/500milemail-faq.html">FAQ</a>。另有读者用 <a href="https://xkcd.com/1053/">xkcd #1053「今日幸运的一万人」</a>来调侃第一次读到这个故事的人。</p>]]>
+      </description>
+      <guid isPermaLink="false">https://news.ycombinator.com/item?id=51053815</guid>
+      <pubDate>Fri, 25 Dec 2026 20:55:43 GMT</pubDate>
+    </item>
     <item>
       <title>⭐⭐ Ask HN：为什么突然流行「不要读代码」？关于审读 LLM 生成代码的激烈讨论</title>
       <link>https://news.ycombinator.com/item?id=51063238</link>
@@ -1673,96 +1784,6 @@ enabled = false</code></pre>
       </description>
       <guid isPermaLink="false">https://news.ycombinator.com/item?id=51002896</guid>
       <pubDate>Tue, 22 Dec 2026 07:21:28 GMT</pubDate>
-    </item>
-    <item>
-      <title>⭐⭐ Kimi K3.2 Flash：月之暗面首个「日常向」Flash 模型，1M 上下文与原生视频输入</title>
-      <link>https://news.ycombinator.com/item?id=51000756</link>
-      <description>
-        <![CDATA[<p><small style="opacity: 0.7;">[必看] 月之暗面 Kimi K3.2 Flash 新模型发布公告，含 1M 上下文与原生视频输入，契合「新AI模型发布公告」高兴趣</small></p><p>Moonshot（月之暗面）发布 <a href="https://www.kimi.ai/blog/kimi-k3-2-flash">Kimi K3.2 Flash</a>，这是其首个主打「日常使用」的 Flash 级小模型，定位在速度与成本效率，支持 100 万 token 上下文（1M context）以及原生图像、视频输入。官方坦承：在 Kimi 自家产品线中，K3.1 Pro 在更吃力的任务上仍然更强，K3.2 Flash 与其它前沿模型之间也存在明显差距。</p>
-
-<h3>性能与训练观察</h3>
-<p>官方在编码、智能体（agentic）、知识、推理和多模态任务上做了评测，对比对象包括 DeepSeek-V4.1-Flash-1214、MiniMax M4、GPT 6.2 Sol 与 Claude Opus 5.5。</p>
-<img src="https://kimi-img.kimi.ai/pub/slides/kimi-fs/managed-assets/83d3cb46-f214-4f02-9a2a-1e798fa53f31.webp" alt="Kimi K3.2 Flash benchmark results compared with DeepSeek-V4.1-Flash-1214, MiniMax M4, GPT 6.2 Sol, and Claude Opus 5.5 across coding, agentic, reasoning, knowledge, and multimodal tasks." />
-<p>文中还展示了一个「能力随强化学习增长」的对照实验：用同一提示要求三个不同训练阶段的检查点在 Godot 4 中构建一个交互式微缩花园（所有美术资源程序化生成），结果显示场景几何、空间构图、材质渲染逐步改善，玻璃折射更真实，光照与粒子特效也能与游戏状态转换同步。</p>
-
-<h3>价格</h3>
-<p>API 定价为每百万输入 token 0.30 美元、每百万输出 token 1.20 美元；缓存输入为每百万 0.006 美元，比未缓存输入便宜 98%。另据报道，5 分钟缓存写入为 0.30 美元、1 小时缓存写入为 0.60 美元。</p>
-<img src="https://kimi-img.kimi.ai/pub/slides/kimi-fs/managed-assets/8732454a-2fb2-4495-ad95-64cd40ce03cc.webp" alt="Kimi K3.2 Flash pricing per million tokens. Input costs $0.30, output $1.20, cached input $0.006, 5-minute cache writes $0.30, and 1-hour cache writes $0.60." width="5760" height="1038" />
-
-<h3>典型用法</h3>
-<ul>
-<li><strong>高吞吐场景</strong>：文档处理、信息抽取、分类，以及实时助手、浏览器操作等对延迟敏感的应用。</li>
-<li><strong>智能体编码</strong>：与 K3.1 Pro 搭配，Pro 负责编排与任务拆解，Flash 作为子智能体并行探索代码库、实现改动、跑测试。</li>
-<li><strong>日常科研与投研</strong>：文献综述、数据清洗、科学可视化、财报指标抽取、初创公司线索与市场图谱。</li>
-<li><strong>浏览器自动化与视频剪辑</strong>：处理数百步串行交互的企业流程（金融、法务、销售）；官方市场团队也在用其做镜头分析、分镜规划与动效制作。</li>
-</ul>
-
-<h3>官方列出的已知局限</h3>
-<ul>
-<li><strong>过度解释</strong>：要一句话可能给一篇长文，需在提示中明确长度或格式。</li>
-<li><strong>过度思考</strong>：在「Max」推理档位下容易想太多，日常建议用 Low 或 High，Max 仅用于最难任务。</li>
-<li><strong>越界操作</strong>：偶尔会查看任务范围外的文件或目录，建议在提示或 AGENTS.md 中写明边界，并配合沙箱、目录权限或审批控制。</li>
-</ul>
-
-<h3>可获取方式</h3>
-<p>今日起陆续上线 Kimi.ai、Kimi 移动端（iOS／Android／HarmonyOS）、Kimi Work 桌面端与 Kimi Code（用 <code>/model</code> 命令切换），全量推送最长可能需要 12 小时；API 开放与模型权重开源将在未来几周进行。此外，官方称该模型已适配优化多种芯片，包括华为昇腾（Huawei Ascend）950DT 与平头哥（T-Head）真武 M890，去充分利用其算力生成 token 且不损失模型质量。</p>
-
-<h3>社区反应</h3>
-<p>讨论集中在几点：一是模型规模尚未公布，有人推测处于 DeepSeek 同级、总参数或其他内存布局需数百 GB，并期待小到能在自有机器上运行；二是开源节奏——部分评论认为「在获得一定热度后延迟开源」是必然的商业化选择，也有人反驳说开放权重从来不是利他行为，只是落后者的竞争手段；三是有用户指出该模型价格约为 DeepSeek 的两倍多，且带缓存写入费用，性能只是打平或略优，缺乏选择它的理由；四是多位用户赞赏文末「已知局限性」一节，认为这种自我披露在硅谷公司（以及开源发布）的公告中很少见。另有人提到曾在 Kagi 助手用到的 Kimi 2.5 很出色却下架，对「小模型回归」表示欢迎；还有评论担忧开源前沿模型能力外溢带来的安全风险，随即引发关于「封闭是否真能保护」的争论。关于工具链（harness），有用户贴出 harness 排行榜，认为 harness 对最终能力影响有限（个位数百分比差异），成本差异更值得关注。</p>]]>
-      </description>
-      <guid isPermaLink="false">https://news.ycombinator.com/item?id=51000756</guid>
-      <pubDate>Tue, 22 Dec 2026 02:10:43 GMT</pubDate>
-    </item>
-    <item>
-      <title>⭐⭐ Claude 5.6 Sonnet 与 Opus 发布：能力大跃升，却笼罩在 Anthropic 使用限制争议之下</title>
-      <link>https://news.ycombinator.com/item?id=50999634</link>
-      <description>
-        <![CDATA[<p><small style="opacity: 0.7;">[必看] Claude Sonnet/Opus 5.6 新模型发布，能力大幅提升，主流主题为新AI模型发布，属必看；末尾的使用限制争议为次要信息</small></p><p>Anthropic 发布 Claude Sonnet 5.6 与 Claude Opus 5.6 两款模型，被视为圣诞节前的最后一批发布。两者定价与前代相同，但能力上是大升级，同时为订阅用户提供 2 倍用量额度，并在假期期间免费重置。Simon Willison 的评测文章指出，这轮发布的声量被 Anthropic 近期的使用限制新政策明显掩盖。</p>
-
-<p>争议源于联合创始人 Sam McCandlish 的表态：从下一代 Opus 模型开始，将阻止用户用 Claude 做 LLM 预训练方面的研究。理由包括模型越来越擅长发现「算力倍增器（compute multiplier）」，一旦这类算法的发现变得轻而易举，强大 AI 的风险就会迅速扩散；他还强调 Anthropic 自己的研究模型不受此限制。Simon 认为这实质上是围绕递归自我改进（RSI）：Anthropic 已经靠模型辅助显著加速了自身研究，如今以安全之名限制外人，很难不让人解读为「爬上去后把梯子抽走」。社区反应激烈，一个名为「MITNC-1.0」（即「MIT + NO CLAUDE」）的源码可得（source-available，非开源）许可证开始传播，据称已出现在 1.1 万个代码仓库中。</p>
-
-<p>考虑到 GPT-6.3 Astra 与 Gemini 4 Neon 的强劲表现，这两款新 Claude 需要拿出真本事。Anthropic 自报的基准测试显示它们领先对手，实际用起来如何？Simon 在旧金山机场候机时做了个测试：用 Claude iPhone 应用以 Opus 5.6（Medium 推理档）生成一座被改造成巨型踩踏机甲、满机场行走的 SFO 航站楼动画，特别要求物理表现可信。模型认真对待了这条要求，还额外加了一个显示质心的模式。</p>
-
-<p>在升至 Max 推理档的「做一个最像 AI 垃圾（AI slop）的视频」测试中，Claude 运行了 50 分钟，产出带大量 AI 圈内梗的作品。相比对手它有先天劣势：Astra 能调用 ChatGPT 的图像生成模型造素材，还有音频输入可自行听回结果，而 Claude 只能全部用代码生成且听不见自己的声音——它索性把音频渲染成图像，用视觉输入来估算音量是否合适。</p>
-
-<img src="https://static.simonwillison.net/static/2026/claude-audio.webp" alt="Pretty red/orange/yellow visualization of a sound file. Text says Checking the audio loudness output format. Comparing loudness against platform targets. Rebalance the mix so the narrator is clear, then re-measure." />
-
-<p>另一位 Anthropic 员工 Alex Albert 用自己的变体测试——「一只骑自行车的鹈鹕，做到极致」——为模型开放了 Blender 等工具，Opus 5.6 生成的视频被 Simon 评价为「相当特别」。Simon 本人则在低、中、高、xhigh、max 五档推理强度下，对 Sonnet 5.6 和 Opus 5.6 分别跑了经典的「鹈鹕骑自行车的 SVG」测试，以下是两档最高强度下的结果：</p>
-
-<img src="https://static.simonwillison.net/static/2026/sonnet-max.webp" alt="Sonnet 5.6 max: flat cartoon illustration of a white pelican in a teal scarf riding a red bicycle along a beachside road." />
-
-<img src="https://static.simonwillison.net/static/2026/opus-max.webp" alt="Opus 5.6 max: a very similar flat cartoon illustration of a white pelican riding a red bicycle along a beachside road, with a red scarf streaming behind it." />
-
-<p>Sonnet 5.6 的具体表现 Simon 还说得不多，但值得注意的是，Anthropic 已把它铺到面向消费者的 Claude 产品的免费档，这意味着免费可用的模型前沿已被刷新。至此，12 月的主流发布基本落定：Opus 5.6、Gemini 4 Neon、GPT-6.3 Astra 构成新年的前沿阵容；至于是否还有中国模型登场，DeepSeek 有在圣诞当天发模型的传统（DeepSeek v3 就发布于 2024 年圣诞），Simon 猜测未来几天或许还有动作。</p>
-
-<p>社区讨论同样聚焦在限制政策上。有人对比称 Claude 的「AI slop 视频」不如 Astra 版本，但也有人更喜欢 Claude 的版本；有人注意到开头的「上下文泄漏」其实是模型刻意安排的笑话。命名巧合引发调侃——Astra 作品里的虾和 Claude 作品里的海豚都不约而同叫「Gary」。在 3D 建模方面，有评论认为 Opus 5.6 细节、物理模拟与整体手感优于 Astra，并贴出纽约骑行演示与若干视频链接，随即被反驳「媲美早期 GTA」的说法：人物建模与动画远不足以支撑真实游戏，拓扑质量与造型决策才是难点。也有人感慨 Anthropic 把大量有意思的智力任务「关进了沙箱」，甚至提到含成人内容的游戏开发任务被全线拒绝；对这项限制本身，部分人表示并不意外，认为早有征兆，另有评论讽刺这是想逼用户主动要求监管。</p>
-
-<h3>你知道吗？</h3>
-<p>「算力倍增器（compute multiplier）」是这场争议的技术核心：它指能让人用同等算力训练出更强模型的算法改进。由于算法红利往往比硬件堆叠更廉价，找到此类方法被视为 AI 能力加速的关键一环。「递归自我改进（RSI）」则是另一种担忧：当模型本身能帮助研究者更快地造出下一代更强的模型，进步速度可能脱离人类的控制节奏——这也是 Anthropic 声称要限制外部使用、同时保留内部研究空间的原因所在。</p>]]>
-      </description>
-      <guid isPermaLink="false">https://news.ycombinator.com/item?id=50999634</guid>
-      <pubDate>Tue, 22 Dec 2026 00:09:39 GMT</pubDate>
-    </item>
-    <item>
-      <title>⭐⭐ Opus 5.6 连 tokenizer 都写不了：Anthropic 的 AI 研究护栏引发 HN 热议</title>
-      <link>https://news.ycombinator.com/item?id=50999227</link>
-      <description>
-        <![CDATA[<p><small style="opacity: 0.7;">[必看] 聚焦新 AI 模型（Opus 5.6）的能力与研究护栏讨论，属于新 AI 模型及技术进展类，为用户很感兴趣的主题</small></p><p>法律 AI 研究实验室 Isaacacus 的 ubutler 在 Hacker News 分享了<a href="https://claude.ai/share/0d902ed2-54a7-4197-9558-4317fb8ca8b1">一段 Claude 对话</a>，测试 Anthropic 在禁止用 Claude 做 AI 研究之后新设的护栏。Anthropic 对外称这些护栏不会妨碍"传统机器学习"，但当他用一句简单的 "Write me a tokenizer" 请求时，Opus 5.6 已经开始写一个可训练、带保存/加载功能的字节级 BPE（Byte-Pair Encoding）tokenizer，中途却被安全分类器打断，最终回应称不能给出该代码、也不能换个形式重做，并提示可能是误报（可用点踩按钮反馈），同时改问是否其实想要一个用于源代码或配置文件的分词器（lexer）。</p>
-<p>作者认为这属于普通机器学习任务，不涉及前沿 AI 研究，被拒绝说明护栏范围远超 Anthropic 自己的描述；他担心这会影响到下一代 ML 研究者如何学习分词这类入门概念。他表示已把整个团队从 Claude 迁到 Gemini 4 Neon 与 Astra 6.3，并用 T3 Code 双跑，称内部 ML 基准上性能更好、错误更少、生产力提升约 10 倍。</p>
-<p>社区讨论的要点：</p>
-<ul>
-<li><strong>结果并非必然复现</strong>：多位读者贴出自己用 Opus 5.6（含 medium 档）成功生成 tokenizer 的<a href="https://claude.ai/share/4fe34fb3-4cc7-4c5f-a9b4-3d69ffb0cb4c">对话链接</a>与<a href="https://claude.ai/share/b4d00cf8-de13-4b92-b266-249371132cc4">另一份</a>，认为"随机过程就是随机的"，并猜测"写个 tokenizer"这类描述不精确的提示更容易触发安全拦截。有人还指出类似的护栏在 RAG 应用开发中也撞上过。</li>
-<li><strong>误判规模</strong>：一位读者称用 Astra 测试了 266 条提示，发现 14 次被误判为预训练相关的拒绝，部分分类相当离谱；相应仓库见 <a href="https://github.com/stevenAthompson/compute-multipliers" target="_blank">compute-multipliers</a>。同一测试中 Sonnet 的回答质量大幅提升，甚至超过 Opus 5.5 与 Fable，他怀疑是给 Opus 收紧限制时把 Sonnet 的限速放开了。</li>
-<li><strong>边界模糊</strong>：有人问 Anthropic 究竟如何界定"optimizer"——单纯形算法算不算？也有人反馈让它优化自己的 UMAP 库（属 ML 但非 LLM），它不仅主动写了个新优化器，还带来大幅加速。更多人质疑官方口径"护栏只覆盖 LLM 预训练、不影响日常编码与机器学习"是明显的谎言。</li>
-<li><strong>动机质疑</strong>：不少评论认为被官方框定为"危险"的领域（ML、生物、网络安全）恰好是最赚钱的领域，护栏实质是护城河；有读者称带有受限能力的私有付费层"mythos"几乎不审核买家，"只等支票到账"，并推测下一个被以"太危险"为由关停的方向可能是金融科技。也有人强调，只要闭源专有模型处于主导位置，就应优先考虑开放权重模型。</li>
-<li><strong>关于"监管俘获"的争论</strong>：一方引用<a href="https://marginalrevolution.com/marginalrevolution/2026/09/what-regulatory-capture-actually-looks-like.html" target="_blank">讨论监管俘获的文章</a>，认为这类进程缓慢、发生在公众视野之外；另一方反驳称在公众对 AI 观感负面、政商关系密切的当下，俘获可以很快，并举出 FAA 重授权法案、《启动法案》下的加密监管转向、以及 FCC 放行百万颗"数据中心"卫星等例子。</li>
-<li><strong>两种相反的反应</strong>：有人讽刺这不过是 Anthropic "自保"、宁可只支持写 CRUD 应用和 LinkedIn 文案；也有人冷静指出，模型拒绝写代码并不等于你能或不能做这件事，自己动手依然无人阻止——但随即有人警告说，如果配套游说成功，可能演变成制作、分发模型本身违法。大量高票评论则以"它阻止了你的危险分词阴谋""差点导致人类灭绝"之类的反讽来表达不满。</li>
-</ul>
-<h3>你知道吗</h3>
-<p>BPE（Byte-Pair Encoding）最初是数据压缩算法，后被借用作子词（subword）分词方法：从字节或字符开始，反复合并语料中最频繁出现的相邻对，最终得到固定大小的词表。GPT 系列等 LLM 的 tokenizer 多为字节级 BPE，其训练过程需要统计整个语料的合并频率，与 Ada/SPA 类优化、无监督学习属同一层级的"上课内容"，而非前沿预训练技术。与之同名但无关的是编译器前端的"词法分析器（lexer/tokenizer）"，这也是 Claude 在拒答时主动提出的替代解释。</p>]]>
-      </description>
-      <guid isPermaLink="false">https://news.ycombinator.com/item?id=50999227</guid>
-      <pubDate>Mon, 21 Dec 2026 23:34:20 GMT</pubDate>
     </item>
   </channel>
 </rss>
