@@ -211,19 +211,30 @@ describe("cnbeta processItems", () => {
     ).toBe(true);
   });
 
-  it("HTTPError 失败时取消 response body", async () => {
-    const URL_BAD = "https://www.cnbeta.com.tw/articles/tech/rate-limited.htm";
+  it("HTTPError 失败时记录响应诊断信息并释放 response body", async () => {
+    const URL_BAD = "https://www.cnbeta.com.tw/articles/tech/not-found.htm";
     let canceled = false;
     const body = new ReadableStream<Uint8Array>({
       start(controller) {
-        controller.enqueue(new TextEncoder().encode("busy"));
+        controller.enqueue(new TextEncoder().encode("x".repeat(400)));
       },
       cancel() {
         canceled = true;
       },
     });
     const error = new HTTPError(
-      new Response(body, { status: 503 }),
+      new Response(body, {
+        status: 404,
+        headers: {
+          server: "cloudflare",
+          "cf-ray": "abc-NRT",
+          "cf-cache-status": "DYNAMIC",
+          age: "0",
+          "cf-mitigated": "challenge",
+          "content-type": "text/html; charset=utf-8",
+          "x-other": "ignored",
+        },
+      }),
       new Request(URL_BAD),
       {
         method: "GET",
@@ -237,15 +248,45 @@ describe("cnbeta processItems", () => {
     responses.set(URL_BAD, () => {
       throw error;
     });
-    const { logger } = capturingLogger();
+    const { logger, lines } = capturingLogger();
+    const pubDate = "2026-12-27T08:30:04Z";
 
     const [result] = await plugin.processItems(
-      [createTestItem({ link: URL_BAD, description: "原始摘要" })],
+      [
+        createTestItem({
+          link: URL_BAD,
+          pubDate,
+          description: "原始摘要",
+        }),
+      ],
       {},
       createTestContext({ logger }),
     );
 
     expect(canceled).toBe(true);
     expect(result?.description).toBe("原始摘要");
+    const warning = lines.find((line) =>
+      line.includes(`抓取内容 ${URL_BAD} 失败`),
+    );
+    expect(warning).toBeDefined();
+    const payload = JSON.parse(warning?.split("diagnostics=")[1] ?? "{}") as {
+      status: number;
+      headers: Record<string, string>;
+      body: string;
+      pubDate: string;
+      requestedAt: string;
+    };
+    expect(payload.status).toBe(404);
+    expect(payload.headers).toEqual({
+      server: "cloudflare",
+      "cf-ray": "abc-NRT",
+      "cf-cache-status": "DYNAMIC",
+      age: "0",
+      "cf-mitigated": "challenge",
+      "content-type": "text/html; charset=utf-8",
+    });
+    expect(payload.body).toBe("x".repeat(300));
+    expect(payload.pubDate).toBe(pubDate);
+    expect(payload.requestedAt).toBe(new Date(clock).toISOString());
   });
 });

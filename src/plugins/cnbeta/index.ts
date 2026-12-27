@@ -8,6 +8,24 @@ import type { FeedItem } from "../../types";
 const REQUEST_INTERVAL_MS = 300;
 const RETRY_LIMIT = 2;
 const RETRY_DELAY_MS = 1000;
+const DIAGNOSTIC_HEADERS = [
+  "server",
+  "cf-ray",
+  "cf-cache-status",
+  "age",
+  "cf-mitigated",
+  "content-type",
+] as const;
+const DIAGNOSTIC_BODY_LIMIT = 300;
+const DIAGNOSTIC_BODY_TIMEOUT_MS = 2000;
+
+interface FetchFailureDiagnostics {
+  status?: number;
+  headers?: Record<string, string>;
+  body?: string;
+  pubDate: string;
+  requestedAt: string;
+}
 
 const plugin = {
   ...basePlugin,
@@ -50,6 +68,7 @@ async function processOne(
   url: string,
   context: PluginContext,
 ): Promise<FeedItem> {
+  const requestedAt = new Date().toISOString();
   try {
     const html = await http
       .get(url, {
@@ -84,13 +103,59 @@ async function processOne(
       context.logger.debug(`  抓取内容: ${item.title}`);
     }
   } catch (error) {
+    const diagnostics: FetchFailureDiagnostics = {
+      pubDate: item.pubDate,
+      requestedAt,
+    };
     if (isHTTPError(error)) {
-      await error.response.body?.cancel().catch(() => {});
+      diagnostics.status = error.response.status;
+      diagnostics.headers = pickDiagnosticHeaders(error.response.headers);
+      diagnostics.body = await readBodyPreview(error.response);
     }
-    context.logger.warn(`抓取内容 ${url} 失败: ${error}`);
+    context.logger.warn(
+      `抓取内容 ${url} 失败: ${error} diagnostics=${JSON.stringify(diagnostics)}`,
+    );
   }
 
   return item;
+}
+
+function pickDiagnosticHeaders(headers: Headers): Record<string, string> {
+  const picked: Record<string, string> = {};
+  for (const name of DIAGNOSTIC_HEADERS) {
+    const value = headers.get(name);
+    if (value !== null) {
+      picked[name] = value;
+    }
+  }
+  return picked;
+}
+
+async function readBodyPreview(response: Response): Promise<string> {
+  if (!response.body) {
+    return "";
+  }
+  const reader = response.body.getReader();
+  const decoder = new TextDecoder();
+  const timeout = setTimeout(() => {
+    void reader.cancel().catch(() => {});
+  }, DIAGNOSTIC_BODY_TIMEOUT_MS);
+  let text = "";
+  try {
+    while (text.length < DIAGNOSTIC_BODY_LIMIT) {
+      const { done, value } = await reader.read();
+      if (done) break;
+      text += decoder.decode(value, { stream: true });
+    }
+    text += decoder.decode();
+  } catch {
+    // 读取失败时保留已读到的部分
+  } finally {
+    clearTimeout(timeout);
+    await reader.cancel().catch(() => {});
+    reader.releaseLock();
+  }
+  return text.slice(0, DIAGNOSTIC_BODY_LIMIT);
 }
 
 export default plugin;
