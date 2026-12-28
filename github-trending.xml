@@ -3,7 +3,46 @@
   <channel>
     <title>GitHub Trending</title>
     <description>基于个人兴趣筛选的 github-trending 内容</description>
-    <lastBuildDate>Mon, 28 Dec 2026 08:00:18 GMT</lastBuildDate>
+    <lastBuildDate>Mon, 28 Dec 2026 18:57:13 GMT</lastBuildDate>
+    <item>
+      <title>⭐⭐ Agent WeChat：Rust 编写的开源微信客户端，提供桌面端、CLI、HTTP API 与 AI 智能体接入</title>
+      <link>https://github.com/thisnick/agent-wechat</link>
+      <description>
+        <![CDATA[<p><small style="opacity: 0.7;">[必看] 开源工具发布：Rust 编写的微信客户端，提供 CLI、HTTP API 与 AI 智能体接入，属于面向开发者的编程工具分享且兼有开源项目属性，命中高兴趣项</small></p>Agent WeChat 是一个以 Rust 实现的开源微信客户端替代方案，基于官方微信 Linux 版的实现，目标是把完整的微信客户端能力带到桌面端、命令行、HTTP API 和 AI 智能体上，且无需运行官方微信客户端。项目采用 MIT 协议，当前在 GitHub 上约 3.3k 星、1.5k fork。
+
+<h3>核心思路</h3>
+<p>与常见的自动化方案不同，该项目直接以 Rust 与微信服务端通信，不依赖图形界面点击、无障碍树抓取、VNC 容器，也不使用在客户端更新后容易失效的 Windows DLL／内存钩子，因此规避了 RPA（Robotic Process Automation，机器人流程自动化）方案的脆弱性。它是独立项目，与腾讯无关，也不受腾讯认可；微信账号仍受微信自身条款约束，使用非官方客户端存在被限制账号的风险。</p>
+
+<h3>支持的微信功能</h3>
+<ul>
+<li><strong>消息与富内容</strong>：单聊与群聊，文本、引用、@提及、链接／音乐卡片、名片、位置、群接龙、拍一拍、撤回，公众号文章转 Markdown，小程序查询与包下载，企业微信媒体，以及 1–100 条消息或聊天历史的转发。</li>
+<li><strong>媒体与视频号</strong>：压缩图与原始分辨率图片（含长截图）、视频、文件、SILK 原生语音（支持 60 秒以上播放）、支持 HTTP Range 的视频与视频号流式播放，以及自动下载缓存。</li>
+<li><strong>通话</strong>：桌面端支持 1:1 与群组语音／视频通话（预览、画中画、分屏），并提供 <code>wx calls</code> 命令、无头合成／文件通话会话与 Calls WebSocket。</li>
+<li><strong>朋友圈与收藏</strong>：浏览信息流与相册、带隐私控制的发布、点赞评论回复、媒体下载；创建编辑富文本收藏（附件上限 200 MiB）、标签管理、媒体导出。</li>
+<li><strong>联系人、群与表情</strong>：好友申请、备注、标签、星标／拉黑、按联系人的朋友圈隐私；建群、成员与群设置管理；置顶、免打扰、折叠群；动态自定义表情与免费官方表情包。</li>
+<li><strong>支付相关</strong>：跟踪转账与红包状态更新，接收或退回待处理转账，查看或打开普通红包。</li>
+<li><strong>官方 Linux 配置文件</strong>：可在官方客户端关闭的前提下就地读写受支持的微信 Linux 版配置，并支持离线 <code>wx profiles</code> 检查，无需守护进程或联网。</li>
+</ul>
+<p>已知限制：搜索仅覆盖本地已存储的历史记录；付费表情包不支持；OpenClaw 中的通话仅支持语音。</p>
+
+<h3>四种使用形态</h3>
+<ol>
+<li><strong>桌面客户端</strong>：从 <a href="https://github.com/thisnick/agent-wechat/releases">GitHub Releases</a> 下载安装包（内置 UI、<code>wx</code> CLI 与 FFmpeg），可选择本机 hub 或连接其他 hub，添加微信配置并在手机上确认登录。</li>
+<li><strong>CLI 与 HTTP/WebSocket API</strong>：通过 <code>@agent-wechat/cli</code> 安装后运行 <code>wx serve</code> 启动服务，再执行 <code>wx auth login</code>、<code>wx chats list</code>、<code>wx messages send</code>、<code>wx moments list</code>、<code>wx favorites list</code>、<code>wx events --watch</code> 等命令，面向脚本与自动化提供 JSON 输出、事件流与作用域令牌。</li>
+<li><strong>OpenClaw 插件</strong>：<code>openclaw plugins install @agent-wechat/agent-wechat</code> 后可将 AI 智能体接入微信，默认关闭单聊／群聊白名单，支持多模态文本、视觉图片、转写与原生语音、文件、表情与 @提及门控，并提供 <code>wechat_history</code>、<code>wechat_search</code>、<code>wechat_media</code>、<code>wechat_forward</code>、<code>wechat_contacts</code>、<code>wechat_stickers</code>、<code>wechat_call</code> 等 21 个结构化工具。</li>
+<li><strong>作为库嵌入</strong>：已发布的 Rust crate 可脱离守护进程直接调用协议层——<code>wechat-protocol</code> 为纯 Rust 异步实现（无 OpenSSL），可编译到 <code>wasm32-unknown-unknown</code> 并在 Node.js／WebAssembly 中运行；另有 <code>wechat-profile</code>、<code>wechat-calls</code>、<code>wechat-media</code>、<code>wechat-platform</code> 与可嵌入完整后端的 <code>wechat-hub</code>。</li>
+</ol>
+
+<h3>架构与社区生态</h3>
+<p>整体架构为分层设计：桌面与 Web 应用、<code>wx</code> CLI、AI 智能体都通过 HTTP、SSE 与 Calls WebSocket 访问 Rust 守护进程 <code>wechat-hub</code>，后者读写微信配置文件与凭据／任务／事件存储，再经 <code>wechat-protocol</code> 等 crate 与微信服务器通信。</p>
+<p>已有第三方项目基于它构建：<a href="https://github.com/teest114514/LiteTalk">LiteTalk（小而美）</a>是直连微信的 SwiftUI iPhone 客户端，<a href="https://github.com/bbkingisking/whochats">whochats</a> 是基于该后端的 Rust/GPUI 桌面客户端。项目还提供内置模拟器，无需真实账号即可用合成聊天与媒体在本地试用界面。</p>
+
+<h3>你知道吗？</h3>
+<p>微信语音消息使用腾讯自研的 SILK 音频编码（源自 Skype 的 Silk 编解码器变种），并非通用的 MP3／AAC，因此第三方客户端需要自行实现解码才能播放长语音；这也是该项目把语音转写、原生语音播放单列为能力项的原因。类似地，微信登录态与设备指纹绑定紧密，任何第三方实现都难以完全脱离官方客户端体系——Agent WeChat 选择复用官方微信 Linux 版的配置文件格式，正是为了在这套约束下取得兼容性。</p>]]>
+      </description>
+      <guid isPermaLink="false">https://github.com/thisnick/agent-wechat</guid>
+      <pubDate>Mon, 28 Dec 2026 18:56:56 GMT</pubDate>
+    </item>
     <item>
       <title>⭐ Moltskin：基于修改版 Chromium 的开源防关联指纹浏览器，为多账号运营与 AI Agent 提供隔离环境</title>
       <link>https://github.com/yushui2022/Moltskin-Browser</link>
@@ -1513,32 +1552,6 @@
 <p>该仓库的内容规模相当庞大，仅「Hot」一栏就列出了三十余项能力，其中大量标注为 beta，且直接引用 Anthropic 员工的推文作为一手来源，可见其编写方式更接近对官方文档与社区动态的持续追踪整理，而非独立的技术教程。此外，README 中使用了大量自制的 SVG 徽章与动图作为导航元素，因此仓库主语言显示为 HTML。</p>]]>
       </description>
       <guid isPermaLink="false">https://github.com/shanraisshan/claude-code-best-practice</guid>
-      <pubDate>Wed, 16 Dec 2026 17:55:19 GMT</pubDate>
-    </item>
-    <item>
-      <title>⭐ 「AI 之母计划」开源课程：分 7 周从零构建生产级 Agentic RAG 系统</title>
-      <link>https://github.com/jamwithai/production-agentic-rag-course</link>
-      <description>
-        <![CDATA[<p><small style="opacity: 0.7;">[recommended] 开源课程，围绕 Agentic RAG 系统的构建实践，属于 AI 技术进展与开源项目，感兴趣</small></p><p>这是开源项目 <a href="https://github.com/jamwithai/production-agentic-rag-course">production-agentic-rag-course</a>，属于「The Mother of AI Project（AI 之母计划）」的第一阶段，以「arXiv 论文策展器（arXiv Paper Curator）」为案例，带学习者用 7 周时间搭出一套完整的生产级检索增强生成（RAG，Retrieval-Augmented Generation）系统，最终做成一个能自动抓取学术论文、理解内容并回答研究问题的 AI 研究助手。</p>
-
-<p><strong>课程主张：</strong>作者刻意避开「直接上向量检索」的常见教程路线，主张走专业路径——先把关键词搜索的根基打牢（BM25、OpenSearch、过滤与相关性打分），再叠加向量语义检索做混合检索（Hybrid Search）。README 中用「成功的公司就是这么建 RAG 的：以扎实的搜索基础叠加 AI，而不是忽视搜索基本功的 AI 优先路线」来形容这一取向。</p>
-
-<p><strong>七周学习路径：</strong></p>
-<ul>
-<li><strong>第 1 周</strong>：用 Docker Compose 搭基础设施——FastAPI、PostgreSQL 16、OpenSearch 2.19、Apache Airflow 3.0、Ollama 本地大模型服务，附带健康检查与代码质量工具。</li>
-<li><strong>第 2 周</strong>：数据摄取流水线，接入 arXiv API（含限流与重试），用 Docling 解析科学 PDF，由 Airflow DAG 定时抓取，元数据落库 PostgreSQL。</li>
-<li><strong>第 3 周</strong>：OpenSearch 索引与映射管理、BM25 算法原理、Query DSL 复杂查询与加权，以及精确率/召回率等搜索质量指标。</li>
-<li><strong>第 4 周</strong>：按章节的智能分块（chunking）+ Jina AI 嵌入生成，用 RRF（Reciprocal Rank Fusion）做关键词与语义的混合检索融合，统一搜索 API 支持多种模式。</li>
-<li><strong>第 5 周</strong>：接入 Ollama 本地大模型完成 RAG 问答，支持 SSE 流式响应，号称提示词精简 80%、速度提升约 6 倍，并提供 Gradio 交互界面。</li>
-<li><strong>第 6 周</strong>：生产化——用 Langfuse 做链路追踪与监控，Redis 做缓存优化性能。</li>
-<li><strong>第 7 周</strong>：基于 LangGraph 的 Agentic RAG 与 Telegram 机器人，实现移动端访问。</li>
-</ul>
-
-<p><strong>第 7 周引入的关键机制：</strong>智能决策——由智能体评估并自适应调整检索策略；文档评分——对召回结果做语义层面的相关性判定；查询重写——结果不足时自动改写提问；护栏（Guardrails）——识别域外问题以防止幻觉；全链路推理步骤追踪，便于调试与建立信任。每一步都配有对应的博客文章与 GitHub Release 代码分支（week1.0 ~ week7.0），可单独检出某一周的快照学习。</p>
-
-<p><strong>项目特点：</strong>技术栈为 Python 3.12+、FastAPI、OpenSearch、Docker Compose；学习材料以 Jupyter Notebook 形式按周组织，强调动手实现与验证；本地运行 Ollama 保证数据隐私。榜单统计显示项目约 10.8k stars、2.3k forks。</p>]]>
-      </description>
-      <guid isPermaLink="false">https://github.com/jamwithai/production-agentic-rag-course</guid>
       <pubDate>Wed, 16 Dec 2026 17:55:19 GMT</pubDate>
     </item>
   </channel>

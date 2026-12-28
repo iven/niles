@@ -3,7 +3,123 @@
   <channel>
     <title>Phoronix</title>
     <description>基于个人兴趣筛选的 phoronix 内容</description>
-    <lastBuildDate>Mon, 28 Dec 2026 08:00:31 GMT</lastBuildDate>
+    <lastBuildDate>Mon, 28 Dec 2026 18:57:39 GMT</lastBuildDate>
+    <item>
+      <title>OpenSSH 10.7 发布：AI 安全报告激增，项目将改为更频繁地发版</title>
+      <link>https://www.phoronix.com/news/OpenSSH-10.7-Released</link>
+      <description>
+        <![CDATA[<p><small style="opacity: 0.7;">[可选] OpenSSH 版本发布及因 AI 安全报告而加快发布节奏，属安全工具类，主题不明确是否值得看</small></p><p>OpenSSH 10.7 于 12 月 28 日发布，是该 SSH 客户端/服务端软件的最新版本。这一版本紧随近来大量与 AI 相关的安全缺陷报告而来，也让 OpenSSH 团队决定在可预见的未来改用更频繁的发版节奏。</p>
+
+<p>OpenSSH 团队在发布公告中表示，近期收到大量安全缺陷报告，其中许多来自 AI 模型的发现或借助 AI 辅助完成。虽然按现实威胁模型评估，很多报告并无实际安全影响，但团队仍然非常欢迎这类报告——尤其是配有人工初筛、分析、测试用例，并附上修复补丁的报告。团队还观察到一个现象：某些由 AI 工具发现的安全缺陷，随后会被其他研究者独立发现，这意味着不向开源项目报告缺陷的攻击者同样有可能找到这些缺陷。因此，OpenSSH 将暂时不再把修复积攒到下一次计划发版，而是更频繁地发布版本，使用户更快拿到修复。</p>
+
+<p>发版说明显示，10.6 到 10.7 之间的 2.5 个月里提交的改动数量超过了整个 2025 年全年的总量，官方称这是一次「前所未有的数量」的缺陷修复，其中部分具有安全影响。这一体量既来自众多社区成员的报告，也与 Anthropic 的 OSS 扫描器有关。</p>
+
+<h3>安全修复</h3>
+<ul>
+<li>修复 ssh 客户端在非默认的「-O proxy」多路复用模式下，连接可信但恶意的服务端时可被远程利用的释放后使用（use-after-free）漏洞。</li>
+<li>修复 Kerberos 5 授权校验问题：改为使用 KDC 返回的 principal 而非请求的 principal 来校验账号授权并初始化转发的凭据缓存，避免票据替换攻击（需服务端与 KDC 之间的中间人条件）。</li>
+<li>将可选的 LDNS 库集成（DNSSEC 解析）降级为实验性功能，需显式使用 <code>--with-experimental-ldns</code> 编译，并增加构建期警告——此前该组合容易因配置不当而让恶意 DNS 解析器伪造 VerifyHostKeyDNS 信任、实现主机冒充。</li>
+<li>MIT Kerberos 的 KerberosAuthentication 现在要求 KDC 与主机 keytab 校验，防止 keytab 缺失时的登录欺骗。</li>
+<li>堵住通过宣告旧版 banner 触发 SSH_BUG_SIGTYPE、进而在 PubkeyAcceptedAlgorithms 禁用 RSA/SHA-1 时仍使用 RSA/SHA-1 认证的绕过。</li>
+<li>在 smult_curve25519_ref.c 中加入编译器屏障以避免非恒定时间操作；portable 版构建导入的加密代码时不再使用 -ftrapv。</li>
+<li>其他修复包括：将 <code>/etc/passwd</code> 中带 LOCKED_PASSWD_PREFIX 的账号视为锁定、修正 sshauthopt_merge() 忽略次要选项过期时间的问题、子系统执行失败时清理残留状态、销毁 Kerberos 票据缓存时降权、修正基于主机认证时的 @revoked 检查与用户名时序预言等。</li>
+</ul>
+
+<h3>加固与不兼容变更</h3>
+<ul>
+<li>sftp-server 在 Linux 上默认拒绝经 procfs 打开文件或目录（可用 <code>-O allow-procfs</code> 重新开启）；ssh-agent 默认禁止转发的客户端添加 FIDO 密钥或移除 PKCS#11 provider。</li>
+<li>ssh-agent 将已加载身份数量上限设为 2048，拒绝 provider 字符串为空的 FIDO 密钥。</li>
+<li>authorized_keys / authorized_principals 单行上限 256 KiB，用户名与证书 principal 上限 64 KiB，AcceptEnv 名称与值分别限制为 2 KiB 和 16 KiB。</li>
+<li>命令行指定的主机名/用户名不再允许包含 glob 元字符；多级 ProxyJump 不再允许 shell 元字符；sftp 的 lls 改为直接执行而不再经过 shell；scp 递归深度上限 64。</li>
+<li>ssh-keygen 的 sshsig 验证拒绝 RSA/SHA-1 CA 签名；RevokedKeys 文件含 NUL 字节时报错；MaxStartups、PerSourceNetBlockSize、X11 DISPLAY 等改用严格解析。</li>
+<li>ssh 客户端 Host-Key 校验重构导致 %C/%j 令牌计算方式变化，旧版创建的 ControlPath 多路复用套接字将不再匹配；KnownHostsCommand 解析或执行失败现在视为致命错误。</li>
+<li>sshd 移除了面向 OpenSSH &lt;7.2、&lt;5.x、&lt;4.0 及 2002 年前 SecureCRT 的多项历史兼容性变通。</li>
+</ul>
+
+<h3>面向后量子密码的路线与弃用预告</h3>
+<p>本次发布也是 OpenSSH 对「经典密码学不确定性」的首次回应，涉及有限域密码学与 256 位素数域椭圆曲线密码学。官方目标是尽快推动向后量子密码迁移、在暂时不实用时优先选用安全余量更大的过渡性经典算法，并加速淘汰安全余量最小的经典算法。</p>
+<ul>
+<li>未来版本将开始移除压缩支持，首先在服务端默认禁用。团队称已发现多起与 SSH 协议集成压缩方式有关的密码学漏洞，且看起来无法可靠修复，建议把 SSH 当传输层的应用自行实现压缩。</li>
+<li>下一版将默认在客户端禁用有限域 Diffie-Hellman，并在服务端默认禁用小于 384 位的素数域 ECDH，鼓励用户与下游厂商尽快升级软件。</li>
+<li>scp 的 -R 远程到远程复制选项将被弃用：该优化脆弱、需远端凭据，且远端 shell 引号规则不同会带来安全风险。目前仍可用但会向 stderr 输出弃用警告，未来版本将直接忽略。</li>
+<li>不支持文件描述符传递、且需要 root 权限分配 PTY 的平台（如 SCO OpenServer 5、QNX 6 等）支持将在未来移除。</li>
+</ul>
+
+<p>原文读者在 Phoronix 页面留下少量评论，但未提供更多技术细节。</p>
+
+<h3>你知道吗？</h3>
+<p>SSH 协议中的压缩与加密结合方式长期被认为风险较高：由于压缩发生在加密之前，攻击者可以借助密文长度变化推断明文内容（HTTP 时代的 CRIME/BREACH 即属此类），而 SSH 把压缩整合进协议层后，这类问题随算法协商与分组方式变得更加复杂，也是 OpenSSH 决定最终移除压缩支持的主要理由。</p>]]>
+      </description>
+      <guid isPermaLink="false">https://www.phoronix.com/news/OpenSSH-10.7-Released</guid>
+      <pubDate>Mon, 28 Dec 2026 14:01:48 GMT</pubDate>
+    </item>
+    <item>
+      <title>⭐ 微软工程师用 3 行代码将 Linux 的 SMP 初始化时间几乎减半</title>
+      <link>https://www.phoronix.com/news/Linux-Init-SMP-Half-Microsoft</link>
+      <description>
+        <![CDATA[<p><small style="opacity: 0.7;">[推荐] 以内核 SMP 初始化耗时的代码级优化为例，属有益的技术改进经验，值得一读</small></p><p>近日又有一枚来自微软的补丁被合并进 Linux 内核，使多核系统启动过程中 <code>smp_init()</code>（负责在内核引导阶段启动次级 CPU 核心的函数）的耗时几乎减半。此前 Phoronix 已报道过一位微软工程师针对众核系统优化 Linux 启动流程的工作，而这次的新进展同样出自微软。</p>
+
+<p>该改动于 11 月底提交，标题为「在 CPU 上线（CPU bringup）期间跳过冗余的 unbound 更新」。微软工程师 Saurabh Sengar 发现，Linux 工作队列（workqueue）代码在 <code>smp_init()</code> 过程中执行了大量不必要的工作；在如今核数众多的 CPU 上，这部分开销已经变得可以测量。从微软的视角看，典型场景就是 Azure 上运行的大 vCPU 数量虚拟机。</p>
+
+<img src="//www.phoronix.net/image.php?id=2026&image=half_smp_init_0" alt="smp_init improvement benchmark" />
+
+<p>在一台 640 vCPU 的虚拟机上测试，启动时的 <code>smp_init()</code> 耗时从 2008ms 降到 1054ms，即在 kernel 引导流程中减少了 47%。</p>
+
+<p>更值得称道的是补丁的体量：整个 patch 只有 9 行，其中真正的代码仅有 3 行，其余都是注释。该修复已进入 Linux 7.4 稳定版，并会被回溯移植到自 Linux 6.6 以来的所有受支持稳定内核系列——这一性能回退正是在 Linux 6.6 中悄然引入的。</p>
+
+<img src="//www.phoronix.net/image.php?id=2026&image=half_smp_init_1" alt="smp_init improvement patch" />]]>
+      </description>
+      <guid isPermaLink="false">https://www.phoronix.com/news/Linux-Init-SMP-Half-Microsoft</guid>
+      <pubDate>Mon, 28 Dec 2026 13:05:59 GMT</pubDate>
+    </item>
+    <item>
+      <title>⭐⭐ 开源项目用 Rust + Vulkan 计算着色器实现 AV2 解码器</title>
+      <link>https://www.phoronix.com/news/AV2-Vulkan</link>
+      <description>
+        <![CDATA[<p><small style="opacity: 0.7;">[必看] 用 Rust 编写基于 Vulkan 计算着色器的 AV2 解码器，同时命中新软件项目与 Rust 两个高兴趣点</small></p><p>Phoronix 报道，一个名为 <a href="https://github.com/fer-marino/av2-vulkan">AV2-Vulkan</a> 的开源项目正尝试用 Rust 语言配合 Vulkan 计算着色器（compute shader）实现 AV2 视频解码。由于 <a href="https://www.phoronix.com/news/AV2-1.0-Specification-Released">AV2 v1.0 规范</a>今年才刚刚定稿，原生的 GPU 加速 AV2 解码距离落地还有相当一段时间。</p>
+
+<p>该项目的思路与 FFmpeg 生态中已有的 <a href="https://www.phoronix.com/news/FFmpeg-Vulkan-APV">APV 解码</a>、<a href="https://www.phoronix.com/news/FFmpeg-ProRes-RAW-Vulkan">Apple ProRes RAW 加速</a>等基于 Vulkan 着色器的尝试类似，但它是独立于 FFmpeg 的单独项目。</p>
+
+<img src="//www.phoronix.net/image.php?id=2026&image=av2_vulkan_1" alt="AV2 Vulkan" />
+
+<p>目前项目处于早期阶段，已能解码关键帧（key frame）和帧间帧（inter frame），既可在 CPU 上完成，也可将全部采样计算放到 GPU 上执行。作者也坦承，当前仍有大量工作留在 CPU 侧，希望后续逐步迁移到更多 Vulkan 计算着色器中。</p>
+
+<p>项目自报的基准测试结果显示，其性能约为 VideoLAN 团队仍在开发中的纯 CPU 解码器 Dav2d 的 1.5～2.1 倍。代码以 BSD 2-Clause 许可开源。</p>
+
+<img src="//www.phoronix.net/image.php?id=2026&image=av2_vulkan_2" alt="AV2 Vulkan benchmarks" />
+
+<p>该条目发布时共有 13 条评论，暂无特别有信息量的社区讨论。</p>]]>
+      </description>
+      <guid isPermaLink="false">https://www.phoronix.com/news/AV2-Vulkan</guid>
+      <pubDate>Mon, 28 Dec 2026 11:22:35 GMT</pubDate>
+    </item>
+    <item>
+      <title>⭐ F2FS 为 Linux 7.5 带来子页块大小支持及多项增强</title>
+      <link>https://www.phoronix.com/news/Linux-7.5-F2FS</link>
+      <description>
+        <![CDATA[<p><small style="opacity: 0.7;">[推荐] F2FS 文件系统新增子页块大小支持等内核增强，属开源项目软件新功能，较有意思</small></p>        <p>面向闪存友好的文件系统 F2FS（Flash-Friendly File-System）针对 Linux 7.5 内核的更新已提交，其中最受关注的变化是支持子页块大小（sub-page block size），即文件系统块大小小于内核页大小。这在 Linux ARM64 环境下使用 16K 或 64K 页大小时尤为有用。该特性可跨 F2FS 各项功能工作，并新增了名为 <code>subpage_block</code> 的 sysfs 接口。</p>
+
+        <p>此外，Linux 7.5 中的 F2FS 还实现了大 folio（large folio）写路径支持。该功能目前尚未默认启用，已可用于缓冲 I/O、回写（writeback）、mmap、原子写、垃圾回收等路径。开发者在合并说明中表示，这一轮工作建立在上一周期的元数据缓存（metadata cache）与动态块布局（dynamic block layout）成果之上。</p>
+
+        <p>其他改进包括：</p>
+        <ul>
+            <li>写路径上的非阻塞时间戳更新，以及写入时移除 suid/gid 标记；</li>
+            <li>把异步写完成限流改为全局模块参数；</li>
+            <li>在 debugfs 中加入 checkpoint 耗时统计；</li>
+            <li>针对被投毒的 folio 支持内存故障恢复（memory-failure recovery）；</li>
+            <li>使 <code>num_compress_pages</code> 与 <code>PAGE_SIZE</code> 解耦。</li>
+        </ul>
+
+        <p>修复方面，本轮解决了 <code>fsync</code> 持久性问题以及 checkpoint/恢复相关问题，收紧了 ioctl 的权限与标志位检查，并防止在原子写、EOF 之后清零（post-EOF zeroing）和 section 丢弃时发生数据丢失；同时还修复了 GC（垃圾回收）、段分配与元数据缓存中的死锁和锁问题，以及在线扩容、设备别名和配额重新挂载（quota remount）相关问题。</p>
+
+        <p>由于 Linus Torvalds 因假日休假数日，这批 F2FS 改动目前仍通过 pull request 处于待合并状态。作者同时提及 Phoronix 近期的存储性能对比测试（OpenZFS 2.4、Bcachefs 1.40 与 Linux 7.4 下的 EXT4 / F2FS / Btrfs / XFS）。</p>
+
+        <h2>你知道吗？</h2>
+        <p>子页块大小支持是一个长期存在的诉求：许多 ARM64 平台（尤其是 Android 设备）为降低页表与 TLB 开销而采用 16K 甚至 64K 页大小，但存储设备物理扇区通常仍是 4K。若文件系统块大小必须不小于页大小，就会造成写入放大与空间浪费。允许块大小小于页大小（即一个页内包含多个文件系统块）可以让文件系统更好匹配底层介质，同时仍保留大页带来的收益。</p>]]>
+      </description>
+      <guid isPermaLink="false">https://www.phoronix.com/news/Linux-7.5-F2FS</guid>
+      <pubDate>Mon, 28 Dec 2026 10:56:30 GMT</pubDate>
+    </item>
     <item>
       <title>⭐ APITrace 15.0 发布：新增 Direct3D 12 追踪与回放支持</title>
       <link>https://www.phoronix.com/news/APITrace-15.0-Released</link>
@@ -1007,74 +1123,6 @@
       </description>
       <guid isPermaLink="false">https://www.phoronix.com/news/Intel-oneDNN-3.15</guid>
       <pubDate>Mon, 21 Dec 2026 10:50:41 GMT</pubDate>
-    </item>
-    <item>
-      <title>⭐ GNU Linux-libre 7.4 发布，同时发起「Free The Firmware」倡议呼吁逆向更多固件</title>
-      <link>https://www.phoronix.com/news/GNU-Linux-Libre-7.4-gnu</link>
-      <description>
-        <![CDATA[<p><small style="opacity: 0.7;">[推荐] GNU Linux-Libre 发行版随内核 7.4 更新并呼吁自由固件，属开源发行版项目发布，符合对开源项目与新发行版的兴趣</small></p><p>在 Linux 7.4 稳定内核发布后，GNU Linux-libre 7.4-gnu 随之推出。该下游内核分支会剥离非自由软件的 microcode/固件元素、C 代码中类似 blob 的数据，并移除加载非自由内核模块的能力。</p>
-<p>本次清理工作量有所减少，因为上游 Linux 7.4 移除了一批驱动：Moxa Intellio tty、VUB300 USB 转 SDIO/SD/MMC 主控，以及 Realtek RTL8723BS SDIO WiFi 网卡。不过仍需处理新驱动中的 blob，例如 Realtek RTL8723B 与高通蓝牙相关代码，以及某个新驱动中伪装成数字数组的可执行代码。此外还更新了对现有驱动的清理：AMDGPU、Adreno GPU、Iris VPU、Intel Iwlwifi、Realtek RTW89 WiFi、Intel AVS、Intel 与联发科蓝牙、Realtek PHY、NXP WiFi、USB Moxa UPORT 串口以及 AW88399 HD-audio 侧编解码器。</p>
-<p><img src="//www.phoronix.net/image.php?id=2026&image=gnu_linux_libre_74_med" alt="GNU Linux-libre 7.4 artwork" /></p>
-<p>同时，项目方承认如今大多数现代硬件在运行时都依赖固件加载，有时「硬件在自由环境下干脆拒绝工作」，因此宣布启动 <a href="https://FreeTheFirmware.org">Free The Firmware</a> 倡议——一个以 Wiki 形式协调设备固件逆向工程及其他固件自由化社区工作的平台。</p>
-<p><img src="//www.phoronix.net/image.php?id=2026&image=freethefirmware_med" alt="Free The Firmware" /></p>
-<p>下载地址与倡议详情见官方邮件列表公告。</p>]]>
-      </description>
-      <guid isPermaLink="false">https://www.phoronix.com/news/GNU-Linux-Libre-7.4-gnu</guid>
-      <pubDate>Mon, 21 Dec 2026 01:17:27 GMT</pubDate>
-    </item>
-    <item>
-      <title>Linux 7.4 稳定版发布：性能提升、AMD HDMI 2.1 默认启用并支持更多新硬件</title>
-      <link>https://www.phoronix.com/news/Linux-7.4-Released</link>
-      <description>
-        <![CDATA[<p><small style="opacity: 0.7;">[可选] 内核 7.4 发布消息，重点在性能提升与 AMD HDMI 2.1 等新硬件支持，硬件与性能方向与用户回避偏好重叠，但内核发布本身属开源项目动态，故为中性</small></p><p>Linux 7.4 稳定版内核于 12 月 20 日正式发布，是 2026 年最后一个主要内核版本。2026 年的长期支持（LTS）版本归属尚未正式宣布，不过 Greg KH 此前曾表示 Linux 7.3 更有可能成为 LTS 版本。</p>
-
-<p>该版本对 AMD Linux 用户尤为重要：<a href="https://www.phoronix.com/review/linux-74-amdgpu">AMDGpu HDMI 2.1 支持</a>现已默认启用，新增 AMD PerfOpt 以提升 AMD APU 性能，并围绕即将到来的 Zen 6 Ryzen 客户端平台加入了大量设备驱动支持。</p>
-
-<p>其他新硬件支持包括：Apple M4 与 A18 Pro 系统级芯片（SoC）的初步支持，但和此前的 M3 支持一样尚未达到终端用户可用的程度，目前仅能启动到控制台，目的是为后续开发工作铺路；Valve 的 Steam VR 头显提供初始设备树（Device Tree）；此外还加入了更多 Snapdragon X2 笔记本的设备树及各类新硬件驱动。</p>
-
-<p>性能方面，Linux 7.4 包含来自 Btrfs 到 CPU 调度器等多方面优化。Phoronix 对 Linux 5.10 到 7.4 等多个 LTS 内核的对比测试显示，过去几代内核的几何平均性能提升了 24%，同时 CPU 功耗降至约 83%。</p>
-
-<p>文中提到，本开发周期仍相当繁忙，其中包含大量由 AI/大模型（LLM）生成的错误报告与补丁。</p>
-
-<p><img src="//www.phoronix.net/image.php?id=2026&image=linux_74" alt="Linux 7.4 Git tag" /></p>
-
-<p>完整的改动清单可参阅 <a href="https://www.phoronix.com/review/linux-74-features">Linux 7.4 特性概览</a>，内核可从 kernel.org 下载。接下来将进入假期期间的 Linux 7.5 合并窗口。</p>]]>
-      </description>
-      <guid isPermaLink="false">https://www.phoronix.com/news/Linux-7.4-Released</guid>
-      <pubDate>Sun, 20 Dec 2026 20:53:35 GMT</pubDate>
-    </item>
-    <item>
-      <title>⭐⭐ KDE「Oxygen Labs」计划：探索新桌面视觉风格实验</title>
-      <link>https://www.phoronix.com/news/KDE-Oxygen-Labs-Styling</link>
-      <description>
-        <![CDATA[<p><small style="opacity: 0.7;">[必看] KDE 的 Oxygen Labs 尝试全新界面样式概念，KDE 是来源配置中的很感兴趣主题</small></p><p>KDE 社区作者 Filip Fila 公布了 <a href="https://invent.kde.org/libraries/oxygen-labs">Oxygen Labs</a> 项目的最新设计原型。该项目是 KDE 托管的一个伞形（umbrella）计划，用于承载与 Oxygen 风格相关的桌面实验性工作，测试内容包括扩展的渐变运用、Kirigami 内联通知（inline notifications）、重新设计的系统设置界面等，部分原型还使用了 AI 生成的代码。</p>
-
-<p>从展示的界面外观（mockup）来看，最显著的变化是大幅提升的窗口半透明效果，整体观感被 Phoronix 形容为带有 Windows 7 与 Windows Vista 时期的味道。</p>
-
-<img src="https://www.phoronix.net/image.php?id=2026&amp;image=oxygen_labs_1" alt="Oxygen Labs experiment with windows translucency" />
-
-<p>除透明度外，团队还在探索新的阴影处理、把米黄色（beige）作为默认浅色背景色、带纹理的背景，以及垂直标签页等方向。</p>
-
-<img src="https://www.phoronix.net/image.php?id=2026&amp;image=oxygen_labs_2" alt="Oxygen Labs experiment with settings" />
-
-<p>更多细节与说明可见 <a href="https://filipfila.wordpress.com/2026/12/20/oxygen-labs-new-experiments-with-styling/">Filip Fila 的博客文章</a>。该条目在 Phoronix 上引发了 44 条读者评论。</p>
-
-<img src="https://www.phoronix.net/image.php?id=2026&amp;image=oxygen_labs_3" alt="Oxygen Labs experiment with launcher" />]]>
-      </description>
-      <guid isPermaLink="false">https://www.phoronix.com/news/KDE-Oxygen-Labs-Styling</guid>
-      <pubDate>Sun, 20 Dec 2026 11:35:22 GMT</pubDate>
-    </item>
-    <item>
-      <title>⭐ FUSE 将在 Linux 7.5 中引入原子打开（Atomic Open）支持</title>
-      <link>https://www.phoronix.com/news/Linux-7.5-FUSE</link>
-      <description>
-        <![CDATA[<p><small style="opacity: 0.7;">[推荐] FUSE 用户态文件系统框架新增原子打开（atomic open）能力，属开源项目新功能进展，用户感兴趣</small></p><p>面向 Linux 7.5 的 FUSE（Filesystem in Userspace，用户空间文件系统）改动已提交，重点在于进一步提升用户空间文件系统的实现质量。本次合并窗口中最主要的特性是原子打开（atomic open）支持。</p>
-<p>新增的 "FUSE_OPEN_ATOMIC" 可将 FUSE 的 lookup（查找）与 open/create（打开或创建）合并为一次调用。该功能由 Claude Code 参与开发，历经九轮修订，被认为已可进入 Linux 7.5。对于 FUSE 网络文件系统而言，把查找与打开/创建合并，有望减少往返通信、提升性能；不过 v9 补丁系列并未给出具体性能数据。</p>
-<img src="//www.phoronix.net/image.php?id=2026&image=fuse_atomic_open_sml" alt="FUSE_ATOMIC_OPEN" />
-<p>除原子打开外，Linux 7.5 的 FUSE 还带来一项效率改进：开始缓存不被支持的 ioctl 请求。此外，针对 2027 年首个 Linux 内核版本的这份 FUSE 拉取请求中还包含多项缺陷修复。</p>]]>
-      </description>
-      <guid isPermaLink="false">https://www.phoronix.com/news/Linux-7.5-FUSE</guid>
-      <pubDate>Sun, 20 Dec 2026 11:11:42 GMT</pubDate>
     </item>
   </channel>
 </rss>
