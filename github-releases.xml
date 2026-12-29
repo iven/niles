@@ -3,7 +3,33 @@
   <channel>
     <title>GitHub 软件版本更新</title>
     <description>基于个人兴趣筛选的 github-releases 内容</description>
-    <lastBuildDate>Tue, 29 Dec 2026 10:48:08 GMT</lastBuildDate>
+    <lastBuildDate>Tue, 29 Dec 2026 18:46:42 GMT</lastBuildDate>
+    <item>
+      <title>Devbox 0.23.3 修复 devbox.lock 中出现 null 值导致的崩溃</title>
+      <link>https://github.com/jetify-com/devbox/releases/tag/0.23.3</link>
+      <description>
+        <![CDATA[<p><small style="opacity: 0.7;">未分级</small></p><p>Devbox 发布 0.23.3 版本，这是一次小型修复版本，核心改动是修复 <code>devbox.lock</code> 中存在的 JSON <code>null</code> 值引发程序 panic 的问题。</p>
+
+<h3>重要改动</h3>
+<p><strong>修复锁文件含 null 值导致的 panic</strong>（<a href="https://github.com/jetify-com/devbox/pull/3154">PR #3154</a>，关闭 <a href="https://github.com/jetify-com/devbox/issues/3101">issue #3101</a>）</p>
+<ul>
+<li><strong>问题现象</strong>：当 <code>devbox.lock</code> 中本应为对象的字段被写成 <code>null</code>（如 <code>{"packages": null}</code>、<code>{"packages": {"hello@latest": null}}</code> 或 <code>{"systems": {"x86_64-linux": null}}</code>），任何加载项目的命令（例如 <code>devbox add hello</code>）都会触发 nil 指针解引用或「assignment to entry in nil map」崩溃。</li>
+<li><strong>来源</strong>：devbox 自身不会写出这类 null，通常来自手工编辑、冲突合并的误改，或用其他脚本/程序重写锁文件（Go 序列化 nil map 会写出 <code>null</code>）。</li>
+<li><strong>根因</strong>：<code>lock.GetFile</code> 直接反序列化到 <code>File</code> 结构，null 会导致 <code>Packages</code> 为 nil（后续 <code>Resolve</code> 会写入 nil map），并留下 nil 的 <code>*Package</code> / <code>*SystemInfo</code> 条目，被 <code>ensurePackagesHaveOutputs</code>、<code>resolvedEntry</code>、<code>HasAllowInsecurePackages</code> 等位置解引用。</li>
+<li><strong>修复方式</strong>：<code>GetFile</code> 在解析后立即规范化——nil 的 <code>Packages</code> 转为空 map，null 的 package 与 system 条目被丢弃；被丢弃的包在下次使用时重新解析，效果等同于文件中缺失该条目。作者选择「自动恢复」而非报错，因为文件里对这些条目本就没有实际数据可依据。</li>
+<li><strong>范围扩展</strong>：<code>internal/boxcli/multi/sync.go</code>（跨多项目执行 <code>devbox update</code>）读取锁文件时绕过了 <code>GetFile</code>，存在同样的 nil 解引用问题，现已跳过 null 条目；其他使用 <code>lock.File</code> 的代码路径都经过 <code>GetFile</code>。</li>
+<li><strong>测试</strong>：新增 <code>TestGetFileNullValues</code>（4 个用例）和 <code>TestSyncLockfilesNullPackage</code>，覆盖 null 包条目进入同步更新循环、以及被扫描最新包的场景。</li>
+</ul>
+
+<h3>其他改动</h3>
+<ul>
+<li>发布流程：发布机器人将 flake 的 <code>lastTag</code> 更新为 0.23.3（<a href="https://github.com/jetify-com/devbox/pull/3224">PR #3224</a>）。</li>
+<li>完整变更见 <a href="https://github.com/jetify-com/devbox/compare/0.23.2...0.23.3">0.23.2...0.23.3 对比</a>。</li>
+</ul>]]>
+      </description>
+      <guid isPermaLink="false">https://github.com/jetify-com/devbox/releases/tag/0.23.3</guid>
+      <pubDate>Tue, 29 Dec 2026 17:18:12 GMT</pubDate>
+    </item>
     <item>
       <title>fzf 0.77.0：新增双预览窗口 --preview2、撤销排除项与高亮背景色</title>
       <link>https://github.com/junegunn/fzf/releases/tag/v0.77.0</link>
@@ -2290,33 +2316,6 @@
       </description>
       <guid isPermaLink="false">https://github.com/jetify-com/devbox/releases/tag/0.23.0</guid>
       <pubDate>Mon, 23 Nov 2026 22:16:15 GMT</pubDate>
-    </item>
-    <item>
-      <title>Hapi v0.36.7：Android 会话主页支持折叠项目文件夹，Web 端与 CLI 多项修复</title>
-      <link>https://github.com/tiann/hapi/releases/tag/v0.36.7</link>
-      <description>
-        <![CDATA[<p><small style="opacity: 0.7;">[unknown] 未分级</small></p><h3>重要改动</h3>
-<ul>
-<li><strong>Android 新功能</strong>：会话主页（session home）现在支持折叠/展开项目文件夹（<a href="https://github.com/tiann/hapi/pull/2565">#2565</a>）；同时修复了 Activity 重建后当前聊天被丢失的问题（<a href="https://github.com/tiann/hapi/pull/2572">#2572</a>）。</li>
-<li><strong>Web 端</strong>：修复冷加载时项目折叠、任务活动状态以及归档/删除状态不正确的问题（<a href="https://github.com/tiann/hapi/pull/2564">#2564</a>）；已读回执在可见会话内容更新期间也能正确持久化（<a href="https://github.com/tiann/hapi/pull/2568">#2568</a>）；从缓存重新进入会话时，首帧即渲染在底部（尾部）位置，避免先跳到顶部再回弹（<a href="https://github.com/tiann/hapi/pull/2548">#2548</a>）；Branch 与复制按钮在纯 HTTP 环境下恢复可用（<a href="https://github.com/tiann/hapi/pull/2557">#2557</a>）；网络故障恢复流程不再额外请求访问令牌（<a href="https://github.com/tiann/hapi/pull/2519">#2519</a>）。</li>
-<li><strong>CLI</strong>：恢复（resume）选择器的标题显示与 Web 会话列表保持一致（<a href="https://github.com/tiann/hapi/pull/2559">#2559</a>）；Claude 现在会按轮次上报成本、token 用量与生成耗时（<a href="https://github.com/tiann/hapi/pull/2575">#2575</a>）；恢复 Codex 会话时不再重复发送模式（mode）更新（<a href="https://github.com/tiann/hapi/pull/2566">#2566</a>）。</li>
-<li><strong>代理协议与后端</strong>：agy 在派发（dispatch）时即确认 ACP prompt，而不再等待 user_message_chunk（<a href="https://github.com/tiann/hapi/pull/2513">#2513</a>）；agy 1.5.10+ 的唤醒事件改为从实时 ACP 流渲染一次，避免重复（<a href="https://github.com/tiann/hapi/pull/2555">#2555</a>）；修复 agy 会话 ID 在稀疏元数据写入时丢失的问题（<a href="https://github.com/tiann/hapi/pull/2580">#2580</a>）；opencode 在收到 ACP 错误响应时能正确结算（settle）prompt 写入方（<a href="https://github.com/tiann/hapi/pull/2501">#2501</a>）。</li>
-</ul>
-
-<h3>其他改动</h3>
-<ul>
-<li>修复：CLI 在循环内重试 prompt 前先排空软引导（soft-steer）等待队列（<a href="https://github.com/tiann/hapi/pull/2571">#2571</a>）；Bash 允许前缀为空时不再被解释为放行所有命令（<a href="https://github.com/tiann/hapi/pull/2538">#2538</a>）；Windows 系统工具改为以绝对路径启动（<a href="https://github.com/tiann/hapi/pull/2570">#2570</a>）；设置锁的父目录在获取锁之前创建（<a href="https://github.com/tiann/hapi/pull/2544">#2544</a>）。</li>
-<li>重构：合并 codex 家族的 flavor 归属判断（<a href="https://github.com/tiann/hapi/pull/2556">#2556</a>）；由各 flavor 自行声明权限特性（<a href="https://github.com/tiann/hapi/pull/2573">#2573</a>），并在统一的特性表中一次性声明每种代理类型（<a href="https://github.com/tiann/hapi/pull/2576">#2576</a>）。</li>
-<li>测试：隔离 hub 路由测试的主目录并在合并会话后停止引擎（<a href="https://github.com/tiann/hapi/pull/2506">#2506</a>）；e2e 中保持认证-网络恢复测试的 fixture 处于打开的项目分组内（<a href="https://github.com/tiann/hapi/pull/2579">#2579</a>）；隔离标题建议测试的环境变量（<a href="https://github.com/tiann/hapi/pull/2582">#2582</a>）。</li>
-</ul>
-
-<p>本版本迎来 4 位新贡献者（@b1ghawk119、@yJader、@MT3166、@aloneangel45）。完整变更见 <a href="https://github.com/tiann/hapi/compare/v0.36.6...v0.36.7">变更对比</a>。</p>
-
-<h3>你知道吗？</h3>
-<p>Hapi 通过 ACP（Agent Client Protocol，代理客户端协议）与各家编码代理通信：ACP 将代理产生的流式事件（消息块、工具调用、错误响应等）统一成一套接口，因此 Web、Android 和 CLI 三端可以用同一套渲染与状态逻辑对接 Claude、Codex、opencode、agy 等不同实现；发布说明中的「flavor」即指这些代理类型，本次多个重构就是把这些类型的差异收敛到一张声明式特性表里，减少分支判断。</p>]]>
-      </description>
-      <guid isPermaLink="false">https://github.com/tiann/hapi/releases/tag/v0.36.7</guid>
-      <pubDate>Tue, 24 Nov 2026 03:21:31 GMT</pubDate>
     </item>
   </channel>
 </rss>

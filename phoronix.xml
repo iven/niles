@@ -3,7 +3,89 @@
   <channel>
     <title>Phoronix</title>
     <description>基于个人兴趣筛选的 phoronix 内容</description>
-    <lastBuildDate>Tue, 29 Dec 2026 10:48:24 GMT</lastBuildDate>
+    <lastBuildDate>Tue, 29 Dec 2026 18:46:58 GMT</lastBuildDate>
+    <item>
+      <title>Linux 7.5 中 NTFS3 驱动迎来大量修复与改进</title>
+      <link>https://www.phoronix.com/news/Linux-7.5-NTFS3</link>
+      <description>
+        <![CDATA[<p><small style="opacity: 0.7;">[可选] 内核 NTFS3 文件系统驱动的修复与改进，属于内核基础设施层面的常规补丁，与用户关注的新软件项目或桌面技术兴趣不明确，可选</small></p>&lt;p&gt;继上周针对 Linux 7.5 的新版 NTFS 内核驱动的改进请求之后，本周由 Paragon Software 维护的现有 NTFS3 读写内核驱动也合并了一批修复与改进。&lt;/p&gt;
+&lt;p&gt;本次合并中体量最大的部分集中在 $LogFile 重放（replay）处理：NTFS3 在应用更新前会更仔细地校验重启表项（restart table entries）、位图范围与目录索引项，从而在挂载受损卷时避免越界读写；重放逻辑也能正确处理 NTFS 省略零填充 redo/undo 缓冲区的记录。&lt;/p&gt;
+&lt;p&gt;其他主要改动包括：&lt;/p&gt;
+&lt;ul&gt;
+&lt;li&gt;集群分配器（cluster allocator）现在会计入由延迟写（delayed write）预留的空间。此前并发写入者可能重复预留同一块空间，或其他分配在该空间回写前就将其占用，导致 write() 已返回成功后回写却因 ENOSPC 失败。&lt;/li&gt;
+&lt;li&gt;回写（writeback）在提交 I/O 前会刷新块映射，避免并发的 truncate 或 hole punch 把写入重定向到已被重新分配给其他文件的集群。&lt;/li&gt;
+&lt;li&gt;直接写失败后会恢复有效数据长度（valid data length），防止后续读取暴露磁盘上的旧数据。&lt;/li&gt;
+&lt;li&gt;FIEMAP 开始支持压缩文件，并为压缩区段标记 FIEMAP_EXTENT_ENCODED。&lt;/li&gt;
+&lt;li&gt;其他修复覆盖常驻数据的 INSERT_RANGE、NTFS 系统属性的权限检查、statx 报告以及编译器警告。&lt;/li&gt;
+&lt;/ul&gt;
+&lt;p&gt;有三项挂载（mount）选项变化会影响现有使用方式：新增 &lt;code&gt;permissions&lt;/code&gt; 选项，允许受信任的 WSL 卷提供文件类型、设备号与特殊权限位（默认情况下 NTFS3 只从 WSL 元数据中取 uid、gid 和 rwx 位）；访问备用数据流（alternate data stream）现在需要显式指定 &lt;code&gt;ads&lt;/code&gt; 选项，因此默认情况下含冒号的文件名又能正常使用；&lt;code&gt;prealloc&lt;/code&gt; 选项已被移除，如需在扩展文件时减少碎片应改用 &lt;code&gt;delalloc&lt;/code&gt;。&lt;/p&gt;
+&lt;p&gt;完整的 NTFS3 变更清单可通过对应的 pull request 查看。&lt;/p&gt;
+&lt;h3&gt;你知道吗？&lt;/h3&gt;
+&lt;p&gt;$LogFile 是 NTFS 的事务日志，用于崩溃一致性恢复，内核挂载卷时需重放其中记录——这既是数据可靠性的关键路径，也是历史上 fuzzing 与安全修复最集中的位置。备用数据流（ADS）则允许单个文件挂载多个数据流，Windows 借此存储 Zone.Identifier 等附加标记；在 Linux 侧用冒号语法访问同名文件时，就会与 ADS 语义冲突，这也是本次改为默认禁用的原因。&lt;/p&gt;]]>
+      </description>
+      <guid isPermaLink="false">https://www.phoronix.com/news/Linux-7.5-NTFS3</guid>
+      <pubDate>Tue, 29 Dec 2026 13:13:40 GMT</pubDate>
+    </item>
+    <item>
+      <title>⭐ Ur Project 通过 -O3、PGO 与 LTO 优化实现最高 54% 性能提升</title>
+      <link>https://www.phoronix.com/news/Ur-Project-PGO-LTO</link>
+      <description>
+        <![CDATA[<p><small style="opacity: 0.7;">[推荐] 介绍开源项目通过 -O3、PGO、LTO 等编译优化获得大幅性能提升，属于开源项目与编程/构建效率优化经验，用户会感兴趣</small></p><p>由前 Intel Clear Linux 架构师主导的新 Linux 发行版项目 <a href="https://www.phoronix.com/news/The-Ur-Project">The Ur Project</a> 正在推进其通用操作系统 <a href="https://www.phoronix.com/news/Sandcastle-OS-December-2026">Sandcastle</a>。该项目近日介绍了对编译优化技术的广泛使用，包括链接时优化（LTO）、按配置文件优化（PGO），以及用 -O3 替代常见的 -O2 优化级别，思路与 Clear Linux、CachyOS 等发行版相近。</p>
+<p>The Ur Project 在圣诞节当天的<a href="https://ur.foo-projects.org/posts/pgo/">博客文章</a>中说明了 PGO 的应用方式：为其软件仓库中的相关软件包采集配置文件，并据此进行优化。PGO 需要额外的profile采集工作，但对性能敏感型负载可以带来可观收益。报道指出，发行版厂商在大规模范围内采集所有配置文件是 PGO 落地的难点，因此其后续能在多大范围内实现 PGO 优化仍值得关注。</p>
+<p>Auke Kok 展示了部分软件包在充分优化后的测试结果，性能提升最高达到 54%。</p>
+<img src="https://www.phoronix.net/image.php?id=2026&image=ur_pgo" alt="Ur PGO benefits benchmark" />]]>
+      </description>
+      <guid isPermaLink="false">https://www.phoronix.com/news/Ur-Project-PGO-LTO</guid>
+      <pubDate>Tue, 29 Dec 2026 11:22:19 GMT</pubDate>
+    </item>
+    <item>
+      <title>内核 Zlib 现代化在 Linux 7.5 中迈出第一步，更多更新将在 7.6 到来</title>
+      <link>https://www.phoronix.com/news/Zlib-Modernization-LInux-7.5</link>
+      <description>
+        <![CDATA[<p><small style="opacity: 0.7;">[可选] Linux 内核中 zlib 压缩库的现代化改造进展，偏内核基础设施与代码整理，并非明确命中用户兴趣主题，可选</small></p><p>内核中长期停滞的 Zlib（DEFLATE 压缩/解压库）代码终于开始更新。此前 Phoronix 曾报道相关补丁正在流传，而随着 Greg Kroah-Hartman 接手内核内 Zlib 的维护者角色，首批更新已随周一的 char/misc/IIO 拉取请求（pull request）合并进入 Linux 7.5。</p>
+
+<p>Kroah-Hartman 将自己登记为内核 Zlib 维护者，并将代码从 Zlib 1.1.3 一路同步至 Zlib 1.2.3，中间跨越多个版本。逐步更新而非一步跳到最新版，有助于在今后出现回归时进行二分定位（bisect）。不过 Zlib 1.2.3 发布于 2005 年，仍相当陈旧，但相比 1998 年 7 月发布的 Zlib 1.1.3 已是明显进步。他在提交说明中写道，这次只是「一个好的开端」，更多改动将在下一个内核版本中到来。</p>
+
+<img src="//www.phoronix.net/image.php?id=2026&image=zlib_123_sml" alt="Zlib 1.2.3 update in kernel" />
+
+<p>据推测，Linux 7.6 中会完成与上游的追赶，目前最新上游版本为今年 11 月发布的 Zlib 1.4。</p>
+
+<img src="//www.phoronix.net/image.php?id=2026&image=zlib_98_sml" alt="Zlib copyright update" />
+
+<p>内核中的 Zlib 主要用于 Btrfs 和 F2FS 的透明文件压缩、加密 API（Crypto API）、crash/panic 诊断数据的压缩，以及其他内核内压缩场景。Linux 7.5 的 char/misc 与 IIO 完整更新列表可通过该拉取请求查看。</p>]]>
+      </description>
+      <guid isPermaLink="false">https://www.phoronix.com/news/Zlib-Modernization-LInux-7.5</guid>
+      <pubDate>Tue, 29 Dec 2026 11:11:02 GMT</pubDate>
+    </item>
+    <item>
+      <title>⭐ Con Kolivas 发布面向 Linux 7.4 的新版 MuQSS 调度器补丁</title>
+      <link>https://www.phoronix.com/news/MuQSS-Linux-7.4-ck2</link>
+      <description>
+        <![CDATA[<p><small style="opacity: 0.7;">[推荐] MuQSS 调度器新补丁面向桌面低延迟体验，属于开源项目与 Linux 桌面技术，与来源配置中的兴趣点相符</small></p><p>Con Kolivas 今年重返 Linux 内核开发，重新维护起他的多个树外（out-of-tree）补丁——恢复了「-ck」补丁集以及他从早期的 BFS（Brain F*** Scheduler）演变而来的 MuQSS 调度器。适逢假期，他发布了新版 -ck 补丁集。</p>
+
+<img src="//www.phoronix.net/image.php?id=2026&image=linux_ck" alt="-ck graphic" />
+
+<p>本次发布的是 Linux 7.4-ck2 版本，同时发布的还有配套该内核稳定版的 MuQSS 调度器 v0.33。MuQSS 的定位依然是改善 Linux 在桌面、游戏和移动设备上的交互性与响应速度。</p>
+
+<p>除将代码变基（rebase）到最新的 Linux 7.4 上游状态之外，本次更新还修复了 schedutil 以及 Intel P-State 被动模式下因 CPU 负载读取错误而产生的问题。希望尝试这一树外调度器的用户可通过其邮件列表帖子获取最新代码。</p>
+
+<p>文章还提到，Kolivas 在内核方面的工作在 2027 年将走向何方值得关注。</p>]]>
+      </description>
+      <guid isPermaLink="false">https://www.phoronix.com/news/MuQSS-Linux-7.4-ck2</guid>
+      <pubDate>Tue, 29 Dec 2026 10:58:18 GMT</pubDate>
+    </item>
+    <item>
+      <title>Linux 7.5 通过连续内存加速 ioremap、vmalloc 与 vmap</title>
+      <link>https://www.phoronix.com/news/Linux-7.5-ioremap-vmalloc-vmap</link>
+      <description>
+        <![CDATA[<p><small style="opacity: 0.7;">[可选] 内核 ioremap/vmalloc/vmap 连续内存分配的提速改动，属内核内存管理基础设施优化，兴趣不明确，可选</small></p><p>Linux 7.5 内核合并了一项经过 12 轮代码评审（code review）的内存管理补丁系列，用于在内存物理上完全或部分连续时加速 <code>ioremap</code>、<code>vmalloc</code> 和 <code>vmap</code> 三个函数。该改动隶属内核核心内存管理（Core MM）的合并内容，与上周引入 MGLRU-FG 以提升性能的 Core MM pull 请求同期进入主线；作者 Michael Larabel 表示最初漏掉了这一改动。</p>
+<p>补丁主要通过三种方式优化：避免页表（page table）重复遍历、更广泛地使用批量映射（batched mappings），以及为此前一直不支持的 <code>vmap</code> 启用大页映射（large mappings）。Phoronix 给出的基准测试结果显示，该系列补丁带来了不错（原文：nice）的性能收益。</p>
+<img src="//www.phoronix.net/image.php?id=2026&amp;image=linux_75_vmap" alt="benchmark results for this patch series" />
+<p>文章称，目前已有大量新特性在向 Linux 7.5 汇聚，该版本预计将在 2 月底作为稳定版发布。原文文末暂无社区评论。</p>]]>
+      </description>
+      <guid isPermaLink="false">https://www.phoronix.com/news/Linux-7.5-ioremap-vmalloc-vmap</guid>
+      <pubDate>Tue, 29 Dec 2026 10:45:06 GMT</pubDate>
+    </item>
     <item>
       <title>OpenSSH 10.7 发布：AI 安全报告激增，项目将改为更频繁地发版</title>
       <link>https://www.phoronix.com/news/OpenSSH-10.7-Released</link>
@@ -1030,99 +1112,6 @@
       </description>
       <guid isPermaLink="false">https://www.phoronix.com/news/Linux-7.5-Create-Open-Directory</guid>
       <pubDate>Mon, 21 Dec 2026 13:27:57 GMT</pubDate>
-    </item>
-    <item>
-      <title>⭐ AMD 开源 FastFlowLM 1.0.17：全代码库统一采用 MIT 许可</title>
-      <link>https://www.phoronix.com/news/AMD-FastFlowLM-1.0.17</link>
-      <description>
-        <![CDATA[<p><small style="opacity: 0.7;">[推荐] 开源 AI 推理项目 FastFlowLM 新版本并全量转为 MIT 许可，涉及开源项目与 AI 软件进展，推荐阅读</small></p>AMD 用于在 Ryzen AI NPU 上运行大语言模型的 <a href="https://www.phoronix.com/news/AMD-FastFlowLM-1.0.17">FastFlowLM</a> 于今年早前被纳入 ROCm，如今 1.0.17 版本完成了全代码库的 MIT 许可统一。
-
-<p><img src="//www.phoronix.net/image.php?id=2026&image=fastflowlm_mit" alt="FastFlowLM MIT" /></p>
-
-此前该项目的许可证在源码树中混合了二进制许可与运行时许可；本月早些时候，AMD 已将其"完全开源"，但此前的引擎库（engine libraries）、NPU 内核（NPU kernels）和权重内核（weight kernels）仍以无声的二进制 blob 形式存在于源码树中。随后本次发布通过一个 pull request 清理了相关许可问题，整个代码库现在统一采用 MIT 许可，使授权关系更加简明。
-
-除许可清理外，FastFlowLM 1.0.17 还新增对 17 个模型的支持，其中包括在 Ryzen AI NPU 上运行 Gemma 4 26B。实验性的 OGA-HIPEP 后端也获得更新，以提供最新的 Linux 平台 GPU 加速能力。下载与更多细节见 GitHub 上的 FastFlowLM 1.0.17 发布页。]]>
-      </description>
-      <guid isPermaLink="false">https://www.phoronix.com/news/AMD-FastFlowLM-1.0.17</guid>
-      <pubDate>Mon, 21 Dec 2026 12:37:32 GMT</pubDate>
-    </item>
-    <item>
-      <title>⭐ Linux 7.5 的 VFS readdir 优化让大目录列举快 8~21%</title>
-      <link>https://www.phoronix.com/news/Linux-7.5-Listing-Big-Directory</link>
-      <description>
-        <![CDATA[<p><small style="opacity: 0.7;">[推荐] Linux 内核优化使大目录遍历提速 8~21%，属内核/文件系统效率改进的软件进展</small></p><p>Linus Torvalds 已开始合并 Linux 7.5 内核的早期 pull request，其中包含大量虚拟文件系统（VFS）更新。本周期最受关注的是 readdir（读取目录）相关的改动：它可让列举目录中的文件明显变快，对于包含大量文件的目录，提速可达 21%。</p>
-<p>这次 Linux 7.5 的 VFS readdir pull 中包含来自 Linus Torvalds 本人的代码，用于将目录项（directory entries）从内核缓冲区复制出来。其他 readdir 相关工作还包括：</p>
-<ul>
-<li>不再将 getdents 的返回结果截断到一个页面（page）大小；</li>
-<li>在复制名称的同时查找其中的 "/"，避免对每个名称遍历两次，仅此一项就带来 6~14% 的时间改进；</li>
-<li>不再在 actor 中修改信号（signal）状态；</li>
-<li>让文件系统知晓 actor 不会睡眠，在 Btrfs 上列举含 20 万个条目的目录时观察到 33% 的时间节省；</li>
-<li>将已读取过的目录移到其末尾的固定位置。</li>
-</ul>
-<img src="//www.phoronix.net/image.php?id=2026&image=ls_med" alt="ls" />
-<p>文章引用的总结原文称：「通过这一系列改动，列举大目录快了 8~21%，含 100 个条目的目录快 15%，而空目录的速度与之前大致相当。」</p>
-<p>由于这些优化位于 VFS 层，因此可惠及 Linux 下的各不同文件系统，更多细节见其 <a href="https://www.phoronix.com/news/Linux-7.5-Listing-Big-Directory">pull 请求</a>。</p>]]>
-      </description>
-      <guid isPermaLink="false">https://www.phoronix.com/news/Linux-7.5-Listing-Big-Directory</guid>
-      <pubDate>Mon, 21 Dec 2026 11:22:00 GMT</pubDate>
-    </item>
-    <item>
-      <title>⭐ Darktable 5.8 发布：Wayland 下支持广色域与 HDR，并引入 MCP 服务器</title>
-      <link>https://www.phoronix.com/news/Darktable-5.8-Released</link>
-      <description>
-        <![CDATA[<p><small style="opacity: 0.7;">[推荐] 开源图像软件 Darktable 新版发布，含 Wayland 广色域与 HDR 支持，契合新软件项目与 Linux 桌面技术兴趣</small></p>开源 RAW 照片处理与摄影工作流应用 Darktable 发布 5.8 版本，这是一次以功能更新为主的版本。
-
-<ul>
-<li><strong>Wayland 广色域与 HDR 支持</strong>：这是本次最受关注的改动，依托对显示管线的重写（overhaul）。首个原生后端采用 Wayland 的 <code>color-management-v1</code> 协议，实现广色域与 HDR 协商。开发者强调，预览（更准确地说是软打样 / proofing）现在与导出结果保持一致。由于 GTK3 本身的限制，实现中包含一些「脏」的变通做法，但复杂度被收敛在有限范围内；待 GTK4 迁移完成后有望大幅简化。使用较新 Linux 桌面、具备相应 Wayland 色彩管理支持与合适显示器的用户可受益于此。</li>
-<li><strong>新的色调映射器</strong>：新增面向模拟胶片仿真（analog film simulation）的 tone mapper。</li>
-<li><strong>MCP 服务器</strong>：引入「模型上下文协议（MCP，Model Context Protocol）服务器」，以新的 <code>darktable-mcp</code> 可执行文件形式提供，供 AI / LLM 工作流调用。</li>
-<li><strong>其他</strong>：若干模块改进以及多项界面与交互体验（UI/UX）增强。完整改动列表篇幅较长，可查阅项目 GitHub 上的发布说明。</li>
-</ul>
-
-<img src="//www.phoronix.net/image.php?id=2026&image=darktable_58_med" alt="Darktable 5.8 on Linux" />
-
-<p>来源：<a href="https://www.phoronix.com/news/Darktable-5.8-Released">Phoronix</a>（作者 Michael Larabel，7 条评论）</p>]]>
-      </description>
-      <guid isPermaLink="false">https://www.phoronix.com/news/Darktable-5.8-Released</guid>
-      <pubDate>Mon, 21 Dec 2026 11:18:51 GMT</pubDate>
-    </item>
-    <item>
-      <title>Linux 7.5 合并 Landlock 优化：TSYNC 操作耗时减少约 18 倍</title>
-      <link>https://www.phoronix.com/news/Linux-7.5-Landlock-18x</link>
-      <description>
-        <![CDATA[<p><small style="opacity: 0.7;">[可选] 内核合并的性能优化提交，虽是软件改进但作用于 Landlock 安全沙箱机制，涉及想避开的安全模型方向，兴趣不明确</small></p><p>Linux 7.5 的虚拟文件系统（VFS）代码合并了一项针对 Landlock Linux 安全模块（LSM）的优化。此前已合并的 VFS 改动使目录列表性能提升 8%~21%；此次新增的优化则面向使用 <code>LANDLOCK_RESTRICT_SELF_TSYNC</code> 的非特权沙箱，以及需要向多线程进程的所有线程原子应用 Landlock 规则集的场景。</p>
-
-<p>该改动让 Landlock 的 TSYNC 代码不再使用 <code>exec_update_lock</code>。除性能提升外，它还处理了非特权任务可能触发 hung task 警告或恐慌（当启用 <code>hung_task_panic</code> 时）的问题。</p>
-
-<img src="//www.phoronix.net/image.php?id=2026&image=landlock" alt="Landlock logo" />
-
-<p>性能方面，在 5000 个线程和 64 个并发调用者的测试中，TSYNC 的完成时间从 42~45 秒缩短到 2.4 秒，约减少 18 倍时间。该优化已随此前的拉取请求合并进 Linux Git。</p>]]>
-      </description>
-      <guid isPermaLink="false">https://www.phoronix.com/news/Linux-7.5-Landlock-18x</guid>
-      <pubDate>Mon, 21 Dec 2026 11:07:20 GMT</pubDate>
-    </item>
-    <item>
-      <title>oneDNN 3.15 将 RISC-V 支持从实验性提升为生产就绪</title>
-      <link>https://www.phoronix.com/news/Intel-oneDNN-3.15</link>
-      <description>
-        <![CDATA[<p><small style="opacity: 0.7;">[可选] oneDNN 深度学习库新版发布，但重点是面向 RISC-V 的适配与生产级支持，来源配置对 RISC-V 不感兴趣，综合兴趣中性</small></p><p>Intel 与 UXL 基金会发布了 <a href="https://github.com/oneapi-src/oneDNN">oneDNN</a> 3.15，这是面向深度学习的开源算子库，主要针对 Intel CPU/GPU，同时持续扩展对其他硬件平台的支持。本次发布的最大变化是 RISC-V 处理器支持从实验性（experimental）升级为生产就绪（production rated）级别。</p>
-
-<p>oneDNN 在深度学习生态中占据重要位置，被 TensorFlow、PyTorch、ONNX Runtime 以及 Intel OpenVINO 等项目使用。官方称 RISC-V 支持的运行状况良好，已满足全部生产要求，并在 Sophgo SG2044 与 SpacemiT K3 硬件上进行每两周一次的持续集成测试。</p>
-
-<img src="//www.phoronix.net/image.php?id=spacemit-k3-pico-itx&image=spacemit_k3_7_med" alt="SpacemiT K3" />
-
-<p>其他更新包括：</p>
-<ul>
-<li>针对即将推出的 Nova Lake CPU 的 AVX10.2 新优化；</li>
-<li>面向现有 Intel Core / Core Ultra 处理器的若干 AVX2 新优化；</li>
-<li>通过 AMD ZenDNN 集成，为 AMD Zen CPU 带来新的性能优化；</li>
-<li>GPU 侧继续优化即将发布的 Intel GPU D 系列「Crescent Island」，并提升 Nova Lake P（Xe3P-LPG）集成显卡的性能。</li>
-</ul>
-
-<p>完整更新列表可从 GitHub 上的 oneDNN 仓库获取，Phoronix 表示稍后将放出新的 oneDNN 基准测试。</p>]]>
-      </description>
-      <guid isPermaLink="false">https://www.phoronix.com/news/Intel-oneDNN-3.15</guid>
-      <pubDate>Mon, 21 Dec 2026 10:50:41 GMT</pubDate>
     </item>
   </channel>
 </rss>
