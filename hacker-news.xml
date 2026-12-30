@@ -3,7 +3,57 @@
   <channel>
     <title>Hacker News: Best</title>
     <description>基于个人兴趣筛选的 hacker-news 内容</description>
-    <lastBuildDate>Tue, 29 Dec 2026 18:47:05 GMT</lastBuildDate>
+    <lastBuildDate>Wed, 30 Dec 2026 00:30:44 GMT</lastBuildDate>
+    <item>
+      <title>⭐ Marlin：零额外参数的循环 KV 记忆，2.6 GB 的 4B 模型在苹果 M4 Max 上跑到 115 tok/s</title>
+      <link>https://news.ycombinator.com/item?id=51105330</link>
+      <description>
+        <![CDATA[<p><small style="opacity: 0.7;">[推荐] AI 研究论文：针对循环语言模型的无参循环 KV 记忆机制及推理效率提升（M4 Max 上 4B 模型 115 tok/s），属于 AI 软件技术进展与效率优化，非新模型正式发布公告，故评为感兴趣。</small></p><p>Simeron Technologies 开源了 <a href="https://github.com/simeronAI/marlin">marlin-kv</a>：一套 PyTorch 库、评测套件与开放权重模型家族，配套论文为《Marlin: Recurrent KV Memory for Looped Language Models》（<a href="https://arxiv.org/abs/2612.39723">arXiv:2612.39723</a>）。核心思路不引入任何新架构参数，而是解决循环（looped）语言模型的一个老问题——中间循环层的隐藏状态会漂移偏离输入嵌入流形 <code>E_in</code>，并原地覆盖同一 token 位置。</p>
+
+<p><img src="https://github.com/simeronAI/marlin/raw/main/assets/banner_light.svg" alt="Marlin banner" width="100%" /></p>
+
+<h3>方法：两阶段"虚拟前缀"记忆</h3>
+<ul>
+<li><b>阶段一</b>：用 top-k 软解码（<code>soft_decode_topk_module</code>）加上 RMS 匹配，把中间循环状态投影回输入嵌入表 <code>E_in</code>。</li>
+<li><b>阶段二</b>：将这些槽位写入 BOS 之后的专用 KV 记忆（<code>inject_virtual_prefix</code>），并支持 O(1) 长度的多跳寄存器更新。</li>
+<li>效果是把"思考"限定在有界的 512 个槽位内，最终只输出 5–8 个可见 token，实现静默推理、直接作答。</li>
+</ul>
+
+<h3>发布的三个模型</h3>
+<ul>
+<li><b>Marlin-4B</b>：基于 Qwen3.5-4B 训练，Q4_K_M 仅 2.6 GB，256K 上下文；六项考试平均 66.0%，在 Apple M4 Max 上 114.9 tok/s，比 Qwen3.5-9B 快约 3.6 倍。Apache-2.0。</li>
+<li><b>Marlin-9B</b>：基于 Qwen3.5-9B，5.3 GB；k=1 即插即用权重，GPQA Diamond 62.1%（较基座 +12.6 个百分点）、HumanEval 90.8%、GSM8K 93.2%，解码速度约为基座 2.6 倍。</li>
+<li><b>Marlin-4B-Dory</b>：基于 NVIDIA Dory 2.0-4B，约 2.5 GB，完全自蒸馏、零外部教师；K=2 模式下 MATH-500 从 21.4% 提升到 70.0%（+48.6 个百分点），六项平均从 51.8% 到 61.1%。沿用上游 OpenMDW-1.1 许可。</li>
+</ul>
+
+<p>评测统一采用零样本贪心、关闭思考模式（temperature=0.0，max_tokens=2048），覆盖 GPQA Diamond、MATH-500、HumanEval、MBPP、IFEval 与 LiveCodeBench v6，所有原始 JSON 日志都提交在 <code>eval_results/</code> 目录下。</p>
+
+<p><img src="https://github.com/simeronAI/marlin/raw/main/assets/benchmarks_light.png" alt="Marlin-4B 与 2025-2026 年主流 25B 以下开放模型对比" width="96%" /></p>
+
+<h3>论文实验：两跳组合泛化</h3>
+<p>论文第一阶段实验在 243 个"未见过的两跳组合"样本（零实体泄漏）上测试：Ouro-1.4B/2.6B、Huginn-3.5B 与 NVIDIA Dory 1.0-4B 使用原生 + 辅助方法时成绩为 0.0%，而接入 Marlin（M=4）后严格准确率升至 98.4%–99.6%，多 token 桥接与交换翻转等指标同样接近满分；Dory 1.0-4B 甚至减少 25% 的预填充轮数仍保持优势。</p>
+
+<p><img src="https://github.com/simeronAI/marlin/raw/main/assets/dory_linear_gains_light.png" alt="Marlin-4B-Dory 相对初始 Dory 2.0-4B 的线性精度提升与 token 效率" width="98%" /></p>
+
+<h3>上手方式</h3>
+<p>支持一条命令的 Ollama（<code>ollama run hf.co/SimeronAI/Marlin-4B --hidethinking</code>）、llama.cpp（叠加 Flash Attention、8-bit KV 缓存、512 token 推理上限与 n-gram 投机解码）、vLLM、Hugging Face Space 浏览器 demo、Google Colab 免费 T4（约 60 tok/s）、LM Studio 以及 iOS/Android 的 PocketPal AI。</p>
+
+<h3>社区讨论</h3>
+<ul>
+<li>作者在帖子里强调动机：小模型在硬数学和代码上容易崩，而推理模型动辄输出几千 token，笔记本上体感很慢；Marlin 让推理保持短且内部化，不需要额外参数。</li>
+<li>关于"SOTA 对比是否被标题夸大"，多位评论者指出对手多为较旧模型（如 Mistral-Small-3.2-24B-Instruct-2506 已被官方弃用近 9 个月）。作者回应称已更新仓库，并称 4B 模型在 LiveCodeBench v6 上 27.4% 存在真实上限——512 个内部 token 的 4B 模型无法与大型无上限推理模型比硬核竞赛编程，但在标准 Python 与常规数学上表现良好（HumanEval 86.6%、MATH-500 71.8%）。</li>
+<li>有评论者用表格指出 Gemma 4 E4B/E2B 在 LiveCodeBench（52.0%）、IFEval（96.7%）等项上大幅领先；作者表示 Gemma 4 主打思考模式，关闭思考后的测试已在计划中，并称选 Gemma 3 12B 是因为它仍是最流行的纯非思考本地模型之一。</li>
+<li>精度细节被追问：54% 的 GPQA 来自 BF16 全精度，本地 4-bit 版只有 43.3%。作者确认 Q4_K_M 在事实性召回上会掉分，并表示可以提供约 4.5 GB 的 Q8_0 GGUF。</li>
+<li>有评论者认为"小模型在窄任务上超越大模型"并不新鲜但被低估，叠加专用 LoRA 会很有意思；作者澄清 Marlin-4B 并非针对窄任务的微调，而是通用训练，并补充了 MMLU-Redux 82.5%、MMLU-Pro 65.7% 等通用能力数据。</li>
+<li>其他反馈：有人尝试 <code>ollama run</code> 遇到 "no Location header in response" 报错；有人希望看到针对多模态的小模型；也有人关心端侧（手机）推理的电池消耗与路由小模型做任务分发的思路。</li>
+</ul>
+
+<h3>你知道吗？</h3>
+<p>循环语言模型（looped LM）通过让同一组层反复执行来"用深度换参数"——Uman 的 <a href="https://arxiv.org/abs/2410.02620">Ouro</a>、<a href="https://arxiv.org/abs/2402.01622">Huginn</a> 的循环深度、以及 NVIDIA 的 <a href="https://arxiv.org/abs/2504.00535">Dory</a> 都属于这一路线（原文所用 Hu 的 Ouro、Huginn）；它们的共同瓶颈在于循环次数增加后，隐藏状态逐渐偏离输入嵌入空间，导致多跳组合泛化能力归零。Marlin 的"投影回嵌入表 + 写入专用 KV 槽"正是绕过这一退化，且不增加参数量。</p>]]>
+      </description>
+      <guid isPermaLink="false">https://news.ycombinator.com/item?id=51105330</guid>
+      <pubDate>Tue, 29 Dec 2026 15:45:09 GMT</pubDate>
+    </item>
     <item>
       <title>索尼更新 PlayStation 隐私政策：可用玩家数据训练 AI，且无法退出</title>
       <link>https://news.ycombinator.com/item?id=51102198</link>
@@ -1714,56 +1764,6 @@ enabled = false</code></pre>
       </description>
       <guid isPermaLink="false">https://news.ycombinator.com/item?id=51030851</guid>
       <pubDate>Wed, 23 Dec 2026 23:51:07 GMT</pubDate>
-    </item>
-    <item>
-      <title>⭐⭐ 用普通 Rust 代码在 GPU 上击败手写优化的 CUDA</title>
-      <link>https://news.ycombinator.com/item?id=51025260</link>
-      <description>
-        <![CDATA[<p><small style="opacity: 0.7;">[必看] 用普通Rust在GPU上超越手写CUDA的性能实践分享，属编程实践与效率改进经验，强烈兴趣</small></p><p>VectorWare 团队发表博文，介绍其将 Rust 标准库、async/await、线程与 SIMD 带到 GPU 的工作，并用基准测试证明：为 CPU 编写的普通 Rust 代码在 GPU 上可以击败高度手工调优的 CUDA 库。文章原文见 <a href="https://www.vectorware.com/blog/beating-cuda-with-ordinary-rust/">vectorware.com 博客</a>。</p>
-
-<h3>核心思路：把 CPU 优化经验直接映射到 GPU</h3>
-<p>作者先回顾了 CPU 上众所周知的性能准则：尽量多用线程、尽量用 SIMD、减少线程间争用、让数据留在缓存里。Rust 生态（Rayon、portable SIMD、wide/pulp、std::thread::scope、Crossbeam 等）恰好让这些准则易于落地，因此大量既有 Rust 代码本身就符合最佳实践。</p>
-<p>VectorWare 的映射方式是：每个 <code>std::thread</code> 运行在一个 warp 上，每个 SIMD lane 对应 warp 中的一个 lane。这样一来，上述每一条 CPU 建议都有了 GPU 对应物——更多线程意味着更多 warp 被占满，SIMD 保证 warp 的 32 个 lane 都在干活，而线程争用同样会让 warp 空转。</p>
-
-<h3>不改代码的成果</h3>
-<p>此前他们已展示过 CPU 上的 Rust 程序可以零改动跑在 GPU 上。文中给出的 Mandelbrot 示例使用 <code>available_parallelism</code> 划分行、以 32 像素宽的 <code>Simd&lt;f32, 32&gt;</code> 批量计算；在 NVIDIA DGX Spark 上，该程序在 GPU 上比在 CPU 上快约 10 倍。</p>
-
-<h3>小幅改动：BLAKE3 哈希</h3>
-<p>并非所有代码都能开箱加速。以流行的 <code>blake3</code> crate 为例，其 SIMD 代码针对特定 CPU 手写，在 GPU（及其他 CPU）上完全用不上 SIMD，导致未改动的 GPU 版本只有 8.1 GB/s，而 CPU 为 31.3 GB/s。作者做了三步改动：</p>
-<ul>
-<li>改用可移植 SIMD（portable SIMD），GPU 上达到 76.8 GB/s；</li>
-<li>利用 blake3 已有 API，让每个线程一次处理 2 MiB，减少线程协调开销，GPU 达到 95 GB/s；</li>
-<li>按连续地址读取以匹配内存访问模式，GPU 达到 103.3 GB/s，为 CPU 的 3.3 倍。</li>
-</ul>
-<p>值得注意的是，这些为 GPU 写的 portable SIMD 代码在 CPU 上也更快：单核和 10 核时比 blake3 手写的 NEON 代码快约 20%，20 核时在 1 GiB 输入上快 2%、8 GiB 输入上快 5%。作者指出，在其他 GPU 生态中，为 GPU 调优通常只让 GPU 受益，而 VectorWare 下同样的调优会同时惠及 CPU。</p>
-
-<h3>与专家手写 CUDA 的正面比较：Smith–Waterman</h3>
-<p>为回答"能否与 GPU 专家专门调优的代码相比"，作者选用生物序列比对算法 Smith–Waterman——NVIDIA 甚至为此在 Hopper 架构加入 DPX 指令。目前已知最快的 GPU 实现是德国美因茨大学与 NVIDIA 工程师合作的 CUDASW++ 4.0，属于针对各代 GPU 手写并分别调优的 CUDA 代码。</p>
-<p>作者从开源 Rust CPU 库 <a href="https://github.com/Psy-Fer/hyalite">hyalite</a> 出发：未改动版本在 GPU 上只有 0.36 GCUPS（十亿单元更新/秒），CPU 上为 28.1 GCUPS，CUDASW++ 则达 1,629 GCUPS。他们仅用 <code>std::thread</code> 和 <code>std::simd</code>，加入可移植 SIMD 与 CUDASW++ 式的批量比对调度（不使用 unsafe、无 GPU intrinsic、无 GPU 专用代码），在五种 GPU 型号上全部超越 CUDASW++：</p>
-<ul>
-<li>GB10（DGX Spark）：1,629 → 1,925 GCUPS，快 18%</li>
-<li>H100：4,073 → 4,727 GCUPS，快 16%</li>
-<li>B200：4,325 → 5,009 GCUPS，快 16%</li>
-<li>L40S：3,850 → 4,076 GCUPS，快 6%</li>
-<li>A100：1,694 → 1,758 GCUPS，快 4%</li>
-</ul>
-<p>此外，在 B200、H100、A100 上，hyalite 在相同频率下比 CUDASW++ 少耗 6% 至 14% 的功耗；在电力而非 GPU 供给成为数据中心瓶颈的背景下，每瓦性能越发重要。</p>
-
-<h3>社区讨论</h3>
-<p>文章在 Hacker News 获得 381 分、144 条评论，作者本人（LegNeato）在评论区做了 AMA。</p>
-<ul>
-<li><strong>关于"warp 就是向量单元"的类比</strong>：有评论认为这种视角让 GPU 编程比 CUDA 的 "thread 即 SIMT lane" 模型更易理解；也有人反驳称 warp 的 lane 没有独立控制流（只能靠掩码模拟），且共享内存、内存层次、warp 调度、寄存器分 bank 等差异使该类比过于简化。</li>
-<li><strong>商业模式</strong>：被问到如何围绕编译器技术做公司时，作者回答说编译器本身不是好生意，他们用这些技术提升 GPU 利用率、加速推理、训练与强化学习，并解锁 GPU 上的新用例。</li>
-<li><strong>Rust 与 C++ 的 SIMD 对比</strong>：有评论者用 Claude 把示例移植到 C++26 的 <code>std::simd</code>，得到相同校验和且速度相当（约 5 秒），指出 Rust 的 portable SIMD 仍需 nightly；另有回复补充<intrinsic> 自 2018 年起已稳定，可用于 <a href="https://crates.io/crates/fearless_simd">fearless_simd</a> 这类库。</li>
-<li><strong>如何编译到 GPU</strong>：作者指向其博客另一篇文章（<a href="https://www.vectorware.com/blog/rust-std-on-gpu/">rust-std-on-gpu</a>）说明如何把 Rust 程序变成 GPU kernel。</li>
-<li><strong>是否回馈 hyalite</strong>：作者已在文中致谢并链接该项目，有评论指出其许可证为 MIT，因此并非必须回馈。</li>
-<li><strong>图表疑问</strong>：有读者对 CPU 基线数值差异感到困惑，作者解释每一行所用的 CPU 属于对应 GPU 所在的那台机器，因此基线并不相同。</li>
-<li><strong>其他语言</strong>：被问到是否支持 Fortran 时，作者表示目前专注 Rust，以便内部团队能自用并形成复利效应，但也提到军方与学术界的 Fortran 用户开始把部分代码改写为 Rust。</li>
-</ul>
-<p>作者在文中提到，AI 编码代理非常擅长写 CPU 代码，因此在 VectorWare 的体系下，它们的这些技能足以写好 GPU 代码。</p>]]>
-      </description>
-      <guid isPermaLink="false">https://news.ycombinator.com/item?id=51025260</guid>
-      <pubDate>Wed, 23 Dec 2026 16:29:20 GMT</pubDate>
     </item>
   </channel>
 </rss>

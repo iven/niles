@@ -3,7 +3,91 @@
   <channel>
     <title>GitHub 软件版本更新</title>
     <description>基于个人兴趣筛选的 github-releases 内容</description>
-    <lastBuildDate>Tue, 29 Dec 2026 18:46:42 GMT</lastBuildDate>
+    <lastBuildDate>Wed, 30 Dec 2026 00:30:19 GMT</lastBuildDate>
+    <item>
+      <title>delta 0.26.1：TUI 引入「实时管道应用」，用 `,` 搜代码、`.` 找文件</title>
+      <link>https://github.com/dandavison/delta/releases/tag/0.26.1</link>
+      <description>
+        <![CDATA[<p><small style="opacity: 0.7;">未分级</small></p><p>diff 高亮工具 delta 发布 0.26.1，最核心的改动是 TUI（终端界面，实验性功能，接口与配置仍可能变动）新增了「实时管道」（live pipeline）与「管道应用」（pipeline app）概念：只要 delta 能确认整条管道都是只读操作，其输出就会随命令编辑实时刷新。这一机制的两大入口是 <code>,</code>（在仓库中搜索代码）和 <code>.</code>（查找文件），思路类似 <a href="https://github.com/dandavison/rgi">rgi</a> 等基于 fzf 预览的应用。</p>
+
+<h3>TUI：搜索与查找文件</h3>
+<ul>
+  <li>命令是一条 shell 管道，编辑即重跑，例如 <code>rg foo | sort | head -n 20 | delta filter src</code>。开头须为 rg、grep、git grep、fd、find、ls 或 git 命令，可经 sort、uniq、head、tail、cut、tr、wc 管道处理；若某条命令或选项不在 delta tui 的只读白名单内，列表会说明原因（如「Won't run: rg's --pre runs other commands」），且 <code>enter</code> 不会执行任何操作。</li>
+  <li>末尾的 <code>delta filter &lt;terms&gt;</code> 像 fzf 那样随输入模糊过滤，<code>-e</code> 为精确匹配；它也可单独作为命令使用。管道最后一条命令的输出决定列表内容与 <code>enter</code> 的行为：路径打开文件，搜索结果跳到对应行，其他文本原样列出；不带 <code>-n</code> 的 grep / git grep 输出也会定位到行。</li>
+  <li>在列表里 <code>enter</code> 打开文件或搜索结果所在行，<code>left</code> 返回并保留离开时的管道状态；<code>ctrl+l</code> 切换为树状视图，输入路径由 <code>tab</code> 补全，<code>enter</code> 前往或（经询问后）创建文件、目录；<code>ctrl+r</code> 可将 rg 匹配项在文件中全部替换。</li>
+  <li><code>delta tui rg …</code>、<code>fd</code>、<code>grep</code>、<code>git grep</code> 和 <code>delta tui -- '&lt;pipeline&gt;'</code> 可直接在其输出上搜索；输出被重定向或管道时按原样执行命令，便于把 rg / fd 设为别名。管道送给 <code>delta tui</code> 的路径或 grep 输出也可列出，把 delta tui 当作 <code>git grep</code> 的分页器即可开启搜索。</li>
+  <li>新增 <code>prs</code>、<code>issues</code>、<code>config</code> 三个管道应用，分别列出待复审的 GitHub PR、GitHub issue 和 TUI 配置，可用 <code>feature-key = prs &lt;key&gt;</code> 绑定按键，或以 <code>delta tui --app &lt;name&gt;</code> 单独打开；<code>alt+/</code> 打开命令面板，列出当前界面的按键及说明；需要选择分支或修订的菜单也在管道应用中完成。</li>
+</ul>
+
+<h3>TUI：代码审查</h3>
+<ul>
+  <li>评论中可以直接渲染图片与图表；尚未回复的 agent 评论会以 <code>comment-unanswered-style</code> 突出显示。</li>
+  <li><code>K</code> 可在审查线程没有任何评论同步到 GitHub 时将其删除，无法删除时会立即提示（dandavison/delta-tui#23）。</li>
+  <li>审查打开时定位到顶部，并显示 PR 标题与描述；本地已合入更新 main 的 PR 分支只显示自身改动；对重命名文件已删除行的评论会进入草稿并发布，不再崩溃。</li>
+</ul>
+
+<h3>TUI：其他改动</h3>
+<ul>
+  <li>difftastic 默认不再绑定按键（需已安装 <code>difft</code>），可用 <code>feature-key = difftastic *</code> 启用。</li>
+  <li>新增 <code>editor</code> 配置指定 <code>enter</code> 打开的编辑器（支持 <code>{file}</code>、<code>{line}</code>、<code>{row}</code> 占位符），以及 <code>visit-command</code> 在从 TUI 打开文件时执行自定义命令（支持 <code>{location}</code>）。</li>
+  <li><code>delta tui --show-config</code> 会报告配置问题并以状态码 1 退出；<code>delta --agent-instructions</code>（现已列入 <code>delta --help</code>）输出一份面向编码代理的技能说明，涵盖 delta 与 delta tui 的能力、安装配置及代码审查协作。</li>
+  <li><code>+</code> / <code>-</code> 可扩大或缩小 delta tui 分页的 git 命令的上下文；会导致写文件的命令（如通过 <code>:</code> 编辑后的命令）会被拒绝；占位符出现在命令自身引号内时也会被拒绝，以防文件名或分支名被当作命令执行。</li>
+  <li>修复 pnpm 工作区中文件监视器占用整个 CPU 核心和数 GB 内存的问题（dandavison/delta-tui#24），以及取消暂存重命名文件、给末尾无换行文件的最后一行后新增的行做暂存、选区误含其他行、把命令编辑为 <code>git status</code> / <code>ls-files</code> / <code>grep</code> / <code>describe</code> 等问题；保存的主题与 feature key 重启后保留。</li>
+</ul>
+
+<h3>移除</h3>
+<ul>
+  <li>移除 <code>delta rgi</code>、其 <code>rgi-*</code> 选项与 <code>[delta "rgi"]</code> 配置节（#2506），改用 TUI 中的 <code>,</code> 或 <code>delta tui rg …</code>。</li>
+</ul>
+
+<h3>Diff 与仓库支持</h3>
+<ul>
+  <li>支持 reftable 与 SHA-256 仓库，包括通过 libgit2 2.0 打开仓库、64 位十六进制提交超链接、blame 以及子模块短 diff（#2498、#2496、#2505、#2497、#2476、#2513）。</li>
+  <li>新增 <code>--compact-headers</code>，去掉文件头和 hunk 头之前的空行（#2512）。</li>
+  <li>输出被管道时不再启动分页器（#2453）；遵循 <code>GIT_CONFIG_GLOBAL</code> 与 <code>GIT_CONFIG_SYSTEM</code>（#2345）；在 <code>[delta]</code> 中引用自定义样式不再误报样式循环（#2458）；<code>delta file1 file2</code> 忽略 <code>diff.external</code>（#2430）。</li>
+  <li>非 ASCII 文件名被正常解码而非显示 git 的八进制转义，修复对应头部与 <code>--hyperlinks</code>（#2502）。</li>
+  <li>修复 <code>diff.relative</code> / <code>--stat</code> 下子目录路径与链接的显示（#2469），相对 <code>--stat</code> 路径按显示宽度对齐（#2515）；<code>git diff --no-index</code> 不再带 <code>1/</code>、<code>2/</code> 前缀（#2483）；<code>diff -u</code> 头部文件名不带引号（#2471）；普通格式的 <code>diff -r</code> 不再丢失改动（#2500）。</li>
+  <li>以 <code>+++ </code> 开头的普通新增行不再被误判为文件头（#2484）；绝对路径的重命名不再重复打印头部（#2478）；<code>format-patch</code> 系列中后续补丁的 <code>---</code> 行保留（#2470）；正确处理 <code>diff.suppressBlankEmpty</code> 产生的空上下文行（#2482）；<code>--word-diff=none</code> 不被当作词级 diff（#2463）；为提交 ID 加超链接时保留已有的 OSC 8 链接（#2464）。</li>
+  <li><code>--side-by-side --wrap-max-lines unlimited</code> 折行超长行改为线性时间（#2488）；多字节字符前的畸形 ANSI 转义序列不再导致 panic（#2487）；<code>rg --json … | delta --color-only</code> 保留 JSON 原样而不崩溃（#2504）；升级至 bat 0.27.0（#2454）；帮助文本按正确宽度折行（#2477）。</li>
+</ul>
+
+<h3>git blame / grep / cat</h3>
+<ul>
+  <li><code>blame-format</code> 新增 <code>{initials}</code> 显示作者姓名首字母（#2460）；支持 <code>blame.markIgnoredLines</code>（#2137）；非默认 <code>--date</code> 格式下 blame 输出正确着色（#2459），并修复单字符作者名（#2409）、空白边界提交（#2247）以及含括号的路径如 <code>src/(auth)/page.tsx</code>（#2510）的解析；混用着色与非着色输出（如 <code>blame.coloring=highlightRecent</code>）不再崩溃（#2475）；每隔 N 行显示的行号落在正确的行上（#2452）。</li>
+  <li>保留 <code>git grep</code> 与 <code>rg -l</code> 输出中路径里的连字符（#2455）；对某个修订执行普通 <code>git grep</code> 时保留路径与行号（#2456）。</li>
+  <li><code>delta cat --lines=...</code> 读到最后一个请求行后即停止读取标准输入（#2501）；<code>delta cat</code> 将目录参数报告到标准错误并继续读取其余文件（#2514）。</li>
+</ul>]]>
+      </description>
+      <guid isPermaLink="false">https://github.com/dandavison/delta/releases/tag/0.26.1</guid>
+      <pubDate>Wed, 30 Dec 2026 00:04:59 GMT</pubDate>
+    </item>
+    <item>
+      <title>chezmoi v2.75.1 发布：新增 --source-path 补全，修复终端 raw 模式残留问题</title>
+      <link>https://github.com/twpayne/chezmoi/releases/tag/v2.75.1</link>
+      <description>
+        <![CDATA[<p><small style="opacity: 0.7;">未分级</small></p><p>dotfile 管理工具 chezmoi 发布 v2.75.1，以功能新增和若干缺陷修复为主。</p>
+<h3>新特性</h3>
+<ul>
+<li>当设置了 <code>--source-path</code> 时，支持源路径补全。</li>
+<li>密钥扫描依赖切换为 <code>github.com/betterleaks/betterleaks/v2</code>。</li>
+</ul>
+<h3>缺陷修复</h3>
+<ul>
+<li>修复使用缓存的 HTTP 请求后终端仍停留在 raw 模式（不回显、不处理行编辑）的问题。</li>
+<li>TOML externals 中出现未知字段时现在会返回错误，而非静默忽略。</li>
+<li>移除未在文档中说明的 RIPEMD-160 支持。</li>
+<li><code>add</code> 命令会为 git-repo externals 自动创建缺失的父目录。</li>
+<li>修复缓存路径中对 Windows 盘符的解析处理。</li>
+<li>强化对不受信任路径的处理逻辑。</li>
+</ul>
+<h3>文档</h3>
+<ul>
+<li>新增 MSYS2 安装说明，并补充若干相关文章链接。</li>
+</ul>]]>
+      </description>
+      <guid isPermaLink="false">https://github.com/twpayne/chezmoi/releases/tag/v2.75.1</guid>
+      <pubDate>Tue, 29 Dec 2026 22:18:39 GMT</pubDate>
+    </item>
     <item>
       <title>Devbox 0.23.3 修复 devbox.lock 中出现 null 值导致的崩溃</title>
       <link>https://github.com/jetify-com/devbox/releases/tag/0.23.3</link>
@@ -2256,66 +2340,6 @@
       </description>
       <guid isPermaLink="false">https://github.com/openai/codex/releases/tag/rust-v0.172.0</guid>
       <pubDate>Tue, 24 Nov 2026 00:03:55 GMT</pubDate>
-    </item>
-    <item>
-      <title>Claude Code v2.1.331：Code Mode 支持多家云平台，VSCode 扩展集中修复并大幅提速</title>
-      <link>https://github.com/anthropics/claude-code/releases/tag/v2.1.331</link>
-      <description>
-        <![CDATA[<p><small style="opacity: 0.7;">[unknown] 未分级</small></p><p>Claude Code 发布 v2.1.331。这一版的重头戏是 Code Mode（让 Claude 编写并执行脚本、而非逐条调用工具的模式）在多家云平台上落地，以及 VSCode 扩展一次规模很大的稳定性与性能补丁。</p>
-
-<h3>重要改动</h3>
-<ul>
-<li><strong>Code Mode 覆盖多云平台</strong>：终端会话中的 Code Mode 现可在 Amazon Bedrock、Google Cloud 的 Agent Platform、Microsoft Foundry 和 AWS 上的 Claude Platform 上使用。此外修复了 Code Mode 的若干关键问题：以 <code>--resume</code> / <code>--continue</code> 在另一权限模式下恢复会话会丢失 thinking 与 prompt cache（在会询问权限的模式下启动的会话仍保留该模式对脚本的限制）；脚本运行时输入 <code>!</code> 或斜杠命令会触发每秒一次的重复请求；长脚本输出的中间部分会丢失（现在 Claude 会拿到未截断文本的路径）；<code>--bare</code> 下不告知 Claude 脚本可调用哪些能力；工具搜索现在会展示更多 MCP 工具的描述与限制、格式、默认值。</li>
-<li><strong>诊断能力</strong>：<code>claude doctor</code> 新增 API 连通性小节，报告 API 是否可达、HTTP 状态码或具体错误，或说明为何未测试。</li>
-<li><strong>语音听写</strong>：tap 模式听写自动停止时会给出提示（15 秒未识别到语音或达到 2 分钟上限）；修复按住说话（hold-to-talk）模式在 Claude Code 繁忙时提前中断并丢词的问题。VSCode 端也区分了"连接断开 / 无法连接"与"未识别到语音"。</li>
-<li><strong>网关与身份认证</strong>：Claude apps 网关新增 <code>oidc.groups_jsonpath</code>，用 JSONPath（RFC 9535）的小子集从对象列表的匹配项读取用户组；新增 <code>CLAUDE_GATEWAY_IDP_CONNECT_BY_HOSTNAME=1</code>，配合 <code>oidc.use_proxy: true</code> 时即使设置了 <code>NO_PROXY</code> 也会把 https IdP 的主机名交给代理。</li>
-<li><strong>可观测性</strong>：<code>claude_code.llm_request</code> trace span 新增 <code>gen_ai.usage.*</code>、<code>gen_ai.response.model</code> 和 <code>gen_ai.operation.name</code>，其中 <code>gen_ai.usage.input_tokens</code> 包含 prompt cache token。</li>
-<li><strong>插件体系</strong>：插件清单支持 <code>optionalDependencies</code>，被依赖安装的可选插件可单独禁用或卸载；插件自动更新提示会区分"新装为依赖的插件"和"已更新的插件"。修复被中断或失败的插件更新会留下残缺插件目录、导致后续加载缺组件的问题（#102186）。</li>
-<li><strong>代理环境变量</strong>：新增 <code>CLAUDE_CODE_DISABLE_RESPONSE_COMPRESSION</code>，用于在会切断压缩响应的代理后方获取未压缩的模型响应（官方暂不建议在自托管 runner 或 Remote Control 中使用）。</li>
-<li><strong>VSCode 新功能</strong>：笔记本单元格菜单新增「Add Cell to Chat」（连同输出或错误一并附加）；错误、警告与失败测试新增「Fix with Claude Code」快速修复；源码管理视图变更文件右键新增「Add to Chat」；存在合并冲突的文件编辑器标题与源码管理「Merge Changes」组新增「Resolve Merge Conflicts」；发送超大选区或附件前给出提示，"Prompt is too long" 时指明是哪个部分过大及后续做法。</li>
-</ul>
-
-<h3>其他改进</h3>
-<ul>
-<li><strong>启动与响应速度</strong>：紧接上一次会话启动时不再等待模型列表，无 <code>.claude/settings.local.json</code> 的非 git 目录不再等待 git；屏幕阅读器模式打字更快（长会话中尤为明显）。</li>
-<li><strong>终端交互细节</strong>：窄窗口下单行工具结果被截断却没省略号的问题修复；<code>/permissions</code> 中 Auto 模式页签的 Markdown 星号显示修复；<code>/diff</code> 的按键提示、24～26 行窗口下的文件选择、无提交仓库中 <code>git add -N</code> 文件的缺失均已修复；首启主题列表在短窗口中条目过少、<code>/usage</code> 等高屏页面在短窗口中错乱也已修复；全屏 <code>/bug</code> 的 Yes/No 按钮不再被长报告遮挡；短终端中的文件夹信任提示更紧凑。</li>
-<li><strong>行为变更</strong>：停止自动连接（<code>/ide</code>）以及子代理视图中的 <code>/clear</code>、<code>/compact</code>、<code>/rewind</code> 询问改为 Yes 在前（默认仍停在 No，Down+Enter 选 No）；<code>PermissionDenied</code> 钩子的 <code>retry: true</code> 仅在用户确实要求该调用时才重发；自 2026 年 11 月 30 日起，受管 <code>extraKnownMarketplaces</code> 中的插件市场将默认自动更新，可用条目上的 <code>"autoUpdate": false</code> 退出；<code>/login</code> 与 <code>claude auth login --console</code> 显示的 Console 登录链接大幅缩短；Claude 的 artifact 列表会标注网页类产物，减少误用 Claude Docs 连接器打开；VSCode 中保存建议 diff 需先在右侧（建议）区域点击或输入才会接受，diff 菜单中无效入口已移除，终端会话产生的 diff 打开时不抢占键盘焦点。</li>
-<li><strong>会话与云端稳定性</strong>：云会话中的轮次与子代理失败、长回复超时（回复在 Claude 仍在思考时静默）时现在会重试一次；读取云端或网络文件内容卡住时，Esc / 停止不再等一分钟以上；<code>/compact</code> 与自动压缩在摘要引用某些 XML 标签时丢失部分内容的问题修复；Remote Control 消息不再显示在正在完成的回复上方；PushNotification 不再向无头（如定时）运行误报"终端处于活跃状态"；恢复失败后 <code>rewind</code> 不再删除文件；后台 shell 与 MCP 服务器在 Workflow 代理交回报告后被遗留运行的问题修复；<code>/loop</code> 的停止调用不再被自动模式拒绝。</li>
-<li><strong>其他修复</strong>：本地或 WebSocket 服务器返回畸形响应时 MCP 工具调用最多挂起 30 分钟的问题；<code>/install-github-app</code> 在未找到仓库且出现设置警告后跳过仓库步骤、以及 Esc 无法从工作流列表和登录步骤返回；<code>@file#10-12</code> 形式的提及此前会附加整个文件；贴入的 artifact 邀请链接被误读（现在会请你接受邀请并粘贴 artifact 自身链接）；含 null 输出或无数堆栈错误输出的笔记本读取失败；自定义 API 端点返回无工具名的工具调用时崩溃（现在该调用报错、会话继续）；CLI 在某些回复下卡死、引用文本丢失或重复显示；沙箱 Bash 命令在临时磁盘已满时启动失败；托管设置需批准却无法询问时 <code>claude plugin install</code> 等命令无输出挂起；<code>Skill(name:*)</code> 允许规则未保存到本地设置之外；团队共享组预算阻止时的"Ask your admin"提示文案错误。</li>
-<li><strong>VSCode 稳定性与体验</strong>：集中修复了大量交互问题——命令菜单高亮错位导致 Enter 执行错误行、快速 Tab/Enter 插入错误文件、Esc 在重命名会话后停止 Claude、各类确认框被快捷��误应答（甚至可能还原文件或切换分支）、权限提示上的 Esc 把半截指令发给 Claude、键入 @ 遗留辅助进程、长会话每次 fork/rewind 内存增长、面板缩放后不再跟随回复、上下文用量指示器消失、`files.encoding` 非 UTF-8 时 diff 乱码、RTL 文本被写成 <code>\u200F</code> 转义、会话列表一次性打开所有 transcript 导致扩展卡顿等。</li>
-<li><strong>VSCode 性能</strong>：长会话打开、恢复与切换更快（尤其在大量文件编辑或 git 较慢时）；长聊天中输入更流畅、流式回复时大文件写入与权限提示更及时；启动与内存占用改善，新聊天标签更快可用、首次回复更早；SSH / WSL / 容器等远程窗口下启动、回复与重开会话更快；低内存机器上闲置数分钟后的首条消息响应更快；慢速或带杀毒扫描的磁盘上聊天启动与历史恢复更快；重开会话中 diff 显示更快；@ 文件菜单优先列出已打开标签页的文件并按最近使用排序；在已装 Python 扩展但目录无 Python 时首次回复更快。</li>
-</ul>]]>
-      </description>
-      <guid isPermaLink="false">https://github.com/anthropics/claude-code/releases/tag/v2.1.331</guid>
-      <pubDate>Mon, 23 Nov 2026 21:34:41 GMT</pubDate>
-    </item>
-    <item>
-      <title>Devbox 0.23.0 发布：支持 ${VAR:-default} 环境变量默认值、无需 init 即可运行部分命令</title>
-      <link>https://github.com/jetify-com/devbox/releases/tag/0.23.0</link>
-      <description>
-        <![CDATA[<p><small style="opacity: 0.7;">[unknown] 未分级</small></p><p><strong>Devbox 0.23.0</strong> 发布，本次更新以功能增强与工程化改进为主，并附带若干安全依赖修复。</p>
-
-<h3>重要改动</h3>
-<ul>
-<li><strong>支持 <code>${VAR:-default}</code> 语法</strong>：现在可以在 <code>devbox.json</code> 及插件环境变量中使用 Shell 风格的默认值展开，当变量未设置或为空时自动回退到默认值，简化了配置对环境的适配。（<a href="https://github.com/jetify-com/devbox/pull/3133">#3133</a>）</li>
-<li><strong>无需 <code>devbox init</code> 即可运行不依赖项目的命令</strong>：此前必须先初始化项目才能执行任何命令，现在那些不需要项目上下文的命令可以直接运行，降低了上手门槛。（<a href="https://github.com/jetify-com/devbox/pull/3138">#3138</a>）</li>
-<li><strong>修正 <code>/bin/sh</code> 的 POSIX Shell 识别</strong>：将 <code>/bin/sh</code> 正确识别为 POSIX shell，从而让 <code>devbox shell</code> 正确设置 <code>ENV</code> 变量。（<a href="https://github.com/jetify-com/devbox/pull/3126">#3126</a>）</li>
-</ul>
-
-<h3>其他改动</h3>
-<ul>
-<li>配置文件写入修复：将字符串字段设置为空字符串时，不再顺带写入一个原本不存在的键。（<a href="https://github.com/jetify-com/devbox/pull/3127">#3127</a>）</li>
-<li>插件清理：移除已失效的 pip 内置映射，并增加对失效映射的校验防护。（<a href="https://github.com/jetify-com/devbox/pull/3141">#3141</a>）</li>
-<li>测试增强：补齐发布门禁的覆盖率缺口，并对实际发布的二进制文件做冒烟测试。（<a href="https://github.com/jetify-com/devbox/pull/3137">#3137</a>）</li>
-<li>发布流程工程化：改为完全自动的每周发布；任意 <code>feat</code> 提交会触发次版本号提升；自动发布 PR 跳过 claude-review；goreleaser 固定为 v2.20.2。（<a href="https://github.com/jetify-com/devbox/pull/3136">#3136</a>、<a href="https://github.com/jetify-com/devbox/pull/3142">#3142</a>、<a href="https://github.com/jetify-com/devbox/pull/3144">#3144</a>、<a href="https://github.com/jetify-com/devbox/pull/3140">#3140</a>）</li>
-<li>安全依赖升级：修复 Ruby 示例中的漏洞 gem、vscode 扩展的 glob 与 minimatch、jupyter 示例中的 tornado 与 soupsieve，以及 Go 侧的 brotli 与 klauspost/compress。（<a href="https://github.com/jetify-com/devbox/pull/3131">#3131</a>、<a href="https://github.com/jetify-com/devbox/pull/3130">#3130</a>、<a href="https://github.com/jetify-com/devbox/pull/3132">#3132</a>、<a href="https://github.com/jetify-com/devbox/pull/3129">#3129</a>）</li>
-<li>发布收尾：将 flake 的 lastTag 更新至 0.23.0。（<a href="https://github.com/jetify-com/devbox/pull/3143">#3143</a>）</li>
-</ul>
-
-<p>本次共有三位新贡献者参与：@Sanjays2402、@theluckystrike 以及发布机器人 @devbox-release-bot。完整变更见 <a href="https://github.com/jetify-com/devbox/compare/0.22.0...0.23.0">对比记录</a>。</p>]]>
-      </description>
-      <guid isPermaLink="false">https://github.com/jetify-com/devbox/releases/tag/0.23.0</guid>
-      <pubDate>Mon, 23 Nov 2026 22:16:15 GMT</pubDate>
     </item>
   </channel>
 </rss>
