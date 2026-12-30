@@ -3,7 +3,26 @@
   <channel>
     <title>Phoronix</title>
     <description>基于个人兴趣筛选的 phoronix 内容</description>
-    <lastBuildDate>Wed, 30 Dec 2026 00:30:02 GMT</lastBuildDate>
+    <lastBuildDate>Wed, 30 Dec 2026 07:51:44 GMT</lastBuildDate>
+    <item>
+      <title>⭐ ReactOS 2026 年收官：硬件抽象层加入 Arbiter 支持，大幅改善现代硬件启动与驱动问题</title>
+      <link>https://www.phoronix.com/news/ReactOS-2026-Arbiter</link>
+      <description>
+        <![CDATA[<p><small style="opacity: 0.7;">[推荐] 开源操作系统 ReactOS 的年度开发进展（新硬件启动支持与驱动修复），属开源项目/软件进展类，符合用户对开源项目和桌面系统的兴趣；但并非新项目发布，且偏硬件兼容性适配，故评为感兴趣而非必看</small></p><p>2026 年 12 月底，ReactOS 合入了该年度最后一批重要代码之一：为其硬件抽象层（HAL, Hardware Abstraction Layer）加入 arbiter（资源仲裁器）支持。ReactOS 是一个旨在提供与 Windows 软件及驱动二进制兼容的开源操作系统，项目方在 X 上表示，这项工作历时多年，将显著提升 ReactOS 在现代硬件上的启动能力、为 x64/SMP 配置启用 APIC，并解决大量驱动问题。</p>
+
+<p>本次合并共包含 66 个提交，涉及代码库的大量模块。其作用在于能够正确管理真实硬件资源及其分配，并让 APIC 模式的 HAL 可以在真实的 x64 SMP（对称多处理）硬件上启动。</p>
+
+<img src="//www.phoronix.net/image.php?id=2026&image=reactos_arbiter" alt="ReactOS X post" />
+
+<p>回顾 2026 年，ReactOS 取得了不少进展：SMP 相关改进、初步的 USB 3.0 支持、NTFS 驱动可用于安装和日常使用、DirectX 栈的大幅更新，以及《Half-Life 2》等更多游戏和应用程序可以在其上运行。</p>
+
+<img src="//www.phoronix.net/image.php?id=2026&image=reactos_2026_2" alt="ReactOS" />
+
+<p>文章末尾提到，2027 年 ReactOS 还会有哪些成果与新里程碑值得期待。原文评论区仅有 2 条留言，未提供实质性内容。</p>]]>
+      </description>
+      <guid isPermaLink="false">https://www.phoronix.com/news/ReactOS-2026-Arbiter</guid>
+      <pubDate>Wed, 30 Dec 2026 00:45:43 GMT</pubDate>
+    </item>
     <item>
       <title>Linux 7.5 中 NTFS3 驱动迎来大量修复与改进</title>
       <link>https://www.phoronix.com/news/Linux-7.5-NTFS3</link>
@@ -1091,27 +1110,6 @@
       </description>
       <guid isPermaLink="false">https://www.phoronix.com/news/DisplayLink-Vino-UK-IPO-Opinion</guid>
       <pubDate>Mon, 21 Dec 2026 17:17:51 GMT</pubDate>
-    </item>
-    <item>
-      <title>⭐ Linux 7.5 新增原子化「创建并打开目录」支持</title>
-      <link>https://www.phoronix.com/news/Linux-7.5-Create-Open-Directory</link>
-      <description>
-        <![CDATA[<p><small style="opacity: 0.7;">[推荐] Linux 内核新接口：支持一次调用完成目录创建与打开，属于系统软件新功能，符合感兴趣范围</small></p><p>Linux 内核早已支持在创建文件的同时返回其文件描述符，但目录一直需要先 <code>mkdir()</code> 再 <code>open()</code>。Linux 7.5 将新增「一次完成目录创建与打开」的能力，以消除这两步之间的竞态窗口。</p>
-
-<h3>功能与用法</h3>
-<p>在 <code>open*</code> 系统调用中，将 <code>O_CREAT|O_DIRECTORY</code> 标志组合使用，即可创建目录并同时以返回的文件描述符打开它。该组合必须配合 <code>O_EXCL</code>，否则 <code>open*(2)</code> 会以 <code>EINVAL</code> 失败；与 <code>O_CREAT|O_EXCL</code> 行为一致，尾部符号链接不会被跟随，若已存在同名条目则返回 <code>EEXIST</code>。</p>
-
-<img src="//www.phoronix.net/image.php?id=2026&image=dir_create_open" alt="O_CREAT | O_DIRECTORY" />
-
-<p>该特性由 Jori Koolstra 编写，Christian Brauner 在拉取请求（pull request）中做了说明：如今无法在不引入竞态的前提下创建并打开目录。普通文件可借 <code>O_CREAT</code> 拿到描述符，而目录必须先 <code>mkdir()</code>，再打开以调整权限、属主、时间戳、扩展属性等，这中间目录可能被替换为其他东西，此前已出现过此类攻击。调用者虽可通过 <code>fstat()</code> 校验类型、属主和模式，但这容易做错，且无法判断目录由谁创建——同一凭据的另一进程创建的目录与调用者自己创建的看起来完全相同。</p>
-
-<h3>文件系统兼容性</h3>
-<p>无法支持该功能的文件系统会设置 <code>SB_I_NO_ATOMIC_MKDIR</code>，<code>open</code> 在查找之前即以 <code>EOPNOTSUPP</code> 失败。这类文件系统是 <code>-&gt;atomic_open()</code> 文件系统（缺少协议扩展便无法创建目录），以及其 <code>-&gt;mkdir()</code> 会释放父目录 <code>i_rwsem</code> 的 tracefs；ecryptfs 和 apparmorfs 暂时也被禁用。其余所有文件系统现在必须按 <code>porting.rst</code> 中的文档说明，从 <code>-&gt;mkdir()</code> 返回正数 dentry。</p>
-
-<p>该功能已合入 Linux 7.5 内核代码树，正式版本将于 2027 年 2 月发布。</p>]]>
-      </description>
-      <guid isPermaLink="false">https://www.phoronix.com/news/Linux-7.5-Create-Open-Directory</guid>
-      <pubDate>Mon, 21 Dec 2026 13:27:57 GMT</pubDate>
     </item>
   </channel>
 </rss>

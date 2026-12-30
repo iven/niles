@@ -3,7 +3,37 @@
   <channel>
     <title>GitHub 软件版本更新</title>
     <description>基于个人兴趣筛选的 github-releases 内容</description>
-    <lastBuildDate>Wed, 30 Dec 2026 00:30:19 GMT</lastBuildDate>
+    <lastBuildDate>Wed, 30 Dec 2026 07:51:46 GMT</lastBuildDate>
+    <item>
+      <title>delta 0.26.3：bug 修复版本，将 delta-tui 升级至 v0.2.0</title>
+      <link>https://github.com/dandavison/delta/releases/tag/0.26.3</link>
+      <description>
+        <![CDATA[<p><small style="opacity: 0.7;">未分级</small></p><p><a href="https://github.com/dandavison/delta">delta</a>（git diff 语法高亮分页器）发布 <a href="https://github.com/dandavison/delta/releases/tag/0.26.3">0.26.3</a>，这是一个以缺陷修复为主的版本，核心改动为将 <code>delta-tui</code> 更新至 v0.2.0（提交 <a href="https://github.com/dandavison/delta/commit/ea9a1e4446a7edd0b2ed6825ec9f1ca3723fbe7d">ea9a1e4</a>）。</p>
+
+<p>主要改动：</p>
+<ul>
+<li>升级 <code>delta-tui</code> 到 v0.2.0：降低 TUI 管道类应用中的空闲 CPU 占用。</li>
+<li>修复在大文件中预览靠后位置的搜索结果时出现的卡死问题。</li>
+</ul>
+
+<p>版本附带 14 个构建产物（各平台二进制包等）。发布说明未包含其他新增特性或破坏性变更，属于小型维护性更新。</p>]]>
+      </description>
+      <guid isPermaLink="false">https://github.com/dandavison/delta/releases/tag/0.26.3</guid>
+      <pubDate>Wed, 30 Dec 2026 06:49:08 GMT</pubDate>
+    </item>
+    <item>
+      <title>delta 0.26.2：内容与 0.26.1 完全一致，仅为向 PyPI 发布 wheel</title>
+      <link>https://github.com/dandavison/delta/releases/tag/0.26.2</link>
+      <description>
+        <![CDATA[<p><small style="opacity: 0.7;">未分级</small></p><p>git-delta（delta）发布 <version>0.26.2</version>，官方说明该版本与 <a href="https://github.com/dandavison/delta/releases/tag/0.26.1">0.26.1</a> 完全相同，发布目的仅是将 wheel 包上传至 PyPI。本次没有新增功能或修复，用户可以把它视为 0.26.1 的一次重新打包。</p>
+
+<p>作为参考，此前 <version>0.26.1</version> 的主要更新集中在交互式 <code>delta tui</code> 的搜索能力上：以「实时管道（live pipeline / pipeline app）」的思想实现了代码搜索（<code>,</code>）与文件名查找（<code>.</code>），命令行本身是可编辑的 shell 管道（如 <code>rg foo | sort | head -n 20 | delta filter src</code>），在确认管道内所有命令与选项均为只读操作后会随编辑实时重跑，否则会说明拒绝执行的原因；<code>delta filter &lt;terms&gt;</code> 提供类似 fzf 的模糊过滤；<code>ctrl+l</code> 以树形浏览文件、<code>ctrl+r</code> 批量替换匹配、<code>alt+/</code> 打开命令面板。<code>delta rgi</code> 及其相关选项与配置段在该版本被移除，建议改用 <code>delta tui</code> 中的 <code>,</code> 或 <code>delta tui rg …</code>。</p>
+
+<p>其他方面的改进包括：支持 reftable 与 SHA-256 仓库（含 64 位 commit 超链接、blame、子模块 diff）；新增 <code>--compact-headers</code> 省略文件与 hunk 头前的空行；输出被管道传递时不再启动 pager；遵循 <code>GIT_CONFIG_GLOBAL</code> 与 <code>GIT_CONFIG_SYSTEM</code>；<code>git blame</code> 支持 <code>{initials}</code> 与 <code>blame.markIgnoredLines</code>；以及大量 diff、grep、cat 与换行性能相关的修复（例如 <code>--side-by-side --wrap-max-lines unlimited</code> 下的长行换行改为线性时间）。官方同时提醒，<code>delta tui</code> 仍属实验性功能，接口与配置可能变动。</p>]]>
+      </description>
+      <guid isPermaLink="false">https://github.com/dandavison/delta/releases/tag/0.26.2</guid>
+      <pubDate>Wed, 30 Dec 2026 00:54:15 GMT</pubDate>
+    </item>
     <item>
       <title>delta 0.26.1：TUI 引入「实时管道应用」，用 `,` 搜代码、`.` 找文件</title>
       <link>https://github.com/dandavison/delta/releases/tag/0.26.1</link>
@@ -2270,76 +2300,6 @@
       </description>
       <guid isPermaLink="false">https://github.com/aristocratos/btop/releases/tag/v1.4.5</guid>
       <pubDate>Fri, 19 Sep 2025 20:29:27 GMT</pubDate>
-    </item>
-    <item>
-      <title>btop++ v1.4.6 发布：新增进程 renice、CPU 频率显示模式、进程树折叠等功能</title>
-      <link>https://github.com/aristocratos/btop/releases/tag/v1.4.6</link>
-      <description>
-        <![CDATA[<p><small style="opacity: 0.7;">[unknown] 未分级</small></p><h3>重要改动</h3>
-<ul>
-<li><strong>进程优先级调整（renice）</strong>：可直接在界面中修改运行中进程的 nice 值（#1268）。</li>
-<li><strong>CPU 频率显示模式</strong>：新增多种频率显示方式，便于按需查看各核心频率信息（#1277）。</li>
-<li><strong>进程树折叠/展开</strong>：支持对某个进程的子进程进行树形展开与折叠切换（#1274）。</li>
-<li><strong>进程列表暂停</strong>：可冻结进程列表刷新，方便在动态变化中查看和操作目标进程（#1306）。</li>
-<li><strong>GPU 厂商选择</strong>：新增配置项，可指定启用哪些 GPU 厂商的监控（#984）。</li>
-<li><strong>容器引擎显示</strong>：界面可展示当前进程所属的容器引擎信息（#1218）。</li>
-<li><strong>遵循 cgroup 有效 CPU 数</strong>：在容器/受限环境中按 cgroup 分配的实际 CPU 数量显示（#1220）。</li>
-<li><strong>滚动条鼠标拖动</strong>：支持用鼠标拖拽滚动条浏览列表（#1401）。</li>
-<li><strong>新增命令行与配置项</strong>：添加 <code>--themes-dir</code> 指定主题目录（#1357）、导出默认配置的命令行选项（#1399）、终端同步（terminal synchronization）开关，以及 <code>save_config_on_exit</code> 退出时保存配置选项。</li>
-<li><strong>新主题</strong>：新增 Gotham 配色主题（#1208）。</li>
-<li><strong>OpenBSD 电池支持扩展</strong>：增加对 watthour 与 watts 类型传感器的支持（#1251）。</li>
-<li><strong>构建升级</strong>：C++ 标准提升至 C++23，并引入基于 ctest 的测试框架（#1315、#1325）。</li>
-</ul>
-<h3>其他改动</h3>
-<ul>
-<li>修复 AMD CPU 名称裁剪时未跳过「H」「HX」后缀的问题（#1272），并修复 LoongArch CPU 的频率检测（#1282）。</li>
-<li>回滚「使用 <code>/sys/dev/block/MAJOR:MINOR</code> 替代 <code>/sys/block/NAME</code> 读取磁盘 I/O」的改动（#1285）。</li>
-<li>修复发送 <code>O</code> 而非 <code>[</code> 的终端方向键识别问题，以及 F1/F2 键码匹配错误（#1275、#1300）。</li>
-<li>修复 macOS 采集线程中的死锁与竞态条件（#1291），并在 SMC 不可用时优雅处理（#1305）。</li>
-<li>修复 ARM CPU 上的崩溃（#1296）以及 musl 系统上的段错误（#1362）。</li>
-<li>修复更改排序方式时进程列表不重绘（#1309），翻转名称、命令和用户的排序顺序（#1322）。</li>
-<li>修复负载均值与 GPU 功耗文本溢出边框、暂停提示条（banner）的 tty 主题、CPU 框底部与 GPU 框对齐等界面问题（#1304、#1334、#1367）。</li>
-<li>修复 GPU 渲染问题（#1377），并确保 <code>cpu_graph_lower = "Auto"</code> 时始终采集 GPU 数据（#1379）。</li>
-<li>修复 CPU 各线程占用率无法达到 100%（#1366）以及人类可读单位缩写不准确（#1393）的问题。</li>
-<li>修复命令行参数处理：跳过 argv 首个参数（#1339）、<code>--update</code> 参数解析的溢出与下溢（#1359）、<code>Config::apply_preset</code> 仅传入静态时长字符串（#1363）。</li>
-<li>NetBSD 平台的若干小修复与改进（#1372）。</li>
-</ul>
-<p>作者特别致谢 @deckstose 在项目维护、PR 审查与合并方面的协助。各架构 Linux 二进制以 musl 静态链接，支持 2.6.39 及以上内核；暂不提供 macOS 与 BSD 二进制，且所有官方二进制均不含 GPU 支持，需要 GPU 监控的用户需自行编译或等待发行版打包。</p>]]>
-      </description>
-      <guid isPermaLink="false">https://github.com/aristocratos/btop/releases/tag/v1.4.6</guid>
-      <pubDate>Fri, 26 Dec 2025 15:53:34 GMT</pubDate>
-    </item>
-    <item>
-      <title>Codex CLI 0.172.0：终端内打开线程链接、斜杠命令参数补全</title>
-      <link>https://github.com/openai/codex/releases/tag/rust-v0.172.0</link>
-      <description>
-        <![CDATA[<p><small style="opacity: 0.7;">[unknown] 未分级</small></p><p>OpenAI Codex（编码代理 CLI）发布 0.172.0，本次更新以终端交互体验和 MCP / app-server 集成为主。</p>
-<h3>重要改动</h3>
-<ul>
-<li><strong>线程链接可直接在终端打开</strong>：从搜索结果和对话记录中点击线程链接，即可打开已保存的会话与嵌套 agent（#62332）。</li>
-<li><strong>斜杠命令参数补全</strong>：在输入框中按 <code>Tab</code> 可补全受支持命令的参数，例如输入 <code>/mcp lo</code> 会补全为 <code>/mcp login</code>（#62343）。</li>
-<li><strong>任务组快速跳转</strong>：在 agent 命令中心用 <code>Shift+Up</code> / <code>Shift+Down</code> 在任务组之间切换（#62200）。</li>
-<li><strong>MCP 服务器懒启动</strong>：带有缓存工具列表的可选 stdio MCP 服务器，默认改为在首次工具调用时才启动，减少启动开销（#62366）。</li>
-<li><strong>按工具设置审批审查者</strong>：可在 <code>config.toml</code> 中为单个已连接应用（Apps）工具指定审批审查者（#62360）。</li>
-<li><strong>支持 Amazon Bedrock Runtime</strong>：app-server 客户端可在初始化或登录阶段选择 Bedrock Runtime 作为提供方（#62222）。</li>
-<li><strong>Code Mode 统一走 gRPC</strong>：所有主机连接改用 gRPC，原有 <code>code_mode_host_grpc</code> 设置被弃用（#62476）。</li>
-<li>其他界面增强：<code>/experimental</code> 中可显示自定义状态栏（#62387）；全屏 TUI 中可点击链接与控件支持悬停高亮（#62390）；提供方报错界面可直接进入命令中心（#62335）。</li>
-</ul>
-<h3>其他改动</h3>
-<ul>
-<li><strong>恢复会话更完整</strong>：<code>codex exec resume</code> 在未被显式覆盖时，会恢复保存的沙箱权限、工作目录与工作区根目录（#62194）。</li>
-<li><strong>跨平台远程会话</strong>：客户端与服务端运行在不同操作系统时，远程会话仍会保留工作目录、工作区根目录和可写路径（#62375、#62376、#62377）。</li>
-<li><strong>错误上报更及时</strong>：响应流中的提供方错误会在到达时立即上报，并指明触达的是哪个 API 花费限额（#62329、#62356）。</li>
-<li><strong>中断行为修复</strong>：中断父 turn 时，子 agent 已排队的回复会保留到下一 turn（#62348）。</li>
-<li><strong>长选项可翻页</strong>：当答案选项高度超出终端答案区时，可用 <code>PageUp</code> / <code>PageDown</code> 翻阅并提交（#62209）。</li>
-<li><strong>Cloud 回复就地更新</strong>：在历史加载完成后才结束的 Cloud 回复会原位更新，保持终端记录的先后顺序（#62403）。</li>
-<li><strong>性能与内部整理</strong>：Git worktree 状态推迟到 turn 开始时才检查（#62437）；rollout 追踪中对大型工具输出字符串去重（#62407）；<code>thread/sample</code> 移除 4,000 字节提示限制并支持按样本覆盖模型（#62378、#62419）；沙箱准备逻辑下沉到平台后端、Linux 与 macOS 共用启动器等重构（#62317、#62353）。</li>
-<li><strong>文档</strong>：内置 <code>openai-docs</code> skill 更新，涵盖迁移到 GPT-6.2 Astra 与 Sol，包括端点选择与工具调用要求（#62447）。</li>
-<li>其余为 Bazel 构建、Python 依赖哈希校验、Guardian 策略刷新、遥测计数器等基础设施改动。</li>
-</ul>]]>
-      </description>
-      <guid isPermaLink="false">https://github.com/openai/codex/releases/tag/rust-v0.172.0</guid>
-      <pubDate>Tue, 24 Nov 2026 00:03:55 GMT</pubDate>
     </item>
   </channel>
 </rss>
