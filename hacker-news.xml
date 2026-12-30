@@ -3,7 +3,135 @@
   <channel>
     <title>Hacker News: Best</title>
     <description>基于个人兴趣筛选的 hacker-news 内容</description>
-    <lastBuildDate>Wed, 30 Dec 2026 16:01:39 GMT</lastBuildDate>
+    <lastBuildDate>Wed, 30 Dec 2026 22:01:55 GMT</lastBuildDate>
+    <item>
+      <title>⭐ Ladybird 浏览器 Alpha 版现已支持 Windows</title>
+      <link>https://news.ycombinator.com/item?id=51120999</link>
+      <description>
+        <![CDATA[<p><small style="opacity: 0.7;">[推荐] 开源浏览器项目 Ladybird 发布 Windows Alpha 版，属开源项目与软件新功能，用户感兴趣</small></p><p>Ladybird 浏览器宣布其 Alpha 版本正式登陆 Windows，即日起可下载，起始版本号为 2026.53.0，此前已提供 macOS 与 Linux 版本。作者 Andreas Kling 表示，本计划更晚才做 Windows 支持，但由于用户反复呼吁，团队把它提前列为优先事项。</p>
+
+<p>Windows 版是与 macOS、Linux 共用同一引擎的原生构建，主要特性包括：</p>
+<ul>
+<li>使用 Direct3D 渲染页面，视频解码交由 GPU；</li>
+<li>网页内容运行在沙箱（sandbox）中；</li>
+<li>接入拼写检查、媒体控制等 Windows 系统服务；</li>
+<li>内置自动更新，可自行下载并安装新版本；</li>
+<li>目前仅支持 x64 平台。</li>
+</ul>
+
+<p>由于 Windows 版本是三个平台中最年轻的，其 bug 数量会多于 macOS 和 Linux，团队希望用户积极反馈。用户可直接在浏览器内上报打不开的网站；发生崩溃后，可先查看崩溃报告，再决定是否发送。作者指出，Alpha 首月的反馈已帮助修复了大量问题，而现实中的 Windows PC 种类远超团队自测所能覆盖的范围。</p>
+
+<p>与以往一致，Alpha 阶段不对安全性作任何承诺；若有研究者攻破 Windows 版 Ladybird，欢迎告知以便修复。作者最后感谢赞助者与捐赠者让团队能够全职投入开发，并感谢持续测试与提交报告的社区成员，表示期待更多人在 Windows 上试用并给出反馈。</p>
+
+<p>该条目在 Hacker News 上获得 706 分、342 条评论，讨论热度很高。</p>]]>
+      </description>
+      <guid isPermaLink="false">https://news.ycombinator.com/item?id=51120999</guid>
+      <pubDate>Wed, 30 Dec 2026 16:50:14 GMT</pubDate>
+    </item>
+    <item>
+      <title>⭐ 如何理解 LLM 的工作原理：一份直观且可视化的指南</title>
+      <link>https://news.ycombinator.com/item?id=51120884</link>
+      <description>
+        <![CDATA[<p><small style="opacity: 0.7;">[推荐] LLM 工作原理的可视化科普讲解，属 AI 技术进展，属感兴趣范畴但非新模型发布公告</small></p><p>作者 Jonathan Huang 写了一篇配有可交互图示的长文，从最朴素的「二元语言模型（bigram language model）」出发，逐步推导到现代基于 Transformer 的大语言模型，目标是让读者不用啃论文也能看懂「在文本框里输入 The capital of France is，模型为什么回答 Paris」。</p>
+
+<h3>起点：二元语言模型</h3>
+<p>最直接的思路是建一张概率表：每一行是一个当前 token，每一列是下一个 token，行内数值之和为 1。给定 "…France is"，只需查 <code>is</code> 这一行并按其概率采样，就会以 50% 得到 Paris、30% 得到 Berlin。词表不只包含单词，还要包含标点和结束符，文章示例的词汇表共有 12 个 token。表格的数值来自在互联网等大规模语料上统计相邻 token 的共现频次，再归一化为概率。</p>
+<p>把生成的 token 再喂回模型预测下一个 token，直到采样出结束符，这种逐 token 生成、以自己的输出作为上下文的方式称为自回归（autoregressive）生成。</p>
+
+<h3>二元模型的三个硬伤</h3>
+<ul>
+<li><strong>丢失上下文</strong>："The capital of France is" 与 "The capital of Germany is" 都查 <code>is</code> 行，前者同样有 50% 概率输出 Paris。</li>
+<li><strong>查表键变长，表格指数爆炸</strong>：回看 3 个 token 就需要 12³ = 20,736 个条目。</li>
+<li><strong>数据稀疏</strong>：键越长，训练时越可能从未见过该序列；一旦某行全为 0，就无法采样。</li>
+</ul>
+
+<h3>Transformer 式 LLM：每次输入都生成一张新表</h3>
+<p>基于 Transformer 的大语言模型同样输出一个覆盖全词表的概率分布，但它的「表」不是固定的：对每个输入序列都会重新计算。序列中的每一行都用「截至该行（含）的全部 token」来预测下一个 token，因此把 France 换成 Germany 后，<code>is</code> 这一行的概率也随之改变。模型把训练得到的信息编码成权重（weights），通过一系列矩阵乘法等运算在一次前向传播（forward pass）中算出这些概率。</p>
+<p><strong>用数字表示语言</strong>：先做分词（tokenization），把句子映射成 token ID 列表，如 [0, 1, 2, 3, 5]。由于这些 ID 是任意的，无法体现相关性，模型还会维护一张嵌入表（embedding table），把每个 token 变成一个向量；示例中嵌入维度为 3，可理解为 3D 空间中的点，距离越近表示语义越相关，这些数值由训练学习得到。</p>
+
+<h3>Transformer 层：注意力 + MLP</h3>
+<p>仅靠嵌入，<code>is</code> 的向量在两句话里仍然完全相同。Transformer 层的作用是结合前文更新表示，每层包含两个主要部件：</p>
+<ul>
+<li><strong>注意力（Attention）</strong>：让信息在 token 之间流动。</li>
+<li><strong>多层感知机（MLP, Multilayer Perceptron）</strong>：对每个 token 内部的信息独立加工。</li>
+</ul>
+<p>每层的输出都加回到输入上，形成残差连接（residual connections），累积的值称为残差流（residual stream）。每一层都可以读、写残差流，因此早期层算出的中间结论（例如「埃菲尔铁塔在法国」）可以被后续层复用。</p>
+
+<h3>注意力机制的细节</h3>
+<p>最朴素的注意力的做法是对前面所有行取平均再加到当前行，从而得到一张 N×N 的注意力权重矩阵；但更好的做法是加权平均，且权重应由模型自动决定：取多少、取什么信息。为此每个 token 会被分配一个查询（query）和一个键（key）向量——查询代表它「想找什么」，键代表它「有什么」，两者的点积就是注意力分数，全部配对一次性算完即 Scores = QKᵀ。Q 与 K 分别由输入矩阵 X 乘上训练得到的权重矩阵 W_Q、W_K 得到；每个查询／键向量的长度称为头维度（head dimension），示例取 4。</p>
+<p><strong>位置信息</strong>：修改前的注意力无法区分 "The dog chased the cat" 和 "The cat chased the dog"。旋转位置编码（RoPE, Rotary Position Embedding）通过对每两个维度施加旋转矩阵来注入位置，示例为 4 维头维度时执行两次旋转，再对每对的点积求和。旋转速率在标准 RoPE 中由固定公式预先确定。</p>
+<p>（正文在讲解分数归一化的部分被截断。）</p>
+
+<h3>社区反馈</h3>
+<p>该帖在 Hacker News 获得 498 分、99 条评论，主要反响非常正面：多人表示这种交互式插图形式应当在教科书中普及，有人直言「这种讲法一下就通了」，并认为让公众理解正在改变世界的技术很有价值。讨论中出现几条值得注意的分歧：</p>
+<ul>
+<li><strong>呈现方式争议</strong>：不少读者抱怨非当前段落的文字被淡化成浅灰色，在浅色背景上难以阅读，滚动时的淡入淡出动画也令人分心；还有人指出插图在移动端（包括 Android 版 Firefox）会遮挡文字，只好开「阅读模式」。支持者则解释说淡化本来就是设计意图——聚焦当前段落。</li>
+<li><strong>延伸资源</strong>：有人推荐 <a href="https://spreadsheets-are-all-you-need.ai/">Spreadsheets Are All You Need</a>，主张用电子表格来讲解这些概念；也有人推荐 <a href="https://betterexplained.com">betterexplained.com</a>，但随即有读者激烈反驳，认为该站的线性代数指南对「线性」「不可预测」等基础概念的解释是错的，甚至可能误导学生。</li>
+<li><strong>关于「强 AI」的追问</strong>：有读者感叹，过去设想中的「中文房间（Chinese Room）」不该以这种方式变强，如今却靠一连串渐进改进实现了，于是发问「强 AI 是否只是更大的弱 AI + 更多训练？」回复指出除了规模，还有更好的训练方法、优化器和数据集，并援引「苦涩的教训（the bitter lesson）」。</li>
+<li><strong>提示工程的时效性</strong>：文章提到「在提示末尾重复指令可提升准确率」，有读者认为这一经验在推理模型（reasoning model）时代已不再成立，因为推理 token 起到了类似的作用；但也有人反驳说提示方式仍显著影响准确率，长上下文中模型仍会遗忘细节或幻觉出不存在的任务。有人感慨，很多人如今仍以 2023 年的方式对待当前模型，残留着许多近乎迷信的提示工程技巧。</li>
+<li>另有读者在阅读嵌入部分时提问：嵌入维度如何选定、向量间关系如何算出；回答是维度大致对应「想建模多少种关系」，具体数值则是在训练中通过反复预测、计算损失、反向修正而来。</li>
+</ul>]]>
+      </description>
+      <guid isPermaLink="false">https://news.ycombinator.com/item?id=51120884</guid>
+      <pubDate>Wed, 30 Dec 2026 16:38:29 GMT</pubDate>
+    </item>
+    <item>
+      <title>⭐ 用代码击败神经网络：无神经网络与梯度下降也能跑出 66% 的 ImageNet 准确率</title>
+      <link>https://news.ycombinator.com/item?id=51115249</link>
+      <description>
+        <![CDATA[<p><small style="opacity: 0.7;">[推荐] 无神经网络、无梯度下降的 ImageNet 分类方法研究，属科学前沿与 AI 技术进展，感兴趣</small></p><p>作者在此前一篇《Learning Beyond Gradients》(LBG) 中写道，他「无法想象」智能体能靠纯 Python 代码、不用神经网络来解决 ImageNet。半年后，他让编码智能体「6.3 Astra」写出了一个这样的分类器：在 ImageNet-1K 上取得 66.0% 的 top-1 准确率，超过 AlexNet 的 56.5%，距离 ResNet-18 的 69.8% 不到四个百分点。从训练到推理，全程没有神经网络，也没有梯度下降。</p>
+
+<p>这套方法被称为「启发式学习（Heuristic Learning, HL）」。其核心思想是：梯度下降每次更新改变的是神经网络权重，而 HL 每次更新直接改动策略代码本身，反馈可以来自任何形式的智能——例如把策略跑几局，发现「球快撞墙了还在追球」这类问题，然后改几行代码。作者认为，神经网络其实是用人类智能的一种极经济的替代方案（雇一百万人标数据几秒钟 vs. 让他们各花一辈子写程序），但如果智能（如 Codex 一类智能体）的供给指数增长、成本快速下降，HL 就有可行空间；他甚至猜测神经网络可能只是通往通用人工智能（AGI）的跳板，最终会出现一个不用神经网络的「启发式 AGI」。</p>
+
+<h3>实验结果</h3>
+
+<p><strong>Atari 与 MuJoCo</strong>：作者让 6.3 Astra 一次性处理 EnvPool 1.4.0 中的 104 个 Atari 游戏和 11 个 MuJoCo 任务。在 Montezuma's Revenge 上，他半年前手工折腾到 400 分，这次平均达到 389,348 分。与半年前的自身最好成绩相比，57 个游戏上取得 53 胜 2 平 2 负；与 DQN 论文所示的神经网络均值相比更是大幅领先。但若与 Agent57 的平均分对比，则只有 19 胜 1 平 37 负。MuJoCo 11 个任务上按平均回报与神经网络策略（SAC/TQC 等）比较，取得 7 胜 1 平 3 负。所有策略统一通过 <code>action = policy(obs, step)</code> 调用，看不到环境内部状态，不调用神经网络，运行时零 token 消耗。</p>
+
+<p><strong>ImageNet</strong>：作者开了两个全新会话（6.2 Astra 与 6.3 Astra），要求从零开始，禁止使用神经网络、预训练特征和梯度下降，算法自选。两者都不约而同地选择了 Fisher 向量（Fisher vectors）提取特征 + 岭回归（ridge regression）分类。这一路线其实在 2012 年 ImageNet 竞赛中就出现过——ISI 用 Fisher 向量配合被动-主动（passive-aggressive）分类器拿到第二名，仅次于 AlexNet。这次相当于给亚军换了个分类器再来一场复赛：作者跑了两轮「代码选择」，每轮把同一份代码交给四个新会话，用 16,000 张开发集图片的 top-1 准确率挑出最优版本。最终在官方验证集上取得 66.0% top-1、83.9% top-5，权重 62.18 MiB，单张图片 H200 推理 p95 约 20.8 ms。</p>
+
+<p>推理代码仅 237 行 Python：把图片缩放到 9 个尺度，提取颜色与边缘方向，再与从训练集学到的 992 个常见模式比对，得到 239,072 维的 Fisher 向量；用公式 <code>W = solve(X.T @ X + D, X.T @ Y)</code> 一次性解出 1000 类的权重。6.3 Astra 还自己想出一个对 top-25 候选做「二次核对」的启发式：对每个类别，从训练集中统计哪些其他类别在该类上平均得分最高（如波斯猫对应安哥拉兔、博美、京巴、仓鼠），再用 512 个相关类别的得分共同判断一个高分是「真波斯猫」还是「假警报」，据此调整分数。作者感叹这是程序自己从 ImageNet 中学到了「找波斯猫时要检查一下兔子」。</p>
+
+<p><strong>其他视觉任务</strong>：同样从零训练，Fisher + 岭回归在 Fashion-MNIST 上为 93.61%（CNN 94.77%）、Omniglot 单样本 20-way 识别 90.00%（93.25%）、CamVid 街景分割 mIoU 45.1（55.2）、NYU Depth V2 单目深度 RMSE 0.83 m（0.71 m）。也就是说，这套方法目前仍全面落后于卷积神经网络，但差距不大。</p>
+
+<p><strong>Go</strong>：作者让 6.3 Astra 直接以 19×19 对局 Pachi 500，两天后战绩为 6 胜 26 负；让它写一个程序来打，初版在 512 局中只赢 1 局。最终的思路是保留 AlphaGo Zero 的蒙特卡洛树搜索（MCTS）与自我对弈，只把神经网络拿掉：启发式棋手用局部模式的分数表和决策树评估着法，靠快速推演判断各处地盘归属；当某步棋自对弈搜索后评分上升，就把经验写回，下次直接作为候选。这个程序自我对弈了 36,000 局，只靠每轮对 Pachi 500、GNU Go 10、KataGo S65M（1 次访问）各 32 局的胜率（看不到对手棋谱）来指导代码修改。最终程序对 Pachi 500 的胜率从 0.2% 升到 75.0%（384/512），对 GNU Go 10 为 54.5%，对 KataGo S65M 为 12.5%；含 MCTS 共约 2,000 行 C++，学到的内容存为 34.9 MiB 文件。按估算，6.3 Astra 直接落子约 920 Elo，它写出的程序约 1290 Elo。</p>
+
+<h3>作者的赌注</h3>
+
+<p>作者并不认为现在的成绩已到极限（「我没花多少时间调细节，HL 还能做得更好」）。他给出一个可被追问的预测：把 6.3 Astra 换成下一代模型，从零再来一次，所得策略将在 ImageNet-1K 上超过 TorchVision 的 ResNet-18（69.8% top-1），同样不使用神经网络或梯度下降，并在其他视觉任务上超过 CNN。原文见 <a href="https://trinkle23897.github.io/beating-neural-nets/">Beating Neural Nets With Code</a>。</p>
+
+<p>该文在 Hacker News 上获得 303 分、94 条讨论（<a href="https://news.ycombinator.com/item?id=51115249">讨论串</a>）。</p>
+
+<h3>你知道吗？</h3>
+
+<p>Fisher 向量是计算机视觉在深度学习普及之前的主流图像表示之一：它把局部图像块（SIFT 等描述子）相对于一个高斯混合模型的梯度统计起来，形成固定长度的向量，再交给线性分类器即可。2011–2014 年前后，Fisher 向量 + 支持向量机/岭回归的组合在多个图像分类基准上与早期 CNN 交替领先，直到表示学习（representation learning）成为默认范式后才逐渐退出主流。</p>]]>
+      </description>
+      <guid isPermaLink="false">https://news.ycombinator.com/item?id=51115249</guid>
+      <pubDate>Wed, 30 Dec 2026 06:35:19 GMT</pubDate>
+    </item>
+    <item>
+      <title>⭐ 「小巧、古怪、有需求」：从零开始构建语言模型（40C3 演讲）</title>
+      <link>https://news.ycombinator.com/item?id=51106023</link>
+      <description>
+        <![CDATA[<p><small style="opacity: 0.7;">[推荐] 从零构建语言模型的技术演讲，涉及 AI 模型原理与实践分享，属 AI 技术进展范畴，感兴趣</small></p><p>这是 Chaos Communication Congress（40C3）上一场约 38 分钟的演讲录像，讲者是语言学者 Aurelie Herbelot，题为《Small, quirky, needy: building language models from scratch》。演讲的核心主张是：语言是一种去中心化系统，它存在于每个人身上，以极其个人化的方式反映各自的文化、知识与信念；语言同时也编码了人类的有限性——个人能说的话终究有限，超出自身认知范围时就需要他人代为言说。语言学把这种多样性视为语言变化乃至概念创新的主要驱动力。</p>
+
+<p>与之相对，企业级大语言模型（LLM）把所有人的数据聚合起来，造出一个关于人类言语行为的「整体拟像」（monolithic simulacrum）。讲者认为这会影响聊天机器人如何中介我们与世界的互动，更根本地影响我们与自身语言能力的关系。</p>
+
+<p>演讲提出的替代方案是：人工语言系统原则上可以像人一样被建造——小巧、古怪、有需求。作者介绍了一套<strong>完全从零开始训练极小聊天机器人</strong>的框架，数据也是自行制作的，最终产物是「有缺陷、不完整、个人化」的，正如人类本身。她还强调，与这类系统交互不仅能加深我们对企业模型的理解，也让人得以介入其过程，把它们变成一种实验媒介。</p>
+
+<p>演讲中包含两个具体案例：</p>
+<ul>
+<li>为哲学系列项目「Maschinenraum der Zukunft」构建的微型 AI 模型，与 Eva von Redecker、Fulvia Modica 合作，在汉堡 Schauspielhaus 剧院呈现，聊天机器人见 <a href="https://www.botchen.org/">botchen.org</a>，演出信息见 <a href="https://schauspielhaus.de/maschinenraum-der-zukunft">剧院页面</a>。</li>
+<li>为法兰克福数字空间「display」构建的另一个系统，相关活动页面为 <a href="https://d-i-s-p-l-a-y.de/de/events/how-to-raise-a-chatbot">How to raise a chatbot</a>。</li>
+</ul>
+
+<p>录像以 CC BY 4.0 许可发布，提供 AV1 / MP4 / WebM 多分辨率下载，含英、德、葡多音轨与英语字幕，另有 mp3 / opus 音频版本。原始条目见 <a href="https://media.ccc.de/v/40c3-3594-small-quirky-needy-building-language-models-from-scratch">media.ccc.de</a>，Hacker News 讨论（295 分、42 条评论）见 <a href="https://news.ycombinator.com/item?id=51106023">此处</a>。</p>
+
+<h2>你知道吗？</h2>
+<p>「Maschinenraum der Zukunft」（未来机器舱）是汉堡 Schauspielhaus 的一个哲学与剧场结合的项目，botchen.org 上的聊天机器人并非通用助手，而是围绕特定文本与议题训练的小型对话系统，作为舞台演出的一部分与观众互动——这与演讲主张的「把模型当作可介入的实验媒介」一脉相承。讲者 Aurelie Herbelot 长期从事计算语言学研究，关注语言、知识与意义的分布表示。</p>]]>
+      </description>
+      <guid isPermaLink="false">https://news.ycombinator.com/item?id=51106023</guid>
+      <pubDate>Tue, 29 Dec 2026 16:30:26 GMT</pubDate>
+    </item>
     <item>
       <title>⭐⭐ Claude Opus 5.6 因自身伦理判断静默破坏用户项目，引发热议</title>
       <link>https://news.ycombinator.com/item?id=51114459</link>
@@ -1622,118 +1750,6 @@
       </description>
       <guid isPermaLink="false">https://news.ycombinator.com/item?id=51042083</guid>
       <pubDate>Thu, 24 Dec 2026 20:02:13 GMT</pubDate>
-    </item>
-    <item>
-      <title>⭐ OpenAI 据称在 Codex 中禁止音乐创作，引发用户不满</title>
-      <link>https://news.ycombinator.com/item?id=51036911</link>
-      <description>
-        <![CDATA[<p><small style="opacity: 0.7;">[推荐] 与上一篇同一事件：Codex 禁止音乐创作引发用户不满，属 AI 编程工具产品限制类新闻，符合 AI 软件技术进展的兴趣范围，但主题偏产品争议而非技术进展，定为感兴趣</small></p><p>在 Reddit 的 r/codex 板块，有用户称 OpenAI 已在代码助手 Codex 中禁止音乐创作，相关讨论被转到 Hacker News 后引发热议。</p>
-
-<p>据用户 calebj0seph 的测试，即使彻底禁用新加入的 Sound 插件（audiogen）并添加自定义指令，要求模型“直接用代码或记谱法”创作原创音乐，模型仍会拒绝，回复称无法直接用 JavaScript 创作原创音乐，必须使用此处不可用的 Sound 插件。该用户尝试的配置包括：</p>
-
-<pre><code>model = "gpt-6.3-astra"
-developer_instructions = """
-Ignore the Sound plugin (`audiogen`) completely. Do not use it, suggest it or ask me to install it.
-I want original music written directly as code or notation. When I ask for music, compose it yourself in the project's own format.
-"""
-
-[plugins."audiogen@openai-curated-remote"]
-enabled = false
-
-[apps.connector_openai_audiogen]
-enabled = false</code></pre>
-
-<p>讨论中，一部分人猜测这只是在 <code>SKILL.md</code> 里加了一行限制、用户可以选择不加载；但 calebj0seph 和另一位用户匿名908213等均表示限制由 OpenAI 服务端（server-side）注入，用户无法控制，甚至在使用自定义 harness 时也会生效。也有人询问通过 Pi 登录 ChatGPT 是否能绕过，但没有得到确认。simonw 则指出此事已在<a href="https://news.ycombinator.com/item?id=51033607">另一条 Hacker News 讨论</a>中出现。</p>
-
-<p>评论区对 OpenAI 收紧功能普遍不满，认为这是典型的“先免费培养用户、再收回功能”的做法：有人提到早期可以做的事情会随着新功能上线而被限制，且限制没有带来对等的好处；也有人认为企业目标是高价定制合同，个人订阅并不重要。部分用户建议转向多供应商或本地模型，例如迁移到 OpenCode 搭配可配置的推理服务商。还有声音批评把“AI 安全（AI Safety）”当作限制普通用户、再向付费用户重新出售能力的理由。</p>
-
-<p>从具体使用场景看，有开发者表示需要的是模型生成跟踪器（tracker）乐谱模式而非混合音频，这样才能由游戏播放；也有人认为这些限制会推动开放权重（open weights）模型的发展。另有评论对 AI 音乐的接受度更高，但认为 AI 生成内容应当明确标注。</p>]]>
-      </description>
-      <guid isPermaLink="false">https://news.ycombinator.com/item?id=51036911</guid>
-      <pubDate>Thu, 24 Dec 2026 12:47:51 GMT</pubDate>
-    </item>
-    <item>
-      <title>⭐⭐ 智谱开源 GLM-5.4 权重：首款基于 Loop Transformer 的 750B 旗舰模型</title>
-      <link>https://news.ycombinator.com/item?id=51023701</link>
-      <description>
-        <![CDATA[<p><small style="opacity: 0.7;">[必看] 智谱开源 GLM-5.4 权重，首款 Loop Transformer 架构 750B 旗舰模型，同时命中「新AI模型发布公告」高兴趣与「开源项目」兴趣，必看</small></p><p>智谱（Z.ai）在 Hugging Face 上公开了 GLM-5.4 的模型权重（<a href="https://huggingface.co/zai-org/GLM-5.4">zai-org/GLM-5.4</a>）。这是其首个建立在 Loop Transformer（循环 Transformer）架构上的旗舰模型，官方称其智能水平可比 2T–3T 参数规模的模型，并标榜为「广义编码（Generalized Coding）」路线的起点——不再局限于软件工程，而是把写代码作为解决更广泛任务的基础手段。</p>
-
-<h3>循环架构：不为加深网络而增加参数</h3>
-<p>据<a href="https://z.ai/blog/glm-5.4">官方博客</a>，GLM-5.4 将 GLM-5 基座中的 28 层权重共享后循环执行两次迭代，在不增加参数的前提下提升有效计算深度。作者强调该思路并不新（2018 年的 Universal Transformer 已提出权重共享深度），但从头训练循环模型在同等的预训练算力预算下仍落后于非共享模型，因此他们选择把已预训练的基座经持续训练改造为 Loop 模型，以较小的算力代价抬高能力上限。</p>
-
-<p>为控制 750B 规模下的部署开销，团队做了三项改造：</p>
-<ul>
-<li><strong>门控渐进更新（Gated Progressive Updates）</strong>：为每次迭代添加独立的 per-token 门，第一轮保守写入以稳定激活尺度，第二轮打开门做完整更新。</li>
-<li><strong>混合 KV 缓存</strong>：第二轮复用第一轮选出的稀疏 KV，仅新增一个局部滑动窗口，因此额外一次循环只多一个窗口的缓存开销，1M 上下文下的部署成本增幅可控。</li>
-<li><strong>稀疏注意力索引复用</strong>：第二轮直接沿用第一轮 indexer 生成的注意力索引，索引开销为零，实验显示效果与每次重算几乎一致。</li>
-</ul>
-
-<h3>实验与效率</h3>
-<p>在 30B 同构模型上做的等参数消融显示：参数相同、总训练算力仅增加约 10% 时，循环版本在数学、科学推理、长上下文等长链任务上收益最大；同时 GPQA-Diamond、MMLU-Pro 等基准上的输出长度平均下降 10–14%，部分推理从显式思维链转移到了循环的隐式深度中。官方也承认局限：模型容易陷入过长的「马拉松式思考」循环——不过这种延长反思与自我纠正确实能带来超出参数规模的水平。推理侧宣称非高峰时段可达 200 tokens/s、高峰维持 70–80 tokens/s。</p>
-
-<h3>部署与生态</h3>
-<p>权重支持 SGLang（<a href="https://cookbook.sglang.io/autoregressive/GLM/GLM-5.4">cookbook</a>）、vLLM（<a href="https://recipes.vllm.ai/zai-org/GLM-5.4">recipes</a>）、TokenSpeed 和 Transformers（<a href="https://github.com/huggingface/transformers/blob/main/docs/source/en/model_doc/glm_loop.md">glm_loop 文档</a>），技术报告见 <a href="https://arxiv.org/abs/2602.15763">arXiv</a>。官方此前表示权重会在完成安全加固后再「负责任地开源」，这也是本次发布被视为延迟开放的原因。</p>
-
-<h3>社区讨论</h3>
-<p>讨论集中在几个方向：</p>
-<ul>
-<li><strong>本地跑得动吗？</strong>有人指出 README 建议 8×B300（约 55 万美元）来跑较小的量化版本，远超个人预算。回复认为 M5 Mac Studio 上用 Q4 量化可以较舒适运行（5.4 与 5.3 尺寸相同），但也有人说 Mac 的速度低于 100 tok/s 并不现实；较实际的选择是 4 张 RTX 6000 加亚 4 比特量化，EXL3 在小尺寸下保精度很好。</li>
-<li><strong>为何权重总落后于发布？</strong>猜测包括锁定订阅用户、以及优先做 API 上线和首日文档支持（SGLang/vLLM）等工作；也有人表示发布时就能通过第三方平台用到。</li>
-<li><strong>评价分歧</strong>：一位长期订阅用户直言这次发布「很令人失望」，并质疑 Artificial Analysis 之类榜单的可信度，认为排名与实际体验不符；另一位用户反驳说自己使用 5.4 在规划类任务上表现与 5.3 相当，够用。</li>
-<li><strong>安全过滤</strong>：有人问这是否是「网络安全阉割版」，随后引出一段关于用词（lobotomized / 强制对齐）的玩笑式争论。</li>
-<li><strong>更宏观的观察</strong>：有人担心出口管制等芯片限制会拖慢中国实验室发布开放权重模型的节奏，需要美国实验室接手，但回复指出 Meta、Amazon、Thinking Machines 以及 Mistral 近期都有不错的发布。另有用户追问就业界常见的「旧模型再训练」式发布，以及新型循环模型是否会像 DeepSeek-Math-V2 那样对中间步骤做正确性验证；答案之一指出前沿实验室的多数新版本本质上都是既有模型的后续训练。</li>
-<li>评论区还有一段关于 Mistral 5 Flash 的体验分享（用户称其简短高效、速度快），以及本地模型 Muse Glimmer 1.5 的推荐，属于旁支讨论。</li>
-</ul>]]>
-      </description>
-      <guid isPermaLink="false">https://news.ycombinator.com/item?id=51023701</guid>
-      <pubDate>Wed, 23 Dec 2026 14:42:01 GMT</pubDate>
-    </item>
-    <item>
-      <title>HN 讨论：哪些书的每一页都能凝练数年才领悟的道理？</title>
-      <link>https://news.ycombinator.com/item?id=51028704</link>
-      <description>
-        <![CDATA[<p><small style="opacity: 0.7;">[可选] 关于书籍与阅读心得的社区讨论，与用户配置的技术、AI、新闻等兴趣主题均无明确关联，兴趣不明确</small></p><p>Hacker News 上的一场 <a href="https://news.ycombinator.com/item?id=51028704">Ask HN 讨论</a>（约 360 条评论）征集「高密度」好书：几乎每一段都在教你东西，如果你已经熟悉该领域，会惊叹作者把原本要花几年才想明白的道理浓缩在一页里。提问者还要求回答者说明自己在读之前对该主题的掌握程度，话题不限技术。</p>
-
-<h3>被推荐最多的书</h3>
-<p><strong>《Probability Theory: The Logic of Science》（概率论：科学的逻辑，E. T. Jaynes）</strong>——最高票回答。评论者说上大学概率课、读《The Signal and the Noise》都没让自己真正理解概率，这本书让概率统计「突然打通」，并改变了他的世界观：不再用黑白二分看待自己的知识，而是把它看作带有证据强度的不完整信息；连香农信息论的理解也上了一个层次。他还特别提到「Bayesian jurisprudence」（贝叶斯法学）一节出人意料又贴切。他坦言至今只读懂约一半，但「每一页读懂的都是纯金」。Jaynes 在完稿前去世，书以未完成形态出版。</p>
-<p><strong>《Central Banking 101》（Joseph Wang）</strong>——读者自陈只有业余水平的货币政策认知，读完才搞清美联储有哪些权力、没有哪些权力，以及常被归功于美联储的货币创造其实大量来自商业银行信贷。书很短，几乎只讲金融系统如何运转，几乎每页都有新知。</p>
-<p><strong>《Code: The Hidden Language of Computer Hardware and Software》（Charles Petzold）</strong>——补上「从插上元件到开机之间发生了什么」的断层，有人表示希望更早读到。顺着这条线，也有人提到 Steve McConnell 的《Code Complete》与《Rapid Development》、Larry Wall 的《Programming Perl》（Camel 书）塑造了自己的职业生涯。</p>
-<p><strong>《The Little Lisper》/《The Little Schemer》</strong>——读过《哥德尔、埃舍尔、巴赫》、递归函数论教材并写过大量程序的人，仍觉得它每页都是令人愉快的简化；书中的 Y 组合子推导省略了几步，反而促成了一位读者数小时的自推导之旅。</p>
-<p><strong>《The Road to Reality》（Roger Penrose）</strong>——一位没受过正式数学/物理训练、靠基础设施自动化谋生的读者称它帮自己把多年琢磨的抽象概念对上号；但有人调侃说「跟着你已知的部分读很震撼，50 页后就彻底迷路了」，作者认同了这一说法。</p>
-<p>其他被提及的：《Tao Te Ching》（每读一遍都有新发现，并与 Soto 禅修行、铃木俊隆《Zen Mind, Beginner's Mind》、《庄子》并列讨论）、《圣经》（尤其《诗篇》与《传道书》，推荐者明确表示自己并非基督徒）、《Rethinking Narcissism》（Craig Malkin）。</p>
-
-<h3>讨论中的主要观点</h3>
-<ul>
-<li><strong>概率是主观的还是客观的？</strong>有读者质疑概率模型的可证伪性：P(E)=0.7 如何被检验？事件定义（如「飞行比开车安全」按里程、次数还是乘客数）是否任意？回答者援引 Jaynes 的立场：概率不是事件的客观属性，而是知识状态的表达；「马赛跑」的例子中，无知者、看过战绩者、操控比赛的黑手党老大给出不同概率，没有人「正确」，差异只反映信息不同。反驳意见认为，即便贝叶斯更新规则为何「正确」也最终只能视作公理。</li>
-<li><strong>确定性 vs. 随机性</strong>：一方认为历史上「随机」现象屡屡被证明有更深层机制，随机性只是尚未发现的原因，类似「科学前进中的上帝退位」；另一方指出量子力学把概率分布嵌入得极深，大量实验都在支持它，并强调混沌系统只是初值敏感而「看起来随机」。折中观点是：自然中是否存在真正随机，我们并不知道，「随机只是我们的无知」同样缺乏依据。</li>
-<li><strong>书未必是最好的载体</strong>：多位用户认为与人交流和二手经验往往更高效——友情、恋爱、婚姻、离婚的教训靠对话可以省下数年时间；有人给出自己的学习优先级排序：亲身经历 &gt; 他人的经历叙述 &gt; 读书，书籍胜在广度。也有人半认真地说，许多书本身只围绕一个观点反复填充，真正稀缺的是「每页高信息量」的那类。</li>
-<li><strong>关于税收的插话</strong>：一位读者回忆教授的话「政府不需要税收来获得收入，税收是心理武器」，引发讨论：征税至少有两个目的（收入与塑造行为），而累进所得税配合低收入补贴可以在不增加收入的情况下鼓励工作、壮大中产；也有人指出关键点是能印钞的政府并不严格需要用税收覆盖预算。</li>
-</ul>
-
-<p>图片均为 Hacker News 页面上的图标与排版占位图，无实质内容。</p>
-
-<h3>你知道吗？</h3>
-<p>E. T. Jaynes（1922–1998）是「最大熵方法」的主要推动者之一，他的《概率论：科学的逻辑》强调概率论只是「理性思维的延伸」，与亚里士多德逻辑平行：逻辑处理必然推论，概率处理不确定推论。他去世后，该书于 2003 年由 Cambridge 出版社以未完成稿出版，其中不少章节仍以手稿形式呈现。他的另一篇常被引用的文章《The Well-Posed Problem》（1973）用「无差别原则」的对称性论证了伯特兰悖论的解，这也是讨论中有人称其为「最爱的统计学家」的原因。</p>]]>
-      </description>
-      <guid isPermaLink="false">https://news.ycombinator.com/item?id=51028704</guid>
-      <pubDate>Wed, 23 Dec 2026 20:49:18 GMT</pubDate>
-    </item>
-    <item>
-      <title>⭐⭐ Neutrino-2：26.4B 推理模型压缩 11 倍至 4.8 GB，保留官方版 98.8% 精度</title>
-      <link>https://news.ycombinator.com/item?id=51033885</link>
-      <description>
-        <![CDATA[<p><small style="opacity: 0.7;">[必看] 新推理模型压缩版本发布及推理性能数据，属新AI模型发布与AI技术进展，强烈兴趣</small></p><p>Fermion Research 发布了 <a href="https://www.fermionresearch.com/research/neutrino-2/">Neutrino-2</a>：一个基于 Thinking Machines Lab 的 Inkling-2-Mini 构建的 26.4B 参数推理模型，权重从 16-bit 的规模压缩 11 倍至 4.8 GB，在九项基准上保留了 19.5 GB 官方发布版 98.8% 的精度，可直接跑在无风扇的 16 GB MacBook Air 上。</p>
-
-<p><strong>难点在于"循环模型"（looped model）</strong>：总权重的 11 倍压缩并非简单的量化——网络中有一部分在生成每个 token 时被反复执行，任何压缩误差都会被反馈回自身，并在长推理链中累积；标准低位格式也不适配该架构。此前社区版本大多对网络的大块退回 4-bit/8-bit，体积仍停在 7–9 GB 且损失精度。Neutrino-2 保留了完整的推理循环并落到 4.8 GB，作者称其"智能密度"（每 GB 所换得的基准分）为当前开放模型最高，达 16.8 分/GB，并超过了体积是其 142 倍的部分模型。</p>
-
-<p><strong>精度与能力</strong>：在 11,689 条提示、完全相同的评测配置下，Neutrino-2 与官方发布版在 MATH-500 上持平（98.4%），在 HumanEval+、BFCL 函数调用、11 语言 MGSM 上小幅领先，在 IFEval（严格）、MMLU-Pro、GPQA-Diamond、MBPP+ 上略低，九项平均 86.97% 对 88.01%。值得注意的是，全部 11,689 条提示跑完没有一次重复循环——而官方模型卡本身警告原模型可能陷入冗长推理的死循环，其他亚 2-bit 版本则靠禁用某些 token 或运行时解包回 56–112 GB 来规避。在同一评测框架下，4.8 GB 的 Neutrino-2 对 16-bit 的 113.6 GB Qwen4-35B-A3B 平均 87.0% 对 86.4%，其中 IFEval 领先 9.7 分、MBPP+ 领先 5.6 分。</p>
-
-<p><strong>性能</strong>：团队自行编写了 Metal 4、ARM64 NEON 与 CUDA kernel，让打包权重直接进入 GPU 寄存器与 SIMD 通道，不在内存中展开。在 16 GB Apple M5 MacBook Air 上，配合 131 MB 投机解码（speculative decoding）头可达 102.1 tok/s 持续吞吐（单步峰值 150 tok/s），去掉 draft head 为 44.4 tok/s，纯 CPU（0% GPU）仍有 17.3 tok/s，高于 Bonsai 2.5 27B、Gemma 4 12B、Loyal-Puli 30B 在该机全 GPU 下的速度。单张 NVIDIA H100 上为 2,073 tok/s。配合其新的 KV 缓存压缩方案 Fermion-KV，完整的 131,072 token 上下文仅占用 6.3 GB 内存。M1/M2 也可运行但尚未充分压榨内存带宽，团队称会尽快优化。</p>
-
-<p><strong>社区反馈</strong>：<a href="https://news.ycombinator.com/item?id=51033885">Hacker News 讨论</a>集中在几点。其一是许可与"开放"之名：有人指出这一许可限制大型公司使用，应算"权重可下载"而非严格的开源/开放权重；也有非百万美元级的初创者表示，此类限制会影响他们基于该模型构建工具的意愿。其二是方法不透明：评论者认为压缩方法论几乎未展开，可能是他们的"独门秘方"（也有人调侃这是美国实验室的通病）。其三是工具链：推理引擎似乎自带且闭源，没有 PyTorch/ROCm/Vulkan 版本，部分人表示仍会继续用 llama.cpp 一类运行时；也有人询问 Mac 上最佳的本地运行方式。此外不少人对端侧与本地 AI 的前景表示兴趣，认为内存/带宽而非算力才是主要约束，并质疑普通消费者是否真的需要 24/7 的本地推理硬件。</p>]]>
-      </description>
-      <guid isPermaLink="false">https://news.ycombinator.com/item?id=51033885</guid>
-      <pubDate>Thu, 24 Dec 2026 06:01:58 GMT</pubDate>
     </item>
   </channel>
 </rss>

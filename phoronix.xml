@@ -3,7 +3,40 @@
   <channel>
     <title>Phoronix</title>
     <description>基于个人兴趣筛选的 phoronix 内容</description>
-    <lastBuildDate>Wed, 30 Dec 2026 16:01:10 GMT</lastBuildDate>
+    <lastBuildDate>Wed, 30 Dec 2026 22:00:57 GMT</lastBuildDate>
+    <item>
+      <title>⭐⭐ EndeavourOS 发布 Triton：KDE Plasma Wayland 实时会话与 COSMIC 桌面选项</title>
+      <link>https://www.phoronix.com/news/EndeavourOS-Triton</link>
+      <description>
+        <![CDATA[<p><small style="opacity: 0.7;">[必看] 新发行版发布，且包含 KDE Plasma Wayland 与 COSMIC 选项，正中来源配置中很感兴趣的新发行版和 KDE</small></p><p>基于 Arch Linux 的发行版 EndeavourOS 发布代号为“Triton”的新版本，带来多项改进。其 Live 环境现已完全运行在 Wayland 下的 KDE Plasma，以改善虚拟机和高分屏显示体验。</p>
+<img src="https://www.phoronix.net/image.php?id=2026&image=endeavouros_triton" alt="EndeavourOS Triton" />
+<p>桌面选项也进行了调整：移除 MATE、LXDE 和 i3，新增 COSMIC 桌面环境；Sway 作为 i3 的 Wayland 替代方案提供；Budgie 则因上游问题暂时移除。</p>
+<p>新版本还改进了 NVIDIA 驱动处理，采用 Linux 7.3 和 Mesa 26.3 提供最新驱动支持，并包含 NVIDIA Open R620 驱动包，以及多项错误修复和其他改进。下载与详情可查看 <a href="https://endeavouros.com">EndeavourOS.com</a>。</p>]]>
+      </description>
+      <guid isPermaLink="false">https://www.phoronix.com/news/EndeavourOS-Triton</guid>
+      <pubDate>Wed, 30 Dec 2026 21:08:16 GMT</pubDate>
+    </item>
+    <item>
+      <title>⭐ GNU Hurd 2026 年第三季度状态报告：首次出现 AI 贡献，Hurd 已在三种 Init 系统上运行</title>
+      <link>https://www.phoronix.com/news/GNU-Hurd-Q3-2026</link>
+      <description>
+        <![CDATA[<p><small style="opacity: 0.7;">[推荐] GNU Hurd 内核项目的季度进展与 AI 贡献，属开源项目与 AI 技术进展，故感兴趣但非配置中高兴趣的开源桌面项目</small></p><p>GNU Hurd 项目发布了 2026 年第三季度状态报告（原文为 <a href="https://www.gnu.org/software/hurd/news/2026-q3.html">GNU.org 上的季度报告</a>）。报告显示，与其他众多开源项目类似，Hurd 已经开始接收 AI／大语言模型（LLM）相关的贡献，但维护者 Samuel 明确表示不会合并由 AI 生成的大量代码：虽然项目尚未制定正式书面的 AI 政策，不过已有开发者借助 AI 调试了部分代码，包括对称多处理（SMP）相关代码。</p>
+
+<p>本季度 Hurd 已能在三种不同的 init 系统上运行：Debian GNU/Hurd 使用 SysVinit，Guix Hurd 使用 GNU Shepherd，Gentoo Hurd 使用 OpenRC。报告仍建议新用户使用 Debian GNU/Hurd，因为它拥有的软件包数量最多（包含 X、Xfce、i3、ice-wm 等）。此外，Joshua Branson 为 Sergey Bugaev 移植到 Alpine 的工作补充了 Hurd Alpine wiki 页面，不过该移植目前开发活动不多。</p>
+
+<p>架构与内核层面：Hakan Candar 报告 GNU Mach 现可在 QEMU 的 RISC-V 64 位上运行，随后又在真实硬件（StarFive JH7110 SoC）上成功启动 GNU Mach。Michael Kelly 提交的 multiboot2 支持补丁系列已被 Samuel 合并，他还在推进 UEFI 支持、rumpkernel 的 DMA 反弹缓冲区（bounce buffer）修补以及与 NetBSD 上游合作修复内存驱动问题。Damien Zammit 移除了 SMP 对 HPET 的依赖，更新了 smbfs，并让 Hurd 的 Xen 支持在测试套件中可选启用，同时持续进行 Java 的移植工作。</p>
+
+<p>文件系统与网络：Milos Nikic 与 Samuel 合并了大量补丁以提升 ext3/4fs 的可靠性，修复了两处死锁，并添加基础日志边界检查。Mikhail Karpov 完成了 partfs 转换器，希望有发行版采用它来动态显示磁盘分区而非硬编码；他还修复了多处未检查 alloc 返回值的地方，并提交了 overlayfs 转换器的 RFC 补丁——Samuel 建议最终用一个转换器同时实现 unionfs 与 overlayfs。另有 Sergey 与 Damien 关于「类型化 IPC（typed IPC）」的讨论，Hurd 目前独占性地使用带类型信息的 IPC，而 Apple 的 MiG 版本使用未类型化 IPC。</p>
+
+<p>其他进展包括：pflocal 的修改让 nginx 得以运行，lwip 补丁改善 dhcpcd 兼容性，libfuse 与 bpf 过滤器长度的边界检查合并，以及 showtrans 新增 --zero 选项。社区方面，freebert 为 Hurd 制作了文本横幅，建议发行版将其用于 tty 登录界面；他还提到 Hurd 的 Lemmy 社区，并促使 hurd.gnu.org 过期的 RSS 订阅源得到修复。此外还有针对本地套接字读取返回 EWOULDBLOCK 的 bug 报告，以及 nscd 在 Hurd 上运行的持续尝试（这对 Guix 正常运行十分关键）。</p>
+
+<img src="//www.phoronix.net/image.php?id=2026&image=hurd" alt="Hurd text banner" />
+
+<p>该报告由 Phoronix 报道，文章下有 20 条评论。</p>]]>
+      </description>
+      <guid isPermaLink="false">https://www.phoronix.com/news/GNU-Hurd-Q3-2026</guid>
+      <pubDate>Wed, 30 Dec 2026 16:39:00 GMT</pubDate>
+    </item>
     <item>
       <title>⭐ Linux 7.5 改进 dentry 引用计数扩展性，性能最高提升 4.2 倍</title>
       <link>https://www.phoronix.com/news/Linux-7.5-Dentry-Refcounts</link>
@@ -1057,52 +1090,6 @@
       </description>
       <guid isPermaLink="false">https://www.phoronix.com/news/Linux-7.5-KCSAN-Rust</guid>
       <pubDate>Tue, 22 Dec 2026 01:35:15 GMT</pubDate>
-    </item>
-    <item>
-      <title>Linux 7.5 让廉价 USB 闪存盘的 FAT32 写入速度提升 2~3 倍</title>
-      <link>https://www.phoronix.com/news/Linux-Faster-Writes-Cheap-Flash</link>
-      <description>
-        <![CDATA[<p><small style="opacity: 0.7;">[可选] 内核针对廉价U盘FAT32写入的性能优化，偏基础设施与存储性能方向，兴趣不明确，可选</small></p>&lt;p&gt;Linux 7.5 内核已合并一项 FAT 文件系统优化，使挂载为 &lt;code&gt;flush&lt;/code&gt; 选项（UDisks 的默认设置）的廉价 USB 3.0 FAT32 闪存盘写入速度提升约 2~3 倍。&lt;/p&gt;
-&lt;p&gt;问题根源在于：在此模式下 FAT 驱动未设置 &lt;code&gt;I_SYNC&lt;/code&gt; 标志来表明该 inode 正在进行回写（writeback），导致后台 flusher 线程可能与 close 时的 flush 同时向同一个 inode 写入，严重拖慢写入性能。已合并的补丁新增了一个辅助函数，确保正确设置 &lt;code&gt;I_SYNC&lt;/code&gt;，避免 close 与 flusher 并发写同一文件。&lt;/p&gt;
-&lt;p&gt;该补丁由 Bryanna Marihugh 在 LLM 协助下编写并提交。实测结果相当直接：向一块 PNY USB 3.0 U 盘（154b:00ed）拷贝 3 GiB 文件，在 v7.4-rc6 上补丁前速度为 6.8~9.1 MB/s，补丁后提升至 17.2~18.0 MB/s；平均写请求大小也从 293 KB 增至 984 KB。高端 USB 闪存盘未见明显变化。&lt;/p&gt;
-&lt;p&gt;相关改动已于近日通过 &lt;a href="https://www.phoronix.com/news/Linux-Faster-Writes-Cheap-Flash"&gt;pull request&lt;/a&gt; 合入 Linux 7.5。&lt;/p&gt;]]>
-      </description>
-      <guid isPermaLink="false">https://www.phoronix.com/news/Linux-Faster-Writes-Cheap-Flash</guid>
-      <pubDate>Mon, 21 Dec 2026 20:06:31 GMT</pubDate>
-    </item>
-    <item>
-      <title>⭐⭐ Git 2.98 发布，距 Git 3.0 仅剩两步</title>
-      <link>https://www.phoronix.com/news/Git-2.98-Released</link>
-      <description>
-        <![CDATA[<p><small style="opacity: 0.7;">[必看] 编程工具 Git 的新版本发布，命中全局配置的“编程工具发布/分享”高兴趣，必看</small></p><p>Git 项目发布了 2.98 版本，接替此前的 2.56 稳定版，成为迈向长期预期的 Git 3.0 的倒数第三个版本（即 2.98 → 2.99 → 3.0）。</p>
-
-<img src="//www.phoronix.net/image.php?id=2022&image=git" alt="Git logo" width="536" height="277" />
-
-<h3>Git 2.98 本身的变化</h3>
-<ul>
-<li><code>git history</code> 子命令新增 <code>squash</code> 子命令，可将一段提交区间折叠为单个提交。</li>
-<li>术语方面的改进（terminology improvements）。</li>
-<li>更新 Unicode 表。</li>
-<li>文档改进，以及若干其他变更。</li>
-</ul>
-
-<h3>Git 3.0 将带来的默认行为变更</h3>
-<p>Git 3.0 是这一系列工作的目标，届时默认配置将有多项重大调整：</p>
-<ul>
-<li>默认改用 SHA256 哈希，以提升安全性；</li>
-<li>默认分支名从 "master" 改为 "main"；</li>
-<li>强制依赖 Rust；</li>
-<li>更安全的裸仓库（bare repository）发现机制；</li>
-<li>默认启用 Reftables；</li>
-<li>移除遗留命令；</li>
-<li>以及大量其他改进。</li>
-</ul>
-
-<h3>后续节奏</h3>
-<p>2.98 之后是 Git 2.99；Git 3.0 相对 2.99 主要是缺陷修复版本，同时切换上述各种 Git 3.0 默认值。对于尚未准备好接受这些默认变更的用户，项目还会提供 2.99.x 修订版本。更多细节可参见 GitHub 博客（GitHub blog）与邮件列表公告（mailing list announcement）。</p>]]>
-      </description>
-      <guid isPermaLink="false">https://www.phoronix.com/news/Git-2.98-Released</guid>
-      <pubDate>Mon, 21 Dec 2026 17:51:08 GMT</pubDate>
     </item>
   </channel>
 </rss>
