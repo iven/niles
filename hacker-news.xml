@@ -3,7 +3,31 @@
   <channel>
     <title>Hacker News: Best</title>
     <description>基于个人兴趣筛选的 hacker-news 内容</description>
-    <lastBuildDate>Thu, 31 Dec 2026 10:42:05 GMT</lastBuildDate>
+    <lastBuildDate>Thu, 31 Dec 2026 18:40:48 GMT</lastBuildDate>
+    <item>
+      <title>⭐⭐ Computer, Please：用 SSH 密钥&quot;认领&quot;一台临时 Linux 小电脑</title>
+      <link>https://news.ycombinator.com/item?id=51127216</link>
+      <description>
+        <![CDATA[<p><small style="opacity: 0.7;">[必看] 介绍一个用 SSH 密钥认领临时 Linux 小电脑、按键持久化磁盘的新奇开发工具/开源项目，属于编程工具发布分享，与用户很感兴趣的类别高度吻合。</small></p><p><a href="https://computerplease.dev/">Computer, Please</a> 是一个极简的在线玩具项目：它提供一台很小的 Linux 计算机，而"开门"的凭证就是你的 SSH 密钥。</p>
+<h3>核心机制</h3>
+<ul>
+<li>Worker 会检查你的 SSH 公钥，用密钥指纹来定位你的机器——同一把密钥，就是同一块磁盘。</li>
+<li>14 天内用同一把密钥回来，之前写的文件还在；闲置超过 14 天，机器会被永久删除，再用同一把密钥就会拿到一台全新的空机器。</li>
+<li>换一把密钥，就是另一个独立的环境。</li>
+<li>页面提示：任何持有该私钥的人都能打开同一台机器，因此建议用一把专用密钥，而不是日常使用的那把。</li>
+<li>站点自述这是一个"玩具"（toy），可能会消失，不要指望它长期存在。</li>
+</ul>
+<h3>社区讨论</h3>
+<p><strong>关于"共享私钥"的争议：</strong>页面那句"分享私钥就是分享机器"引发了最集中的批评。多位评论者认为这违背了私钥的基本意义（<i>Cidan</i>："这毫无安全感可言"；<i>rvz</i> 称其为"红旗"，并指出整个服务依赖 Cloudflare，高度中心化）。</p>
+<p>也有评论者（<i>daveloyall</i>）解释澄清：登录本身只用到公钥，私钥只有在你想把同一台机器"送"给朋友时才需要交出去，且必须自己手动转交；服务并不会要求你上传私钥。另有人指出，现实中真正高发的失误恰恰是用户把私钥误发给别人，所以这种措辞容易引起误解。有人建议更"正统"的做法是允许添加朋友的公钥，但 <i>pbronez</i> 解释：密钥指纹同时充当寻址标识，要支持多把密钥就等于要加一层别名路由，会大幅增加这个"内容寻址"系统的复杂度，就像 IPFS 与 IPNS 的困境。</p>
+<p><strong>关于密钥算法：</strong>页面建议执行 <code>ssh-keygen -t ed25519 -f ~/.ssh/id_ed25519 -N ""</code> 生成无口令密钥。多位评论者指出，在近期密码学相关新闻（有人提到 NIST 将 ed25519 标注为弃用）的背景下这样推荐并不妥当；也有人反驳称对这类玩具的使用场景而言无关紧要，真正的风险在于 <code>-N ""</code> 造成的空口令。</p>
+<p><strong>怀旧与延伸：</strong>不少评论把它视为"shell account"（查询台账号）的现代翻版——过去申请一个免费 shell 账号就能在别人的机器上瞎折腾，如今<em>仍在</em>存续（如 <a href="https://tildeverse.org/">tildeverse</a> 这类社区驱动的复兴）。有人畅想这是"内容寻址计算"（Content Addressable Compute），思路近似把 S3 的"有密钥就有存储"推广到"有密钥就有算力"。也有人半开玩笑地称它是本地提权漏洞（LPE）的绝佳培养皿。</p>
+<p><strong>实际体验：</strong>一位用户（<i>zatkin</i>）SSH 登录后让站内的 AI agent 做了件蠢事，结果被踢出会话；另一位（<i>daveloyall</i>）实测发现 agent 响应约 11.5 秒、无超时，但服务器在发送退出状态后立刻关闭连接，导致客户端输出丢失。站点作者 <i>southpolesteve</i> 确认这不是超时问题，修复正在进行中。</p>
+<p><strong>氛围：</strong>一部分人批评讨论区过于严肃——"这是个玩具，五分钟好玩的玩具不必完美"；也有人提醒，正因缺乏实现细节、源码与运营者信息，看起来有趣的东西往往会反过来咬人。还有人请求至少让服务多活几周，好拿它给大学的操作系统课做实验。</p>]]>
+      </description>
+      <guid isPermaLink="false">https://news.ycombinator.com/item?id=51127216</guid>
+      <pubDate>Thu, 31 Dec 2026 01:19:32 GMT</pubDate>
+    </item>
     <item>
       <title>为什么 RSS 才是最好的社交媒体</title>
       <link>https://news.ycombinator.com/item?id=51123718</link>
@@ -1708,41 +1732,6 @@
       </description>
       <guid isPermaLink="false">https://news.ycombinator.com/item?id=51046440</guid>
       <pubDate>Fri, 25 Dec 2026 05:34:38 GMT</pubDate>
-    </item>
-    <item>
-      <title>三星把 SmartThings API 访问移到付费墙后：Home Assistant 集成需改用付费开发者计划</title>
-      <link>https://news.ycombinator.com/item?id=51034783</link>
-      <description>
-        <![CDATA[<p><small style="opacity: 0.7;">[可选] 主要讲三星收紧 SmartThings API 访问、Home Assistant 集成需改用付费开发者计划，属于智能家居平台商业与接口政策变动，与编程工具、AI 模型、开源项目等兴趣主题关联较弱，兴趣不明确，可选。</small></p><p>三星 SmartThings 官方论坛发布公告：Home Assistant 的 SmartThings 集成将在 Home Assistant <strong>12 月 2 日</strong>发布的版本中被替换为新集成，新集成需要搭配 SmartThings API Developer Plan（付费）才能使用，个人用户须订阅该开发者计划并申请 24 小时有效的个人访问令牌（PAT）完成配置。现有集成将在 <strong>2026 年 12 月 15 日</strong>后停止工作。</p>
-
-<h3>关键时间点</h3>
-<ul>
-<li>11 月 4 日：SmartThings API 计划面向个人开发者与商业伙伴开放。</li>
-<li>12 月 2 日：Home Assistant 新版发布，移除旧集成的配置入口并引入新集成。</li>
-<li>12 月 15 日：必须持有付费开发者计划，之后旧集成彻底失效。</li>
-</ul>
-
-<h3>用户需要做什么</h3>
-<p>在两个时间点之间的两周窗口内：升级 Home Assistant、删除旧集成、重新添加 SmartThings 并按提示填入 24 小时 PAT（用于在账户下加载自定义 OAuth 应用），最后确认设备与自动化正常。三星强调自动化不受影响——设备 ID 已保存在自动化配置中，重新添加集成后会自动重新填充。</p>
-
-<h3>需要注意的限制</h3>
-<p>开发者计划在发布时仅限部分国家开放，但 12 月 15 日的大限适用于所有 Home Assistant 用户，包括所在国家/地区尚未提供该计划的人。此外开发者计划每账户每月限制 10 万次 API 调用、最多 10 个 OAuth 应用，超出可能影响集成功能，需在 Developer Center Console 监控用量。</p>
-
-<h3>论坛与社区反应</h3>
-<p>公告帖下的回复普遍强烈反对。用户 <a href="https://community.smartthings.com/t/changes-to-the-smartthings-integration-for-home-assistant-what-s-happening-and-what-you-need-to-do/311942">Grant Slater</a> 认为这是「严重的倒退」，把已购买产品的功能挪到约 59.88 英镑/年的订阅之后，并质问三星：已购家电用户是否豁免、能否提供本地 API 等免订阅方案、如何与英国《2015 年消费者权益法》兼顾。多位用户批评三星把使用 Home Assistant 的<strong>终端用户</strong>称作「开发者」；有用户表示将咨询欧盟监管机构，并指出三星的做法可能不符合欧盟《数据法案》。也有人提到，本地替代方案在部分设备上因需提取证书而无法工作。</p>
-
-<h3>社区给出的替代路径</h3>
-<ul>
-<li><a href="https://github.com/mbillow/localthings">LocalThings</a>：社区维护的本地控制集成，被多位用户推荐为替代方案；有用户称其效果比三星云服务更好，并已将自己家电接入的网络断开公网以防 OTA 锁定本地端口。也有用户提到部分设备因证书问题无法使用。</li>
-<li>针对三星电视（含 The Frame 画框电视），HN 用户 <a href="https://github.com/TheFab21/ha-samsungtv-smart">ha-samsungtv-smart</a> 的作者说明：电视的电源、信号源切换、应用启动、Art Mode、图像/声音模式等控制均可在局域网本地完成，SmartThings 只是可选加分项，因此电视用户可走「纯本地」路线，不依赖付费 API；但冰箱、洗衣机等仅支持 SmartThings 的设备不适用。</li>
-<li>HN 讨论中也有用户表示已用 AI 辅助为三星空调（本地 CoAP 端口）写了 Matter 桥接，接入 Apple Home 后彻底断网。</li>
-</ul>
-
-<h3>HN 上的其他讨论</h3>
-<p>帖子获得 276 分、约 100 条评论。多数评论是抵制声明与对「先卖硬件、后收订阅费」商业模式的不满，也有人类比 Google 2016 年关闭公开 Nest API 的做法。有评论认为这反而说明把核心功能建立在第三方 API 上风险过高；另有讨论指出「给冰箱断网防止 OTA」这句话本身就是智能家电现状的写照——部分 Family Hub 冰箱内置 SmartThings 集线器（Matter/Thread、部分型号含 Zigbee），断网是为了冻结固件，避免固件更新后封堵社区集成所依赖的本地控制端口。也有用户要求三星直接推送支持本地访问的固件更新，既省下服务器成本又给用户控制权。</p>]]>
-      </description>
-      <guid isPermaLink="false">https://news.ycombinator.com/item?id=51034783</guid>
-      <pubDate>Thu, 24 Dec 2026 08:12:25 GMT</pubDate>
     </item>
   </channel>
 </rss>

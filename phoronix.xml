@@ -3,7 +3,85 @@
   <channel>
     <title>Phoronix</title>
     <description>基于个人兴趣筛选的 phoronix 内容</description>
-    <lastBuildDate>Thu, 31 Dec 2026 10:40:33 GMT</lastBuildDate>
+    <lastBuildDate>Thu, 31 Dec 2026 18:40:10 GMT</lastBuildDate>
+    <item>
+      <title>⭐ 实验性项目 Debian-On-Fuchsia：让 Debian 用户空间跑在 Google Fuchsia 之上</title>
+      <link>https://www.phoronix.com/news/Debian-On-Fuchsia</link>
+      <description>
+        <![CDATA[<p><small style="opacity: 0.7;">[推荐] 将 Debian 用户空间移植到 Fuchsia 的实验性系统项目，契合对新软件项目/新发行态的开源项目兴趣</small></p><p>继 Debian GNU/Linux、Debian GNU/kFreeBSD（FreeBSD 内核 + Debian 用户空间）和 Debian GNU/Hurd 之后，又出现了一个换掉 Linux 内核、保留 Debian 用户空间的实验性尝试：Debian-On-Fuchsia。该项目是一个开源项目，与 Google 和 Debian 官方均无隶属关系，目标是让未经修改的 Debian 用户空间栈运行在 Google 的 Fuchsia 系统上。</p>
+
+<p><img src="//www.phoronix.net/image.php?id=2026&image=debian_fuchsia_1" alt="Debian On Fuchsia" /></p>
+
+<p>这一方案依赖 Fuchsia 的 Starnix runner，使未经修改的 Linux 程序能够在 Fuchsia 系统上执行。据项目介绍，目前已经可以运行完整的 X.Org Server 与窗口管理器，并可安装和运行 Debian 官方仓库中的原生软件包：APT 可以正常安装新软件包，Firefox 和 Chromium 浏览器也都能工作。</p>
+
+<p><img src="//www.phoronix.net/image.php?id=2026&image=debian_fuchsia_2" alt="Debian On Fuchsia gaming" /></p>
+
+<p>对想在 Fuchsia 基础上运行 Debian 软件包感兴趣的读者，可以前往该项目的 GitHub 仓库下载和尝试（原文附有链接）。</p>
+
+<h3>你知道吗？</h3>
+<p>Starnix 是 Fuchsia 中负责兼容 Linux 的组件，它在 Fuchsia 的 Zircon 内核之上提供一套 Linux 系统调用接口，从而让打包好的 Linux 二进制程序无需重新编译即可运行。这也是各类“Debian 用户空间移植到非 Linux 内核”项目得以成立的技术基础之一——不过此类项目通常仅覆盖部分系统调用，兼容性仍受限制。</p>]]>
+      </description>
+      <guid isPermaLink="false">https://www.phoronix.com/news/Debian-On-Fuchsia</guid>
+      <pubDate>Thu, 31 Dec 2026 14:27:51 GMT</pubDate>
+    </item>
+    <item>
+      <title>借力 Claude AI，Linux 恢复对 1980 年代末 Sun-3 工作站的硬件支持</title>
+      <link>https://www.phoronix.com/news/Linux-Sun-3-LLM-Resurrection</link>
+      <description>
+        <![CDATA[<p><small style="opacity: 0.7;">[可选] 用 AI 在八十年代 Sun 老式工作站上恢复 Linux，AI 技术角度有趣但主体偏历史旧闻与非主流硬件，兴趣不明确</small></p><p>在 Linux 内核今年大量移除老旧硬件支持（因缺乏维护而腐朽、功能上已过时且只会带来 LLM 噪音）的背景下，Motorola 68000（m68k）架构的支持仍然活跃。开发者 Daniel Palmer 借助大语言模型 Claude，让 1980 年代末的 Sun-3 UNIX 工作站至少在 Linux 上恢复到「勉强能用」的状态，目前可在 QEMU 中模拟运行。</p>
+
+<p>Sun-3 系列基于 Motorola 68020 处理器，1985 年首次推出。<img src="//www.phoronix.net/image.php?id=798&image=sun_niagara2_logo_sml" alt="Sun logo" /></p>
+
+<p>据介绍，两个补丁修复了部分代码腐朽（bit rot），使 Sun-3 支持重新可用；当前进度至少可以做到通过串口输出信息，另有补丁让真实的串口驱动正常工作，并引导进入基于 nolibc 的用户空间。相关补丁已发往 Linux 内核邮件列表。</p>
+
+<p>Palmer 表示，这项工作的初衷是测试他的 m68k 代码树改动（他加入了 SMP 等特性）没有导致其他机型回归。他给 Claude 提供 QEMU 与内核源码，并指示它「模拟所有受支持的 m68k 机型，先尝试引导各自的原生操作系统，如有移植版则尝试 NetBSD，最后再试 Linux」。整个过程据他回忆耗时数周——模拟 030 版 Mac 尤其困难。有些原生系统以奇怪的方式使用 MMU，模型无法在 QEMU 中完全建模，只能放弃；但它几乎完成了任务。Palmer 认为，现在它基本可以确定能让任何带 m68k CPU 的机器跑起 Linux。Claude 还自行编写了 Palm Pilot 模拟器并测试了 68000 Palm Pilot 支持。在推进 QEMU 工作的过程中，它也顺带修好了若干机型的支持，Palmer 数周前已提交 Apollo 平台的补丁，本次补丁系列则让 Sun-3 至少能通过串口打印输出。</p>]]>
+      </description>
+      <guid isPermaLink="false">https://www.phoronix.com/news/Linux-Sun-3-LLM-Resurrection</guid>
+      <pubDate>Thu, 31 Dec 2026 11:59:23 GMT</pubDate>
+    </item>
+    <item>
+      <title>⭐ ReactOS 大幅改进层叠窗口支持，Windows Aero Glass 效果已可运行</title>
+      <link>https://www.phoronix.com/news/ReactOS-Layered-Windows</link>
+      <description>
+        <![CDATA[<p><small style="opacity: 0.7;">[推荐] 开源系统项目 ReactOS 的分层窗口与 Aero 玻璃效果进展，属开源项目与新项目进展类兴趣</small></p><p>在近期庆祝其现代硬件支持改善和驱动修复之后，开源 Windows 兼容操作系统 ReactOS 在跨年之际又宣布一项进展：随着多项修复被合并，其层叠窗口（Layered Windows）支持得到大幅增强。</p>
+
+<p>ReactOS 在 X 上表示，已合并的代码"大幅（massively）"改善了层叠窗口支持，并顺带修复了 Windows 应用程序中的数十个显示问题。相关 PR 自 11 月初就处于开启状态，用于修正层叠窗口的透明度与半透明处理、正确的合成（compositing）逻辑，以及针对大量应用的各类修复；预计还会一并关闭许多 ReactOS 缺陷报告。</p>
+
+<p>这项工作实质上是对层叠窗口核心合成代码的一次完全重写，最终使窗口（半）透明得以正常工作：</p>
+
+<img src="//www.phoronix.net/image.php?id=2026&image=reactos_layered_1" alt="ReactOS layered window" />
+
+<p>同时也让 Aero Glass 效果得以在 ReactOS 上呈现：</p>
+
+<img src="//www.phoronix.net/image.php?id=2026&image=reactos_layered_2" alt="ReactOS Aero Glass effect window" />
+
+<p>报道认为，这些改进为 ReactOS 在 2027 年的表现留下了想象空间。</p>
+
+<h3>你知道吗？</h3>
+<p>层叠窗口是 Windows 自 2000 起提供的一组窗口扩展样式（<code>WS_EX_LAYERED</code>），允许窗口整体或局部使用 alpha 混合，从而实现淡入淡出、不规则形状窗口和半透明界面；由于 ReactOS 长期以"能够运行 Windows 应用与驱动"为目标，这类基础图形机制是否完善，直接决定了大量第三方软件能否正确绘制界面。而 Aero Glass 则是 Windows Vista 时代引入的毛玻璃主题效果，其实现依赖桌面窗口管理器（DWM）的合成能力，因此常被视作图形子系统成熟度的标志性测试。</p>]]>
+      </description>
+      <guid isPermaLink="false">https://www.phoronix.com/news/ReactOS-Layered-Windows</guid>
+      <pubDate>Thu, 31 Dec 2026 11:38:01 GMT</pubDate>
+    </item>
+    <item>
+      <title>⭐ NVIDIA VA-API 驱动推出「Ultra Direct Edition」，实现零拷贝解码、摆脱 CUDA 依赖</title>
+      <link>https://www.phoronix.com/news/NVIDIA-VA-API-Ultra-Direct</link>
+      <description>
+        <![CDATA[<p><small style="opacity: 0.7;">[推荐] Linux 下 NVIDIA 视频硬件解码驱动的零拷贝改进，属 Linux 桌面技术与开源驱动进展</small></p><p>第三方开源 NVIDIA VA-API 驱动迎来重大更新。该驱动最初通过 NVIDIA 的 NVDEC CUDA 接口提供 VA-API 支持，如今由开发者「elFarto」发布的「Ultra Direct Edition」版本彻底去掉了对 NVIDIA 库的依赖，改为直接与 NVIDIA 内核驱动（kernel modules）交互。</p>
+<p>由于 NVDEC API 与 VA-API 差异较大，开发者决定直接在 NVIDIA 内核模块之上重新实现整个项目。据文中介绍，这一过程中借助了 AI 辅助，对 VDPAU 和 NVDEC 库进行逆向工程，从而完成从零编写。</p>
+<img src="//www.phoronix.net/image.php?id=2026&image=ultra_direct" alt="Ultra Direct Edition" />
+<p>新版驱动带来的能力包括：</p>
+<ul>
+<li>借助更完善的 DMA-BUF 集成实现零拷贝（zero-copy）视频解码，提升效率；</li>
+<li>支持 Optimus 与多 GPU 场景；</li>
+<li>支持 Firefox 沙箱（sandbox）环境；</li>
+<li>系统无需安装任何 CUDA 依赖。</li>
+</ul>
+<p>这与 NVIDIA 官方基于 Vulkan Video 的开源 VA-API 驱动形成了有趣的并行局面。更多细节见开发者在 <a href="https://github.com/elFarto/nvidia-vaapi-driver">GitHub</a> 上的项目页面。</p>]]>
+      </description>
+      <guid isPermaLink="false">https://www.phoronix.com/news/NVIDIA-VA-API-Ultra-Direct</guid>
+      <pubDate>Thu, 31 Dec 2026 11:30:19 GMT</pubDate>
+    </item>
     <item>
       <title>⭐ GNU Hurd 首次实现 UEFI 引导，并初步支持从 NVMe SSD 启动</title>
       <link>https://www.phoronix.com/news/GNU-Hurd-NVMe-SSD-UEFI</link>
@@ -1025,80 +1103,6 @@
       </description>
       <guid isPermaLink="false">https://www.phoronix.com/news/Linux-7.5-Power-Management</guid>
       <pubDate>Tue, 22 Dec 2026 13:24:55 GMT</pubDate>
-    </item>
-    <item>
-      <title>⭐ Arch Linux 官方回应 AUR 重开时间：等「准备好了」再说</title>
-      <link>https://www.phoronix.com/news/Arch-Linux-AUR-When-Ready</link>
-      <description>
-        <![CDATA[<p><small style="opacity: 0.7;">[推荐] Arch Linux 发行版及其 AUR 仓库重新开放的时间动态，属发行版与 Linux 桌面生态新闻，符合感兴趣范围</small></p><p>Arch Linux 团队在本月的月度报告中确认，用户仓库（AUR，Arch User Repository）目前仍无明确的重新开放时间表，官方给出的答复是「准备好了就开」（"when it's ready"）。</p>
-<p>此前，AUR 遭遇多轮攻击潮，大量软件包被劫持并用于分发恶意软件，同时还出现垃圾信息与不当内容。作为应对，团队已暂停软件包认领（adoption）并关闭了相关访问权限。</p>
-<p>目前开发者的改进工作包括：</p>
-<ul>
-<li>在提交中防范伪造邮箱地址</li>
-<li>引入可信发布（trusted publishing）功能</li>
-<li>自动标记过期软件包</li>
-<li>禁止认领高价值软件包</li>
-<li>提供举报恶意软件包的按钮</li>
-</ul>
-<p>官方在报告中表示，团队正在改进流程，以便拦住今年早些时候一波波出现的恶意软件，并请求社区保持耐心，等待相关工作最终完成。</p>
-<p>月度报告同时提到，长期担任 Arch Linux 与 Pacman 开发者的 Allan McRae 已离开该项目；Arch Linux 已迁移至 OpenSSL 4.0，并修复了近几周披露的多个安全漏洞。</p>
-<img src="//www.phoronix.net/image.php?id=cachyos-omarchy-benchmarks&image=omarchy_cachyos_arch_4_med" alt="Arch Linux" />]]>
-      </description>
-      <guid isPermaLink="false">https://www.phoronix.com/news/Arch-Linux-AUR-When-Ready</guid>
-      <pubDate>Tue, 22 Dec 2026 12:36:26 GMT</pubDate>
-    </item>
-    <item>
-      <title>⭐ Mesa 26.3.3 发布：可能是史上规模最大的稳定版点发行</title>
-      <link>https://www.phoronix.com/news/Mesa-26.3.3-Released</link>
-      <description>
-        <![CDATA[<p><small style="opacity: 0.7;">[推荐] 开源图形栈 Mesa 的重要点版本发布，属于开源项目/软件发布选题，符合对开源项目的兴趣，推荐阅读</small></p>Mesa 26.3.3 于 12 月 22 日发布，作为献给开源 Linux GPU 驱动用户的「圣诞礼物」，这一双周一次的稳定版更新包含近 300 个补丁。发布经理 Dylan Baker 称，算上稳定版维护的元补丁，这可能是 Mesa 历史上规模最大的一次稳定版发布。
-
-本次更新覆盖大大小小的各类 Mesa 驱动，主要修复包括：大量 NIR（Mesa 中间表示层）修复、Intel VirtIO 代码新增 v3 环形缓冲区（ring）分配支持、面向 macOS 的 Apple GLX 更新、Rusticl（基于 Rust 的 OpenCL 实现）修复，以及众多 Direct3D 12 修复；此外 Intel 与 AMD 显卡驱动的补丁数量依旧占据主要部分。原文提到，近 300 个补丁的完整列表可在 Mesa 邮件列表中查阅。]]>
-      </description>
-      <guid isPermaLink="false">https://www.phoronix.com/news/Mesa-26.3.3-Released</guid>
-      <pubDate>Tue, 22 Dec 2026 11:17:28 GMT</pubDate>
-    </item>
-    <item>
-      <title>⭐ Linux 7.5 内核将因最新 Kbuild 优化实现更快编译</title>
-      <link>https://www.phoronix.com/news/Linux-7.5-Kbuild-Perf</link>
-      <description>
-        <![CDATA[<p><small style="opacity: 0.7;">[推荐] 介绍 Linux 7.5 内核 Kbuild 构建系统优化使编译更快，属于开源项目的开发效率改进，与兴趣方向相符</small></p><p>面向 Linux 7.5 合并窗口的 Kbuild/Kconfig 更新已于近日合并，本周期继续推进内核构建加速工作，主要优化来自 Arm 的 Lorenzo Stoakes。他在过去数月持续提交内核编译时间优化补丁，其中不少构建瓶颈的定位借助了 AI 手段。整套补丁合计可带来约 36% 的构建速度提升，增量编译（incremental build）场景下提升幅度可达约 70%；配合高端 AMD EPYC 硬件时，完整构建一个 Linux 内核有望接近 10 秒完成。</p>
-
-<p>相关优化从 Linux 7.4 开始陆续进入主线，本次 7.5 又合并了数个补丁：</p>
-<ul>
-<li>通过计算并缓存每个目标文件所属的列表以及其归属的复合对象（composite object），带来约 1%~4% 的改进。</li>
-<li>缓存 section 重定位不匹配（relocation mismatch）状态，在测试中观察到的收益最高约 13%。</li>
-<li>以汇编（Assembly）形式生成模块描述符（module descriptor）。</li>
-<li>对模块终结化（module finalization）阶段大量短生命周期任务进行批处理（batching），在 allmodconfig 全量构建场景下单独就能带来显著改善。</li>
-</ul>
-
-<img src="//www.phoronix.net/image.php?id=2026&image=kbuild_75_1" alt="Kbuild Linux 7.5 improvement #1" />
-
-<p>另一项批处理模块终结化的用例在 allmodconfig 干净构建中表现尤为突出：</p>
-
-<img src="//www.phoronix.net/image.php?id=2026&image=kbuild_75_2" alt="Kbuild Linux 7.5 improvement #2 benchmark" />
-
-<p>这些改进已通过 Kbuild/Kconfig 的 pull 请求进入 v7.5 的 Linux Git 树。作者提示，是时候更新内核编译相关的 CPU 基准测试数据了。</p>]]>
-      </description>
-      <guid isPermaLink="false">https://www.phoronix.com/news/Linux-7.5-Kbuild-Perf</guid>
-      <pubDate>Tue, 22 Dec 2026 11:09:00 GMT</pubDate>
-    </item>
-    <item>
-      <title>⭐ CachyOS 基于 Linux 7.4 推出进一步优化性能的新版内核</title>
-      <link>https://www.phoronix.com/news/CachyOS-More-LInux-7.4-Perf</link>
-      <description>
-        <![CDATA[<p><small style="opacity: 0.7;">[推荐] CachyOS 对 Linux 7.4 内核做性能调优，属于发行版/Linux 桌面技术范畴，符合来源配置中的高兴趣方向</small></p><p>CachyOS 现已发布其最新发行版内核，该内核基于上周末发布的 Linux 7.4 稳定版构建。除了上游 Linux 7.4 本身带来的新特性（例如默认启用 AMDGPU 的 HDMI 2.1 支持等）之外，CachyOS 还在自身的内核构建上做了额外优化。</p>
-
-<p>在针对其 znver4 软件仓库使用通用 AMD Zen 4（"znver4"）编译优化之外，团队还推出了新的 AutoFDO 配置文件。CachyOS 一直依赖 AutoFDO（Automatic Feedback-Directed Optimization，自动反馈导向优化）依据实际使用情况对软件包做进一步编译优化；此次 Linux 7.4 内核构建所采用的配置文件，是由两台不同机器的使用剖面合并而成，以扩大函数覆盖范围，期望借此为 Linux 7.4 下的 CachyOS 带来更高性能。</p>
-
-<p><img src="//www.phoronix.net/image.php?id=pop-os-2604-cachyos&image=cachyos_thelio_prime_med" alt="CachyOS with KDE desktop" /></p>
-
-<p>此外，该 Linux 7.4 内核还合入了面向多 CCD（Core Complex Die，核心复合体芯片）CPU 的 EEVDF（Earliest Eligible Virtual Deadline First，最早合格虚拟截止期优先）调度器优化、一个实验性的 NAP 空闲调速器（idle governor）以及其他改进。CachyOS 团队在 X 上公布了更多细节。</p>
-
-<p>目前看来，CachyOS 在假期期间还会安排一轮性能基准测试。另外，除非 2026 年底前有临时的节日惊喜，他们去年提出的 CachyOS 服务器版计划至今仍未真正落地。</p>]]>
-      </description>
-      <guid isPermaLink="false">https://www.phoronix.com/news/CachyOS-More-LInux-7.4-Perf</guid>
-      <pubDate>Tue, 22 Dec 2026 10:54:06 GMT</pubDate>
     </item>
   </channel>
 </rss>
