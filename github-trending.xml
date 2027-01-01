@@ -3,7 +3,37 @@
   <channel>
     <title>GitHub Trending</title>
     <description>基于个人兴趣筛选的 github-trending 内容</description>
-    <lastBuildDate>Fri, 01 Jan 2027 16:36:56 GMT</lastBuildDate>
+    <lastBuildDate>Fri, 01 Jan 2027 22:42:01 GMT</lastBuildDate>
+    <item>
+      <title>⭐⭐ llmfit：一条命令判断你的硬件能跑哪些开源大模型</title>
+      <link>https://github.com/AlexsJones/llmfit</link>
+      <description>
+        <![CDATA[<p><small style="opacity: 0.7;">[必看] 介绍一款开源命令行工具，可一键检测本地硬件能运行哪些开源大模型，属于编程工具发布与开源项目、AI 模型落地的结合，契合高兴趣的编程工具分享主题。</small></p><p><b>llmfit</b> 是一个用 Rust 编写的终端工具（同时提供 Web 界面与 REST API），用于判断本机硬件能舒适运行哪些开源大语言模型。它会自动探测 CPU 核心数、系统内存、集成/独立显卡及显存、统一内存架构等配置，再结合模型的参数量、上下文长度与量化格式，估算显存占用与生成速度，按匹配度（fit）、速度、质量、上下文四个维度为每个模型打分排序。</p>
+
+<h3>核心功能</h3>
+<ul>
+  <li><b>硬件自动探测</b>：支持 NVIDIA CUDA、Apple Silicon 统一内存、AMD ROCm、Intel OneAPI 等后端，支持多 GPU 与 MoE（Mixture-of-Experts，混合专家）架构。</li>
+  <li><b>兼容性评估引擎</b>：覆盖 GGUF、AWQ、GPTQ、EXL2 等量化格式，支持动态量化选择与速度预估。速度估算基于内存带宽模型，并用运行时采样和社区实测数据校准；每个估算值都会附带其假设的输入参数，可通过 <code>llmfit info &lt;model&gt;</code> 查看依据及在本机上的验证方式。</li>
+  <li><b>多种使用形态</b>：默认进入零依赖的交互式 TUI（按 <code>/</code> 搜索、按 <code>b</code> 查看社区基准、按 <code>K</code> 进入集群规划），也可用 <code>llmfit fit</code> / <code>llmfit recommend --json</code> 输出表格或 JSON，或通过 <code>llmfit serve</code> 启动 Web 面板与 HTTP API（<code>/api/v1/system</code>、<code>/api/v1/models</code>）供编排系统与自动化流水线调用。</li>
+  <li><b>本地运行时对接</b>：可与 Ollama、llama.cpp、MLX、Docker Model Runner、LM Studio 等本地推理提供方协同，也支持 SSD 容量规划（<code>llmfit storage</code>）。</li>
+  <li><b>多平台</b>：macOS（Apple Silicon 与 Intel）、Linux（x86_64/ARM64）、Windows（x86_64），并提供多架构容器镜像与 Python 包（uv/pip）。</li>
+</ul>
+
+<h3>新增：集群模式</h3>
+<p>面向多机多卡场景，llmfit 可以指向一个 Kubernetes 集群（<code>llmfit cluster init --kubernetes</code>）、Ray dashboard 或手写的 <code>cluster.toml</code>，在不启动、不调度任何任务的前提下做<b>部署前规划</b>：把某个模型家族的 vLLM 可服务变体与当前空闲的 GPU 进行排名匹配，排布成若干副本，或把多个不同模型打包到同一批节点上，并显示每个模型占用哪些 GPU 以及并发会话数的估算。既能用 <code>llmfit cluster plan &lt;family&gt;</code> / <code>cluster place -w &lt;model&gt;</code> 在命令行完成，也可在 TUI 中按 <code>K</code>。当前限制是只能以整块 GPU 为单位规划，不支持 MIG、时间切片、MPS 等切分方式，也不允许两个模型共享同一块 GPU。详见 <a href="https://github.com/AlexsJones/llmfit/blob/main/docs/cluster.md">集群指南</a>。</p>
+
+<h3>新增：基准测试与结果回馈</h3>
+<p>用户可以下载模型并实际跑一次推理，测量本机的真实 tokens/s，然后直接在 TUI 中把结果作为 PR 贡献回项目——无需 <code>gh</code> CLI 或第三方账号。测量结果先保存在本地，自己的实测数据会覆盖推荐表中的估算值；每次合入的结果随下一版本发布，同款硬件的用户在该数据合入后就能直接看到带 <code>✓</code> 的实测数字，不必自己再跑基准。项目本身也内置了社区提交的硬件检测与性能基准数据，可通过 <code>llmfit bench --share</code> 分享。详见 <a href="https://github.com/AlexsJones/llmfit/blob/main/docs/benchmarking.md">基准测试指南</a>。</p>
+
+<h3>与其他方案的差异</h3>
+<p>README 中提到的替代方案是 <a href="https://github.com/Pavelevich/llm-checker">llm-checker</a>：它是一个 Node.js 命令行工具，主打在已有 Ollama 环境下直接拉取并实测模型；而 llmfit 更侧重基于硬件规格的估算与规划。作者也指出 llm-checker 不支持 MoE 架构，会把 Mixtral、DeepSeek-V3 这类模型按总参数量而非激活子集来估算内存。</p>
+
+<h3>相关项目</h3>
+<p>作者同系列的项目还包括：<a href="https://github.com/AlexsJones/narsil">narsil</a>（让 agent 会话在崩溃、重启与关闭终端后继续运行的引擎）、<a href="https://github.com/sympozium-ai/sympozium/">sympozium</a>（在 Kubernetes 中管理 agent）、<a href="https://github.com/AlexsJones/llmserve">llmserve</a>（本地模型服务的 TUI）和 <a href="https://github.com/AlexsJones/llama-panel">llama-panel</a>（管理本地 llama-server 实例的 macOS 原生应用）。</p>]]>
+      </description>
+      <guid isPermaLink="false">https://github.com/AlexsJones/llmfit</guid>
+      <pubDate>Fri, 01 Jan 2027 22:41:45 GMT</pubDate>
+    </item>
     <item>
       <title>⭐⭐ Motty：把终端、SFTP、端口转发、远程桌面和 AI 助手装进一个原生窗口的 Go SSH 客户端</title>
       <link>https://github.com/t8y2/motty</link>
@@ -1569,36 +1599,6 @@ Ladybird 支持 Linux、macOS、众多其他 *Nix 系统以及 Windows，可从 
 <p>CRAQ（Chain Replication with Apportioned Queries，分摊式查询的链式复制）是 3FS 保证强一致性的关键机制。传统链式复制把所有读请求都压到链尾节点，容易形成读瓶颈；CRAQ 允许链上任意副本直接服务读请求，但会为对象保留多个版本状态（干净 / 脏），若读到"脏"版本则需向链尾回源确认。这样既保留了链式复制在写路径上的简单可靠，又把读负载分摊到整条链上，因此在读多写少的 AI 训练场景中能显著提升读吞吐——这也解释了 3FS 为何能同时给出"强一致"和"TB/s 级读带宽"两项指标。</p>]]>
       </description>
       <guid isPermaLink="false">https://github.com/deepseek-ai/3FS</guid>
-      <pubDate>Mon, 21 Dec 2026 14:59:20 GMT</pubDate>
-    </item>
-    <item>
-      <title>DSA：LLM 驱动的多市场股票智能分析系统，每日推送决策仪表盘</title>
-      <link>https://github.com/ZhuLinsen/daily_stock_analysis</link>
-      <description>
-        <![CDATA[<p><small style="opacity: 0.7;">[可选] LLM 驱动的股票分析/决策推送工具，属开源 LLM 应用但主题是证券投资，用户兴趣配置中无明确对应，兴趣不明确</small></p><p><strong>daily_stock_analysis（DSA）</strong>是一个基于 AI 大模型的个人自选股智能分析项目，覆盖 A 股、港股、美股、日股、韩股、台股、澳股（ASX）以及 ETF，可每日自动生成并推送「决策仪表盘」到企业微信、飞书、Telegram、Discord、Slack 或邮箱。项目以 Python 编写，采用 MIT 协议开源，并提供 arXiv 论文引用。其设计目标是让个人用户能够零成本、零服务器地完成定时选股分析。</p>
-
-<h3>核心能力</h3>
-<ul>
-<li><strong>AI 决策报告</strong>：输出核心结论、评分、趋势判断、买卖点位、风险警报、利好催化因素与操作检查清单，而非简单拼接数据。</li>
-<li><strong>多市场数据聚合</strong>：聚合行情、K 线、技术指标、新闻、公告、基本面与研报类辅助数据，但各市场的数据源与能力边界存在差异，作者在文档中单独列出了<a href="docs/market-support.md">市场支持边界</a>。</li>
-<li><strong>Web / 桌面工作台</strong>：支持手动分析、任务进度查看、历史报告与完整 Markdown 阅读、回测、持仓管理、配置管理以及深浅色主题。</li>
-<li><strong>Agent 策略问股</strong>：支持多轮追问，内置均线、缠论、波浪理论、趋势、量化因子、热点题材、事件驱动、成长质量、预期重估等 20 种策略，覆盖 Web、机器人与 API；另支持自定义策略文件与实验性的多 Agent 编排。</li>
-<li><strong>智能导入</strong>：可从图片、CSV/Excel 或剪贴板导入自选股，支持股票代码、名称、拼音与别名的补全。</li>
-<li><strong>自动化与推送</strong>：支持 GitHub Actions、Docker、本地定时任务与 FastAPI 服务，并可推送到六类通知渠道。默认在工作日 18:00（北京时间）自动执行，非交易日跳过，并支持断点续传与强制运行。</li>
-</ul>
-
-<h3>模型与数据源</h3>
-<p>AI 层可接入 Gemini、OpenAI 兼容接口、DeepSeek、通义千问、Claude、Ollama 本地模型，也支持多模型路由与图片识别等高级配置。行情数据源包括 AkShare、Tushare、Pytdx、Baostock、YFinance、Longbridge；新闻搜索支持 SerpAPI、Tavily、博查（Bocha）、Brave、MiniMax、SearXNG；此外还有可选的社交舆情接口，覆盖 Reddit / X / Polymarket，仅限美股。</p>
-<p>项目默认内置 AkShare、Baostock、YFinance 等免费行情源，可零配置运行；但作者明确提示免费源受上游限流、接口变动与网络波动影响，稳定性不保证，长期定时或批量分析建议改用 Tushare、Longbridge 等 token 型数据源。新闻源被强调为影响舆情、公告、事件与催化因素质量的关键因素。</p>
-
-<h3>输出与生态</h3>
-<p>推送示例展示了系统的实用性：仪表盘会给出每只股票的「买入 / 观望 / 卖出」结论与 0–100 分评分，并附舆情情绪、业绩预期、风险点与利好催化等摘要；另有「大盘复盘」模式，汇总主要指数涨跌、涨跌家数与领涨领跌板块。</p>
-<p>项目还面向 Agent 生态做了适配，提供 agent-agnostic 的插件市场入口，可在 Codex 与 Claude Code 中安装 <code>stock_analyzer</code> 技能，并支持只读 MCP（Model Context Protocol）stdio 服务。需要注意的是，该技能只是驱动已部署的 DSA 检出或服务，不自带运行时代码，安装后仍需另行部署和配置。</p>
-
-<h3>其他</h3>
-<p>作者另外开源了选股工具 AlphaSift 作为配套。项目 README 中插入了两家第三方模型 API 中转服务的赞助广告。文末免责声明强调：项目仅供学习研究，不构成任何投资建议。</p>]]>
-      </description>
-      <guid isPermaLink="false">https://github.com/ZhuLinsen/daily_stock_analysis</guid>
       <pubDate>Mon, 21 Dec 2026 14:59:20 GMT</pubDate>
     </item>
   </channel>
