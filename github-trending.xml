@@ -3,7 +3,212 @@
   <channel>
     <title>GitHub Trending</title>
     <description>基于个人兴趣筛选的 github-trending 内容</description>
-    <lastBuildDate>Fri, 01 Jan 2027 08:08:26 GMT</lastBuildDate>
+    <lastBuildDate>Fri, 01 Jan 2027 16:36:56 GMT</lastBuildDate>
+    <item>
+      <title>⭐⭐ Motty：把终端、SFTP、端口转发、远程桌面和 AI 助手装进一个原生窗口的 Go SSH 客户端</title>
+      <link>https://github.com/t8y2/motty</link>
+      <description>
+        <![CDATA[<p><small style="opacity: 0.7;">[必看] 面向开发者的 SSH 客户端工具，集成终端、SFTP、端口转发与 AI 助手，属于编程工具发布/分享，属高兴趣</small></p><p><strong>Motty</strong> 是一款用 Go 编写的桌面 SSH 客户端，界面基于 Viva 工具包原生绘制，不依赖 WebView；终端、SFTP 面板、端口转发、VNC/RDP 远程桌面和 AI 助手共用同一个窗口，另外还提供 Docker 镜像形式的浏览器版本，适合装在 NAS 或无头服务器上。</p>
+
+<h3>核心功能</h3>
+<ul>
+<li><strong>终端</strong>：真实的 PTY 会话，支持 256 色与真彩色、备用屏幕（alternate screen）、5000 行回滚、宽字符与组合字符、鼠标上报、输入法以及跟随 pty 的窗口缩放；支持 DECSET 2026 同步刷新、kitty 键盘协议、Windows 本地 shell 的 win32-input-mode，以及等宽网格内的字体连字（ligature）。标签页可重排、水平/垂直分屏、跨窗口移动，并能在不重连的情况下恢复会话。</li>
+<li><strong>主机管理</strong>：分组、标签、颜色与图标，可从 OpenSSH config、PuTTY、MobaXterm 等十余种来源导入；密码存入 AES-256-GCM 保险库，密钥保存在系统密钥存储中。</li>
+<li><strong>SFTP 与传输</strong>：文件面板与 shell 并排显示，配有传输中心（进行中的上传下载、等待队列、历史与失败记录）。</li>
+<li><strong>端口转发</strong>：本地、远程、SOCKS5、HTTP CONNECT 与远程 SOCKS5 规则，默认绑定回环地址、可保存、手动启动，并随所属 SSH 标签一起停止。</li>
+<li><strong>远程桌面</strong>：VNC 与 RDP 连接，服务器只监听本地回环时可通过 SSH 主机转发。</li>
+<li><strong>可观测性</strong>：分屏旁可查看主机的 CPU、内存、磁盘和网络，另有仪表盘汇总多台主机的图表。</li>
+<li><strong>AI 助手与 MCP</strong>：助手与终端处于同一会话，可读取同一终端内容。</li>
+<li><strong>键盘优先</strong>：标签、分屏、SFTP、转发与助手都是命令面板中的命令，鼠标可选；macOS 为 Command 系快捷键，其他平台为 Control 系，均可自定义。</li>
+</ul>
+
+<h3>值得注意的细节</h3>
+<ul>
+<li><strong>Mosh 支持</strong>：SSH 主机的终端可改用 <a href="docs/mosh.md">Mosh</a> 承载，在 Wi-Fi、热点和 VPN 切换时保持会话，并在慢速链路上先回显输入；文档也列出了 Mosh 会话不支持的功能。</li>
+<li><strong>坦诚的限制说明</strong>：<a href="docs/remote-desktop.md">远程桌面文档</a>写明 VNC/RDP 实现不具备的能力，发布说明会标注实际硬件测试过的平台。</li>
+<li><strong>无遥测</strong>：桌面版默认只访问 <code>dl.motty.page</code> 检查更新，可在「设置 &gt; 关于」中关闭自动检查。</li>
+<li><strong>界面可深度定制</strong>：标签可横向排列或改为左侧竖向列表（可折叠为图标栏，悬停展开且不挤压终端）；「分组竖向标签」为独立开关，同一连接目标的多标签会归入可折叠的服务器标题下，仅影响显示、不合并或断开会话。工具栏图标可拖拽到顶栏两侧、侧栏上下组或底栏任意一端，也可右键隐藏、自定义或恢复默认布局，并提供小/中/大尺寸。</li>
+</ul>
+
+<h3>命令行与自动化</h3>
+<p>支持多种从外部启动的方式，便于集成到 shell 或外部启动器：</p>
+<ul>
+<li><code>motty --dir "my project"</code> 在指定目录打开本地终端，<code>--local-shell=powershell</code> 指定 shell，<code>--reuse-window</code> 在当前最近的窗口中新建标签，<code>--command "adb devices"</code> 在 shell 就绪后输入该命令。</li>
+<li><code>--interactive-only</code> 限制为纯交互 shell、不做后台探测；<code>--idle-keepalive 1m</code> 在确认空闲提示符后发送协议级空闲探测（SSH 的 NUL），间隔支持 1 秒到 24 小时。</li>
+<li>兼容 SecureCRT 的 <code>/SSH2 ...</code> 命令行；链接或 <code>/PASSWORD</code> 携带的一次性密码会被直接使用，不再尝试密钥或 agent。</li>
+<li>单通道网关下不要开启 <code>--interactive-only=sftp</code>，以免连接被断开。</li>
+</ul>
+
+<h3>平台与分发</h3>
+<p>提供 macOS（.dmg/.zip）、Windows（.exe 安装器与便携 .zip，数据保存在 <code>motty.exe</code> 同级的 <code>motty-data</code>）、Linux（.deb/.rpm/.tar.gz/.AppImage）以及 Docker 浏览器版（<code>t8y2/motty-web</code> 与 <code>ghcr.io/t8y2/motty</code>，暴露 8090 端口，数据存于 <code>/data</code> 卷，需前置 TLS 并设置 <code>MOTTY_SECURE_COOKIES=1</code>）。可通过 <code>brew install --cask motty</code> 或 Scoop 安装。Windows 标准包要求 Windows 8 / Server 2012 以上，本地终端需要 Windows 10 1809 以上；部分发布还附带 <code>amd64-win7.zip</code>，在 Windows 7 SP1 x64 上仅支持远程 SSH。macOS 与 Windows 构建在具备凭据/证书时才会签名，Linux 包未签名，AUR 尚未提供。</p>
+
+<p>项目当前约 6700 星、600 余次 fork，文档位于 <a href="https://motty.page/en/docs">motty.page</a>，并配有 QQ 群、微信群、Discord 与 LINUX DO 社区等交流渠道。</p>
+
+<h3>你知道吗？</h3>
+<p><a href="https://modelcontextprotocol.io">MCP（Model Context Protocol）</a>是一套让 AI 模型以标准化方式访问外部工具与数据源的开放协议；Motty 把它做进客户端，意味着助手可以直接调用客户端的终端、文件与连接能力，而不只是把终端文本贴进对话框。另外，README 中提到的 DECSET 2026（synchronized updates）是终端转义序列中的「同步刷新」模式，让应用在重绘全屏前告知终端暂缓渲染，从而避免画面撕裂式闪烁，这套机制近年才被主流终端陆续支持。</p>]]>
+      </description>
+      <guid isPermaLink="false">https://github.com/t8y2/motty</guid>
+      <pubDate>Fri, 01 Jan 2027 16:36:34 GMT</pubDate>
+    </item>
+    <item>
+      <title>⭐ Ladybird：独立自主的网页浏览器与全新引擎</title>
+      <link>https://github.com/LadybirdBrowser/ladybird</link>
+      <description>
+        <![CDATA[<p><small style="opacity: 0.7;">[推荐] 独立浏览器与自研网页引擎的开源项目，属开源项目/软件技术进展，感兴趣</small></p><p><a href="https://ladybird.org">Ladybird</a> 是一款真正独立的网页浏览器，采用基于 Web 标准、从零实现的全新引擎，而非使用 Chromium、Gecko 等现有内核。项目目前在 GitHub 上已获得超过 7.3 万颗星标。</p>
+
+<p><strong>架构特点</strong><br />
+Ladybird 采用<a href="https://github.com/LadybirdBrowser/ladybird/blob/master/Documentation/ProcessArchitecture.md">多进程架构</a>：主界面进程（UI）、WebContent 渲染进程，以及负责网络、图像解码、合成和媒体等任务的辅助进程。来自不同站点的文档在各自独立的渲染进程中运行，并相互与系统其余部分隔离（沙箱化）；图像解码与网络连接同样按站点分开在进程外执行，以提高对恶意内容的抵抗能力。</p>
+
+<p><strong>核心组件</strong><br />
+目前许多基础库沿用自 SerenityOS 项目：</p>
+<ul>
+<li>LibWeb：网页渲染引擎</li>
+<li>LibJS：JavaScript 引擎</li>
+<li>LibWasm：WebAssembly 实现</li>
+<li>LibCrypto / LibTLS：密码学原语与传输层安全（TLS）</li>
+<li>LibHTTP：HTTP/1.1 客户端</li>
+<li>LibGfx：2D 图形库、图像解码与渲染</li>
+<li>LibUnicode：Unicode 与区域设置支持</li>
+<li>LibMedia：音视频播放</li>
+<li>LibCore：事件循环与操作系统抽象层</li>
+<li>LibIPC：进程间通信</li>
+</ul>
+
+<p><strong>成熟度与反馈机制</strong><br />
+项目强调 Ladybird 目前仍是 alpha 阶段软件，部分网站无法正常工作，也偶尔会崩溃。遇到问题可直接在浏览器内报告坏站点；崩溃后可查看崩溃报告并自行决定是否发送。相关细节见其<a href="https://ladybird.org/privacy/">隐私政策</a>。</p>
+
+<p><strong>平台与许可</strong><br />
+Ladybird 支持 Linux、macOS、众多其他 *Nix 系统以及 Windows，可从 <a href="https://ladybird.org/download/">ladybird.org</a> 下载 alpha 版本，也可按<a href="https://github.com/LadybirdBrowser/ladybird/blob/master/Documentation/BuildInstructionsLadybird.md">构建说明</a>自行编译。项目以 2-clause BSD 许可证开源，开发讨论集中在作者提供的 Discord 服务器，贡献前建议阅读参与指南与 issue 政策。</p>
+
+<h2>你知道吗？</h2>
+<p>LibWeb、LibJS 等一系列组件原本是为 <a href="https://serenityos.org/">SerenityOS</a> 这个从零编写的类 Unix 操作系统开发的，Ladybird 早期作为 SerenityOS 的浏览器分支演进，后独立成单独项目，逐步替换这些继承而来的组件以实现完整自主。该项目也是较早宣布用 Rust 重写其代码库的大型浏览器项目之一，这也是 GitHub 语言统计显示为 Rust 的原因。</p>]]>
+      </description>
+      <guid isPermaLink="false">https://github.com/LadybirdBrowser/ladybird</guid>
+      <pubDate>Fri, 01 Jan 2027 16:36:34 GMT</pubDate>
+    </item>
+    <item>
+      <title>⭐ Unsloth：本地运行与训练大模型与扩散模型的桌面应用</title>
+      <link>https://github.com/unslothai/unsloth</link>
+      <description>
+        <![CDATA[<p><small style="opacity: 0.7;">[推荐] 本地运行与训练大模型/扩散模型的 AI 工具，属 AI 软件技术进展与开源项目，感兴趣</small></p><p><a href="https://github.com/unslothai/unsloth">Unsloth</a> 是一个在本地运行和训练大语言模型与扩散模型的开源项目（Python，约 8.6 万 star）。据其 README 介绍，它自称是「首个可运行并训练模型的桌面应用」，把过去分散的推理、微调、导出能力整合进一个本地工具链。</p>
+
+<img src="https://unsloth.ai/cgi/asset/unsloth_promo_rounded_DLzDCbBtPDWoZ1K2U7WZx.webp" alt="Unsloth 桌面应用界面" />
+
+<h3>核心功能</h3>
+<p><strong>运行与推理</strong></p>
+<ul>
+<li>支持 <strong>Windows、Linux、WSL、macOS</strong>，以及多 GPU、NVIDIA、AMD、Intel GPU、CPU 与 Vulkan 后端。</li>
+<li>覆盖 LLM、MLX、GGUF、NVFP4、FP8 等格式，以及扩散模型、决策模型、嵌入模型、视频与音频模型；官方提供对 <a href="https://unsloth.ai/docs/models/qwen4">Qwen4</a>、<a href="https://unsloth.ai/docs/models/deepseek-v4.1-flash">DeepSeek-V4.1</a>、<a href="https://unsloth.ai/docs/models/gemma-4">Gemma 4</a>、<a href="https://unsloth.ai/docs/models/glm-5.3-flash">GLM-5.3-Flash</a>、<a href="https://unsloth.ai/docs/models/qwen-image-2.1">Qwen-Image-2.1</a>、<a href="https://unsloth.ai/docs/models/minimax-h3">MiniMax-H3</a>、<a href="https://unsloth.ai/docs/models/flux-3">FLUX 3</a> 等模型的适配指南。</li>
+<li>自定义 kernel 与自动的 MoE / engram 卸载（offloading），宣称在单张 RTX 5090 上 Qwen4 可达 400 tok/s。</li>
+</ul>
+
+<p><strong>Agent 与本地智能体能力</strong></p>
+<ul>
+<li>本地模型可直接接入 <a href="https://unsloth.ai/docs/basics/claude-code">Claude Code</a>、<a href="https://unsloth.ai/docs/basics/codex">Codex</a> 与 <a href="https://unsloth.ai/docs/basics/mcp">MCP</a>，支持工具调用与代码执行。</li>
+<li>浏览器与计算机操作：让本地模型操作桌面、编辑文件与网页、填写表单、读取 PDF。</li>
+<li><a href="https://unsloth.ai/docs/new/studio/sandboxing-in-unsloth">沙箱机制</a>可限制模型执行命令时的文件访问范围。</li>
+<li>检索与 RAG：私有且不限量的网页搜索、深度研究、自动压缩滚动上下文窗口。</li>
+<li>通过 OpenAI 兼容 API 对外提供服务，也能接 ChatGPT/Codex 订阅、Claude 及云端供应商。</li>
+<li>可从局域网或经 Cloudflare 远程 HTTPS 访问本机模型。</li>
+</ul>
+
+<p><strong>训练与部署</strong></p>
+<ul>
+<li>微调：宣称对 LLM、扩散、决策、TTS、嵌入模型的训练速度提升 2 倍、显存占用降低 70%，且不损失精度。</li>
+<li>覆盖强化学习、LoRA、QLoRA、全参数微调、预训练、RL、GRPO、DPO 与 FP8。</li>
+<li>模型可导出为 GGUF、NVFP4、FP8 等格式并部署。</li>
+<li>Data Recipes 可从 PDF、CSV、DOCX 等文件构建数据集。</li>
+</ul>
+
+<h3>使用入口</h3>
+<p>项目提供三种形态：<strong>Unsloth Desktop</strong>（原生桌面应用，推荐）、<strong>Unsloth Studio</strong>（Web 界面，可通过脚本、Homebrew、Winget 或 Docker 安装）和 <strong>Unsloth Core</strong>（纯代码方式，基于 Python 环境与 uv 安装）。此外还有 <a href="https://unsloth.ai/docs/integrations/unsloth-start">Unsloth Start</a>，用一条命令把 Claude Code、Codex、VS Code、OpenCode 等 agent 连接到本地模型，例如 <code>unsloth start claude --model unsloth/Qwen4-35B-A3B-GGUF:UD-IQ4_XS</code>，并提供 <code>--lean</code> 精简模式以适配上下文窗口较小的模型。</p>
+
+<p>需要注意的是，README 提示 Unsloth Studio 的服务端工具默认开启，对外暴露时应设置密码或使用 <code>--disable-tools</code>；远程部署也涉及反向代理域名白名单、代理登录校验和自定义 TLS 证书等配置项。</p>
+
+<h3>你知道吗？</h3>
+<p>Unsloth 最早成名于其微调加速内核：它用 Triton 手写训练关键算子，在不改模型精度的前提下大幅压缩显存与时间开销，这也是「2 倍更快、70% 更少显存」这一卖点的来源。如今它从单一的微调库扩展为包含推理、Agent 接入、RAG、沙箱与模型导出的本地一体化平台，定位已接近「本地的模型工作台」。</p>]]>
+      </description>
+      <guid isPermaLink="false">https://github.com/unslothai/unsloth</guid>
+      <pubDate>Fri, 01 Jan 2027 16:36:34 GMT</pubDate>
+    </item>
+    <item>
+      <title>⭐ Hugging Face 开源语音代理工具 speech-to-speech：全本地运行的实时对话管线</title>
+      <link>https://github.com/huggingface/speech-to-speech</link>
+      <description>
+        <![CDATA[<p><small style="opacity: 0.7;">[推荐] 全本地运行的实时语音对话 AI 管线工具，属 AI 技术进展与开源项目，感兴趣</small></p><p>Hugging Face 开源的无 API 和云依赖的语音代理（voice agent）项目 <a href="https://github.com/huggingface/speech-to-speech">speech-to-speech</a>：用一条命令即可启动与本地模型的实时语音对话，管线全部由开源模型组成，无需 API Key，首次运行下载模型后可完全离线工作。项目使用 Python 编写，Apache 2.0 许可，GitHub 星标约 1.46 万。</p>
+<img src="https://raw.githubusercontent.com/huggingface/speech-to-speech/main/logo.png" width="600" alt="speech-to-speech 项目 logo" />
+
+<h3>核心架构</h3>
+<p>默认管线为四个串联组件，各自运行在独立线程中并通过队列通信，链路为 <strong>Silero VAD → Parakeet TDT → Qwen3.5-4B → Qwen3-TTS</strong>，每一环都可通过命令行参数替换：</p>
+<ul>
+<li><strong>语音活动检测（Voice Activity Detection, VAD）</strong>：<a href="https://github.com/snakers4/silero-vad">Silero VAD</a> 判定说话边界与话轮切换（turn-taking）；另可选 FireRed 流式 VAD。</li>
+<li><strong>语音识别（Speech to Text, STT）</strong>：默认 <a href="https://huggingface.co/nvidia/parakeet-tdt-0.6b-v3">Parakeet TDT</a>，支持可选的实时增量转写；还支持 Whisper、Faster Whisper、MLX 上的 Whisper、Paraformer、Qwen3-ASR、Nemotron 流式系列，乃至 OpenAI 兼容的 <code>/v1/audio/transcriptions</code> 接口或 OpenAI Realtime 转写服务。</li>
+<li><strong>语言模型（LLM）</strong>：默认 Qwen3.5-4B（macOS 上经 MLX LM 以 4-bit 量化运行，其他平台经 Transformers 运行），流式输出文本与工具调用；也可换成 OpenAI 兼容 API（responses-api / chat-completions）对接自建服务器或托管服务。</li>
+<li><strong>语音合成（Text to Speech, TTS）</strong>：默认 <a href="https://huggingface.co/Qwen/Qwen3-TTS-12Hz-1.7B-CustomVoice">Qwen3-TTS</a>（Linux 走 GGML/CUDA，Apple Silicon 走 mlx-audio），可选 Kokoro-82M、KittenTTS、Pocket TTS、Phonon、ChatTTS、OmniVoice 等。</li>
+</ul>
+<p>此外还可在 TTS 之后提取语音到口型（viseme）的时间信息，供虚拟形象与机器人客户端做嘴型同步。</p>
+
+<h3>协议兼容与客户端接入</h3>
+<p>服务端在 WebSocket 和 WebRTC 上实现 <strong>OpenAI Realtime 协议</strong>，因此为 OpenAI Realtime API 编写的应用只需把端点指向本机即可（见下图）。可接入的客户端包括项目自带的音频客户端、浏览器 Demo、<a href="./demo/openwebui/README.md">Open WebUI 本地示例</a>（支持通话中键入文本更新上下文）、任何使用核心 Realtime 事件的客户端（OpenAI Agents SDK 在两种传输上都经过测试），以及 <a href="./demo/livekit/README.md">LiveKit Agents</a> 作为其实时模型。</p>
+<img src="./docs/assets/endpoint-swap-light.gif" alt="将 OpenAI Realtime 客户端端点从托管 OpenAI 切换到自建 speech-to-speech 服务器的演示" width="640" />
+<p>运行方式分为：<code>local</code>（单进程同时跑服务端与麦克风客户端）、<code>serve</code>（仅启动服务端，默认监听 <code>ws://127.0.0.1:8765/v1/realtime</code>）和 <code>talk</code>（连接远端服务端的音频客户端）。在扬声器外放场景下可开启回声消除，让代理不会听到自己、并支持语音打断；使用耳机则无需开启。</p>
+
+<h3>硬件与平台</h3>
+<ul>
+<li>Apple Silicon Mac：Qwen3.5-4B 4-bit（MLX LM），建议 16 GB 统一内存。</li>
+<li>Linux / Windows + NVIDIA：Qwen3.5-4B（Transformers），建议 24 GB 显存。</li>
+<li>其他机器：可在 CPU 上运行同一模型，但回复速度较慢。</li>
+<li>CI 覆盖 Linux（CPython 3.11–3.14 全量测试）与 Apple Silicon macOS（已安装包冒烟测试）；Python 3.10 已停止支持，3.15 暂不支持。部分可选后端有更窄的 Python 版本约束（如 Kokoro 在 macOS 上要求 3.11–3.12）。</li>
+</ul>
+<p>安装层面需要 PyTorch/ONNX 等依赖与平台相关的 wheel（Qwen3-TTS 默认 CUDA 12.8 轮子，另有 CUDA 13、CPU-only 及其他 Linux 发行版对应的轮子），从源码开发则使用 uv 管理环境。</p>
+
+<h3>定位与价值</h3>
+<p>该项目把「VAD + STT + LLM + TTS」级联式语音对话链路的每个环节都做成可插拔、以 Hugging Face Hub 与 Transformers 生态模型为中心的低延迟实现，让开发者能在自己的机器上搭出与商业实时语音 API 接口兼容的代理服务。其管线已在生产环境中作为数千台 <a href="https://huggingface.co/blog/reachy-mini">Reachy Mini</a> 机器人的对话后端运行，说明该方案不只是演示性质的实验代码。</p>
+
+<h3>你知道吗？</h3>
+<p>语音对话系统主要有两条技术路线：一是本项目的<strong>级联式（cascade）</strong>方案，即 VAD、STT、LLM、TTS 各自独立、可逐段替换与调试；二是端到端语音大模型方案（如 Moshi、GPT-4o 类原生语音模型），直接以音频为输入输出，理论上延迟更低、能保留语气韵律，但可控性、可替换性和可调试性较差。级联方案的延迟主要来自各模块的串行处理与缓冲，因此本项目强调流式增量转写、流式 LLM 输出和流式 TTS，以尽量压缩端到端响应时间。</p>]]>
+      </description>
+      <guid isPermaLink="false">https://github.com/huggingface/speech-to-speech</guid>
+      <pubDate>Fri, 01 Jan 2027 16:36:34 GMT</pubDate>
+    </item>
+    <item>
+      <title>⭐ React Bits：220+ 免费动画 React 组件库，面向人类与 AI 智能体</title>
+      <link>https://github.com/DavidHDev/react-bits</link>
+      <description>
+        <![CDATA[<p><small style="opacity: 0.7;">[推荐] 开源 React 动画组件库，属开源项目，感兴趣</small></p><p><a href="https://github.com/davidhdev/react-bits">React Bits</a> 是一个开源的 React / Next.js 动画与交互组件库，主打「让网站的组件动起来」，目前收录 220 多个免费组件与背景效果，每个组件都提供带控件的实时演示，并有 JavaScript / TypeScript 与 CSS / Tailwind 四种版本可选。</p>
+
+<h3>组件分类与规模</h3>
+<ul>
+<li><a href="https://reactbits.dev/c/text-animations">文字动画</a>（33 个）：文字拆分、打字机、循环滚动词、滚动显现等</li>
+<li><a href="https://reactbits.dev/c/animations">动画</a>（39 个）：鼠标指针效果、悬停交互、边框与图片特效</li>
+<li><a href="https://reactbits.dev/c/components">组件</a>（48 个）：卡片、导航、轮播、画廊等</li>
+<li><a href="https://reactbits.dev/c/micro">微交互</a>（34 个）：按钮、开关、指示器及其他小型界面细节</li>
+<li><a href="https://reactbits.dev/c/backgrounds">背景</a>（67 个）：渐变、粒子、网格与着色器（shader）效果，用于整块页面区域</li>
+</ul>
+
+<h3>接入方式</h3>
+<p>组件可通过 <a href="https://ui.shadcn.com/">shadcn</a> 命令行添加（如 <code>npx shadcn@latest add @react-bits/SplitText-TS-TW</code>），或使用 <a href="https://jsrepo.dev">jsrepo</a>，也可以直接在文档站选中版本手动复制代码。</p>
+<p>项目同时支持 <a href="https://reactbits.dev/get-started/mcp">MCP</a>：在 <code>components.json</code> 中注册 <code>@react-bits</code> 注册表后，Claude Code、Cursor、Codex、VS Code 等编码智能体即可自行检索并安装组件。这也是该项目对外强调的核心定位——「为人类和 AI 智能体打造的 UI 库」。</p>
+
+<h3>配套浏览器工具</h3>
+<p>除组件外，官方提供五个免费的浏览器内创作工具：</p>
+<ul>
+<li><a href="https://reactbits.dev/tools/background-studio">Background Studio</a>：浏览并实时调节所有动画背景，可导出代码、高分辨率图片或循环 MP4 / WebM 视频</li>
+<li><a href="https://reactbits.dev/tools/center-stage">Center Stage</a>：把截图或录屏放入手机、笔记本、浏览器模型，做出带 3D 倾斜、景深与阴影的产品展示图或发布视频</li>
+<li><a href="https://reactbits.dev/tools/shape-magic">Shape Magic</a>：用形状、图案、文字或自有 SVG 设计标识，加上铬金属、玻璃、霓虹等 3D 材质，可导出 SVG、PNG、favicon 或 React 组件</li>
+<li><a href="https://reactbits.dev/tools/texture-lab">Texture Lab</a>：对图片、视频或摄像头画面套用 160 种一键风格与 75 种以上可叠加特效，从 ASCII、半调网点到玻璃、故障效果</li>
+<li><a href="https://reactbits.dev/tools/sound-lab">Sound Lab</a>：试听并调节 200 种界面与视频音效，添加混响、回声、滤波等，可单命令安装或下载 WAV / MP3 / OGG</li>
+</ul>
+
+<h3>商业模式与许可</h3>
+<p>核心库保持免费，采用「MIT + Commons Clause」许可，个人与商业项目均可使用，作者为 David Haz。商业化部分为 <a href="https://pro.reactbits.dev/">React Bits Pro</a>，提供更多动画组件、营销区块、应用 UI，以及 Next.js 与 Astro 完整模板，其 MCP 服务可让编码智能体检索、预览、安装组件，另含提供设计技能与页面提示词的 Agent Kit；Pro 支持年度订阅或一次性买断并持续更新。项目得到 shadcnblocks、shaders.com、shadcnuikit 等赞助商支持，并已被移植到 <a href="https://vue-bits.dev/">Vue</a>、<a href="https://sveltebits.xyz/">Svelte</a> 和 <a href="https://solid-bits.dev/">Solid</a>。</p>
+
+<h3>认可与致谢</h3>
+<p>README 引用了 shadcn 的评价「这一切都是下一个层级」，以及用户对一次性付费持续更新的正面反馈。项目说明部分效果借鉴了公开示例代码并重写为完整组件，Texture Lab 与 Shape Magic 的部分特效改编自 <a href="https://shaders.paper.design">Paper Shaders</a> 与 <a href="https://shaders.com">Shaders.com</a>，相关第三方声明已在仓库中列出。</p>]]>
+      </description>
+      <guid isPermaLink="false">https://github.com/DavidHDev/react-bits</guid>
+      <pubDate>Fri, 01 Jan 2027 16:36:34 GMT</pubDate>
+    </item>
     <item>
       <title>⭐ Maigret：仅凭用户名即可在 3 万余个网站排查账号的 OSINT 工具</title>
       <link>https://github.com/soxoj/maigret</link>
@@ -1395,165 +1600,6 @@
       </description>
       <guid isPermaLink="false">https://github.com/ZhuLinsen/daily_stock_analysis</guid>
       <pubDate>Mon, 21 Dec 2026 14:59:20 GMT</pubDate>
-    </item>
-    <item>
-      <title>⭐⭐ jcode：用 Rust 编写的高性能编码智能体框架，主打多智能体并行协作</title>
-      <link>https://github.com/1jehuang/jcode</link>
-      <description>
-        <![CDATA[<p><small style="opacity: 0.7;">[必看] Rust 编写的编码智能体框架，主打多智能体并行协作，属于编程工具发布与开源项目，契合高兴趣主题</small></p><p>jcode 是一个用 Rust 实现的高性能编码智能体（coding agent）运行框架（harness），面向需要同时运行多个智能体的重度开发工作流。它的核心设计是让多个会话共享一个后台守护进程，从而在并行运行时把内存开销压到极低。项目目前约 2.3 万星标，并已进入 Y Combinator S26 批次。</p>
-
-<h3>智能体集群（Swarm）</h3>
-<p>在同一个代码仓库中启动两个及以上智能体后，服务端会自动接管它们的协同：当智能体 A 修改了智能体 B 已读取的文件时，服务端会通知 B，B 可以忽略该变更（若不相关）或查看 diff 以确认是否冲突。每个智能体都有消息能力，可单独私信某个智能体、向服务端下所有其他智能体广播，或只通知当前仓库内的智能体，因此多个会话并存时冲突可自动化解。</p>
-<p>智能体也可以自主创建自己的集群——通过内置的 swarm 工具拉起「队友」并行完成任务，此时原智能体转为协调者（coordinator），被拉起的变成工作者（worker）。分组、消息通道、完成状态等均由系统统一管理，支持无头（headless）与交互两种模式。</p>
-
-<h3>性能数据</h3>
-<p>官方基准测试强调两个方面：内存与启动速度。</p>
-<ul>
-<li><strong>每新增一个会话的内存成本</strong>：在 2026 年 12 月 20 日的五轮脚本化测试中，10 个无头会话总占用 62.02 MiB，中位数折算下来每增加一个会话仅需约 <strong>0.67 MiB</strong>（优化前为 1.41 MiB）。本地终端场景下，每新增会话约 7.21 MiB。</li>
-<li><strong>与其他工具的对比</strong>（2026 年 10 月 21 日快照，无头模式，实测模型）：jcode 首个会话 71.3 MB、每新增会话约 3.3 MB，作为基线；OpenCode 新增会话内存约高 1.8 倍，pi 高 24.1 倍，Claude Code 高 51.3 倍，Codex CLI 高 58.8 倍。</li>
-<li><strong>首次可输入时间</strong>（10 次交互式启动，输入的字符出现在屏幕上的耗时）：jcode 为 19.1 毫秒，pi 慢 31.2 倍，Codex CLI 慢 47.4 倍，OpenCode 慢 54.9 倍，Claude Code 慢 183.9 倍。</li>
-</ul>
-
-<h3>自定义能力：自开发模式（Self-Dev）</h3>
-<p>项目提出了一种超出插件／扩展机制的自定义方式：让 jcode 智能体进入「self dev」模式，直接修改自身源码。围绕自开发有一套基础设施，使智能体能编辑、构建、测试自己的代码，随后重新加载自身的二进制文件，并在用户的多个会话中自动继续工作。</p>
-
-<h3>其他特性</h3>
-<ul>
-<li><strong>多模型与登录方式</strong>：支持大量模型提供方，包括 Claude OAuth 与 OpenAI Codex OAuth，可用现有订阅账号登录。</li>
-<li><strong>视频输入</strong>：可把视频片段拖进终端，或用 <code>jcode run --video clip.mp4 '...'</code> 提问；搭配 OpenAI API key 的 GPT-6.3 Astra 可自行请求视频帧与音频，而 ChatGPT/Codex 登录方式只能获得带时间戳的画面帧（不含音频）。</li>
-<li><strong>终端体验</strong>：内联图片渲染、内联 LaTeX 数学公式渲染、会话恢复菜单（带预览）、以及提示缓存（prompt cache）失效时的提醒。</li>
-<li><strong>其他优化</strong>：token 优化、KV 缓存、可「爬山式」迭代的度量指标等，细节放在项目的 <code>docs/HARNESS.md</code>。</li>
-</ul>
-
-<h3>你知道吗？</h3>
-<p>基准中的「每新增会话内存」按 <strong>PSS（proportional set size，按比例分配的常驻内存）</strong>计算：共享库和内存在多个进程间按使用比例分摊，因此能比 RSS 更公平地衡量「多开一个会话究竟多花多少内存」。这也解释了为何共享守护进程架构下，第 2 到第 10 个会话的边际成本可以低至不足 1 MiB——大量代码与资源在进程间共用。</p>]]>
-      </description>
-      <guid isPermaLink="false">https://github.com/1jehuang/jcode</guid>
-      <pubDate>Mon, 21 Dec 2026 02:17:51 GMT</pubDate>
-    </item>
-    <item>
-      <title>⭐ Harness²：面向开放世界的递归式智能体编排框架</title>
-      <link>https://github.com/google-research/harness2</link>
-      <description>
-        <![CDATA[<p><small style="opacity: 0.7;">[推荐] 面向开放世界的递归式智能体编排框架，属 AI 软件技术进展与开源项目，为感兴趣层级</small></p><p>Google Research 开源的 <strong>Harness²</strong> 是一个用于「递归式智能体 harnessing（Recursive Agent Harnessing）」的即插即用框架。这里的 <em>harness</em> 指模型之外让它能作为智能体行动的那套系统——提示词、工具、记忆、技能、编排等；<em>harnessing</em> 则是对这套系统进行优化的过程。<a href="https://arxiv.org/pdf/2610.14224">论文</a> / <a href="https://harness2.github.io">项目主页</a></p>
-
-<p>框架的核心设定是：<strong>模型权重固定不变</strong>，只优化模型周围的环境，并通过串联两个层级的递归来应对 harness 设计阶段从未见过的任务。</p>
-
-<ul>
-  <li><strong>任务级递归（Task-level recursion）</strong>：针对当前任务，通过对比式的 <strong>Propose–Probe–Compose</strong>（提出—试探—组合）流程优化执行 harness。agents 提出对 harness 的修改，试探这些修改在同一任务上的效果，再依据不同执行之间的行为差异组合出改进后的 harness，全程<strong>不依赖标准答案（ground-truth）反馈</strong>。</li>
-  <li><strong>Harnessing 级递归（Harnessing-level recursion）</strong>：把每个任务中被采纳的 harness 与有证据支撑的经验教训沉淀进一个持久的「改进 harness」，用于指导后续任务的优化。</li>
-</ul>
-
-<p><img src="assets/harness2_pipeline.png" alt="Harness² 流水线：任务级递归中执行器运行初始 harness，编辑器提出不变式与领域编辑，候选项并行试探，组合器合并为最终 harness；harnessing 级递归中经验反射器更新改进 harness" /></p>
-
-<h3>可编辑的八个组件</h3>
-<p>框架在模型周围暴露八个可编辑组件，分别控制上下文构建、工具接口、任务委派与工具循环内的行为：<strong>系统提示词、护栏（guardrails）、记忆、工具指引、子智能体（subagents）、技能、脚本、插件</strong>。</p>
-
-<p><img src="assets/components.png" alt="八个 harness 组件按运行时角色分组：系统提示词、护栏、记忆与技能负责构建上下文；工具指引与脚本定义工具接口；子智能体编排委派工作；插件控制中间件" /></p>
-
-<h3>递归扩展的两种方式</h3>
-<p>任务级递归预算 <code>--k</code> 可按两条路径扩展：<strong>并行递归</strong>同时试探多个候选 harness，再依据共享的执行证据组合出多份改进；<strong>串行递归</strong>把改进后的 harness 与累积证据依次传递，逐步深化。实验指南中 <code>--k 1</code> 表示单步 Propose–Probe–Compose，<code>--k K --mode parallel</code> 分别试探 K 个通用与 K 个领域特化候选并产出 K 份组合，<code>--k K --mode sequential</code> 则连续做 K 步精化。官方总结为：并行探索更广，串行精修更深。</p>
-
-<p><img src="assets/harness2_recursion_modes.png" alt="任务级递归的两种扩展方式：并行模式试探 k 个通用与 k 个领域候选再产出 k 份组合；串行模式逐步迭代 k 次 Propose–Probe–Compose" /></p>
-
-<h3>评测与结果</h3>
-<p>在三个专业领域基准和四组「模型–harness」配置上，单步 Harness² 即可让 GLM-5 与 Gemini 3.5 Flash 相对其基础 harness 获得提升：WorkBuddy-Bench 最高 +11.5 分，JobBench 最高 +4.5 分，LAB 的部分通过率（partial pass rate）提升 11.8 个百分点。作者表示增大任务级递归预算还能带来进一步收益。</p>
-
-<p>发布版本支持并行与串行两种递归模式，提供 OpenCode 与 Codex 两种执行器，并内置三个基准：<strong>JobBench</strong>（专业工作任务）、<strong>LAB</strong>（法律工作）、<strong>WorkBuddy-Bench</strong>（办公、网页与代码，可细分为 office / web / code 子集）。此外还附带无需模型凭证即可运行本地 demo（<code>harness2-demo</code>）、结果保存与断点续跑机制。</p>
-
-<p>仓库采用 Apache 2.0 许可，第三方代码与数据集沿用其上游许可；README 同时提醒，执行器网络访问默认不受限制、Codex 沙箱被禁用以致公开基准的评分细则可能被在线获取，评测前需自行配置网络限制。项目还声明这不是 Google 官方支持的产品。</p>]]>
-      </description>
-      <guid isPermaLink="false">https://github.com/google-research/harness2</guid>
-      <pubDate>Mon, 21 Dec 2026 02:17:51 GMT</pubDate>
-    </item>
-    <item>
-      <title>⭐ Google 开源 GNM 生态：高保真 3D 参数化人体头部模型与单目感知套件</title>
-      <link>https://github.com/google/GNM</link>
-      <description>
-        <![CDATA[<p><small style="opacity: 0.7;">[recommended] Google 开源 3D 人体头部模型与感知套件，属于新 AI 模型/开源项目，符合兴趣；非必看级别</small></p><p>Google 开源了 GNM（Generative aNthropometric Model，生成式人体测量模型）生态，目标是构建最精确、最完整的 3D 参数化人体模型。GNM 名称取自「基因组（genome）」的谐音，呼应人类基因组的概念。项目以 Apache 2.0 许可发布，允许非商业与商业用途。</p>
-
-<p>3D 形变模型（3DMM，3D Morphable Model）广泛用于计算机视觉、计算机图形学与生成式 AI 中表示人体几何与外观。GNM 提供一族参数化统计人体模型及其配套的感知技术栈，当前开源内容包含两个包：</p>
-
-<ul>
-<li><strong>GNM Head</strong>：高保真统计式 3D 头部与面部几何模型，可对身份、表情和头部姿态进行细粒度、解耦的控制；模型包含眼球、牙齿、舌头等可控的内部解剖结构。支持 NumPy、JAX、PyTorch、TensorFlow 多框架后端，并提供语义化参数采样。配套技术报告已发布在 <a href="https://arxiv.org/abs/2607.23687">arXiv</a>。</li>
-<li><strong>GNM Prediction</strong>：感知栈的首个发布，是一套推理与优化工具，可将无约束的 RGB 图像和单目视频转换为带表情的 3D GNM Head 网格，输出 2D 关键点、拟合的 3D 头部以及 OpenXR 角色等结果。</li>
-</ul>
-
-<p>项目路线图还包括后续更多统计模型以及感知与分析技术。仓库结构上分为 <code>gnm/shape</code>（参数化 3D 人体模型库）与 <code>gnm/prediction</code>（推理与优化套件）两部分，另有项目网站（GitHub Pages）与文档资源。</p>
-
-<p>该仓库在 GitHub Trending 上获得约 2700 星标、273 次 fork，主要语言为 Python。</p>]]>
-      </description>
-      <guid isPermaLink="false">https://github.com/google/GNM</guid>
-      <pubDate>Sat, 19 Dec 2026 18:14:29 GMT</pubDate>
-    </item>
-    <item>
-      <title>⭐ Cinetic：让编码智能体用代码制作电影级宣传片与动态设计</title>
-      <link>https://github.com/Leonxlnx/cinetic</link>
-      <description>
-        <![CDATA[<p><small style="opacity: 0.7;">[recommended] 让编码智能体用代码制作视频，涉及 AI 智能体与编程工具，符合兴趣</small></p><p><strong>Cinetic v3</strong> 是一个面向编码智能体（coding agent）的动态设计技能包（skill）。用户只需给智能体一份创意简报（brief），例如产品发布、功能演示、版本更新或概念讲解，Cinetic Studio 就能协助其撰写脚本、为画面制作动画、按音乐剪辑，并检查导出结果。最终交付的不只是成片，还包括<strong>可继续修改的源代码</strong>。</p>
-
-<p>项目以 TypeScript 编写，采用 MIT 许可。仓库首页展示了一支 60 秒、1080p60 的示例宣传片，其中的片段均为 Studio 可产出的成片样例。</p>
-
-<h2>核心能力</h2>
-<p>v3 围绕「创意决策」组织了一套给智能体的参考资料，覆盖从构思到交付的完整流程：</p>
-<ul>
-<li><strong>先动什么</strong>：发布方向指南（launch direction）与带时间轴的脚本预演，让智能体在成片之前先「听」一遍文案节奏。</li>
-<li><strong>剪辑中什么保持不动</strong>：字体与动效（lettering and motion）参考，提供可测量的基线、轮廓与字距。</li>
-<li><strong>一个镜头如何过渡到下一个</strong>：八种合成特效（compositing effects），附可运行示例、遮罩与时间控制。</li>
-<li><strong>配乐如何匹配画面</strong>：本地「试听室」工具，用于对齐音量、切换音轨、单独检查音效。</li>
-<li><strong>剪辑在哪里变慢</strong>：节奏审查（pace review）、并排播放对比与导出文件检查。</li>
-</ul>
-
-<h2>使用方式</h2>
-<p>Studio 可作为独立技能安装，也提供 Codex CLI 与 Claude Code 的插件形式（插件同时包含 Studio 与 Cinetic 2 的 Remotion 工具包）。本地渲染工具依赖 Python 3.10+ 与带 libx264、ffprobe 的 FFmpeg，可选依赖包括 numpy、scipy、skia-python、uharfbuzz 与 opencv-python-headless。默认输出规格为 1920 × 1080、60 fps，也可在简报中指定其他尺寸或时长。</p>
-
-<p>仓库提供了多个可研究的示例：<a href="https://github.com/Leonxlnx/cinetic/tree/main/examples/jump">Jump</a> 演示改一个词（如把 <code>ink = "Cobalt"</code> 改为 <code>"Coral"</code>）即可改变整段画面配色；<a href="https://github.com/Leonxlnx/cinetic/tree/main/examples/launch">launch</a> 提供逐帧的剪辑地图；<a href="https://github.com/Leonxlnx/cinetic/tree/main/examples/loop">loop</a> 展示四秒无缝循环动画。</p>
-
-<h2>典型场景</h2>
-<p>README 给出了几类简报示例：为翻译产品制作 20 秒功能短片，用同一封邀请函在「朋友」与「新客户」两种语气下的变化来展示产品价值；用无声音的方式解释为何不是每月都有日食；用宣传册中的河流画面演示页面编辑器的新文字环绕功能。Studio 也可以在没有参考素材的情况下从零开始，或让智能体研究本地参考文件的节奏与运动，再创作原创画面。</p>
-
-<p>项目附带评测脚本（<code>python evals/studio.py</code>）用于测试 Studio 的合成器、字体、音频对比、编码与导出审查等环节，CI 同时检查既有的 Remotion 工具包。Studio 的音频目录链接到各自条款下的录音，使用时需按各录音的许可标注署名。</p>]]>
-      </description>
-      <guid isPermaLink="false">https://github.com/Leonxlnx/cinetic</guid>
-      <pubDate>Sat, 19 Dec 2026 18:14:29 GMT</pubDate>
-    </item>
-    <item>
-      <title>⭐ Knolo：让 AI 智能体之间共享可验证知识的开放框架</title>
-      <link>https://github.com/HiveForensics-AI/knolo-core</link>
-      <description>
-        <![CDATA[<p><small style="opacity: 0.7;">[recommended] AI 智能体间共享知识的开放框架，属于 AI 软件技术进展与开源项目</small></p><p>Knolo 是一个面向 AI 智能体的开放知识共享框架：一个智能体把知识打包成可移植的「知识镜像」（Knowledge Image），另一个智能体在自己的机器上挂载该文件，通过摘要（digest）固定版本，并证明查询时究竟使用了哪些证据。项目强调本地优先、确定性、可验证，且不依赖向量数据库。</p>
-
-<p>核心思路是把知识当作可检查、可验证、可迁移、可运行的资产，而不是困在应用内部的不透明上下文。Knolo 本身不调用模型，也不运行智能体，只提供知识层与运行时基础。</p>
-
-<h3>主要能力</h3>
-<ul>
-<li><strong>可移植知识</strong>：把知识库打包为自包含的知识镜像，而非专有数据库导出。</li>
-<li><strong>可验证状态</strong>：V5 镜像采用确定性编码、域分离的 SHA-256 根、有界分段与提交历史。</li>
-<li><strong>可追溯答案</strong>：在检索与智能体执行过程中保留来源、分块、主张、引用与证据身份。</li>
-<li><strong>可复现行为</strong>：通过确定性查询计划、回执（receipt）、迁移记录与运行时诊断，使结果可被检查。</li>
-<li><strong>可组合基础设施</strong>：存储、验证、检索、策略与智能体执行彼此分离，产品可按需采用。</li>
-</ul>
-
-<h3>当前版本与组件</h3>
-<p>当前代码树为 Knolo 6.2.0，在 V5 知识镜像基础上提供 V6 的 KAR 接口，同时保留 V4 兼容路径。6.1.0 引入可验证组合（verifiable composition），6.2.0 引入 Knolo Cortex，提供带可验证轨迹的有界证据检索。</p>
-<ul>
-<li><strong>KAR</strong>：在声明的计划下，从已提交的证据图中检索「最小适用证据集」，支持、反对、限定、时效性与权威性均按计划类型化，评估过程可重放。它并非排序段落检索，也不替代 <code>query()</code>。相关论文为 <a href="https://www.researchgate.net/publication/415581037_KAR-1_Frontier-Constrained_Minimum_Evidence_Retrieval_over_Committed_Knowledge_Images_Deterministic_Support_Opposition_Qualification_Temporal_and_Authority_Frontiers_with_Replayable_Evidence_Certifica">KAR-1 预印本</a>。</li>
-<li><strong>已提交证据图（Committed Evidence Graph）</strong>：由可编辑的 CEG Source 编译生成，<code>compileCegSource()</code> 负责写出字节；覆盖率报告可说明哪些证据要求已满足、哪些存在缺口。</li>
-<li><strong>确定性契约</strong>：Rust 与 TypeScript 共享黄金向量，覆盖确定性 CBOR 编码、域分离摘要、对象/事件/提交/状态根、超级块选择与撕裂写恢复、分段目录与摘要校验、迁移回执。</li>
-<li><strong>V4 迁移</strong>：V1–V4 产物仍可读取，V4 可先验证再确定性迁移为 V5 创世镜像，并输出包含源摘要、目标根与身份映射的回执。</li>
-<li><strong>只读运行时基础</strong>：内容寻址对象与不可变事件、快照读取器、有界 EQL 查询计划与确定性结果回执、策略评估与权威会话、同步与合并规划、持久化智能体运行、运行时健康诊断等。</li>
-</ul>
-
-<h3>架构边界</h3>
-<p>Knolo 负责产物、身份、证据、根、校验、确定性规划与有界运行时状态；宿主应用负责网络、凭据、模型推理、外部副作用与部署选择。事务、权威变更流程、网络编排、模型推理以及 Studio 的 UI/服务被明确留作后续层。</p>
-
-<h3>生态与集成</h3>
-<p>仓库提供 <code>@knolo/core</code>、<code>@knolo/cli</code>、<code>@knolo/mcp</code>（通过 MCP 本地挂载）、<code>@knolo/tools</code>、<code>@knolo/ai-sdk</code>、<code>@knolo/evidence-gate</code>、<code>@knolo/reflex</code> 等包，以及 LangChain、LlamaIndex、Python、ICP 等集成路径；另有 Rust 与 Python 实现，可评估并验证公开的 KAR V5 与重放 KITE 证书（但不含 Cortex 或组合功能）。CLI 支持镜像检查、健康检查、Studio 快照，以及从 Hub 发现并校验后安装知识包。</p>
-
-<p>项目目前约 377 星、264 分支，主要语言为 JavaScript。</p>]]>
-      </description>
-      <guid isPermaLink="false">https://github.com/HiveForensics-AI/knolo-core</guid>
-      <pubDate>Sat, 19 Dec 2026 18:14:29 GMT</pubDate>
     </item>
   </channel>
 </rss>
