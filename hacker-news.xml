@@ -3,7 +3,39 @@
   <channel>
     <title>Hacker News: Best</title>
     <description>基于个人兴趣筛选的 hacker-news 内容</description>
-    <lastBuildDate>Sat, 02 Jan 2027 03:24:51 GMT</lastBuildDate>
+    <lastBuildDate>Sat, 02 Jan 2027 11:23:45 GMT</lastBuildDate>
+    <item>
+      <title>⭐ Ask HN：你用什么工具避免被 AI 供应商锁定？</title>
+      <link>https://news.ycombinator.com/item?id=51147014</link>
+      <description>
+        <![CDATA[<p><small style="opacity: 0.7;">[推荐] Ask HN 讨论避免 AI 供应商锁定的工具与方案，涉及编程工具、开源方案与 AI 软件生态实践，属用户感兴趣方向，但为社区讨论而非新工具/模型发布，故评为感兴趣</small></p><p>一位 Hacker News 用户发起讨论：AI 编码代理（coding agent）已成为企业不可或缺的基础设施，但在 Anthropic 近期"失宠"、新模型每隔几周就迭代一次、开源权重模型面临监管讨论、以及泡沫破裂可能引发大规模倒闭的背景下，单一供应商依赖被视为灾难的前兆。帖子提问：大家都在用什么工具和模型来避免供应商锁定（vendor lock-in）？该帖获得 567 分、约 500 条评论。</p>
+
+<h3>最受认可的建议：自己动手搭一套 harness</h3>
+<p>得票最高的回复主张"每个人都应该构建自己的 harness（代理框架）"。理由是：亲手搭建会让人意识到原始模型并没有想象中聪明；厂商在背后做了大量工作；专业经验比以往更有价值；好的 harness 能让效率翻倍，差的则相反；工程挑战既困难又有趣。如果不知从何入手，建议从上下文压缩（context compaction）做起——如何让模型记住 200 万 token 之前说过的话，这远未被解决。</p>
+<p>一位评论者用铁匠打铁的比喻呼应：学锻造时第一件作品就是自己做钳子，虽然买更便宜更快，但做钳子练到的工艺会贯穿此后所有项目。</p>
+
+<h3>分歧点：harness 是否还重要</h3>
+<p>有评论提出反例：微软发布了一个极简 harness <a href="https://microsoft.github.io/FreeHand/">FreeHand</a>，只有一个工具和约 300 词的 system prompt，却能胜过 Codex 和 Claude Code 的 harness，说明前沿模型已不再需要大量"harness 工程"。反驳方认为这是把裸 HTTP 服务器和 Nginx 相比——在基准测试上达到 SOTA 与做成日常可用的产品是两回事；也有人指出这类迷你 harness 主要优势在成本，而成本在大多数企业里和质量同样重要；还有人称复现测试后用另一个模型超越了 FreeHand，说明每个 harness 对每个模型的增益并不相同。另有人引用<a href="https://huggingface.co/blog/harness-hub/introducing-oppi-a-p">某 harness 优化博文</a>中的细节（把每次调用的固定开销从约 1480 token 降到 820），批评这类高度特化以刷榜（benchmaxxing）为目标的 harness 对现实使用未必有帮助。</p>
+
+<h3>上下文工程 &gt; 模型选择</h3>
+<p>多位用户认为，精心打磨的上下文（skills、MCP、agents.md、soul.md 等）对最终质量的影响，超过模型规模或是否"前沿"。一位用户表示，在打磨好的上下文下，最新的 Anthropic 模型与 z.ai、Mistral 的模型输出差别很小，成本却只有十分之一，上下文窗口也小得多；但也承认"从零开始"时模型间差距明显，因此不应低估 <a href="https://news.ycombinator.com/item?id=51147014">GLM、Mistral Large 一类模型</a>。</p>
+
+<h3>具体做法与工具</h3>
+<ul>
+<li><strong>元 harness + 多供应商：</strong>有团队自建元 harness，统一托管各家厂商的 harness，内容自动从各家专有格式导入并归档到共享知识图谱（情景记忆、wiki、规划器、目标追踪等），同时运行多个供应商，某个挂了或配额耗尽时自动切换；他们坦承"仍在剧烈变动、经常崩"，但可供参考。</li>
+<li><strong>本地模型与中转：</strong>常见组合是 GoModel 之类的网关、Fireworks / OpenRouter 等多模型渠道，以及 DGX + vLLM 跑本地模型。</li>
+<li><strong>项目分享：</strong>评论里出现了若干自建项目，包括用于 ClickHouse 故障诊断的 <a href="https://github.com/hodgesrm/altinity-agent-lab">altinity-agent-lab</a>（目标是在普通笔记本上跑通模型服务、上下文管理与工具调用）、<a href="https://github.com/panyam/chakra">chakra</a>、<a href="https://github.com/espressoplease/smalldocs">smalldocs</a>（harness/agent 无关的产物层）、<a href="https://computronium.causalens.com">computronium</a>（在沙箱中大规模运行任意模型与 harness 并保留全部轨迹以便微调）、<a href="https://github.com/mikebd/ai-agent-skills#branch-context">Branch Context</a> 等。</li>
+</ul>
+
+<h3>另一种观点：锁定其实已经不存在了</h3>
+<p>有评论认为"已经没有供应商锁定了"——今天用一个工具，想换时直接让编码代理帮你迁移到别的工具即可，例外的只是那些不提供程序化数据导出的服务，而这种服务正在消失。也有人干脆主张"避免锁定就靠少造工具":三家厂商的模型和 harness 能力大致相当，不围绕某一家的生态建设施，切换时几乎零摩擦。还有人提议不必"弃船"投奔开源模型，可以同时使用闭源与开源模型，本地部署或通过 OpenRouter 之类的渠道接入几乎不花力气。</p>
+
+<h3>更值得警惕的"AI 锁定"</h3>
+<p>一条长评论指出，除供应商锁定外还有另一种锁定：如果不加审阅地"氛围编程（vibe coding）"、放弃对代码改动的控制，AI 会倾向于削平结构、回避复用语库、偏离人类为便于推理而建立的设计原则，最终产生人类难以修改的代码库。作者担心，如果后续涨价（例如 Gemini Flash 价格刚翻倍），企业将被困住；随着软件大多由机器编写，缺乏有经验的开发者可供回归；并且依赖 AI 数据中心的开发模式会成为对手攻击的自然目标。评论区也有人呼应：AI 常把通用逻辑内联成略有差异的副本，而非抽公共函数，导致一个 bug 要在多处修。</p>]]>
+      </description>
+      <guid isPermaLink="false">https://news.ycombinator.com/item?id=51147014</guid>
+      <pubDate>Fri, 01 Jan 2027 14:12:19 GMT</pubDate>
+    </item>
     <item>
       <title>AI 时代 Show HN 的挫败感：项目越来越多，注意力越来越少</title>
       <link>https://news.ycombinator.com/item?id=51147905</link>
@@ -1588,42 +1620,6 @@
       </description>
       <guid isPermaLink="false">https://news.ycombinator.com/item?id=51060641</guid>
       <pubDate>Sat, 26 Dec 2026 13:08:10 GMT</pubDate>
-    </item>
-    <item>
-      <title>⭐ HN 讨论：人人都在造东西，却没人用任何东西——AI 编程时代的软件供需失衡</title>
-      <link>https://news.ycombinator.com/item?id=51061881</link>
-      <description>
-        <![CDATA[<p><small style="opacity: 0.7;">[推荐] 讨论 AI 编程时代软件供给过剩、使用者不足的现象，属编程/AI 开发领域的话题性评论，与编程效率及 AI 技术进展相关，推荐阅读</small></p><p>Hacker News 上一条获得 450 余点、300 余条评论的讨论帖，作者 <code>thelamer</code> 提出：软件行业正面临严重的供需失衡——每天都有成千上万个质量不错的项目（并非随手生成的「fire and forget slop」）被发布，但几乎没人安装和使用它们。</p>
-
-<p>他进一步解释，原本属于某个小众社区的用户，现在全都忙着为自己的社区造东西，而他们的用户同样在忙着造自己的东西，于是形成了一个无人使用的循环。他认为这些代码「需要方向」，但没有人站出来当领头人；并建议 AI agent 应该给用户一个多选题，让人决定 token 花在哪里，并由大型机构来定义任务，这样至少能产出点有价值的东西。</p>
-
-<p>作者在回复中澄清，他指的不是随手生成的低质量产物，而是「足以替代整家公司的项目」：带着几个月工作量、采用 Rust 或其他底层语言从零重写、性能与资源占用惊人，但因为不做推广，最终只是 GitHub 上一个零 star、无人下载的仓库——很多是被裁员的人为了证明某个观点而重建自己曾负责的整套技术栈。</p>
-
-<h2>核心争论：这是「testing 123」阶段，还是已经进入实用期</h2>
-
-<p>最受关注的类比来自留声机：早期录音大多是人们对着麦克风说「testing 123」，因为新奇点在于「能听见自己的声音」，过了一段时间人们才意识到大家真正想要的是顶尖艺术家的高质量唱片。评论者认为 agent 同样如此——它让我们表达自己的想象，但我们仍处在试音阶段，淹没在新奇感里，而真正能留下来的会是那些有用、漂亮的创作。</p>
-
-<p>有人反对这个类比，认为「用 ChatGPT 写诗」的阶段早在 2023 年底就结束了，现在已经在探索真正可行的新做法；但随即被反驳：所谓「这技术还能干什么太神奇了」，本质上仍是在测试机器的能力而非人的能力。一旦新鲜感消退，唯一还能让人惊叹的，是人们以无法轻易复制的创造力或投入做出的东西。</p>
-
-<p>与之呼应的是经济学视角：在竞争市场中，生产率提升不会留在采用者手中，产品价值会按同样的生产率因子下跌（参见 <a href="https://en.wikipedia.org/wiki/Pass-through_(economics)" rel="nofollow">pass-through（经济学）</a>）。因此，要想获得与 AI 之前「花一年做出来」同等的价值（包括惊叹价值），就得做出用 AI 也要花一年才能完成的东西。也有人把这一过程与网站、邮件、博客、RSS、移动 App 的早期阶段相类比：先行者折腾一番，热度退去后技术仍会沉淀下来。还有人提到当年遍地「施工中」gif 的空内容网站，与今天的情形如出一辙。</p>
-
-<p>顺着类比往下推，有人指出关键区别：我们手上是一台「想录什么就能录什么」的机器，那为什么还要买别人的唱片？得到的回答是：普通用户并不想坐在 Suno 前反复调提示词、祈祷结果好听，Spotify 依然活得很好；就像 LLM 能生成任何一条 HN 评论，那为什么还要去评论区看别人的评论。也有人指出，早期留声机真正的用途是口述录音机和人类学田野录音，而 LLM 默认产出的只是「平均值」，例如让模型画「骑自行车的鹈鹕」，得到的其实是对鹈鹕、自行车和骑行的平均想象，而非创作者的想象力。也有评论顺势调侃：HN 上浪费最多时间的话题，就是为一堆类比争来争去。</p>
-
-<h2>社区里的其他观点</h2>
-
-<ul>
-<li><strong>代码便宜了，剩下的是别的工作。</strong>有评论者长期主张「写代码」是软件项目中最不重要的部分，如今终于得到验证：在排期时，除极少数需要真正新研究的复杂特性外，开发工作量已可近似记为 0，相比之下设计评审、安全与隐私审查、跨团队对齐、高管审批、手工 QA、staging 与 beta 浸泡时间等「人力杂活」才是真正耗时的部分。</li>
-<li><strong>销售与市场一直存在。</strong>有人援引《精益创业》，认为「造出来」从来不如「验证需求」重要，只是现在这件事被压缩得更快；而当客户很快意识到自己也能造时，产品的护城河得靠「刚够用的复制摩擦」。</li>
-<li><strong>品味与迭代不会消失。</strong>有开发者认为，绝大多数「我用 AI 一天做出 X」的帖子都是低质量软件，而人们真正想用的好软件仍需要时间、迭代、品味和判断；他担心像自己开源项目那种「技术惊艳」型作品如今很难再登上 Show HN，因为技术新奇的吸引力正在衰减，分发将更依赖社交媒体（独立游戏领域已经如此）。</li>
-<li><strong>反而是黄金时代。</strong>多位开发者表示，LLM 让他们把一堆「只够自己用」的半成品打磨到别人也能用的程度，用户从零变成几十个；也有人提到身边非技术朋友开始为解决日常问题动手，气氛乐观。有人坚信「价值在于与真实世界结合」，纯软件的价值正趋近于零。另一位开发者的自用工具被贴出来后，被提醒「想让它更适合别人使用，不妨试试让 AI 把侧边栏做得更易读、滚动更顺滑」。</li>
-<li><strong>商业格局。</strong>有评论认为这对独立开发者和非关键型小 SaaS 不利（日记、待办、日程类人人可自建，企业也能自建内部系统），但对成熟厂商和关键软件供应商有利，同时安全与「网络防御」领域因大量 AI 渗透测试需求而迎来繁荣。</li>
-<li><strong>终点形态的猜测。</strong>有人猜测，随着模型进步，这也许不过是过渡阶段，最终软件交付会变成和电脑对话的自然接口——未来的我们可能不再「写」软件。</li>
-</ul>
-
-<p>值得一提的是，也有评论指出问题的反面：AI 被宣传成「写一次性软件」「代码很便宜」，这恰恰鼓励各自为战，与真正的社区协作背道而驰。</p>]]>
-      </description>
-      <guid isPermaLink="false">https://news.ycombinator.com/item?id=51061881</guid>
-      <pubDate>Sat, 26 Dec 2026 15:10:46 GMT</pubDate>
     </item>
   </channel>
 </rss>
